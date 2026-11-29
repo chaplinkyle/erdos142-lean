@@ -24,6 +24,7 @@ import Erdos142Lean.Roth.Incr
 import Erdos142Lean.Roth.Iter
 import Erdos142Lean.Bohr.Basic
 import Erdos142Lean.Bohr.Bogolyubov
+import Erdos142Lean.Bohr.ChangBogolyubov
 import Erdos142Lean.Bourgain.Incr
 import Erdos142Lean.Bourgain.Step
 import Erdos142Lean.Bourgain.Iter

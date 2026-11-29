@@ -81,6 +81,7 @@ Erdos142Lean/
   Roth/Iter.lean                                iteration: r₃(N) log log N ≤ 1100 N
   Bohr/Basic.lean                               Bohr sets: covering, size, doubling, regularity
   Bohr/Bogolyubov.lean                          Bogolyubov: B(Γ, 1/2) ⊆ 2T - 2T, |Γ| ≤ 4/τ²
+  Bohr/ChangBogolyubov.lean                     Chang–Bogolyubov: rank ≤ 8 τ⁻¹ log(1/τ)
   Bourgain/Incr.lean                            L²→L∞ increment on a translate of a Bohr set
   Bourgain/Step.lean                            one step of Bourgain's Bohr-set increment
   Bourgain/Iter.lean                            iteration with a fixed density floor
@@ -129,7 +130,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (342 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (348 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -213,11 +214,16 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    (`sum_exp_le_of_dissociated`). Chang's lemma (`Fourier.chang`): any set `Γ` of characters
    with `‖∑_{x ∈ A} γ(x)‖ ≥ δ |A|` is spanned by `{0, ±1}`-combinations of a dissociated
    `Λ ⊆ Γ` with `δ² |Λ| ≤ 2 log (N / |A|)`.
+11. Chang–Bogolyubov (`Bohr.chang_bogolyubov`): `(T - T) - (T - T)` contains
+   `B(Λ, 1/(2(|Λ|+1)))` with `|T| |Λ| ≤ 8 N log (N / |T|)`, i.e. rank `≤ 8 τ⁻¹ log (1/τ)`
+   in place of Bogolyubov's `4 τ⁻²`.
 
 Still missing for `o(N / log N)`: the `L^p` form of almost periodicity applied to the sifted
-sets, using Chang's lemma to get a Bohr set of rank `O(polylog(1/α))` inside `k • T` (in place
-of the Bogolyubov rank `4N²/|T|²`), the resulting density increment on a translate of that
-Bohr set, and the iteration. The Bohr-set iteration can reuse `Bohr/` and `Bourgain/`.
+sets, giving a set `T` of almost periods of density `τ = exp(-polylog(1/α))`; Chang's lemma
+for `T` at a *constant* level `ε` (item 10, rank `2 ε⁻² log(1/τ)`, polylogarithmic), used
+through the Bloom–Sisask "`μ_T^{∗k}` is nearly invariant under a Bohr set" argument (item 11
+uses the level `√τ/2` and so only gets rank `8 τ⁻¹ log(1/τ)`); the resulting density
+increment on a translate of that Bohr set; and the iteration. The Bohr-set iteration can reuse `Bohr/` and `Bourgain/`.
 
 The board file `board/Erdos142Board/Reductions.lean` records what the target needs:
 `O(N / (log N)^(1+c))` for any `c > 0` already gives `o(N / log N)`

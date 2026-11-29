@@ -75,3 +75,5 @@ run_cmd do
 #print axioms Erdos142Lean.Fourier.sum_exp_le_of_dissociated
 #print axioms Erdos142Lean.Fourier.chang_card
 #print axioms Erdos142Lean.Fourier.chang
+#print axioms Erdos142Lean.Bohr.bogolyubov_spec
+#print axioms Erdos142Lean.Bohr.chang_bogolyubov

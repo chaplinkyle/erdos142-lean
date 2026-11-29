@@ -55,11 +55,12 @@ theorem fhat_autocorr (f : G → ℂ) (γ : AddChar G ℂ) :
     sub_eq_add_neg, AddChar.map_add_eq_mul]
   ring
 
-/-- **Bogolyubov's lemma.** For nonempty `T` and `ρ ≤ 1/2` there is a set `Γ` of characters
-with `|Γ| |T|² ≤ 4N²` and `B(Γ, ρ) ⊆ (T - T) - (T - T)`. -/
-theorem bogolyubov (T : Finset G) (hT : T.Nonempty) {ρ : ℝ} (hρ : ρ ≤ 1 / 2) :
+/-- **Bogolyubov's lemma**, with the spectrum made explicit: the set `Γ` consists of
+characters with `|T|³ ≤ 4N ‖T̂(-γ)‖²`. -/
+theorem bogolyubov_spec (T : Finset G) (hT : T.Nonempty) {ρ : ℝ} (hρ : ρ ≤ 1 / 2) :
     ∃ Γ : Finset (AddChar G ℂ), (Γ.card : ℝ) * (T.card : ℝ) ^ 2 ≤ 4 * (Fintype.card G : ℝ) ^ 2 ∧
-      bohr Γ ρ ⊆ (T - T) - (T - T) := by
+      bohr Γ ρ ⊆ (T - T) - (T - T) ∧
+      ∀ γ ∈ Γ, (T.card : ℝ) ^ 3 ≤ 4 * Fintype.card G * ‖fhat (ind T) (-γ)‖ ^ 2 := by
   classical
   set N : ℝ := (Fintype.card G : ℝ) with hN
   set t : ℝ := (T.card : ℝ) with ht
@@ -78,7 +79,8 @@ theorem bogolyubov (T : Finset G) (hT : T.Nonempty) {ρ : ℝ} (hρ : ρ ≤ 1 /
     simp only [hw, neg_zero, hF, fhat, ind, AddChar.zero_apply, mul_one]
     rw [Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter, ht]
     simp
-  refine ⟨univ.filter fun γ => t ^ 3 ≤ 4 * N * w γ, ?_, ?_⟩
+  refine ⟨univ.filter fun γ => t ^ 3 ≤ 4 * N * w γ, ?_, ?_,
+    fun γ hγ => (Finset.mem_filter.1 hγ).2⟩
   · -- rank bound
     set Γ := univ.filter fun γ : AddChar G ℂ => t ^ 3 ≤ 4 * N * w γ
     have h1 : (Γ.card : ℝ) * t ^ 3 ≤ 4 * N * (N * t) := by
@@ -170,5 +172,13 @@ theorem bogolyubov (T : Finset G) (hT : T.Nonempty) {ρ : ℝ} (hρ : ρ ≤ 1 /
         by_contra h; apply hu; simp [hF, ind, h]
       exact Finset.mem_sub.2 ⟨u + z, hu2, u, hu1, by abel⟩
     exact Finset.mem_sub.2 ⟨y + x, hmem _ hy2, y, hmem _ hy1, by abel⟩
+
+/-- **Bogolyubov's lemma.** For nonempty `T` and `ρ ≤ 1/2` there is a set `Γ` of characters
+with `|Γ| |T|² ≤ 4N²` and `B(Γ, ρ) ⊆ (T - T) - (T - T)`. -/
+theorem bogolyubov (T : Finset G) (hT : T.Nonempty) {ρ : ℝ} (hρ : ρ ≤ 1 / 2) :
+    ∃ Γ : Finset (AddChar G ℂ), (Γ.card : ℝ) * (T.card : ℝ) ^ 2 ≤ 4 * (Fintype.card G : ℝ) ^ 2 ∧
+      bohr Γ ρ ⊆ (T - T) - (T - T) :=
+  let ⟨Γ, h1, h2, _⟩ := bogolyubov_spec T hT hρ
+  ⟨Γ, h1, h2⟩
 
 end Erdos142Lean.Bohr
