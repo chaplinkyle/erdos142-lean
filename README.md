@@ -104,6 +104,7 @@ Erdos142Lean/
   KelleyMeka/Increment.lean                     density increment on a translate from correlation
   KelleyMeka/LocalizedPeriods.lean              local L^p almost periods, error against |Y|
   KelleyMeka/LocalizedStep.lean                 one relative step in iteration form
+  KelleyMeka/Recenter.lean                      recentring at two scales, or an increment
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -139,7 +140,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (500 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (505 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -442,8 +443,16 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `L = α^p((1 + ε/4)^p - (1 + ε/8)^p)`,
    `E = 4kε₁(24/L)^(1/q) + (((2κ₀/η + Mr)² + 4ε'^(2k)) 8/L)^(1/q)` and `2 log(4(8/L)^(n+1)) < ε'²M`.
    Neither `E` nor `M` depends on the rank, so with `q ≍ p log(1/α)` the rank grows additively by
-   `polylog(1/α)` per step. Still to do: produce the centred dense `A' ⊆ A ∩ B(Γ, σ)` (by a
-   translate/recentering dichotomy), pick the regular radii, close the numerics, and run item 26.
+   `polylog(1/α)` per step. The output is stated for every nonempty `B ⊆ B(Γ', min t r)`, so
+   the next ambient Bohr set can be taken at a regular radius chosen after `Γ'` is known.
+
+39. **Recentring** (`KelleyMeka/Recenter.lean`). The step needs a dense piece of `A` at a small
+   *centred* scale. `recenter_or_increment`: for `A ⊆ B(Γ, ρ)` of density `α`,
+   `|B(Γ, ρ + σ)| ≤ (1 + κ)|B(Γ, ρ)|`, `σ₂ ≤ σ` and `(c₀ + κ)/(c₀ + δ) + 2(c₀ + κ) < 1`, either a
+   translate of `B(Γ, σ)` or `B(Γ, σ₂)` carries density `≥ (1 + c₀)α` (an increment), or one `x`
+   has density `≥ (1 - δ)α` on `x + B(Γ, σ)` and `≥ α/2` on `x + B(Γ, σ₂)` (counting the
+   translates where each fails, `card_low_cnt_le`). Shifting by `-x` centres both scales.
+   Still to do: pick the regular radii, close the numerics of item 38, and run item 26.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

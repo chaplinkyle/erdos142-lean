@@ -43,20 +43,17 @@ theorem local_dense_translate_of_correlation_loc [DecidableEq (AddChar G ℂ)]
     (hZ : ∀ z ∈ Z, ∀ y ∈ bohr Γ₀ s, ∀ j ≤ k, ∀ v ∈ j • (bohr Γ₀ ρ - bohr Γ₀ ρ),
       z - v ∈ Y ∧ z - y - v ∈ Y)
     (hcorr : (1 - δ) * A₂.card ≤ ∑ x ∈ A₂, avgConv A₁ (indR S) x) :
-    ∃ Λ : Finset (AddChar G ℂ), Λ.card < M ∧ ∃ w : G,
-      (1 - δ - (2 * (k * ((3 * Y.card) ^ (1 / q) * (2 * ε))) +
+    ∃ Λ : Finset (AddChar G ℂ), Λ.card < M ∧ ∀ B ⊆ bohr (Γ₀ ∪ Λ) (min s r), B.Nonempty →
+      ∃ w : G, (1 - δ - (2 * (k * ((3 * Y.card) ^ (1 / q) * (2 * ε))) +
           (((2 * κ / η + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * Y.card) ^ (1 / q)) *
-          (A₂.card : ℝ) ^ (-(1 / q))) * (bohr (Γ₀ ∪ Λ) (min s r)).card ≤
-        ((bohr (Γ₀ ∪ Λ) (min s r)).filter fun b => w - b ∈ S).card := by
+          (A₂.card : ℝ) ^ (-(1 / q))) * B.card ≤ (B.filter fun b => w - b ∈ S).card := by
   have hq1 : (1 : ℝ) < q := by linarith
   have hq0 : (0 : ℝ) < q := by linarith
   have hf : ∀ y, 0 ≤ indR S y ∧ indR S y ≤ 1 := fun y => by
     by_cases hy : y ∈ S <;> simp [indR, hy]
   obtain ⟨Λ, hΛM, hper⟩ := local_bohr_almostPeriods_Lp_loc A₁ hA₁ (indR S) hf Γ₀ hρ hs hr hreg
     Y hY n hε hq hsmall hε' hη0 hη1 M hM hηM k
-  refine ⟨Λ, hΛM, ?_⟩
-  set B := bohr (Γ₀ ∪ Λ) (min s r) with hB
-  have hBne : B.Nonempty := ⟨0, zero_mem_bohr _ (le_min hs hr)⟩
+  refine ⟨Λ, hΛM, fun B hBsub hBne => ?_⟩
   have hB0 : (0 : ℝ) < B.card := Nat.cast_pos.2 hBne.card_pos
   have hA₂0 : (0 : ℝ) < A₂.card := Nat.cast_pos.2 hA₂.card_pos
   set E := 2 * (k * ((3 * Y.card) ^ (1 / q) * (2 * ε))) +
@@ -66,8 +63,8 @@ theorem local_dense_translate_of_correlation_loc [DecidableEq (AddChar G ℂ)]
       |avgConv A₁ (indR S) z - avgConv A₁ (indR S) (z - y)| ^ q ≤ E ^ q := by
     intro y hy
     have hy0 : y ∈ bohr Γ₀ s :=
-      bohr_mono (min_le_left s r) (bohr_anti Finset.subset_union_left hy)
-    have h := hper y hy Z fun z hz j hj v hv => hZ z hz y hy0 j hj v hv
+      bohr_mono (min_le_left s r) (bohr_anti Finset.subset_union_left (hBsub hy))
+    have h := hper y (hBsub hy) Z fun z hz j hj v hv => hZ z hz y hy0 j hj v hv
     set U := ∑ z ∈ Z, |avgConv A₁ (indR S) z - avgConv A₁ (indR S) (z - y)| ^ q
     have hU0 : 0 ≤ U := Finset.sum_nonneg fun _ _ => by positivity
     have hUeq : U = (U ^ (1 / q)) ^ q := by
@@ -106,24 +103,26 @@ theorem relative_dense_translate_of_sift_loc [DecidableEq (AddChar G ℂ)]
     (hηM : η * Real.exp (ε' * M) ≤ 1) (k : ℕ)
     (hZ : ∀ z ∈ Z, ∀ y ∈ bohr Γ₀ s, ∀ j ≤ k, ∀ v ∈ j • (bohr Γ₀ ρ - bohr Γ₀ ρ),
       z - v ∈ Y ∧ z - y - v ∈ Y) :
-    ∃ Λ : Finset (AddChar G ℂ), Λ.card < M ∧ ∃ w : G, ∃ y ∈ A,
+    ∃ Λ : Finset (AddChar G ℂ), Λ.card < M ∧ ∀ B ⊆ bohr (Γ₀ ∪ Λ) (min s r), B.Nonempty →
+      ∃ w : G, ∃ y ∈ A,
       θ * (1 - 4 * ηs - (2 * (k * ((3 * Y.card) ^ (1 / q) * (2 * ε))) +
           (((2 * κ / η + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * Y.card) ^ (1 / q)) *
-            (A₁.card : ℝ) ^ (-(1 / q))) * ((A.card : ℝ) / D₀) *
-        (bohr (Γ₀ ∪ Λ) (min s r)).card ≤
-      (((bohr (Γ₀ ∪ Λ) (min s r)).image fun b => w - b).filter fun z => y + z ∈ A).card := by
+            (A₁.card : ℝ) ^ (-(1 / q))) * ((A.card : ℝ) / D₀) * B.card ≤
+      ((B.image fun b => w - b).filter fun z => y + z ∈ A).card := by
   set T := univ.filter (fun x => D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) x ≤ θ) with hT
   have hcorr := sum_avgConv_compl_ge A₁ T hA₁ hpairs
-  obtain ⟨Λ, hΛ, w, hw⟩ := local_dense_translate_of_correlation_loc A₁ A₁ Tᶜ Z Y hA₁ hA₁ hA₁Z
+  obtain ⟨Λ, hΛ, hB⟩ := local_dense_translate_of_correlation_loc A₁ A₁ Tᶜ Z Y hA₁ hA₁ hA₁Z
     hY Γ₀ hρ hs hr hreg n hε hq hsmall hε' hη0 hη1 M hM hηM k hZ hcorr
-  refine ⟨Λ, hΛ, w, ?_⟩
+  refine ⟨Λ, hΛ, fun B hBsub hBne => ?_⟩
+  obtain ⟨w, hw⟩ := hB B hBsub hBne
+  refine ⟨w, ?_⟩
   set E' := (2 * (k * ((3 * Y.card) ^ (1 / q) * (2 * ε))) +
     (((2 * κ / η + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * (Y.card : ℝ)) ^ (1 / q)) *
       (A₁.card : ℝ) ^ (-(1 / q)) with hE'
   have hTc : Tᶜ ⊆ univ.filter (fun z => θ < D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) z) := by
     intro z hz; simpa [hT] using hz
-  have hw2 : (1 - (4 * ηs + E')) * (bohr (Γ₀ ∪ Λ) (min s r)).card ≤
-      (((bohr (Γ₀ ∪ Λ) (min s r)).filter fun b => w - b ∈
+  have hw2 : (1 - (4 * ηs + E')) * B.card ≤
+      ((B.filter fun b => w - b ∈
         univ.filter (fun z => θ < D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) z)).card : ℝ) := by
     refine le_trans (by linarith) (Nat.cast_le.2 (Finset.card_le_card fun b hb => ?_))
     obtain ⟨hb1, hb2⟩ := Finset.mem_filter.1 hb
@@ -201,8 +200,9 @@ density `α`, and let the hypotheses of `relative_sift_step` hold. Let `B(Γ, ρ
 to slack `t` (constant `κ₀ ≥ 0`), and for both candidate radii `ρ' ∈ {σ', σ' + σ}` let
 `|B(Γ, ρ' + t + 2kρ₀)| ≤ 2|B(Γ, ρ')|` (`k ≥ 1`). Put `L = α^p((1 + ε/4)^p - (1 + ε/8)^p)`. If
 `2 log (4 (8/L)^(n+1)) < ε'² M` and `η exp (ε' M) ≤ 1` (with the Croot–Sisask condition
-`hsmall`), then there are frequencies `Γ'` with `|Γ'| ≤ |Γ| + M` and a 3-AP-free
-`A₂ ⊆ B(Γ', min t r)` of density at least `(1 + ε/8)(1 - 4ηₛ - E) α`, where
+`hsmall`), then there are frequencies `Γ'` with `|Γ'| ≤ |Γ| + M` such that every nonempty
+`B ⊆ B(Γ', min t r)` (e.g. a regular Bohr set of smaller radius) contains a 3-AP-free `A₂`
+of density at least `(1 + ε/8)(1 - 4ηₛ - E) α`, where
 `E = 4kε₁(24/L)^(1/q) + (((2κ₀/η + M r)² + 4ε'^(2k)) 8/L)^(1/q)` does not depend on `|Γ|`. -/
 theorem localized_increment_step
     (hinj : Function.Injective fun x : G => x + x)
@@ -230,14 +230,14 @@ theorem localized_increment_step
       ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p))) ^ (n + 1)) < ε' ^ 2 * M)
     (hηM : η * exp (ε' * M) ≤ 1) :
     ∃ Γ' : Finset (AddChar G ℂ), Γ'.card ≤ Γ.card + M ∧
-      ∃ A₂ ⊆ bohr Γ' (min t r), ThreeAPFree (A₂ : Set G) ∧
+      ∀ B ⊆ bohr Γ' (min t r), B.Nonempty → ∃ A₂ ⊆ B, ThreeAPFree (A₂ : Set G) ∧
         (1 + ε / 8) * (1 - 4 * ηs -
           (4 * kk * ε₁ * (24 / (((A.card : ℝ) / (bohr Γ ρ).card) ^ p *
               ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p))) ^ (1 / q) +
             (((2 * κ₀ / η + M * r) ^ 2 + 4 * ε' ^ (2 * kk)) *
               (8 / (((A.card : ℝ) / (bohr Γ ρ).card) ^ p *
                 ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p)))) ^ (1 / q))) *
-          ((A.card : ℝ) / (bohr Γ ρ).card) * (bohr Γ' (min t r)).card ≤ A₂.card := by
+          ((A.card : ℝ) / (bohr Γ ρ).card) * B.card ≤ A₂.card := by
   classical
   set Γh := halveChars hinj Γ with hΓh
   set α : ℝ := (A.card : ℝ) / (bohr Γ ρ).card with hα
@@ -303,16 +303,17 @@ theorem localized_increment_step
       sub_mem_bohr (sub_mem_bohr hz hy) hv'⟩
   have hreg₀' : ((bohr Γh (ρ₀ + t)).card : ℝ) ≤ (1 + κ₀) * (bohr Γh ρ₀).card := by
     rw [hcard, hcard]; exact hreg₀
-  obtain ⟨Λ, hΛ, w, y, hy, h⟩ := relative_dense_translate_of_sift_loc A A₁ D Y hAne hA₁ne hA₁D
+  obtain ⟨Λ, hΛ, hBall⟩ := relative_dense_translate_of_sift_loc A A₁ D Y hAne hA₁ne hA₁D
     hYne (θ := 1 + ε / 8) (D₀ := (bohr Γ ρ).card) (by positivity) hB0 hs2
     Γh hρ₀ ht hr hreg₀' n hε₁ hq hsmall hε' hη0 hη1 M hM' hηM kk hZ
-  set Bs := bohr (Γh ∪ Λ) (min t r) with hBs
-  refine ⟨Γh ∪ Λ, ?_, Bs.filter fun b => y + w - b ∈ A, Finset.filter_subset _ _,
-    threeAPFree_filter_sub hA Bs (y + w), ?_⟩
+  refine ⟨Γh ∪ Λ, ?_, fun Bs hBsub hBne => ?_⟩
   · calc (Γh ∪ Λ).card ≤ Γh.card + Λ.card := card_union_le _ _
       _ ≤ Γ.card + M := by
         have : Γh.card ≤ Γ.card := card_halveChars_le hinj Γ
         omega
+  obtain ⟨w, y, hy, h⟩ := hBall Bs hBsub hBne
+  refine ⟨Bs.filter fun b => y + w - b ∈ A, Finset.filter_subset _ _,
+    threeAPFree_filter_sub hA Bs (y + w), ?_⟩
   -- the count
   have hcnt : ((Bs.image fun b => w - b).filter fun z => y + z ∈ A).card =
       (Bs.filter fun b => y + w - b ∈ A).card := by

@@ -195,3 +195,4 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.local_dense_translate_of_correlation_loc
 #print axioms Erdos142Lean.KelleyMeka.relative_dense_translate_of_sift_loc
 #print axioms Erdos142Lean.KelleyMeka.localized_increment_step
+#print axioms Erdos142Lean.KelleyMeka.recenter_or_increment
