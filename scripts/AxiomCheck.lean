@@ -84,3 +84,6 @@ run_cmd do
 #print axioms Erdos142Lean.Bohr.sum_norm_sub_translate_le
 #print axioms Erdos142Lean.Bohr.fhat_avgT
 #print axioms Erdos142Lean.Bohr.bohr_invariance
+#print axioms Erdos142Lean.KelleyMeka.sum_sub_avgTR_le
+#print axioms Erdos142Lean.KelleyMeka.lp_sub_avgTR_iterate_le
+#print axioms Erdos142Lean.KelleyMeka.croot_sisask_smoothing

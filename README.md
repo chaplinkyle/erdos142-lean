@@ -95,6 +95,7 @@ Erdos142Lean/
   KelleyMeka/Sampling.lean                      sampling a convolution (most samples are good)
   KelleyMeka/AlmostPeriodic.lean                Croot–Sisask almost periodicity, k-fold sums
   KelleyMeka/AlmostPeriodicLp.lean             Croot–Sisask in L^p, closed under k-fold sums
+  KelleyMeka/Smoothing.lean                    almost periods ⇒ g ≈ (μ_T ∗)^k g in L^p
   KelleyMeka/BohrPeriods.lean                   a Bohr set of almost periods (CS + Bogolyubov)
   KelleyMeka/Increment.lean                     density increment on a translate from correlation
 scripts/AxiomCheck.lean                         axiom audit of every declaration
@@ -132,7 +133,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (364 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (372 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -227,6 +228,9 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    average `h = (μ_T ∗)^k g` by `∑ₓ ‖h x - h(x - y)‖² ≤ (ρ² + 4 ε^(2k)) ∑ₓ ‖g x‖²`. This is
    the `L²` form of the Bloom–Sisask step from almost periods to a Bohr set: if `T` has density
    `exp(-polylog(1/α))`, the rank is polylogarithmic for constant `ε`.
+14. Smoothing (`croot_sisask_smoothing`): under the hypotheses of item 12 there is `T` with
+   `|A|^(n+1) ≤ 2 |A - A|^n |T|` and `‖μ_A ∗ f - (μ_T ∗)^k (μ_A ∗ f)‖_p ≤ k (3N)^(1/p) 2ε` for
+   every `k` (Jensen: `sum_sub_avgTR_le`; averaging is an `L^p` contraction; Minkowski).
 12. Croot–Sisask in `L^p` (`croot_sisask_Lp`, `croot_sisask_Lp_nsmul`): for real `p ≥ 1` and
    `4 exp(-(n+1)ε²/2) ≤ (2ε)^p` there is `T` with `|A|^(n+1) ≤ 2 |A - A|^n |T|` such that
    every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from
@@ -235,8 +239,9 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
 
 Still missing for `o(N / log N)`: applying the `L^p` almost periodicity (item 12) to the sifted
 sets, giving a set `T` of almost periods of density `τ = exp(-polylog(1/α))`; combining
-item 12 (`μ_A ∗ f ≈ (μ_T ∗)^k (μ_A ∗ f)` in `L^p`, by averaging over `k • T`) with item 13
-(Bohr invariance, rank `2 ε⁻² log(1/τ)`) and passing between `L^p` and `L²`; the resulting
+item 14 (`μ_A ∗ f ≈ (μ_T ∗)^k (μ_A ∗ f)` in `L^p`) with item 13 (Bohr invariance, rank
+`2 ε⁻² log(1/τ)`) and passing between `L^p` and `L²` (item 13 is stated for complex `L²`,
+item 14 for real `L^p`); the resulting
 density increment on a translate of that Bohr set (relative to the Bohr set, as in `Bohr/`);
 and the iteration. The Bohr-set iteration can reuse `Bohr/` and `Bourgain/`.
 

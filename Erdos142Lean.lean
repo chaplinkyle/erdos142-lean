@@ -16,6 +16,7 @@ import Erdos142Lean.KelleyMeka.Sifting
 import Erdos142Lean.KelleyMeka.Sampling
 import Erdos142Lean.KelleyMeka.AlmostPeriodic
 import Erdos142Lean.KelleyMeka.AlmostPeriodicLp
+import Erdos142Lean.KelleyMeka.Smoothing
 import Erdos142Lean.KelleyMeka.BohrPeriods
 import Erdos142Lean.KelleyMeka.Increment
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding
