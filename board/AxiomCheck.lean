@@ -36,3 +36,5 @@ run_cmd do
 #print axioms Erdos142Board.erdos_142_roth
 #print axioms Erdos142Board.card_filter_progression_le_r
 #print axioms Erdos142Board.r_three_isBigO_sqrt
+#print axioms Erdos142Board.lower_of_le
+#print axioms Erdos142Board.isLittleO_div_log_of_isBigO_rpow
