@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (425 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (429 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -330,6 +330,14 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    (`local_dense_translate_of_correlation`): if `∑_{x ∈ A₂} μ_{A₁} ∗ 1_S ≥ (1 - δ)|A₂|`, then
    some translate of `B* = B(Γ₀ ∪ Λ, min s r)`, `|Λ| < M`, has a `1 - δ - E|A₂|^(-1/q)`
    fraction in `S`, with `E = 4kε(3|Y|)^(1/q) + (((2κ/η + |Λ|r)² + 4ε'^(2k))|S|)^(1/q)`.
+
+26. **Iteration skeleton** (`KelleyMeka/Iteration.lean`). An abstract multiplicative
+   density iteration with an arbitrary invariant `Inv k x` (`density_iteration`): if every good
+   state has a successor of density `≥ (1 + c)` times larger and densities are `≤ 1`, some state
+   reached after `k` steps is not good and `(1 + c)^k α ≤ 1`, so `k ≤ log(1/α)/log(1 + c)`
+   (`steps_le_of_pow_mul_le_one`); with the Kelley–Meka factor `1 + 1/40`, `k ≤ 41 log(1/α)`
+   (`steps_le_41_log`). After `k` steps of rank growth `R` and radius loss `λ`, the Bohr set has
+   size `≥ (ρ₀λ^k/11)^(2(d₀ + kR)) N` (`card_bohr_ge_of_budget`).
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

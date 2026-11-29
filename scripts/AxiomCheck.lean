@@ -131,3 +131,7 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.exists_levelSet_dense_translate_local
 #print axioms Erdos142Lean.KelleyMeka.exists_dense_translate_of_levelSet_rel
 #print axioms Erdos142Lean.KelleyMeka.local_dense_translate_of_correlation
+#print axioms Erdos142Lean.KelleyMeka.density_iteration
+#print axioms Erdos142Lean.KelleyMeka.steps_le_of_pow_mul_le_one
+#print axioms Erdos142Lean.KelleyMeka.steps_le_41_log
+#print axioms Erdos142Lean.KelleyMeka.card_bohr_ge_of_budget
