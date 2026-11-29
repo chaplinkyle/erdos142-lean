@@ -1,0 +1,27 @@
+import Meshulam
+#print axioms Meshulam.sum_zmod3
+#print axioms Meshulam.three_smul_eq_zero
+#print axioms Meshulam.add_add_eq_zero_iff
+#print axioms Meshulam.card_fiber_eq
+#print axioms Meshulam.three_mul_card_ker
+#print axioms Meshulam.zmod3_facts
+#print axioms Meshulam.cnt
+#print axioms Meshulam.fiber_sum
+#print axioms Meshulam.sum_cnt
+#print axioms Meshulam.triple_fiber
+#print axioms Meshulam.pair_fiber
+#print axioms Meshulam.alg_pos
+#print axioms Meshulam.alg
+#print axioms Meshulam.cap_triple
+#print axioms Meshulam.sum_dual_triple
+#print axioms Meshulam.sum_dual_pair
+#print axioms Meshulam.exists_increment
+#print axioms Meshulam.exists_cap_in_ker
+#print axioms Meshulam.finrank_ker
+#print axioms Meshulam.three_pow_ge
+#print axioms Meshulam.iter_arith
+#print axioms Meshulam.meshulam_finrank
+#print axioms Meshulam.meshulam
+#print axioms Meshulam.meshulam_nat_div
+#print axioms Meshulam.meshulam_real
+#print axioms Meshulam.Statement.cap_set_bound
