@@ -107,6 +107,7 @@ Erdos142Lean/
   KelleyMeka/Recenter.lean                      recentring at two scales, or an increment
   KelleyMeka/Params.lean                        explicit polylog parameters for the step
   KelleyMeka/FullStep.lean                      the step with those parameters
+  KelleyMeka/GroupBound.lean                    iterating it: the Kelley–Meka group bound
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -142,7 +143,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (548 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (559 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -471,7 +472,14 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    for regular `B(Γ, ρ)` (constant `2^(-ℓ)/4000`) and 3-AP-free `A ⊆ B(Γ, ρ)` of density
    `α ≥ 2^(-ℓ)` with `|B(Γ, ρ/(4J))| ≥ 16·4^ℓ`, there is a regular `B(Γ', ρ')`,
    `|Γ'| ≤ |Γ| + kmM ℓ`, `λρ ≤ ρ' ≤ ρ`, holding a 3-AP-free set of density `≥ (1 + 1/2000)α`.
-   Still to do: run item 26 and transfer to `rothNumberNat`.
+
+42. **The group bound** (`KelleyMeka/GroupBound.lean`). `km_group_bound` iterates
+   `km_full_step` with `density_iteration` (item 26): starting from `B(∅, 1) = G`, at most
+   `K = 2000(ℓ + 1)` steps are possible, so the rank stays below `D = (K + 1)·kmM ℓ`, and the
+   iteration can only stop because the Bohr set got too small. Hence if `|G|` is odd and `G`
+   holds a 3-AP-free set of density `≥ 2^(-ℓ)`, then
+   `|G| < 16·4^ℓ / ((λ^K/(4J))/11)^(2D)`.
+   Still to do: bound this by `exp(poly(ℓ))` and transfer to `rothNumberNat`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
