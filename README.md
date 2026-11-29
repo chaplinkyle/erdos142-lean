@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (393 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (406 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -289,6 +289,16 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    whose `j • (S - S)`-translates (`j ≤ k`) stay in `Y` (`croot_sisask_rel_Lp_nsmul`). The
    exceptional set is measured inside `Y` and the size of `X` depends only on the relative
    doubling `|A + S|/|A|`, not on `|G|`, so inside Bohr sets nothing depends on the rank.
+
+21. **Local Rudin and local Chang** (`Bohr/LocalChang.lean`). Call `Λ` `(S, η)`-dissociated if
+   every nontrivial `{0, ±1}`-combination `χ` of `Λ` has `‖∑_{x ∈ S} χ(x)‖ ≤ η|S|`. Then
+   `∑_{x ∈ S} exp (t ∑_γ Re (c_γ γ(x))) ≤ |S| (exp (t²|Λ|/2) + η exp (t|Λ|))` for `t ≥ 0`
+   (`sum_exp_le_of_locDissociated`), and for `X ⊆ S` the `δ`-large spectrum of `X` is spanned,
+   up to characters with `S`-sum `> η|S|`, by an `(S, η)`-dissociated `Λ` with `|Λ| < M` as soon
+   as `2 log (2|S|/|X|) < δ² M` and `η exp (δM) ≤ 1` (`local_chang`). With
+   `S = B(Γ₀, ρ)` and `|B(Γ₀, ρ + s)| ≤ (1 + κ)|S|` this gives
+   `B(Γ₀ ∪ Λ, min s r) ⊆ B(Spec_δ(X), 2κ/η + |Λ| r)` (`local_chang_bohr_subset`): the rank grows
+   by `O(δ⁻² log (|S|/|X|))`, independent of the rank of `S` and of `|G|`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

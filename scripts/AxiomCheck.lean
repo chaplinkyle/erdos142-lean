@@ -103,3 +103,15 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.croot_sisask_rel
 #print axioms Erdos142Lean.KelleyMeka.nsmul_subset_nsmul_of_subset
 #print axioms Erdos142Lean.KelleyMeka.croot_sisask_rel_Lp_nsmul
+#print axioms Erdos142Lean.Bohr.LocDissociated.mono
+#print axioms Erdos142Lean.Bohr.locDissociated_empty
+#print axioms Erdos142Lean.Bohr.prod_add_add_expand
+#print axioms Erdos142Lean.Bohr.patt_empty
+#print axioms Erdos142Lean.Bohr.sum_exp_le_of_locDissociated
+#print axioms Erdos142Lean.Bohr.locChang_card
+#print axioms Erdos142Lean.Bohr.local_chang
+#print axioms Erdos142Lean.Bohr.norm_sub_one_mul_sum_le
+#print axioms Erdos142Lean.Bohr.norm_patt
+#print axioms Erdos142Lean.Bohr.norm_sub_one_le_of_large_sum
+#print axioms Erdos142Lean.Bohr.local_chang_bohr
+#print axioms Erdos142Lean.Bohr.local_chang_bohr_subset
