@@ -14,12 +14,14 @@ import Erdos142Lean.KelleyMeka.Unbalancing
 import Erdos142Lean.KelleyMeka.Sifting
 import Erdos142Lean.KelleyMeka.Sampling
 import Erdos142Lean.KelleyMeka.AlmostPeriodic
+import Erdos142Lean.KelleyMeka.BohrPeriods
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding
 import Erdos142Lean.CapSet.Meshulam
 import Erdos142Lean.Roth.Int
 import Erdos142Lean.Roth.Incr
 import Erdos142Lean.Roth.Iter
 import Erdos142Lean.Bohr.Basic
+import Erdos142Lean.Bohr.Bogolyubov
 import Erdos142Lean.Bourgain.Incr
 import Erdos142Lean.Bourgain.Step
 import Erdos142Lean.Bourgain.Iter

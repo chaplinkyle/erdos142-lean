@@ -79,6 +79,7 @@ Erdos142Lean/
   Roth/Incr.lean                                density increment on progressions
   Roth/Iter.lean                                iteration: r₃(N) log log N ≤ 1100 N
   Bohr/Basic.lean                               Bohr sets: covering, size, doubling, regularity
+  Bohr/Bogolyubov.lean                          Bogolyubov: B(Γ, 1/2) ⊆ 2T - 2T, |Γ| ≤ 4/τ²
   Bourgain/Incr.lean                            L²→L∞ increment on a translate of a Bohr set
   Bourgain/Step.lean                            one step of Bourgain's Bohr-set increment
   Bourgain/Iter.lean                            iteration with a fixed density floor
@@ -90,6 +91,7 @@ Erdos142Lean/
   KelleyMeka/Sifting.lean                       Kelley–Meka step 3 (dependent random choice)
   KelleyMeka/Sampling.lean                      sampling a convolution (most samples are good)
   KelleyMeka/AlmostPeriodic.lean                Croot–Sisask almost periodicity, k-fold sums
+  KelleyMeka/BohrPeriods.lean                   a Bohr set of almost periods (CS + Bogolyubov)
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -125,7 +127,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (320 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (324 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -195,10 +197,13 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `|T| ≥ |A|^(n+1) / (2 |A - A|^n)` such that every `t ∈ T` moves `μ_A ∗ f` by `< 2ε` off
    `2ηN` points, once `4 exp(-(n+1)ε²/2) ≤ η`. Almost periods add (`IsAlmostPeriod.add`), so
    all of `k • T` consists of almost periods (`croot_sisask_nsmul`).
+8. Bogolyubov's lemma (`Bohr.bogolyubov`): `B(Γ, 1/2) ⊆ (T - T) - (T - T)` with
+   `|Γ| |T|² ≤ 4N²`. Combined with 7, a whole Bohr set consists of `(8ε, 8ηN)`-almost periods of
+   `μ_A ∗ f` (`exists_bohr_almostPeriods`). Its rank bound `4N²/|T|²` is much weaker than what
+   Kelley–Meka need.
 
 Still missing for `o(N / log N)`: the `L^p` form of almost periodicity applied to the sifted
-sets, Chang's lemma (or a Bogolyubov-type argument) to find a Bohr set of rank
-`O(polylog(1/α))` inside `k • T`, the resulting density increment on a translate of that Bohr
+sets, Chang's lemma to find a Bohr set of rank `O(polylog(1/α))` inside `k • T`, the resulting density increment on a translate of that Bohr
 set, and the iteration. The Bohr-set iteration can reuse `Bohr/` and `Bourgain/`.
 
 The board file `board/Erdos142Board/Reductions.lean` records what the target needs:
@@ -226,7 +231,9 @@ The board file `board/Erdos142Board/Reductions.lean` records what the target nee
 6. `Erdos142Lean/ForMathlib/Fourier/SpectralPositivity.lean` and `MomentComparison.lean`:
    spectral positivity, the autocorrelation and convolution expansions, and the even-moment
    comparison.
-7. Meshulam's theorem itself (`CapSet/Meshulam.lean`), as a quantitative companion to Mathlib's
+7. `Erdos142Lean/ForMathlib/Combinatorics/SamplingHoeffding.lean` (Hoeffding's inequality for
+   uniform sampling, by counting) and `Erdos142Lean/Bohr/Bogolyubov.lean` (Bogolyubov's lemma).
+8. Meshulam's theorem itself (`CapSet/Meshulam.lean`), as a quantitative companion to Mathlib's
    `roth_3ap_theorem`. It would sit near `Mathlib/Combinatorics/Additive/AP/Three/`.
 
 ## Prior art (searched 2026-11-28; not exhaustive)

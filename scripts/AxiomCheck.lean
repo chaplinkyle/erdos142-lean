@@ -68,3 +68,5 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.card_good_samples_ge
 #print axioms Erdos142Lean.KelleyMeka.croot_sisask
 #print axioms Erdos142Lean.KelleyMeka.croot_sisask_nsmul
+#print axioms Erdos142Lean.Bohr.bogolyubov
+#print axioms Erdos142Lean.KelleyMeka.exists_bohr_almostPeriods
