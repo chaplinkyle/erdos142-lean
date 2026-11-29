@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Chaplin
 -/
 import Erdos142Lean.KelleyMeka.Smoothing
+import Erdos142Lean.KelleyMeka.BohrAlmostPeriods
 
 /-!
 # From a set of `L²` almost periods to a dense translate
@@ -23,11 +24,14 @@ In the Kelley–Meka argument `B` is the Bohr set of almost periods from
 
 * `Erdos142Lean.KelleyMeka.sum_avgTR_mem_eq`
 * `Erdos142Lean.KelleyMeka.exists_dense_bohr_translate`
+* `Erdos142Lean.KelleyMeka.exists_dense_lowRank_bohr_translate`: the combination with
+  `bohr_almostPeriods_L2`, a dense translate of a Bohr set of logarithmic rank.
 -/
 
 namespace Erdos142Lean.KelleyMeka
 
-open Finset Real
+open Finset Real Erdos142Lean.Bohr
+open scoped Pointwise
 
 variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
 
@@ -86,5 +90,40 @@ theorem exists_dense_bohr_translate (A B : Finset G) (hB : B.Nonempty) (g : G �
   have : ∑ x ∈ A, g x = ∑ x ∈ A, (g x - avgTR B g x) + ∑ x ∈ A, avgTR B g x := by
     rw [← Finset.sum_add_distrib]; simp
   linarith
+
+/-- **Dense translate of a low-rank Bohr set.** For `0 ≤ f ≤ 1`, nonempty `A`, any `C`, and
+parameters as in `bohr_almostPeriods_L2`, there are `T` with `|A|^(n+1) ≤ 2 |A - A|^n |T|`, `Λ`
+with `ε'² |Λ| ≤ 2 log (N/|T|)` and `z` such that, with `B = B(Λ, ρ/(|Λ|+1))` and
+`E = 4kε√(3N) + √((ρ² + 4ε'^(2k)) N)`,
+`∑_{x ∈ C} (μ_A ∗ f)(x) - E √|C| ≤ (∑ₓ (μ_A ∗ f)(x)) · |C ∩ (z + B)| / |B|`. -/
+theorem exists_dense_lowRank_bohr_translate (A : Finset G) (hA : A.Nonempty) (f : G → ℝ)
+    (hf : ∀ y, 0 ≤ f y ∧ f y ≤ 1) (C : Finset G) (n : ℕ) {ε : ℝ} (hε : 0 < ε)
+    (hsmall : 4 * exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) ≤ (2 * ε) ^ (2 : ℝ))
+    {ε' ρ : ℝ} (hε' : 0 < ε') (hρ : 0 ≤ ρ) (k : ℕ) :
+    ∃ T : Finset G, (A.card : ℝ) ^ (n + 1) ≤ 2 * ((A - A).card : ℝ) ^ n * T.card ∧
+      ∃ Λ : Finset (AddChar G ℂ), ε' ^ 2 * Λ.card ≤ 2 * log (Fintype.card G / T.card) ∧
+        ∃ z : G, ∑ x ∈ C, avgConv A f x -
+            (2 * (k * ((3 * Fintype.card G) ^ (1 / 2 : ℝ) * (2 * ε))) +
+              ((ρ ^ 2 + 4 * ε' ^ (2 * k)) * Fintype.card G) ^ (1 / 2 : ℝ)) *
+              √(C.card : ℝ) ≤
+          (∑ x, avgConv A f x) * ((C.filter fun a => a - z ∈ bohr Λ (ρ / (Λ.card + 1))).card /
+            (bohr Λ (ρ / (Λ.card + 1))).card) := by
+  obtain ⟨T, hT1, Λ, hcard, hper⟩ := bohr_almostPeriods_L2 A hA f hf n hε hsmall hε' hρ k
+  refine ⟨T, hT1, Λ, hcard, ?_⟩
+  set E := 2 * (k * ((3 * Fintype.card G) ^ (1 / 2 : ℝ) * (2 * ε))) +
+    ((ρ ^ 2 + 4 * ε' ^ (2 * k)) * Fintype.card G) ^ (1 / 2 : ℝ) with hE
+  have hE0 : 0 ≤ E := by positivity
+  have hB : (bohr Λ (ρ / (Λ.card + 1))).Nonempty := ⟨0, zero_mem_bohr Λ (by positivity)⟩
+  refine exists_dense_bohr_translate C _ hB (avgConv A f)
+    (fun x => (avgConv_mem A hA f hf x).1) hE0 fun y hy => ?_
+  have h := hper y hy
+  set S := ∑ x, |avgConv A f x - avgConv A f (x - y)| ^ (2 : ℝ) with hS
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ => by positivity
+  have hSeq : S = (S ^ (1 / 2 : ℝ)) ^ 2 := by
+    rw [← rpow_natCast, ← rpow_mul hS0]; norm_num
+  have h2 : S ≤ E ^ 2 := by
+    rw [hSeq]
+    exact pow_le_pow_left₀ (rpow_nonneg hS0 _) h 2
+  simpa [hS, rpow_two, sq_abs] using h2
 
 end Erdos142Lean.KelleyMeka

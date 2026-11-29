@@ -135,7 +135,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (376 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (377 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -241,7 +241,9 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
 16. Dense translate (`exists_dense_bohr_translate`): if `g ≥ 0` and every `y ∈ B` has
    `∑ₓ (g x - g(x - y))² ≤ η²`, then some `z` has
    `∑_{x ∈ A} g x - η √|A| ≤ (∑ₓ g x) · |A ∩ (z + B)| / |B|`. With `B` the Bohr set of item 15
-   this is the shape of the Kelley–Meka density increment on a Bohr translate.
+   this is the shape of the Kelley–Meka density increment on a Bohr translate; the combination
+   is `exists_dense_lowRank_bohr_translate` (a translate of `B(Λ, ρ/(|Λ|+1))` with
+   `ε'² |Λ| ≤ 2 log (N/|T|)` on which `C` is dense, provided `∑_C μ_A ∗ f` beats the error).
 12. Croot–Sisask in `L^p` (`croot_sisask_Lp`, `croot_sisask_Lp_nsmul`): for real `p ≥ 1` and
    `4 exp(-(n+1)ε²/2) ≤ (2ε)^p` there is `T` with `|A|^(n+1) ≤ 2 |A - A|^n |T|` such that
    every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from
