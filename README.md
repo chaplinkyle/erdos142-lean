@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (441 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (449 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -352,6 +352,14 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    with no loss. This is the weighted form of the Fourier comparison `∑|f ∗ f|^(2m) ≤ ∑|f ∘ f|^(2m)`.
    With Hölder on a set `C` where `λ ∘ λ ≥ τ` (`relative_holder_lift`):
    `τ|∑_{c ∈ C}(F ∗ F)(c)|^(2m+2) ≤ |C|^(2m+1) ∑_x (λ ∘ λ)(x)(F ∘ F)(x)^(2m+2)`.
+
+29. **Relative sifting** (`KelleyMeka/RelativeSifting.lean`). For `A_s^X = X ∩ ⋂ᵢ(A + sᵢ)`:
+   `∑_s |A_s^X| = |X||A|^p` and
+   `∑_s #{(a,b) ∈ (A_s^X)² : b - a ∈ T} = ∑_{x ∈ T}(1_X ∘ 1_X)(x)(1_A ∘ 1_A)(x)^p`, so relative
+   sifting measures exactly the `1_X ∘ 1_X`-weighted moments of items 27–28. Dependent random
+   choice inside `X` (`exists_relSift`): if `T` carries at most an `η` share of
+   `Q = ∑ₓ(1_X ∘ 1_X)(x)(1_A ∘ 1_A)(x)^p`, some `A_s^X ⊆ X` has `|A_s^X| > Q/(4|A|^p|X|)` and
+   fewer than `4η|A_s^X|²` pairs with difference in `T`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

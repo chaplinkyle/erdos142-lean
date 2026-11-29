@@ -147,3 +147,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.sum_autocorrR_mul_convR_pow_eq
 #print axioms Erdos142Lean.KelleyMeka.abs_sum_autocorrR_mul_convR_pow_le
 #print axioms Erdos142Lean.KelleyMeka.relative_holder_lift
+#print axioms Erdos142Lean.KelleyMeka.relSift
+#print axioms Erdos142Lean.KelleyMeka.relSift_subset
+#print axioms Erdos142Lean.KelleyMeka.ite_relSift
+#print axioms Erdos142Lean.KelleyMeka.sum_card_relSift
+#print axioms Erdos142Lean.KelleyMeka.sum_pairs_relSift
+#print axioms Erdos142Lean.KelleyMeka.autocorrR_indR_zero
+#print axioms Erdos142Lean.KelleyMeka.exists_relSift
