@@ -102,6 +102,8 @@ Erdos142Lean/
   KelleyMeka/OneStepParams.lean                the step with concrete parameters: factor 1 + 1/40
   KelleyMeka/BohrPeriods.lean                   a Bohr set of almost periods (CS + Bogolyubov)
   KelleyMeka/Increment.lean                     density increment on a translate from correlation
+  KelleyMeka/LocalizedPeriods.lean              local L^p almost periods, error against |Y|
+  KelleyMeka/LocalizedStep.lean                 one relative step in iteration form
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -137,12 +139,13 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (489 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (500 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
 * The core sources contain no `sorry`, `admit`, `native_decide`, `decide`, `axiom`,
-  `implemented_by` or `extern`, and set no options at all (in particular no `maxHeartbeats`).
+  `implemented_by` or `extern`. The only options set are two scoped `maxHeartbeats` raises
+  (`km_increment_step`, `localized_increment_step`), each with a comment.
   The board files use kernel `decide` (not `native_decide`) for a few small finite checks.
 * `board/AxiomCheck.lean` runs the same audit on every board declaration.
 * The build is warning-free with Mathlib's standard linter set
@@ -424,6 +427,23 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    region in `E` and in the rank bound `M` is a Bohr set in `Γ^{1/2}`, not `G`. Choosing the
    parameters (so that `E ≤ ε/64` with `M = O_ε(log^{O(1)}(1/α))`) and running item 26 is
    not yet formalised.
+
+38. **Localised error term** (`KelleyMeka/LocalizedPeriods.lean`, `KelleyMeka/LocalizedStep.lean`).
+   In item 37 the invariance cost is `|Tᶜ ∩ W|` with `W ⊇ A₁ - A₁` of radius `2ρ'`, and
+   `|W|/|A₁|` can be as large as `81^rank/α^p`; absorbing it would force rank-sized parameters
+   and multiplicative rank growth. Since `(μ_T ∗)^k (μ_{A₁} ∗ f)` on a region `Z` only sees
+   `μ_{A₁} ∗ f` on `Z - k•T`, the function can be cut off to a translate of the smoothing region
+   `Y` first (`avgTR_iterate_congr`), giving the error with `|Y|` in place of `‖f‖₁`
+   (`local_bohr_almostPeriods_Lp_loc`, `local_dense_translate_of_correlation_loc`,
+   `relative_dense_translate_of_sift_loc`). `localized_increment_step` is the resulting step in
+   iteration form: if both candidate scales satisfy `|B(Γ, ρ' + t + 2kρ₀)| ≤ 2|B(Γ, ρ')|`, then
+   there are `Γ'` with `|Γ'| ≤ |Γ| + M` and a 3-AP-free `A₂ ⊆ B(Γ', min t r)` (a reflected
+   translate of part of `A`) with density `≥ (1 + ε/8)(1 - 4ηₛ - E)α`, where, for
+   `L = α^p((1 + ε/4)^p - (1 + ε/8)^p)`,
+   `E = 4kε₁(24/L)^(1/q) + (((2κ₀/η + Mr)² + 4ε'^(2k)) 8/L)^(1/q)` and `2 log(4(8/L)^(n+1)) < ε'²M`.
+   Neither `E` nor `M` depends on the rank, so with `q ≍ p log(1/α)` the rank grows additively by
+   `polylog(1/α)` per step. Still to do: produce the centred dense `A' ⊆ A ∩ B(Γ, σ)` (by a
+   translate/recentering dichotomy), pick the regular radii, close the numerics, and run item 26.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

@@ -191,3 +191,7 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.relative_dense_translate_of_sift
 #print axioms Erdos142Lean.KelleyMeka.sum_avgConv_compl_inter_ge
 #print axioms Erdos142Lean.KelleyMeka.relative_increment_step
+#print axioms Erdos142Lean.KelleyMeka.local_bohr_almostPeriods_Lp_loc
+#print axioms Erdos142Lean.KelleyMeka.local_dense_translate_of_correlation_loc
+#print axioms Erdos142Lean.KelleyMeka.relative_dense_translate_of_sift_loc
+#print axioms Erdos142Lean.KelleyMeka.localized_increment_step
