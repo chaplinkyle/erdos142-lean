@@ -46,6 +46,11 @@ theorem Erdos142Lean.roth_explicit (N : ℕ) :
 * sanity checks. `ThreeAPFree` unfolds by `Iff.rfl` to the usual condition, `ZMod 3` is not
   3AP-free, `{0, 1}` is 3AP-free, and in dimension 8 the bound gives `|A| ≤ 2187`.
 
+**Kelley–Meka-type bound.** `Erdos142Lean.KelleyMeka.rothNumberNat_le_km` proves
+`r₃(N) ≤ 12 N exp(-(log N)^(1/48)/6000)` for every `N` (exponent `1/48`, not optimised; Kelley–Meka
+get `1/12`, Bloom–Sisask `1/9`), with `rothNumberNat_isLittleO_div_log`: `r₃(N) = o(N/log N)`.
+See items 38–43 below.
+
 The library also proves the intermediate bounds `Bourgain.rothNumberNat_le_div_cbrt`
 (`r₃(N) ≤ 9754 N / (log N)^(1/3)`) and `Bourgain.rothNumberNat_le_div`
 (`r₃(N) ≤ 335 N / (log N)^(1/5)`).
@@ -108,6 +113,8 @@ Erdos142Lean/
   KelleyMeka/Params.lean                        explicit polylog parameters for the step
   KelleyMeka/FullStep.lean                      the step with those parameters
   KelleyMeka/GroupBound.lean                    iterating it: the Kelley–Meka group bound
+  KelleyMeka/Polylog.lean                       `|G| < exp((4096(ℓ+1))^48)`
+  KelleyMeka/Roth.lean                          `r₃(N) ≤ 12 N exp(-(log N)^(1/48)/6000)`
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -143,7 +150,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (559 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (591 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -479,7 +486,12 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    iteration can only stop because the Bohr set got too small. Hence if `|G|` is odd and `G`
    holds a 3-AP-free set of density `≥ 2^(-ℓ)`, then
    `|G| < 16·4^ℓ / ((λ^K/(4J))/11)^(2D)`.
-   Still to do: bound this by `exp(poly(ℓ))` and transfer to `rothNumberNat`.
+
+43. **Quasipolynomial form and transfer** (`KelleyMeka/Polylog.lean`, `KelleyMeka/Roth.lean`).
+   Every parameter is a power of `T = 4096(ℓ + 1)` or `exp` of one (`kmM ≤ T²²`, `kmD ≤ T²⁴`,
+   `λ ≥ e^(-5T²²)`), so `km_card_lt_exp`: `|G| < exp((4096(ℓ + 1))^48)`. On `ZMod (2N + 1)`
+   this gives `rothNumberNat_le_km`: `r₃(N) ≤ 12 N exp(-(log N)^(1/48)/6000)` for every `N`,
+   hence `r₃(N) = O(N/(log N)²)` and `r₃(N) = o(N/log N)`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
