@@ -10,11 +10,12 @@ import Erdos142Board.More
 import Erdos142Board.Window
 import Erdos142Board.Progression
 import Erdos142Board.RothBound
+import Erdos142Board.Bourgain
 
 /-!
 # Erdős problem 142: results stated with the formal-conjectures board's `Erdos142.r`
 
 Bridges the Mathlib-only results of `Erdos142Lean` to the statement of Erdős problem 142 in
 `google-deepmind/formal-conjectures`. The headline result is
-`Erdos142Board.r_three_isBigO : Erdos142.r 3 N = O(N / log log N)`.
+`Erdos142Board.r_three_isBigO_sqrt : Erdos142.r 3 N = O(N √(log log N / log N))` (Bourgain).
 -/

@@ -35,3 +35,4 @@ run_cmd do
 #print axioms Erdos142Board.r_three_mul_log_log_le
 #print axioms Erdos142Board.erdos_142_roth
 #print axioms Erdos142Board.card_filter_progression_le_r
+#print axioms Erdos142Board.r_three_isBigO_sqrt

@@ -11,9 +11,16 @@ import Erdos142Lean.CapSet.Meshulam
 import Erdos142Lean.Roth.Int
 import Erdos142Lean.Roth.Incr
 import Erdos142Lean.Roth.Iter
+import Erdos142Lean.Bohr.Basic
+import Erdos142Lean.Bourgain.Incr
+import Erdos142Lean.Bourgain.Step
+import Erdos142Lean.Bourgain.Iter
+import Erdos142Lean.Bourgain.Doubling
+import Erdos142Lean.Bourgain.Bound
+import Erdos142Lean.Bourgain.Sharp
 
 /-!
-# Erdős 142 blocks: Meshulam's cap-set bound and Roth's theorem
+# Erdős 142 blocks: Meshulam's cap-set bound and the Roth and Bourgain bounds
 
 Root module importing the whole library. See `Main` for the headline statements.
 -/

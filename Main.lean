@@ -5,11 +5,12 @@ Authors: Kyle Chaplin
 -/
 import Erdos142Lean.CapSet.Meshulam
 import Erdos142Lean.Roth.Iter
+import Erdos142Lean.Bourgain.Sharp
 
 /-!
 # Headline theorems
 
-This file states the two main results of the project using only standard Mathlib notions
+This file states the main results of the project using only standard Mathlib notions
 (`Finset`, `ZMod`, `Module.finrank`, `ThreeAPFree`, `rothNumberNat`, `Real.log`), so that a reader
 can check the statements without reading any project-specific definition.
 
@@ -20,10 +21,17 @@ can check the statements without reading any project-specific definition.
 * `Erdos142Lean.roth_explicit`: **Roth's theorem** with the classical bound,
   `r₃(N) · log log N ≤ 1100 N`, where `r₃ = rothNumberNat`.
 * `Erdos142Lean.rothNumberNat_isBigO`: `r₃(N) = O(N / log log N)`.
+* `Erdos142Lean.bourgain_explicit`: **Bourgain's bound**,
+  `r₃(N) ≤ 556092 N √(log log N / log N)` for `N ≥ 1024`.
+* `Erdos142Lean.rothNumberNat_isBigO_bourgain`: `r₃(N) = O(N √(log log N / log N))`.
+* `Erdos142Lean.bourgain_group`: the finite-group form. A 3AP-free set of density `α` in a finite
+  abelian group `G` of odd order satisfies `α² log |G| < 2³⁵ (1 + log (1/α))`.
 
 ## References
 
 * K. F. Roth, *On certain sets of integers*, J. London Math. Soc. 28 (1953), 104–109.
+* J. Bourgain, *On triples in arithmetic progression*, Geom. Funct. Anal. 9 (1999), no. 5,
+  968–984.
 * R. Meshulam, *On subsets of finite abelian groups with no 3-term arithmetic progressions*,
   J. Combin. Theory Ser. A 71 (1995), 168–172.
 -/
@@ -67,6 +75,29 @@ theorem rothNumberNat_isBigO :
     le_div_iff₀ hll]
   exact roth_explicit N
 
+/-- **Bourgain's bound.** For `N ≥ 1024`,
+`rothNumberNat N ≤ 556092 · N · √(log log N / log N)`. -/
+theorem bourgain_explicit (N : ℕ) (hN : 1024 ≤ N) :
+    (rothNumberNat N : ℝ) ≤ 556092 * N * √(Real.log (Real.log N) / Real.log N) :=
+  Bourgain.rothNumberNat_le_sqrt N hN
+
+/-- **Bourgain's bound, asymptotic form.** `rothNumberNat N = O(N √(log log N / log N))`. -/
+theorem rothNumberNat_isBigO_bourgain :
+    (fun N ↦ (rothNumberNat N : ℝ)) =O[atTop]
+      fun N : ℕ ↦ (N : ℝ) * √(Real.log (Real.log N) / Real.log N) := by
+  refine IsBigO.of_bound 556092 ?_
+  filter_upwards [eventually_ge_atTop 1024] with N hN
+  rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity), ← mul_assoc]
+  exact bourgain_explicit N hN
+
+/-- **Bourgain's bound in a finite abelian group of odd order.** If `A ⊆ G` is 3AP-free and
+`α |G| ≤ |A|` with `0 < α ≤ 1`, then `α² log |G| < 2³⁵ (1 + log (1/α))`. -/
+theorem bourgain_group {G : Type*} [AddCommGroup G] [Fintype G] (hodd : Odd (Fintype.card G))
+    {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (A : Finset G) (hA : ThreeAPFree (A : Set G))
+    (hdens : α * Fintype.card G ≤ A.card) :
+    α ^ 2 * Real.log (Fintype.card G) < 2 ^ 35 * (1 + Real.log (1 / α)) :=
+  Bourgain.sq_mul_log_card_lt hodd hα hα1 A hA hdens
+
 /-! ### Sanity checks on the statements -/
 
 /-- `ThreeAPFree` is Mathlib's definition: it unfolds definitionally to the usual condition. -/
@@ -89,5 +120,15 @@ example (A : Finset (Fin 8 → ZMod 3)) (hA : ThreeAPFree (A : Set (Fin 8 → ZM
   have := meshulam_capset (Fin 8 → ZMod 3) A hA
   simp only [finrank_fin_fun] at this
   omega
+
+/-- The hypothesis `1024 ≤ N` of `bourgain_explicit` is satisfiable: the bound applies at
+`N = 1024`. -/
+example : (rothNumberNat 1024 : ℝ) ≤
+    556092 * 1024 * √(Real.log (Real.log 1024) / Real.log 1024) := by
+  exact_mod_cast bourgain_explicit 1024 le_rfl
+
+/-- The finite-group form applies to `ZMod (2N + 1)`, which has odd order. -/
+example (N : ℕ) : Odd (Fintype.card (ZMod (2 * N + 1))) := by
+  rw [ZMod.card]; exact odd_two_mul_add_one N
 
 end Erdos142Lean

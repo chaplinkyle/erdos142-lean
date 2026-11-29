@@ -2,10 +2,13 @@
 
 Lean 4 + Mathlib proofs, with no `sorry` and no custom axioms, of
 
+* **Bourgain's bound** (1999) `r₃(N) = O(N √(log log N / log N))` for Roth numbers, with explicit
+  constants, via a Bohr-set density increment,
 * **Meshulam's theorem** for `𝔽₃`-vector spaces (cap sets have size `O(3ⁿ/n)`), by an elementary
   density-increment argument (LeanAPAP already has a much stronger finite-field bound; see
   *Prior art*), and
-* **Roth's theorem** with Roth's original bound `r₃(N) = O(N / log log N)`, with explicit constants,
+* **Roth's theorem** with Roth's original bound `r₃(N) = O(N / log log N)`, with explicit
+  constants, by Roth's argument on progressions,
 
 together with a bridge to the statement of
 [Erdős problem 142](https://www.erdosproblems.com/142) in
@@ -13,11 +16,15 @@ together with a bridge to the statement of
 
 ## Headline theorems
 
-Both are stated in [`Main.lean`](Main.lean) using only standard Mathlib notions (`Finset`, `ZMod`,
+All are stated in [`Main.lean`](Main.lean) using only standard Mathlib notions (`Finset`, `ZMod`,
 `Module.finrank`, `ThreeAPFree`, `rothNumberNat`, `Real.log`). No project definition appears in
-either statement.
+any statement.
 
 ```lean
+/-- Bourgain's bound. -/
+theorem Erdos142Lean.bourgain_explicit (N : ℕ) (hN : 1024 ≤ N) :
+    (rothNumberNat N : ℝ) ≤ 556092 * N * √(Real.log (Real.log N) / Real.log N)
+
 /-- Meshulam's theorem. A 3AP-free set (cap set) in a finite `ZMod 3`-vector space `V`
 satisfies `|A| · (dim V + 1) ≤ 3 ^ (dim V + 1)`. -/
 theorem Erdos142Lean.meshulam_capset (V : Type*) [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
@@ -33,11 +40,19 @@ theorem Erdos142Lean.roth_explicit (N : ℕ) :
 
 * `meshulam_capset_pi`: `(A.card : ℝ) ≤ 3 * 3 ^ n / (n + 1)` for `A ⊆ Fin n → ZMod 3`;
 * `rothNumberNat_isBigO`: `rothNumberNat N = O(N / log log N)`;
+* `rothNumberNat_isBigO_bourgain`: `rothNumberNat N = O(N √(log log N / log N))`;
+* `bourgain_group`: in a finite abelian group `G` of odd order, a 3AP-free set of density `α`
+  satisfies `α² log |G| < 2³⁵ (1 + log (1/α))`;
 * sanity checks. `ThreeAPFree` unfolds by `Iff.rfl` to the usual condition, `ZMod 3` is not
   3AP-free, `{0, 1}` is 3AP-free, and in dimension 8 the bound gives `|A| ≤ 2187`.
 
-The board part (`board/`) adds `Erdos142Board.r_three_isBigO`, which states
-`Erdos142.r 3 N = O(N / log log N)` for the board's own `Erdos142.r`, plus related facts about
+The library also proves the intermediate bounds `Bourgain.rothNumberNat_le_div_cbrt`
+(`r₃(N) ≤ 9754 N / (log N)^(1/3)`) and `Bourgain.rothNumberNat_le_div`
+(`r₃(N) ≤ 335 N / (log N)^(1/5)`).
+
+The board part (`board/`) restates these for the board's own `Erdos142.r 3`. Its headline is
+`Erdos142Board.r_three_isBigO_sqrt`, `Erdos142.r 3 N = O(N √(log log N / log N))`. It also has
+`r_three_isBigO_cbrt`, `r_three_isBigO_rpow`, the Roth form `r_three_isBigO`, and facts about
 `Erdos142.r k N` (monotonicity, Behrend-type lower bounds and window lemmas). These results do
 **not** settle the open Erdős 142 problem. They are the `k = 3` case and structural lemmas.
 
@@ -58,6 +73,13 @@ Erdos142Lean/
   Roth/Int.lean                                 transfer from [0, n) to ZMod M; Dirichlet
   Roth/Incr.lean                                density increment on progressions
   Roth/Iter.lean                                iteration: r₃(N) log log N ≤ 1100 N
+  Bohr/Basic.lean                               Bohr sets: covering, size, doubling, regularity
+  Bourgain/Incr.lean                            L²→L∞ increment on a translate of a Bohr set
+  Bourgain/Step.lean                            one step of Bourgain's Bohr-set increment
+  Bourgain/Iter.lean                            iteration with a fixed density floor
+  Bourgain/Doubling.lean                        iteration with a moving floor (≍ 1/α steps)
+  Bourgain/Bound.lean                           r₃(N) ≤ 335 N / (log N)^(1/5)
+  Bourgain/Sharp.lean                           r₃(N) ≤ 556092 N √(log log N / log N)
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -93,14 +115,14 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (122 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (240 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
 * The core sources contain no `sorry`, `admit`, `native_decide`, `decide`, `axiom`,
   `implemented_by` or `extern`, and set no options at all (in particular no `maxHeartbeats`).
   The board files use kernel `decide` (not `native_decide`) for a few small finite checks.
-* `board/AxiomCheck.lean` runs the same audit on all 72 board declarations.
+* `board/AxiomCheck.lean` runs the same audit on every board declaration.
 * The build is warning-free with Mathlib's standard linter set
   (`weak.linter.mathlibStandardSet = true`), and `#lint` (Batteries) passes on `Erdos142Lean`.
 
@@ -124,6 +146,14 @@ coefficient. Dirichlet approximation turns it into a density increment `δ ↦ �
 long arithmetic progression. Iterating that increment gives
 `rothNumberNat N · log log N ≤ 1100 N` for every `N`.
 
+**Bourgain (`Bohr/`, `Bourgain/`).** This works in `ZMod (2N + 1)` (odd order) with Bohr sets
+`B(Γ, ρ) = {x | ∀ γ ∈ Γ, ‖γ x - 1‖ ≤ ρ}` of characters in place of progressions. A 3AP-free set
+of relative density `α` in a regular Bohr set either gains density `≳ α²` on a translate of a
+smaller Bohr set by halving, or the balanced function has a large Fourier coefficient. That
+coefficient gives the same gain on a Bohr set of rank one more (`bourgain_step`). Resetting the
+density floor at every step means `≍ 1/α` steps suffice. With the Bohr-set size bounds this gives
+`α² log |G| < 2³⁵ (1 + log (1/α))`, hence `r₃(N) ≤ 556092 N √(log log N / log N)`.
+
 ## Candidate Mathlib PRs
 
 1. `Erdos142Lean/ForMathlib/Combinatorics/ThreeAPFreeAffine.lean`:
@@ -139,7 +169,9 @@ long arithmetic progression. Iterating that increment gives
    Mathlib's `dft` / `ZMod.dft` conventions first.
 4. `Erdos142Lean/ForMathlib/Fourier/ThreeAPBalanced.lean`: the trilinear bound
    `‖T(f,g,h)‖ ≤ ‖f̂‖_∞ ‖g‖₂ ‖h‖₂` and telescoping for `threeAPSum`.
-5. Meshulam's theorem itself (`CapSet/Meshulam.lean`), as a quantitative companion to Mathlib's
+5. `Erdos142Lean/Bohr/Basic.lean`: Bohr sets of characters of a finite abelian group, with
+   covering, size, doubling and regular-radius lemmas. Mathlib has no Bohr sets yet.
+6. Meshulam's theorem itself (`CapSet/Meshulam.lean`), as a quantitative companion to Mathlib's
    `roth_3ap_theorem`. It would sit near `Mathlib/Combinatorics/Additive/AP/Three/`.
 
 ## Prior art (searched 2026-11-28; not exhaustive)
@@ -182,10 +214,12 @@ Positioning:
   density-increment argument with explicit constants (`|A|(n + 1) ≤ 3^(n+1)`). It uses no
   almost-periodicity, about 500 lines and no dependencies beyond Mathlib. It is not the first
   cap-set bound in Lean 4.
-* **Integers.** We found no complete, sorry-free quantitative upper bound for `rothNumberNat` in
-  Lean. Mathlib has only `o(N)`, LeanAPAP's `int` is `sorry`, and LeanGenius and others state the
+* **Integers.** Apart from this repository, we found no complete, sorry-free quantitative upper
+  bound for `rothNumberNat` in Lean. Mathlib has only `o(N)`, LeanAPAP's `int` is `sorry`, and LeanGenius and others state the
   bounds as axioms. As far as we can tell, `roth_explicit`
-  (`r₃(N) · log log N ≤ 1100 N`) is the first complete quantitative integer Roth bound in Lean.
+  (`r₃(N) · log log N ≤ 1100 N`) and `bourgain_explicit` (`r₃(N) ≪ N √(log log N / log N)`) are
+  the first complete quantitative integer Roth bounds in Lean. They are far weaker than the
+  Kelley–Meka and Bloom–Sisask bounds that LeanAPAP targets.
   Corrections are welcome.
 
 ## Scope
@@ -198,6 +232,8 @@ Roth constant `1100` is not optimized.
 
 * K. F. Roth, *On certain sets of integers*, J. London Math. Soc. **28** (1953), 104–109.
   [doi:10.1112/jlms/s1-28.1.104](https://doi.org/10.1112/jlms/s1-28.1.104)
+* J. Bourgain, *On triples in arithmetic progression*, Geom. Funct. Anal. **9** (1999), no. 5,
+  968–984. [doi:10.1007/s000390050105](https://doi.org/10.1007/s000390050105), MR1726234.
 * R. Meshulam, *On subsets of finite abelian groups with no 3-term arithmetic progressions*,
   J. Combin. Theory Ser. A **71** (1995), no. 1, 168–172.
   [doi:10.1016/0097-3165(95)90024-1](https://doi.org/10.1016/0097-3165(95)90024-1), MR1335785.
@@ -212,6 +248,16 @@ Roth constant `1100` is not optimized.
   pages   = {104--109},
   year    = {1953},
   doi     = {10.1112/jlms/s1-28.1.104}
+}
+@article{Bourgain1999,
+  author  = {Bourgain, J.},
+  title   = {On triples in arithmetic progression},
+  journal = {Geometric and Functional Analysis},
+  volume  = {9},
+  number  = {5},
+  pages   = {968--984},
+  year    = {1999},
+  doi     = {10.1007/s000390050105}
 }
 @article{Meshulam1995,
   author  = {Meshulam, Roy},

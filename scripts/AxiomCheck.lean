@@ -44,3 +44,6 @@ run_cmd do
 #print axioms Erdos142Lean.meshulam_capset_pi
 #print axioms Erdos142Lean.roth_explicit
 #print axioms Erdos142Lean.rothNumberNat_isBigO
+#print axioms Erdos142Lean.bourgain_explicit
+#print axioms Erdos142Lean.rothNumberNat_isBigO_bourgain
+#print axioms Erdos142Lean.bourgain_group
