@@ -97,6 +97,7 @@ Erdos142Lean/
   KelleyMeka/AlmostPeriodicLp.lean             Croot–Sisask in L^p, closed under k-fold sums
   KelleyMeka/Smoothing.lean                    almost periods ⇒ g ≈ (μ_T ∗)^k g in L^p
   KelleyMeka/BohrAlmostPeriods.lean            a low-rank Bohr set of L² almost periods
+  KelleyMeka/BohrIncrement.lean                L² almost periods on B ⇒ A dense on a translate of B
   KelleyMeka/BohrPeriods.lean                   a Bohr set of almost periods (CS + Bogolyubov)
   KelleyMeka/Increment.lean                     density increment on a translate from correlation
 scripts/AxiomCheck.lean                         axiom audit of every declaration
@@ -134,7 +135,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (374 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (376 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -237,17 +238,21 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `ε'² |Λ| ≤ 2 log (N/|T|)` such that every `y ∈ B(Λ, ρ/(|Λ|+1))` has
    `‖μ_A ∗ f - μ_A ∗ f(· - y)‖₂ ≤ 4kε√(3N) + √((ρ² + 4ε'^(2k)) N)`. The rank is
    `≤ 2 ε'⁻² (log(2/α) + n log K)` with `K = |A - A|/|A|`, in place of item 8's `4 τ⁻²`.
+16. Dense translate (`exists_dense_bohr_translate`): if `g ≥ 0` and every `y ∈ B` has
+   `∑ₓ (g x - g(x - y))² ≤ η²`, then some `z` has
+   `∑_{x ∈ A} g x - η √|A| ≤ (∑ₓ g x) · |A ∩ (z + B)| / |B|`. With `B` the Bohr set of item 15
+   this is the shape of the Kelley–Meka density increment on a Bohr translate.
 12. Croot–Sisask in `L^p` (`croot_sisask_Lp`, `croot_sisask_Lp_nsmul`): for real `p ≥ 1` and
    `4 exp(-(n+1)ε²/2) ≤ (2ε)^p` there is `T` with `|A|^(n+1) ≤ 2 |A - A|^n |T|` such that
    every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from
    item 7 (bad points cost at most `1` each) and Minkowski (`IsLpAlmostPeriod.add`). The
    sample count `n ≈ 2ε⁻²(p log(1/(2ε)) + log 4)` has an extra `log(1/ε)` over the sharp form.
 
-Still missing for `o(N / log N)`: running item 15 on the sifted sets of item 3 (where
+Still missing for `o(N / log N)`: running items 15–16 on the sifted sets of item 3 (where
 `|A_s - A_s|`-type doubling is controlled and the relevant function has a large `L^p` norm,
-which needs `L^p` rather than `L²` almost periods for `p ≍ log(1/α)`); turning the resulting
-almost-invariance on the Bohr set into a density increment of `A` on a translate of a
-(regular) Bohr set, as in `Bohr/`; and iterating `O(polylog(1/α))` times. The Bohr-set
+which needs `L^p` rather than `L²` almost periods for `p ≍ log(1/α)`, so the `L²` error terms
+of items 15–16 are too weak as stated); relativising everything to a (regular) Bohr set in
+place of the whole group, as in `Bohr/`; and iterating `O(polylog(1/α))` times. The Bohr-set
 iteration can reuse `Bohr/` and `Bourgain/`.
 
 The board file `board/Erdos142Board/Reductions.lean` records what the target needs:
