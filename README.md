@@ -73,6 +73,7 @@ Erdos142Lean/
                                                 autocorrelation, odd-moment unbalancing
     Fourier/MomentComparison.lean               even moments: convolution ≤ autocorrelation;
                                                 Hölder step
+    Fourier/Chang.lean                          Rudin's inequality (dissociated sets), Chang
     Combinatorics/SamplingHoeffding.lean        Hoeffding's inequality for uniform sampling
   CapSet/Meshulam.lean                          Meshulam's theorem (character-free)
   Roth/Int.lean                                 transfer from [0, n) to ZMod M; Dirichlet
@@ -128,7 +129,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (326 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (342 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -205,10 +206,18 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
 9. The increment step (`exists_dense_translate`): if the normalised autocorrelation
    `N/|A|² · (1_A ∘ 1_A)` has mean `≥ 1 + ε` on a set `B`, then some translate `y + B` with
    `y ∈ A` meets `A` with relative density `≥ (1 + ε) |A|/N`.
+10. Rudin's inequality and Chang's lemma (`ForMathlib/Fourier/Chang.lean`). For a dissociated
+   set `Λ` of characters (no nontrivial `{0, ±1}`-combination is trivial), the Riesz product
+   identity `∑ₓ ∏_{γ ∈ Λ} (a + u_γ γ(x) + v_γ γ(-x)) = N a^|Λ|` (`sum_prod_riesz`) gives
+   Rudin's inequality `∑ₓ exp (t ∑_γ Re (c_γ γ(x))) ≤ N exp (t² |Λ| / 2)` for unit `c_γ`
+   (`sum_exp_le_of_dissociated`). Chang's lemma (`Fourier.chang`): any set `Γ` of characters
+   with `‖∑_{x ∈ A} γ(x)‖ ≥ δ |A|` is spanned by `{0, ±1}`-combinations of a dissociated
+   `Λ ⊆ Γ` with `δ² |Λ| ≤ 2 log (N / |A|)`.
 
 Still missing for `o(N / log N)`: the `L^p` form of almost periodicity applied to the sifted
-sets, Chang's lemma to find a Bohr set of rank `O(polylog(1/α))` inside `k • T`, the resulting density increment on a translate of that Bohr
-set, and the iteration. The Bohr-set iteration can reuse `Bohr/` and `Bourgain/`.
+sets, using Chang's lemma to get a Bohr set of rank `O(polylog(1/α))` inside `k • T` (in place
+of the Bogolyubov rank `4N²/|T|²`), the resulting density increment on a translate of that
+Bohr set, and the iteration. The Bohr-set iteration can reuse `Bohr/` and `Bourgain/`.
 
 The board file `board/Erdos142Board/Reductions.lean` records what the target needs:
 `O(N / (log N)^(1+c))` for any `c > 0` already gives `o(N / log N)`
