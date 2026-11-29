@@ -135,7 +135,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (381 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (382 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -211,7 +211,9 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    Kelley–Meka need.
 9. The increment step (`exists_dense_translate`): if the normalised autocorrelation
    `N/|A|² · (1_A ∘ 1_A)` has mean `≥ 1 + ε` on a set `B`, then some translate `y + B` with
-   `y ∈ A` meets `A` with relative density `≥ (1 + ε) |A|/N`.
+   `y ∈ A` meets `A` with relative density `≥ (1 + ε) |A|/N`. Variant
+   `exists_dense_translate_of_levelSet`: if a `(1 - δ)` fraction of `B` lies in the level set
+   `{N/|A|² · (1_A ∘ 1_A) ≥ c}`, the relative density is `≥ c (1 - δ) |A|/N`.
 10. Rudin's inequality and Chang's lemma (`ForMathlib/Fourier/Chang.lean`). For a dissociated
    set `Λ` of characters (no nontrivial `{0, ±1}`-combination is trivial), the Riesz product
    identity `∑ₓ ∏_{γ ∈ Λ} (a + u_γ γ(x) + v_γ γ(-x)) = N a^|Λ|` (`sum_prod_riesz`) gives
@@ -254,6 +256,14 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from
    item 7 (bad points cost at most `1` each) and Minkowski (`IsLpAlmostPeriod.add`). The
    sample count `n ≈ 2ε⁻²(p log(1/(2ε)) + log 4)` has an extra `log(1/ε)` over the sharp form.
+
+The intended chain is: item 3 gives a sifted set `A_s` with almost all differences in the
+level set `S = {N/|A|² · (1_A ∘ 1_A) > 17/16}`; items 15–17 (with `μ_{-A_s} ∗ 1_{A_s}` and
+`C = S`) should make `S` dense on a translate of a low-rank Bohr set; item 9's level-set variant
+then gives the increment for `A`. The gap is quantitative: items 15–17 measure errors in the
+unnormalised `ℓ^p(G)` norm, so the error must beat `|A_s|/N ≈ α^p`, which forces far too many
+samples. Kelley–Meka measure almost periodicity relative to `μ_{A_s}` and use that `A_s` has
+small doubling relative to `A`; that relative (`L^p(μ_{A_s})`) form is not formalized.
 
 Still missing for `o(N / log N)`: running items 15–17 on the sifted sets of item 3 (where
 `|A_s - A_s|`-type doubling is controlled and the relevant function has a large `L^p` norm,
