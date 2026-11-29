@@ -50,3 +50,6 @@ run_cmd do
 #print axioms Erdos142Lean.Fourier.sum_pow_nonneg_of_spectral
 #print axioms Erdos142Lean.Fourier.sum_balancedAutocorr_pow_nonneg
 #print axioms Erdos142Lean.Fourier.sum_abs_pow_le_two_mul_sum_posPart_pow
+#print axioms Erdos142Lean.Fourier.sum_norm_specFun_pow_le
+#print axioms Erdos142Lean.Fourier.sum_convR_sub_pow_le
+#print axioms Erdos142Lean.Fourier.abs_sum_pow_le_card_pow_mul_sum
