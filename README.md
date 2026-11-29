@@ -131,7 +131,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (355 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (358 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -217,7 +217,10 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `Λ ⊆ Γ` with `δ² |Λ| ≤ 2 log (N / |A|)`.
 11. Chang–Bogolyubov (`Bohr.chang_bogolyubov`): `(T - T) - (T - T)` contains
    `B(Λ, 1/(2(|Λ|+1)))` with `|T| |Λ| ≤ 8 N log (N / |T|)`, i.e. rank `≤ 8 τ⁻¹ log (1/τ)`
-   in place of Bogolyubov's `4 τ⁻²`.
+   in place of Bogolyubov's `4 τ⁻²`. At a constant level, `Bohr.chang_bohr` gives
+   `B(Λ, ρ/(|Λ|+1)) ⊆ B(Spec_δ(A), ρ)` with `|Λ| ≤ 2 δ⁻² log (N/|A|)`, and
+   `Bohr.sum_norm_sub_translate_le` shows that `y ∈ B(Γ, ρ)` moves any `h` in `L²` by at most
+   `ρ ‖h‖₂` plus the Fourier mass of `h` off `Γ`.
 12. Croot–Sisask in `L^p` (`croot_sisask_Lp`, `croot_sisask_Lp_nsmul`): for real `p ≥ 1` and
    `4 exp(-(n+1)ε²/2) ≤ (2ε)^p` there is `T` with `|A|^(n+1) ≤ 2 |A - A|^n |T|` such that
    every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from

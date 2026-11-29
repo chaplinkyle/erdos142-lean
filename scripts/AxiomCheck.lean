@@ -80,3 +80,5 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.croot_sisask_Lp
 #print axioms Erdos142Lean.KelleyMeka.IsLpAlmostPeriod.add
 #print axioms Erdos142Lean.KelleyMeka.croot_sisask_Lp_nsmul
+#print axioms Erdos142Lean.Bohr.chang_bohr
+#print axioms Erdos142Lean.Bohr.sum_norm_sub_translate_le
