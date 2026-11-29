@@ -24,8 +24,10 @@ In the Kelley–Meka argument `B` is the Bohr set of almost periods from
 
 * `Erdos142Lean.KelleyMeka.sum_avgTR_mem_eq`
 * `Erdos142Lean.KelleyMeka.exists_dense_bohr_translate`
+* `Erdos142Lean.KelleyMeka.exists_dense_bohr_translate_Lp`: the `L^p` version (Hölder).
 * `Erdos142Lean.KelleyMeka.exists_dense_lowRank_bohr_translate`: the combination with
   `bohr_almostPeriods_L2`, a dense translate of a Bohr set of logarithmic rank.
+* `Erdos142Lean.KelleyMeka.exists_dense_lowRank_bohr_translate_Lp`: the same in `L^p`.
 -/
 
 namespace Erdos142Lean.KelleyMeka
@@ -125,5 +127,80 @@ theorem exists_dense_lowRank_bohr_translate (A : Finset G) (hA : A.Nonempty) (f 
     rw [hSeq]
     exact pow_le_pow_left₀ (rpow_nonneg hS0 _) h 2
   simpa [hS, rpow_two, sq_abs] using h2
+
+/-- **Dense translate from `L^p` almost periods** (`p > 1`). If `g ≥ 0` and every `y ∈ B` has
+`∑ₓ |g x - g (x - y)|^p ≤ η^p` (`η ≥ 0`), then for any `A` there is `z` with
+`∑_{x ∈ A} g x - η |A|^(1 - 1/p) ≤ (∑ₓ g x) · |{a ∈ A : a - z ∈ B}| / |B|`. -/
+theorem exists_dense_bohr_translate_Lp (A B : Finset G) (hB : B.Nonempty) (g : G → ℝ)
+    (hg : ∀ x, 0 ≤ g x) {p η : ℝ} (hp : 1 < p) (hη : 0 ≤ η)
+    (hper : ∀ y ∈ B, ∑ x, |g x - g (x - y)| ^ p ≤ η ^ p) :
+    ∃ z : G, ∑ x ∈ A, g x - η * (A.card : ℝ) ^ (1 - 1 / p) ≤
+      (∑ x, g x) * ((A.filter fun a => a - z ∈ B).card / B.card) := by
+  have hp0 : 0 < p := by linarith
+  have hclose : ∑ x, |g x - avgTR B g x| ^ p ≤ η ^ p :=
+    sum_sub_avgTR_le B hB g hp.le hper
+  -- Hölder on `A`
+  have hhol := Real.inner_le_Lp_mul_Lq A (fun x => g x - avgTR B g x) (fun _ => (1 : ℝ))
+    (Real.HolderConjugate.conjExponent hp)
+  simp only [mul_one, abs_one, one_rpow, Finset.sum_const, nsmul_eq_mul] at hhol
+  have hq : 1 / Real.conjExponent p = 1 - 1 / p := by
+    unfold Real.conjExponent; field_simp
+  rw [hq] at hhol
+  have hLp : (∑ x ∈ A, |g x - avgTR B g x| ^ p) ^ (1 / p) ≤ η := by
+    calc (∑ x ∈ A, |g x - avgTR B g x| ^ p) ^ (1 / p) ≤ (η ^ p) ^ (1 / p) :=
+          rpow_le_rpow (Finset.sum_nonneg fun _ _ => by positivity)
+            ((Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ A)
+              fun _ _ _ => by positivity).trans hclose) (by positivity)
+      _ = η := by rw [← rpow_mul hη, mul_one_div_cancel hp0.ne', rpow_one]
+  have hcs : ∑ x ∈ A, (g x - avgTR B g x) ≤ η * (A.card : ℝ) ^ (1 - 1 / p) := by
+    exact hhol.trans (mul_le_mul_of_nonneg_right hLp (by positivity))
+  obtain ⟨z, -, hz⟩ := Finset.exists_max_image univ
+    (fun z => ((A.filter fun a => a - z ∈ B).card : ℝ)) Finset.univ_nonempty
+  refine ⟨z, ?_⟩
+  have hB0 : (0 : ℝ) < B.card := Nat.cast_pos.2 hB.card_pos
+  have hsum : ∑ x ∈ A, avgTR B g x ≤
+      (∑ x, g x) * ((A.filter fun a => a - z ∈ B).card / B.card) := by
+    rw [sum_avgTR_mem_eq, Finset.sum_mul]
+    refine Finset.sum_le_sum fun w _ => ?_
+    rw [mul_div_assoc]
+    exact mul_le_mul_of_nonneg_left
+      (div_le_div_of_nonneg_right (hz w (Finset.mem_univ w)) hB0.le) (hg w)
+  have : ∑ x ∈ A, g x = ∑ x ∈ A, (g x - avgTR B g x) + ∑ x ∈ A, avgTR B g x := by
+    rw [← Finset.sum_add_distrib]; simp
+  linarith
+
+/-- **Dense translate of a low-rank Bohr set, `L^p` form** (`p ≥ 2`). As
+`exists_dense_lowRank_bohr_translate`, using `bohr_almostPeriods_Lp` and
+`exists_dense_bohr_translate_Lp`: with `B = B(Λ, ρ/(|Λ|+1))`, `ε'² |Λ| ≤ 2 log (N/|T|)` and
+`E = 4kε (3N)^(1/p) + ((ρ² + 4ε'^(2k)) N)^(1/p)`,
+`∑_{x ∈ C} (μ_A ∗ f)(x) - E |C|^(1 - 1/p) ≤ (∑ₓ (μ_A ∗ f)(x)) · |C ∩ (z + B)| / |B|`. -/
+theorem exists_dense_lowRank_bohr_translate_Lp (A : Finset G) (hA : A.Nonempty) (f : G → ℝ)
+    (hf : ∀ y, 0 ≤ f y ∧ f y ≤ 1) (C : Finset G) (n : ℕ) {ε p : ℝ} (hε : 0 < ε) (hp : 2 ≤ p)
+    (hsmall : 4 * exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) ≤ (2 * ε) ^ p)
+    {ε' ρ : ℝ} (hε' : 0 < ε') (hρ : 0 ≤ ρ) (k : ℕ) :
+    ∃ T : Finset G, (A.card : ℝ) ^ (n + 1) ≤ 2 * ((A - A).card : ℝ) ^ n * T.card ∧
+      ∃ Λ : Finset (AddChar G ℂ), ε' ^ 2 * Λ.card ≤ 2 * log (Fintype.card G / T.card) ∧
+        ∃ z : G, ∑ x ∈ C, avgConv A f x -
+            (2 * (k * ((3 * Fintype.card G) ^ (1 / p) * (2 * ε))) +
+              ((ρ ^ 2 + 4 * ε' ^ (2 * k)) * Fintype.card G) ^ (1 / p)) *
+              (C.card : ℝ) ^ (1 - 1 / p) ≤
+          (∑ x, avgConv A f x) * ((C.filter fun a => a - z ∈ bohr Λ (ρ / (Λ.card + 1))).card /
+            (bohr Λ (ρ / (Λ.card + 1))).card) := by
+  have hp0 : (0 : ℝ) < p := by linarith
+  obtain ⟨T, hT1, Λ, hcard, hper⟩ := bohr_almostPeriods_Lp A hA f hf n hε hp hsmall hε' hρ k
+  refine ⟨T, hT1, Λ, hcard, ?_⟩
+  set E := 2 * (k * ((3 * Fintype.card G) ^ (1 / p) * (2 * ε))) +
+    ((ρ ^ 2 + 4 * ε' ^ (2 * k)) * Fintype.card G) ^ (1 / p) with hE
+  have hE0 : 0 ≤ E := by positivity
+  have hB : (bohr Λ (ρ / (Λ.card + 1))).Nonempty := ⟨0, zero_mem_bohr Λ (by positivity)⟩
+  refine exists_dense_bohr_translate_Lp C _ hB (avgConv A f)
+    (fun x => (avgConv_mem A hA f hf x).1) (by linarith) hE0 fun y hy => ?_
+  have h := hper y hy
+  set S := ∑ x, |avgConv A f x - avgConv A f (x - y)| ^ p with hS
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun _ _ => by positivity
+  have hSeq : S = (S ^ (1 / p)) ^ p := by
+    rw [← rpow_mul hS0, one_div_mul_cancel hp0.ne', rpow_one]
+  rw [hSeq]
+  exact rpow_le_rpow (rpow_nonneg hS0 _) h hp0.le
 
 end Erdos142Lean.KelleyMeka

@@ -135,7 +135,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (377 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (381 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -244,16 +244,22 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    this is the shape of the Kelley–Meka density increment on a Bohr translate; the combination
    is `exists_dense_lowRank_bohr_translate` (a translate of `B(Λ, ρ/(|Λ|+1))` with
    `ε'² |Λ| ≤ 2 log (N/|T|)` on which `C` is dense, provided `∑_C μ_A ∗ f` beats the error).
+17. `L^p` versions for `p ≥ 2` (`bohr_almostPeriods_Lp`, `exists_dense_bohr_translate_Lp`,
+   `exists_dense_lowRank_bohr_translate_Lp`): the Bohr set of item 15 consists of `L^p` almost
+   periods, `‖μ_A ∗ f - μ_A ∗ f(· - y)‖_p ≤ 4kε(3N)^(1/p) + ((ρ² + 4ε'^(2k))N)^(1/p)` (the `L²`
+   invariance is upgraded using `|h| ≤ 1`), and Hölder replaces Cauchy–Schwarz in item 16, with
+   error `E |C|^(1 - 1/p)`.
 12. Croot–Sisask in `L^p` (`croot_sisask_Lp`, `croot_sisask_Lp_nsmul`): for real `p ≥ 1` and
    `4 exp(-(n+1)ε²/2) ≤ (2ε)^p` there is `T` with `|A|^(n+1) ≤ 2 |A - A|^n |T|` such that
    every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from
    item 7 (bad points cost at most `1` each) and Minkowski (`IsLpAlmostPeriod.add`). The
    sample count `n ≈ 2ε⁻²(p log(1/(2ε)) + log 4)` has an extra `log(1/ε)` over the sharp form.
 
-Still missing for `o(N / log N)`: running items 15–16 on the sifted sets of item 3 (where
+Still missing for `o(N / log N)`: running items 15–17 on the sifted sets of item 3 (where
 `|A_s - A_s|`-type doubling is controlled and the relevant function has a large `L^p` norm,
-which needs `L^p` rather than `L²` almost periods for `p ≍ log(1/α)`, so the `L²` error terms
-of items 15–16 are too weak as stated); relativising everything to a (regular) Bohr set in
+for `p ≍ log(1/α)`, item 17); checking that the parameters close (in item 17 the Bohr radius
+`ρ` must be about `exp(-p)` for the error `ρ^(2/p)` to be small, which costs only a
+`log(1/ρ)` factor in the size of the Bohr set); relativising everything to a (regular) Bohr set in
 place of the whole group, as in `Bohr/`; and iterating `O(polylog(1/α))` times. The Bohr-set
 iteration can reuse `Bohr/` and `Bourgain/`.
 

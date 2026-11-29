@@ -90,3 +90,6 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.bohr_almostPeriods_L2
 #print axioms Erdos142Lean.KelleyMeka.exists_dense_bohr_translate
 #print axioms Erdos142Lean.KelleyMeka.exists_dense_lowRank_bohr_translate
+#print axioms Erdos142Lean.KelleyMeka.bohr_almostPeriods_Lp
+#print axioms Erdos142Lean.KelleyMeka.exists_dense_bohr_translate_Lp
+#print axioms Erdos142Lean.KelleyMeka.exists_dense_lowRank_bohr_translate_Lp
