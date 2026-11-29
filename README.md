@@ -2,6 +2,9 @@
 
 Lean 4 + Mathlib proofs, with no `sorry` and no custom axioms, of
 
+* a **Kelley–Meka-type bound** `r₃(N) ≤ 12 N exp(-(log N)^(1/48)/6000)` for Roth numbers
+  (hence `r₃(N) = o(N / log N)`), via a localised almost-periodicity density increment on Bohr
+  sets,
 * **Bourgain's bound** (1999) `r₃(N) = O(N √(log log N / log N))` for Roth numbers, with explicit
   constants, via a Bohr-set density increment,
 * **Meshulam's theorem** for `𝔽₃`-vector spaces (cap sets have size `O(3ⁿ/n)`), by an elementary
@@ -34,6 +37,10 @@ theorem Erdos142Lean.meshulam_capset (V : Type*) [AddCommGroup V] [Module (ZMod 
 /-- Roth's theorem with the classical bound. -/
 theorem Erdos142Lean.roth_explicit (N : ℕ) :
     (rothNumberNat N : ℝ) * Real.log (Real.log N) ≤ 1100 * N
+
+/-- A Kelley–Meka-type bound (exponent 1/48, not optimised). -/
+theorem Erdos142Lean.kelley_meka_explicit (N : ℕ) :
+    (rothNumberNat N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 48 : ℝ) / 6000))
 ```
 
 `Main.lean` also contains:
@@ -41,6 +48,9 @@ theorem Erdos142Lean.roth_explicit (N : ℕ) :
 * `meshulam_capset_pi`: `(A.card : ℝ) ≤ 3 * 3 ^ n / (n + 1)` for `A ⊆ Fin n → ZMod 3`;
 * `rothNumberNat_isBigO`: `rothNumberNat N = O(N / log log N)`;
 * `rothNumberNat_isBigO_bourgain`: `rothNumberNat N = O(N √(log log N / log N))`;
+* `rothNumberNat_isLittleO_div_log`: `rothNumberNat N = o(N / log N)`;
+* `kelley_meka_group`: in a finite abelian group `G` of odd order, a 3AP-free set of density
+  `≥ 2^(-ℓ)` forces `|G| < exp((4096(ℓ + 1))^48)`;
 * `bourgain_group`: in a finite abelian group `G` of odd order, a 3AP-free set of density `α`
   satisfies `α² log |G| < 2³⁵ (1 + log (1/α))`;
 * sanity checks. `ThreeAPFree` unfolds by `Iff.rfl` to the usual condition, `ZMod 3` is not
@@ -153,7 +163,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (591 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (594 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.

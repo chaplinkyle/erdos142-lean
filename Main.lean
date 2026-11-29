@@ -6,6 +6,7 @@ Authors: Kyle Chaplin
 import Erdos142Lean.CapSet.Meshulam
 import Erdos142Lean.Roth.Iter
 import Erdos142Lean.Bourgain.Sharp
+import Erdos142Lean.KelleyMeka.Roth
 
 /-!
 # Headline theorems
@@ -97,6 +98,25 @@ theorem bourgain_group {G : Type*} [AddCommGroup G] [Fintype G] (hodd : Odd (Fin
     (hdens : α * Fintype.card G ≤ A.card) :
     α ^ 2 * Real.log (Fintype.card G) < 2 ^ 35 * (1 + Real.log (1 / α)) :=
   Bourgain.sq_mul_log_card_lt hodd hα hα1 A hA hdens
+
+/-- **A Kelley–Meka-type bound.** For every `N`,
+`rothNumberNat N ≤ 12 · N · exp(-(log N)^(1/48) / 6000)`. -/
+theorem kelley_meka_explicit (N : ℕ) :
+    (rothNumberNat N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 48 : ℝ) / 6000)) :=
+  KelleyMeka.rothNumberNat_le_km N
+
+/-- **`rothNumberNat N = o(N / log N)`.** -/
+theorem rothNumberNat_isLittleO_div_log :
+    (fun N ↦ (rothNumberNat N : ℝ)) =o[atTop] fun N : ℕ ↦ (N : ℝ) / Real.log N :=
+  KelleyMeka.rothNumberNat_isLittleO_div_log
+
+/-- **The Kelley–Meka-type bound in a finite abelian group of odd order.** If `A ⊆ G` is
+3AP-free with `2^(-ℓ) |G| ≤ |A|`, then `|G| < exp((4096 (ℓ + 1))^48)`. -/
+theorem kelley_meka_group {G : Type*} [AddCommGroup G] [Fintype G]
+    (hodd : Odd (Fintype.card G)) (ℓ : ℕ) (A : Finset G) (hA : ThreeAPFree (A : Set G))
+    (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
+    (Fintype.card G : ℝ) < Real.exp (((4096 * (ℓ + 1) : ℕ) : ℝ) ^ 48) :=
+  KelleyMeka.km_card_lt_exp ℓ (KelleyMeka.double_injective_of_odd_card hodd) A hA hdens
 
 /-! ### Sanity checks on the statements -/
 
