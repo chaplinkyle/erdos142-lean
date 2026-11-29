@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (480 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (483 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -397,6 +397,14 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    for `Z = c(1_A ∘ 1_A)`, and `∑ν 1_T(1_A ∘ 1_A)^p ≤ ηₛ∑ν(1_A ∘ 1_A)^p` for `T = {Z ≤ 1 + ε/8}`,
    which is the hypothesis of relative sifting (item 29). Also `bohr_halve_subset`
    (`B(Γ^{1/2}, r) ⊆ B(Γ, 2r)`) and `autocorrR_indR_ne_zero_mem` (support of `1_D ∘ 1_D`).
+
+35. **Kelley–Meka steps 1–3 relative to a Bohr set** (`KelleyMeka/RelativeSiftStep.lean`).
+   `relative_sift_step`: for a 3-AP-free `A ⊆ B(Γ, ρ)` with `B(Γ, ρ)` regular to scale
+   `4(σ' + σ)` and `A' ⊆ A ∩ B(Γ, σ)`, if `ε^K ≤ (|A'|/|B(Γ, σ' + σ)|)/2^K` (plus the
+   unbalancing and sifting parameter conditions), there are `D = B(Γ^{1/2}, ρ')` with
+   `ρ' ∈ {σ', σ' + σ}` and `s` such that `A_s^D ⊆ D` has
+   `|A_s^D| > |D| α^p((1 + ε/4)^p - (1 + ε/8)^p)/4` and fewer than `4ηₛ|A_s^D|²` pairs with
+   difference in `{c(1_A ∘ 1_A) ≤ 1 + ε/8}`. This chains items 32–34 with item 29.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

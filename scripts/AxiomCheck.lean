@@ -182,3 +182,6 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.autocorrR_indR_ne_zero_mem
 #print axioms Erdos142Lean.KelleyMeka.bohr_halve_subset
 #print axioms Erdos142Lean.KelleyMeka.relative_unbalance_sift
+#print axioms Erdos142Lean.KelleyMeka.sum_autocorrR_indR
+#print axioms Erdos142Lean.KelleyMeka.relative_sift_of_moment
+#print axioms Erdos142Lean.KelleyMeka.relative_sift_step
