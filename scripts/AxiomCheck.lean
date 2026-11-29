@@ -70,3 +70,4 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.croot_sisask_nsmul
 #print axioms Erdos142Lean.Bohr.bogolyubov
 #print axioms Erdos142Lean.KelleyMeka.exists_bohr_almostPeriods
+#print axioms Erdos142Lean.KelleyMeka.exists_dense_translate

@@ -92,6 +92,7 @@ Erdos142Lean/
   KelleyMeka/Sampling.lean                      sampling a convolution (most samples are good)
   KelleyMeka/AlmostPeriodic.lean                Croot–Sisask almost periodicity, k-fold sums
   KelleyMeka/BohrPeriods.lean                   a Bohr set of almost periods (CS + Bogolyubov)
+  KelleyMeka/Increment.lean                     density increment on a translate from correlation
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -127,7 +128,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (324 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (326 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -201,6 +202,9 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `|Γ| |T|² ≤ 4N²`. Combined with 7, a whole Bohr set consists of `(8ε, 8ηN)`-almost periods of
    `μ_A ∗ f` (`exists_bohr_almostPeriods`). Its rank bound `4N²/|T|²` is much weaker than what
    Kelley–Meka need.
+9. The increment step (`exists_dense_translate`): if the normalised autocorrelation
+   `N/|A|² · (1_A ∘ 1_A)` has mean `≥ 1 + ε` on a set `B`, then some translate `y + B` with
+   `y ∈ A` meets `A` with relative density `≥ (1 + ε) |A|/N`.
 
 Still missing for `o(N / log N)`: the `L^p` form of almost periodicity applied to the sifted
 sets, Chang's lemma to find a Bohr set of rank `O(polylog(1/α))` inside `k • T`, the resulting density increment on a translate of that Bohr
