@@ -106,6 +106,7 @@ Erdos142Lean/
   KelleyMeka/LocalizedStep.lean                 one relative step in iteration form
   KelleyMeka/Recenter.lean                      recentring at two scales, or an increment
   KelleyMeka/Params.lean                        explicit polylog parameters for the step
+  KelleyMeka/FullStep.lean                      the step with those parameters
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -141,7 +142,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (505 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (545 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -460,7 +461,12 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `η = e^(-M/2)`, `κ₀ = η400^(-Q)/8`, `r = 400^(-Q)/(4M)`. Lemmas `km_hp`, `km_hpar'`,
    `km_hsmall`, `km_hM` check the step's hypotheses, and `km_E` shows the error of item 38 is
    `≤ 1/100`. All are polynomial in `ℓ` (`M = O(ℓ¹⁵)`), as Kelley–Meka needs.
-   Still to do: pick the regular radii, assemble the full step, and run item 26.
+
+41. **The step with explicit parameters** (`KelleyMeka/FullStep.lean`). `km_core_step`:
+   with the parameters of item 40, for `A ⊆ B(Γ, ρ)` of density `α ≥ 2^(-(ℓ+1))`, the step of
+   item 38 gives `Γ'` with `|Γ'| ≤ |Γ| + kmM ℓ` and, in every nonempty `B ⊆ B(Γ', min t r)`, a
+   3-AP-free set of density `≥ (1 + 1/100)α`.
+   Still to do: pick the regular radii, combine with item 39, and run item 26.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

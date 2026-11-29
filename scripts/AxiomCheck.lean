@@ -198,3 +198,4 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.recenter_or_increment
 #print axioms Erdos142Lean.KelleyMeka.km_hp
 #print axioms Erdos142Lean.KelleyMeka.km_E
+#print axioms Erdos142Lean.KelleyMeka.km_core_step
