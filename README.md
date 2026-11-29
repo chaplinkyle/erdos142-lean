@@ -142,13 +142,13 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (545 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (548 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
 * The core sources contain no `sorry`, `admit`, `native_decide`, `decide`, `axiom`,
-  `implemented_by` or `extern`. The only options set are two scoped `maxHeartbeats` raises
-  (`km_increment_step`, `localized_increment_step`), each with a comment.
+  `implemented_by` or `extern`. The only options set are three scoped `maxHeartbeats` raises
+  (`km_increment_step`, `localized_increment_step`, `km_after_recenter`), each with a comment.
   The board files use kernel `decide` (not `native_decide`) for a few small finite checks.
 * `board/AxiomCheck.lean` runs the same audit on every board declaration.
 * The build is warning-free with Mathlib's standard linter set
@@ -465,8 +465,13 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
 41. **The step with explicit parameters** (`KelleyMeka/FullStep.lean`). `km_core_step`:
    with the parameters of item 40, for `A ⊆ B(Γ, ρ)` of density `α ≥ 2^(-(ℓ+1))`, the step of
    item 38 gives `Γ'` with `|Γ'| ≤ |Γ| + kmM ℓ` and, in every nonempty `B ⊆ B(Γ', min t r)`, a
-   3-AP-free set of density `≥ (1 + 1/100)α`.
-   Still to do: pick the regular radii, combine with item 39, and run item 26.
+   3-AP-free set of density `≥ (1 + 1/100)α`. `km_after_recenter` picks the regular radii
+   `σ' ≈ σ₂/(8J)`, `ρ₀ ≈ σ'/(16 J kk)` (regular with `κ₀`), `t = ρ₀/(2J₀)` and the next radius
+   `ρ' ∈ [min(t, r)/2, min(t, r))`, regular for `Γ'`. `km_full_step` combines this with item 39:
+   for regular `B(Γ, ρ)` (constant `2^(-ℓ)/4000`) and 3-AP-free `A ⊆ B(Γ, ρ)` of density
+   `α ≥ 2^(-ℓ)` with `|B(Γ, ρ/(4J))| ≥ 16·4^ℓ`, there is a regular `B(Γ', ρ')`,
+   `|Γ'| ≤ |Γ| + kmM ℓ`, `λρ ≤ ρ' ≤ ρ`, holding a 3-AP-free set of density `≥ (1 + 1/2000)α`.
+   Still to do: run item 26 and transfer to `rothNumberNat`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
