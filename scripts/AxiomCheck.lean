@@ -53,3 +53,6 @@ run_cmd do
 #print axioms Erdos142Lean.Fourier.sum_norm_specFun_pow_le
 #print axioms Erdos142Lean.Fourier.sum_convR_sub_pow_le
 #print axioms Erdos142Lean.Fourier.abs_sum_pow_le_card_pow_mul_sum
+#print axioms Erdos142Lean.KelleyMeka.holder_balancedAutocorr
+#print axioms Erdos142Lean.KelleyMeka.sum_balancedAutocorr_pow_ge_of_dense
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_balancedAutocorr

@@ -69,6 +69,10 @@ Erdos142Lean/
                                                 density increment on finite abelian groups
     Fourier/ThreeAPBalanced.lean                trilinear Cauchy–Schwarz bounds, telescoping,
                                                 balanced-function large coefficient
+    Fourier/SpectralPositivity.lean             moments of spectrally nonnegative functions,
+                                                autocorrelation, odd-moment unbalancing
+    Fourier/MomentComparison.lean               even moments: convolution ≤ autocorrelation;
+                                                Hölder step
   CapSet/Meshulam.lean                          Meshulam's theorem (character-free)
   Roth/Int.lean                                 transfer from [0, n) to ZMod M; Dirichlet
   Roth/Incr.lean                                density increment on progressions
@@ -80,6 +84,7 @@ Erdos142Lean/
   Bourgain/Doubling.lean                        iteration with a moving floor (≍ 1/α steps)
   Bourgain/Bound.lean                           r₃(N) ≤ 335 N / (log N)^(1/5)
   Bourgain/Sharp.lean                           r₃(N) ≤ 556092 N √(log log N / log N)
+  KelleyMeka/Holder.lean                        Kelley–Meka step 1 (large autocorrelation moment)
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -115,7 +120,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (240 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (278 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -154,6 +159,26 @@ coefficient gives the same gain on a Bohr set of rank one more (`bourgain_step`)
 density floor at every step means `≍ 1/α` steps suffice. With the Bohr-set size bounds this gives
 `α² log |G| < 2³⁵ (1 + log (1/α))`, hence `r₃(N) ≤ 556092 N √(log log N / log N)`.
 
+**Kelley–Meka (in progress: `ForMathlib/Fourier/SpectralPositivity.lean`,
+`ForMathlib/Fourier/MomentComparison.lean`, `KelleyMeka/`).** These are the first steps of the
+Kelley–Meka route to `r₃(N) ≤ N exp(-c (log N)^(1/12))`, which would give the board's `k = 3`
+target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What is proved:
+
+1. spectral positivity: `∑_x (∑_ψ c_ψ ψ x)^k ≥ 0` when every `c_ψ ≥ 0`, so the balanced
+   autocorrelation `f ∘ f - (∑ f)²/N` of a real `f` has nonnegative moments;
+2. odd-moment unbalancing: `∑ g^k ≥ 0` with `k` odd gives `∑ |g|^k ≤ 2 ∑ max(g, 0)^k`;
+3. even moments of the balanced convolution `f ∗ f` are at most those of the balanced
+   autocorrelation (`sum_convR_sub_pow_le`);
+4. Kelley–Meka step 1: a 3AP-free `A` with `α² N ≥ 2` in a group where doubling is injective has
+   `𝔼_x |μ_A ∘ μ_A - 1|^(2m+2) ≥ α / 4^(m+1)` (`sum_balancedAutocorr_pow_ge_of_dense`). The
+   integer and board forms are `rothNumberNat_balancedAutocorr` and
+   `Erdos142Board.r_three_balancedAutocorr`.
+
+The board file `board/Erdos142Board/Reductions.lean` records what the target needs:
+`O(N / (log N)^(1+c))` for any `c > 0` already gives `o(N / log N)`
+(`isLittleO_div_log_of_isBigO_rpow`). `variants.lower` at `k` also implies it at every
+`2 ≤ k' ≤ k` (`lower_of_le`).
+
 ## Candidate Mathlib PRs
 
 1. `Erdos142Lean/ForMathlib/Combinatorics/ThreeAPFreeAffine.lean`:
@@ -171,7 +196,10 @@ density floor at every step means `≍ 1/α` steps suffice. With the Bohr-set si
    `‖T(f,g,h)‖ ≤ ‖f̂‖_∞ ‖g‖₂ ‖h‖₂` and telescoping for `threeAPSum`.
 5. `Erdos142Lean/Bohr/Basic.lean`: Bohr sets of characters of a finite abelian group, with
    covering, size, doubling and regular-radius lemmas. Mathlib has no Bohr sets yet.
-6. Meshulam's theorem itself (`CapSet/Meshulam.lean`), as a quantitative companion to Mathlib's
+6. `Erdos142Lean/ForMathlib/Fourier/SpectralPositivity.lean` and `MomentComparison.lean`:
+   spectral positivity, the autocorrelation and convolution expansions, and the even-moment
+   comparison.
+7. Meshulam's theorem itself (`CapSet/Meshulam.lean`), as a quantitative companion to Mathlib's
    `roth_3ap_theorem`. It would sit near `Mathlib/Combinatorics/Additive/AP/Three/`.
 
 ## Prior art (searched 2026-11-28; not exhaustive)
