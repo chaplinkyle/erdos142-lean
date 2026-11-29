@@ -59,3 +59,7 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.unbalance
 #print axioms Erdos142Lean.KelleyMeka.sum_normAutocorr_pow_ge
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_normAutocorr
+#print axioms Erdos142Lean.KelleyMeka.sum_pairs_siftSet
+#print axioms Erdos142Lean.KelleyMeka.exists_sifted
+#print axioms Erdos142Lean.KelleyMeka.exists_sifted_of_threeAPFree
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_sifted

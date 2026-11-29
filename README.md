@@ -86,6 +86,7 @@ Erdos142Lean/
   Bourgain/Sharp.lean                           r₃(N) ≤ 556092 N √(log log N / log N)
   KelleyMeka/Holder.lean                        Kelley–Meka step 1 (large autocorrelation moment)
   KelleyMeka/Unbalancing.lean                   Kelley–Meka step 2 (‖μ_A ∘ μ_A‖_p ≥ 9/8)
+  KelleyMeka/Sifting.lean                       Kelley–Meka step 3 (dependent random choice)
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -121,7 +122,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (283 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (296 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -179,9 +180,15 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    Kelley–Meka get `p ≍ log(1/α)`). Integer and board forms: `rothNumberNat_normAutocorr`,
    `Erdos142Board.r_three_normAutocorr`.
 
-Still missing for `o(N / log N)`: sifting / dependent random choice (`‖μ_A ∘ μ_A‖_p ≥ 1 + ε`
-gives large `A₁, A₂` with `⟨μ_{A₁} ∗ μ_{A₂}, 1_S⟩ ≥ 1 - ε` on the set `S` of popular
-differences), almost-periodicity (Croot–Sisask) to get a density increment on a Bohr set of
+6. Kelley–Meka step 3 (sifting / dependent random choice): with `A_s = ⋂ᵢ (A + sᵢ)`,
+   `∑_s |A_s| = N|A|^p` and `∑_s #{(a,b) ∈ A_s² | b - a ∈ T} = N ∑_{x∈T} (1_A ∘ 1_A)(x)^p`
+   (`sum_card_siftSet`, `sum_pairs_siftSet`). The averaging lemma `exists_sifted` then gives,
+   for 3AP-free `A` (`exists_sifted_of_threeAPFree`), a set `A'` with `|A'| > N (9α/8)^p / 4`
+   and at most a `4 (17/18)^p` share of its difference pairs outside the popular set
+   `{μ_A ∘ μ_A > 17/16}`. Integer and board forms: `rothNumberNat_sifted`,
+   `Erdos142Board.r_three_sifted`.
+
+Still missing for `o(N / log N)`: almost-periodicity (Croot–Sisask) to get a density increment on a Bohr set of
 rank `O(polylog(1/α))`, and the Bohr-set iteration. The Bohr-set iteration can reuse
 `Bohr/` and `Bourgain/`.
 
