@@ -40,6 +40,7 @@ import Erdos142Lean.KelleyMeka.RelativeIncrement
 import Erdos142Lean.KelleyMeka.LocalizedPeriods
 import Erdos142Lean.KelleyMeka.LocalizedStep
 import Erdos142Lean.KelleyMeka.Recenter
+import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.BohrPeriods
 import Erdos142Lean.KelleyMeka.Increment
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding

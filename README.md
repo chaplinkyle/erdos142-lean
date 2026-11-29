@@ -105,6 +105,7 @@ Erdos142Lean/
   KelleyMeka/LocalizedPeriods.lean              local L^p almost periods, error against |Y|
   KelleyMeka/LocalizedStep.lean                 one relative step in iteration form
   KelleyMeka/Recenter.lean                      recentring at two scales, or an increment
+  KelleyMeka/Params.lean                        explicit polylog parameters for the step
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -452,7 +453,14 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    translate of `B(Γ, σ)` or `B(Γ, σ₂)` carries density `≥ (1 + c₀)α` (an increment), or one `x`
    has density `≥ (1 - δ)α` on `x + B(Γ, σ)` and `≥ α/2` on `x + B(Γ, σ₂)` (counting the
    translates where each fails, `card_low_cnt_le`). Shifting by `-x` centres both scales.
-   Still to do: pick the regular radii, close the numerics of item 38, and run item 26.
+
+40. **Explicit parameters** (`KelleyMeka/Params.lean`). With `2^(-(ℓ+1)) ≤ α`, `ε = 1/4`,
+   `ε' = 1/2`, `ηₛ = 1/400`: `m = ℓ`, `k = 2ℓ + 5`, `p = 25((ℓ + 4)k + 2)`, `Q = (ℓ + 1)p + 5`,
+   `kk = 5Q + 2`, `ε₁ = 1/(1600kk)`, `n + 1 = 2(1600kk)²(2 + 800kkQ)`, `M = 8(3 + (n + 1)Q)`,
+   `η = e^(-M/2)`, `κ₀ = η400^(-Q)/8`, `r = 400^(-Q)/(4M)`. Lemmas `km_hp`, `km_hpar'`,
+   `km_hsmall`, `km_hM` check the step's hypotheses, and `km_E` shows the error of item 38 is
+   `≤ 1/100`. All are polynomial in `ℓ` (`M = O(ℓ¹⁵)`), as Kelley–Meka needs.
+   Still to do: pick the regular radii, assemble the full step, and run item 26.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
