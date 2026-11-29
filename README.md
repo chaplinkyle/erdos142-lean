@@ -93,6 +93,7 @@ Erdos142Lean/
   KelleyMeka/Sifting.lean                       Kelley–Meka step 3 (dependent random choice)
   KelleyMeka/Sampling.lean                      sampling a convolution (most samples are good)
   KelleyMeka/AlmostPeriodic.lean                Croot–Sisask almost periodicity, k-fold sums
+  KelleyMeka/AlmostPeriodicLp.lean             Croot–Sisask in L^p, closed under k-fold sums
   KelleyMeka/BohrPeriods.lean                   a Bohr set of almost periods (CS + Bogolyubov)
   KelleyMeka/Increment.lean                     density increment on a translate from correlation
 scripts/AxiomCheck.lean                         axiom audit of every declaration
@@ -130,7 +131,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (348 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (355 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -217,8 +218,13 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
 11. Chang–Bogolyubov (`Bohr.chang_bogolyubov`): `(T - T) - (T - T)` contains
    `B(Λ, 1/(2(|Λ|+1)))` with `|T| |Λ| ≤ 8 N log (N / |T|)`, i.e. rank `≤ 8 τ⁻¹ log (1/τ)`
    in place of Bogolyubov's `4 τ⁻²`.
+12. Croot–Sisask in `L^p` (`croot_sisask_Lp`, `croot_sisask_Lp_nsmul`): for real `p ≥ 1` and
+   `4 exp(-(n+1)ε²/2) ≤ (2ε)^p` there is `T` with `|A|^(n+1) ≤ 2 |A - A|^n |T|` such that
+   every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from
+   item 7 (bad points cost at most `1` each) and Minkowski (`IsLpAlmostPeriod.add`). The
+   sample count `n ≈ 2ε⁻²(p log(1/(2ε)) + log 4)` has an extra `log(1/ε)` over the sharp form.
 
-Still missing for `o(N / log N)`: the `L^p` form of almost periodicity applied to the sifted
+Still missing for `o(N / log N)`: applying the `L^p` almost periodicity (item 12) to the sifted
 sets, giving a set `T` of almost periods of density `τ = exp(-polylog(1/α))`; Chang's lemma
 for `T` at a *constant* level `ε` (item 10, rank `2 ε⁻² log(1/τ)`, polylogarithmic), used
 through the Bloom–Sisask "`μ_T^{∗k}` is nearly invariant under a Bohr set" argument (item 11

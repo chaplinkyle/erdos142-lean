@@ -77,3 +77,6 @@ run_cmd do
 #print axioms Erdos142Lean.Fourier.chang
 #print axioms Erdos142Lean.Bohr.bogolyubov_spec
 #print axioms Erdos142Lean.Bohr.chang_bogolyubov
+#print axioms Erdos142Lean.KelleyMeka.croot_sisask_Lp
+#print axioms Erdos142Lean.KelleyMeka.IsLpAlmostPeriod.add
+#print axioms Erdos142Lean.KelleyMeka.croot_sisask_Lp_nsmul
