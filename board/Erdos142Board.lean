@@ -13,6 +13,7 @@ import Erdos142Board.RothBound
 import Erdos142Board.Bourgain
 import Erdos142Board.Reductions
 import Erdos142Board.KelleyMeka
+import Erdos142Board.KelleyMekaBound
 
 /-!
 # Erdős problem 142: results stated with the formal-conjectures board's `Erdos142.r`

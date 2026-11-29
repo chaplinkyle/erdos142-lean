@@ -1,0 +1,38 @@
+/-
+Copyright (c) 2026 Kyle Chaplin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Kyle Chaplin
+-/
+import Erdos142Lean.KelleyMeka.Roth
+import Erdos142Board.Target
+
+/-!
+# Erdős 142, `k = 3`: the Kelley–Meka bound for the board's `r 3`
+
+From `Erdos142Lean.KelleyMeka.rothNumberNat_le_km` (a Kelley–Meka-type bound
+`r₃(N) ≤ 12 N exp(-(log N)^(1/48)/6000)`, proved from scratch with Bohr sets).
+-/
+
+namespace Erdos142Board
+
+open Asymptotics Filter
+
+/-- `Erdos142.r 3 N ≤ 12 N exp(-(log N)^(1/48)/6000)` for every `N`. -/
+theorem r_three_le_km (N : ℕ) :
+    (Erdos142.r 3 N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 48 : ℝ) / 6000)) := by
+  rw [erdos_142_r_three]; exact Erdos142Lean.KelleyMeka.rothNumberNat_le_km N
+
+/-- `Erdos142.r 3 N = O(N / (log N)²)`. -/
+theorem r_three_isBigO_div_log_sq :
+    (fun N => (Erdos142.r 3 N : ℝ)) =O[atTop] (fun N : ℕ => (N : ℝ) / Real.log N ^ 2) := by
+  simp only [erdos_142_r_three]
+  exact Erdos142Lean.KelleyMeka.rothNumberNat_isBigO_div_log_sq
+
+/-- **The `k = 3` case of `Erdos142.erdos_142.variants.lower`**, in the exact board form:
+`Erdos142.r 3 N = o(N / log N)`. -/
+theorem erdos_142_lower_three :
+    (fun N => (Erdos142.r 3 N : ℝ)) =o[atTop] (fun N : ℕ => N / (N : ℝ).log) := by
+  simp only [erdos_142_r_three]
+  exact Erdos142Lean.KelleyMeka.rothNumberNat_isLittleO_div_log
+
+end Erdos142Board

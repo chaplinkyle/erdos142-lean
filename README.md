@@ -57,7 +57,10 @@ The library also proves the intermediate bounds `Bourgain.rothNumberNat_le_div_c
 
 The board part (`board/`) restates these for the board's own `Erdos142.r 3`. Its headline is
 `Erdos142Board.r_three_isBigO_sqrt`, `Erdos142.r 3 N = O(N √(log log N / log N))`. It also has
-`r_three_isBigO_cbrt`, `r_three_isBigO_rpow`, the Roth form `r_three_isBigO`, and facts about
+`r_three_isBigO_cbrt`, `r_three_isBigO_rpow`, the Roth form `r_three_isBigO`,
+`r_three_le_km` (the Kelley–Meka-type bound) and `erdos_142_lower_three`, the `k = 3` case of
+`Erdos142.erdos_142.variants.lower` in the board's exact form, `r 3 N = o(N / log N)`
+(the board statement quantifies over all `k > 1`; `k ≥ 4` is not proved here), and facts about
 `Erdos142.r k N` (monotonicity, Behrend-type lower bounds and window lemmas). These results do
 **not** settle the open Erdős 142 problem. They are the `k = 3` case and structural lemmas.
 
