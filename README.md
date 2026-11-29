@@ -85,6 +85,7 @@ Erdos142Lean/
   Bourgain/Bound.lean                           r₃(N) ≤ 335 N / (log N)^(1/5)
   Bourgain/Sharp.lean                           r₃(N) ≤ 556092 N √(log log N / log N)
   KelleyMeka/Holder.lean                        Kelley–Meka step 1 (large autocorrelation moment)
+  KelleyMeka/Unbalancing.lean                   Kelley–Meka step 2 (‖μ_A ∘ μ_A‖_p ≥ 9/8)
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -120,7 +121,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (278 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (283 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -172,7 +173,17 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
 4. Kelley–Meka step 1: a 3AP-free `A` with `α² N ≥ 2` in a group where doubling is injective has
    `𝔼_x |μ_A ∘ μ_A - 1|^(2m+2) ≥ α / 4^(m+1)` (`sum_balancedAutocorr_pow_ge_of_dense`). The
    integer and board forms are `rothNumberNat_balancedAutocorr` and
-   `Erdos142Board.r_three_balancedAutocorr`.
+   `Erdos142Board.r_three_balancedAutocorr`;
+5. Kelley–Meka step 2 (unbalancing), in a weaker form than theirs: the same `A` has
+   `𝔼_x (μ_A ∘ μ_A)(x)^p ≥ (9/8)^p` for `p ≍ log²(1/α)` (`sum_normAutocorr_pow_ge`;
+   Kelley–Meka get `p ≍ log(1/α)`). Integer and board forms: `rothNumberNat_normAutocorr`,
+   `Erdos142Board.r_three_normAutocorr`.
+
+Still missing for `o(N / log N)`: sifting / dependent random choice (`‖μ_A ∘ μ_A‖_p ≥ 1 + ε`
+gives large `A₁, A₂` with `⟨μ_{A₁} ∗ μ_{A₂}, 1_S⟩ ≥ 1 - ε` on the set `S` of popular
+differences), almost-periodicity (Croot–Sisask) to get a density increment on a Bohr set of
+rank `O(polylog(1/α))`, and the Bohr-set iteration. The Bohr-set iteration can reuse
+`Bohr/` and `Bourgain/`.
 
 The board file `board/Erdos142Board/Reductions.lean` records what the target needs:
 `O(N / (log N)^(1+c))` for any `c > 0` already gives `o(N / log N)`

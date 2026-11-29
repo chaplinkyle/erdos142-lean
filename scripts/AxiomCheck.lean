@@ -56,3 +56,6 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.holder_balancedAutocorr
 #print axioms Erdos142Lean.KelleyMeka.sum_balancedAutocorr_pow_ge_of_dense
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_balancedAutocorr
+#print axioms Erdos142Lean.KelleyMeka.unbalance
+#print axioms Erdos142Lean.KelleyMeka.sum_normAutocorr_pow_ge
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_normAutocorr

@@ -39,3 +39,4 @@ run_cmd do
 #print axioms Erdos142Board.lower_of_le
 #print axioms Erdos142Board.isLittleO_div_log_of_isBigO_rpow
 #print axioms Erdos142Board.r_three_balancedAutocorr
+#print axioms Erdos142Board.r_three_normAutocorr

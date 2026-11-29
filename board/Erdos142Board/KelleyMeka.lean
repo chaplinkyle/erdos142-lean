@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Chaplin
 -/
 import Erdos142Board.Target
-import Erdos142Lean.KelleyMeka.Holder
+import Erdos142Lean.KelleyMeka.Unbalancing
 
 /-!
 # Erdős 142 — Kelley–Meka milestones stated for the board's `Erdos142.r 3`
@@ -12,7 +12,8 @@ import Erdos142Lean.KelleyMeka.Holder
 The Kelley–Meka route to `Erdos142.r 3 N = o(N / log N)` (via a bound
 `N exp(-c (log N)^(1/12))`, see `Erdos142Board.isLittleO_div_log_of_isBigO_rpow`) starts from
 the fact that a dense 3-AP-free set has a large balanced autocorrelation moment. This file
-records that first step for an extremal set of size `Erdos142.r 3 N`.
+records that first step, and the unbalanced form `‖μ_A ∘ μ_A‖_p ≥ 9/8` from the second step,
+for an extremal set of size `Erdos142.r 3 N`.
 -/
 
 namespace Erdos142Board
@@ -32,5 +33,21 @@ theorem r_three_balancedAutocorr (N m : ℕ)
           (2 * (m + 1)) := by
   rw [erdos_142_r_three] at hdense ⊢
   exact rothNumberNat_balancedAutocorr N m hdense
+
+/-- **Kelley–Meka, steps 1–2, for `Erdos142.r 3`.** With `r = Erdos142.r 3 N` and
+`M = 2N + 1`, if `2M ≤ r²`, `M ≤ r 4^(m+1)`, `m ≥ 1` and
+`4 (M/r)^(2m+3) (9/8)^p ≤ (1/4)^(2m+3) (19/16)^p`, there is a 3-AP-free `A ⊆ ZMod M` with
+`|A| = r` and `∑_x ((M/r²)(1_A ∘ 1_A)(x))^p ≥ M (9/8)^p`, i.e. `‖μ_A ∘ μ_A‖_p ≥ 9/8`. -/
+theorem r_three_normAutocorr (N : ℕ) {m p : ℕ} (hm : 1 ≤ m)
+    (hdense : 2 * ((2 * N + 1 : ℕ) : ℝ) ≤ (Erdos142.r 3 N : ℝ) ^ 2)
+    (hα : ((2 * N + 1 : ℕ) : ℝ) ≤ Erdos142.r 3 N * 4 ^ (m + 1))
+    (hp : 4 * (((2 * N + 1 : ℕ) : ℝ) / Erdos142.r 3 N) ^ (2 * m + 3) * (9 / 8) ^ p ≤
+      (1 / 4) ^ (2 * m + 3) * (19 / 16) ^ p) :
+    ∃ A : Finset (ZMod (2 * N + 1)), A.card = Erdos142.r 3 N ∧
+      ThreeAPFree (A : Set (ZMod (2 * N + 1))) ∧
+      ((2 * N + 1 : ℕ) : ℝ) * (9 / 8) ^ p ≤
+        ∑ x, (((2 * N + 1 : ℕ) : ℝ) / (Erdos142.r 3 N : ℝ) ^ 2 * autocorrR (indR A) x) ^ p := by
+  rw [erdos_142_r_three] at hdense hα hp ⊢
+  exact rothNumberNat_normAutocorr N hm hdense hα hp
 
 end Erdos142Board
