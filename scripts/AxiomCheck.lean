@@ -115,3 +115,5 @@ run_cmd do
 #print axioms Erdos142Lean.Bohr.norm_sub_one_le_of_large_sum
 #print axioms Erdos142Lean.Bohr.local_chang_bohr
 #print axioms Erdos142Lean.Bohr.local_chang_bohr_subset
+#print axioms Erdos142Lean.Bohr.norm_sum_image_add
+#print axioms Erdos142Lean.Bohr.local_bohr_invariance

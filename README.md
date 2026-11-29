@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (406 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (408 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -299,6 +299,13 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `S = B(Γ₀, ρ)` and `|B(Γ₀, ρ + s)| ≤ (1 + κ)|S|` this gives
    `B(Γ₀ ∪ Λ, min s r) ⊆ B(Spec_δ(X), 2κ/η + |Λ| r)` (`local_chang_bohr_subset`): the rank grows
    by `O(δ⁻² log (|S|/|X|))`, independent of the rank of `S` and of `|G|`.
+
+22. **Local Bohr invariance** (`Bohr.local_bohr_invariance`): for `X ⊆ S = B(Γ₀, ρ)` with
+   `|B(Γ₀, ρ + s)| ≤ (1 + κ)|S|`, a translate `T = X + u` and `h = (μ_T ∗)^k g`, every
+   `y ∈ B(Γ₀ ∪ Λ, min s r)` has
+   `∑ₓ ‖h x - h(x - y)‖² ≤ ((2κ/η + |Λ| r)² + 4 ε^(2k)) ∑ₓ ‖g x‖²`, with `|Λ| < M` under the
+   hypotheses of item 21 (`δ = ε`). This is item 13 inside a Bohr set, with rank growth
+   `O(ε⁻² log (|S|/|X|))`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

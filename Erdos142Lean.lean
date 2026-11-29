@@ -33,6 +33,7 @@ import Erdos142Lean.Bohr.Basic
 import Erdos142Lean.Bohr.Bogolyubov
 import Erdos142Lean.Bohr.ChangBogolyubov
 import Erdos142Lean.Bohr.LocalChang
+import Erdos142Lean.Bohr.LocalInvariance
 import Erdos142Lean.Bohr.Invariance
 import Erdos142Lean.Bourgain.Incr
 import Erdos142Lean.Bourgain.Step
