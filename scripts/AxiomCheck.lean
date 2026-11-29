@@ -175,3 +175,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.image_add_self_bohr
 #print axioms Erdos142Lean.KelleyMeka.card_bohr_halve
 #print axioms Erdos142Lean.KelleyMeka.relative_step1_halved
+#print axioms Erdos142Lean.KelleyMeka.autocorrR_sub_smul
+#print axioms Erdos142Lean.KelleyMeka.sum_indR_mul_indR_add_ge
+#print axioms Erdos142Lean.KelleyMeka.sum_indR_mul_indR_add_mem
+#print axioms Erdos142Lean.KelleyMeka.sum_indR_swap
+#print axioms Erdos142Lean.KelleyMeka.autocorrR_indR_ne_zero_mem
+#print axioms Erdos142Lean.KelleyMeka.bohr_halve_subset
+#print axioms Erdos142Lean.KelleyMeka.relative_unbalance_sift

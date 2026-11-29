@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (473 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (480 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -389,6 +389,14 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `≤ |Γ|`. `relative_step1_halved`: for a 3-AP-free `A ⊆ B(Γ, ρ)` (regularity, `κ ≤ α/8`,
    `α|A| ≥ 4`) and `B(Γ, ρ₂)` regular to scale `σ` with constant `κ₂`, some
    `D = B(Γ^{1/2}, ρ')` with `ρ' ∈ {ρ₂, ρ₂ + σ}` has `∑(1_D ∘ 1_D) f^K ≥ |D||A'|/((1 + κ₂)2^K)`.
+
+34. **Kelley–Meka step 2 relative to a regular Bohr set** (`KelleyMeka/RelativeStep2.lean`).
+   `relative_unbalance_sift`: for `A ⊆ B = B(Γ, ρ)`, `B` regular to scale `τ` with
+   `2κ/α ≤ ε/8`, and a weight `ν = l ∘ l` supported in `B(Γ, τ)`, a moment bound
+   `∑ν|c(F ∘ F)|^K ≥ (∑ν)ε^K` (from item 33) gives `∑ν Z^p ≥ (∑ν)((1 + ε/4)^p - (1 + ε/8)^p)`
+   for `Z = c(1_A ∘ 1_A)`, and `∑ν 1_T(1_A ∘ 1_A)^p ≤ ηₛ∑ν(1_A ∘ 1_A)^p` for `T = {Z ≤ 1 + ε/8}`,
+   which is the hypothesis of relative sifting (item 29). Also `bohr_halve_subset`
+   (`B(Γ^{1/2}, r) ⊆ B(Γ, 2r)`) and `autocorrR_indR_ne_zero_mem` (support of `1_D ∘ 1_D`).
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
