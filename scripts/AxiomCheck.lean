@@ -94,3 +94,6 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.exists_dense_bohr_translate_Lp
 #print axioms Erdos142Lean.KelleyMeka.exists_dense_lowRank_bohr_translate_Lp
 #print axioms Erdos142Lean.KelleyMeka.exists_dense_translate_of_levelSet
+#print axioms Erdos142Lean.KelleyMeka.exists_levelSet_dense_translate
+#print axioms Erdos142Lean.KelleyMeka.sum_avgConv_ge_of_pairs
+#print axioms Erdos142Lean.KelleyMeka.km_increment_step

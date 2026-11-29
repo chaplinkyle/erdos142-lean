@@ -98,6 +98,7 @@ Erdos142Lean/
   KelleyMeka/Smoothing.lean                    almost periods ⇒ g ≈ (μ_T ∗)^k g in L^p
   KelleyMeka/BohrAlmostPeriods.lean            a low-rank Bohr set of L² almost periods
   KelleyMeka/BohrIncrement.lean                L² almost periods on B ⇒ A dense on a translate of B
+  KelleyMeka/OneStep.lean                      one Kelley–Meka increment step for 3-AP-free sets
   KelleyMeka/BohrPeriods.lean                   a Bohr set of almost periods (CS + Bogolyubov)
   KelleyMeka/Increment.lean                     density increment on a translate from correlation
 scripts/AxiomCheck.lean                         axiom audit of every declaration
@@ -135,7 +136,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (382 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (386 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -251,6 +252,19 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    periods, `‖μ_A ∗ f - μ_A ∗ f(· - y)‖_p ≤ 4kε(3N)^(1/p) + ((ρ² + 4ε'^(2k))N)^(1/p)` (the `L²`
    invariance is upgraded using `|h| ≤ 1`), and Hölder replaces Cauchy–Schwarz in item 16, with
    error `E |C|^(1 - 1/p)`.
+18. **One Kelley–Meka increment step** (`km_increment_step`, `KelleyMeka/OneStep.lean`). For
+   `G` with `x ↦ 2x` injective and `A ⊆ G` 3-AP-free of density `α`, under the parameter
+   hypotheses of items 2–3 (`m`, `p`) and 15 (`n, ε, q, ε', ρ, k`): there are characters `Λ` with
+   `ε'² |Λ| ≤ 2 (log 2 + (n+1) log (4 (8/(9α))^p))` and a translate `w - B` of
+   `B = B(Λ, ρ/(|Λ|+1))` with
+   `|A ∩ (w - B)| ≥ (17/16) (1 - 4(17/18)^p - Err) α |B|`, where
+   `Err = (4kε 3^(1/q) + (ρ² + 4ε'^(2k))^(1/q)) (4 (8/(9α))^p)^(1/q)`.
+   The chain is: sifting (item 3) gives `A_s` with `⟨μ_{A_s} ∗ 1_S, μ_{A_s}⟩ ≥ 1 - 4(17/18)^p`
+   for the level set `S = {N/|A|² · 1_A ∘ 1_A > 17/16}` (`sum_avgConv_ge_of_pairs`); item 17
+   gives a Bohr set of `L^q` almost periods of `μ_{A_s} ∗ 1_S`; Hölder with exponent `q`
+   (`exists_levelSet_dense_translate`) makes `S` dense on a translate of `-B`, losing only
+   `(N/|A_s|)^(1/q) ≤ (4 (8/(9α))^p)^(1/q)`, which is `O(1)` once `q ≳ p log(1/α)`; item 9's
+   level-set variant then gives the increment. No weighted Croot–Sisask is needed.
 12. Croot–Sisask in `L^p` (`croot_sisask_Lp`, `croot_sisask_Lp_nsmul`): for real `p ≥ 1` and
    `4 exp(-(n+1)ε²/2) ≤ (2ε)^p` there is `T` with `|A|^(n+1) ≤ 2 |A - A|^n |T|` such that
    every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from
