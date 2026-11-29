@@ -35,6 +35,7 @@ import Erdos142Lean.KelleyMeka.TwoScaleLifting
 import Erdos142Lean.KelleyMeka.HalvedBohr
 import Erdos142Lean.KelleyMeka.RelativeStep2
 import Erdos142Lean.KelleyMeka.RelativeSiftStep
+import Erdos142Lean.KelleyMeka.RelativeStep4
 import Erdos142Lean.KelleyMeka.BohrPeriods
 import Erdos142Lean.KelleyMeka.Increment
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding

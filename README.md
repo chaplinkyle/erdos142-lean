@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (483 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (487 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -405,6 +405,14 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `ρ' ∈ {σ', σ' + σ}` and `s` such that `A_s^D ⊆ D` has
    `|A_s^D| > |D| α^p((1 + ε/4)^p - (1 + ε/8)^p)/4` and fewer than `4ηₛ|A_s^D|²` pairs with
    difference in `{c(1_A ∘ 1_A) ≤ 1 + ε/8}`. This chains items 32–34 with item 29.
+
+36. **Kelley–Meka step 4 relative to a Bohr set** (`KelleyMeka/RelativeStep4.lean`).
+   `sum_avgConv_compl_ge`: fewer than `4η|A₁|²` pairs of `A₁` with difference in `T` give
+   `∑_{A₁} μ_{A₁} ∗ 1_{Tᶜ} ≥ (1 - 4η)|A₁|`. `relative_dense_translate_of_sift`: for such an
+   `A₁ ⊆ Z` with `T = {D₀/|A|²(1_A ∘ 1_A) ≤ θ}`, local almost periodicity (items 24–25) gives `Λ`,
+   `|Λ| < M`, and `y ∈ A`, `w` with `|A ∩ (y + (w - B*))| ≥ θ(1 - 4η - E|A₁|^(-1/q))(|A|/D₀)|B*|`
+   for `B* = B(Γ₀ ∪ Λ, min s r)`. Also `nsmul_sub_bohr_subset`:
+   `j•(B(Γ, ρ) - B(Γ, ρ)) ⊆ B(Γ, 2jρ)`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
