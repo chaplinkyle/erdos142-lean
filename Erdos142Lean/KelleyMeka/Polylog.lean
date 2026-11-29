@@ -8,121 +8,14 @@ import Erdos142Lean.KelleyMeka.GroupBound
 /-!
 # The Kelley–Meka bound in quasipolynomial form
 
-Every parameter of `km_group_bound` is bounded by a power of `T = 4096(ℓ + 1)` (`kmQ ≤ T³`,
-`kmM ≤ T²²`, `kmD ≤ T²⁴`, `J ≤ e^(27T)`, `λ ≥ e^(-5T²²)`), giving `km_card_lt_exp`:
-an odd-order group with a 3-AP-free set of density `≥ 2^(-ℓ)` has `|G| < exp((4096(ℓ + 1))^48)`.
+With `u = ℓ + 1`, the parameters of `km_group_bound` satisfy `Q ≤ 555u³`, `kk ≤ 2777u³`,
+`n ≤ 10²³u¹²`, `M ≤ 5·10²⁶u¹⁵`, `D ≤ 2001uM`, `J, J₀ ≤ e^(2M)` and `λ ≥ e^(-17M)`. Since the
+iteration has `K = 2000u` steps, `log |G| ≲ D·K·M ≲ u²M² ≲ u³²`, giving `km_card_lt_exp_32`:
+an odd-order group with a 3-AP-free set of density `≥ 2^(-ℓ)` has `|G| < exp((4096(ℓ + 1))^32)`.
 -/
 
 namespace Erdos142Lean.KelleyMeka
 open Real
-
-/-- The base `T = 4096(ℓ + 1)` of the polynomial bounds. -/
-def kmT (ℓ : ℕ) : ℕ := 4096 * (ℓ + 1)
-
-/-- `T ≥ 4096`. -/
-lemma kmT_ge (ℓ : ℕ) : 4096 ≤ kmT ℓ := by unfold kmT; omega
-
-lemma kmK_le_T (ℓ : ℕ) : kmK ℓ ≤ kmT ℓ := by unfold kmK kmT; omega
-
-lemma kmIt_le_T (ℓ : ℕ) : kmIt ℓ ≤ kmT ℓ := by unfold kmIt kmT; omega
-
-lemma kmP_le_T (ℓ : ℕ) : kmP ℓ ≤ kmT ℓ ^ 2 := by
-  unfold kmP kmK kmT
-  have h1 : (ℓ + 4) * (2 * ℓ + 5) ≤ 20 * ((ℓ + 1) * (ℓ + 1)) := by
-    calc (ℓ + 4) * (2 * ℓ + 5) ≤ (4 * (ℓ + 1)) * (5 * (ℓ + 1)) :=
-          Nat.mul_le_mul (by omega) (by omega)
-      _ = 20 * ((ℓ + 1) * (ℓ + 1)) := by ring
-  have h2 : 1 ≤ (ℓ + 1) * (ℓ + 1) := Nat.one_le_iff_ne_zero.2 (by positivity)
-  rw [show (4096 * (ℓ + 1)) ^ 2 = 16777216 * ((ℓ + 1) * (ℓ + 1)) by ring]
-  generalize (ℓ + 1) * (ℓ + 1) = u at *
-  generalize (ℓ + 4) * (2 * ℓ + 5) = v at *
-  omega
-
-lemma kmT_pow_ge (ℓ n : ℕ) (hn : 1 ≤ n) : 4096 ≤ kmT ℓ ^ n :=
-  le_trans (kmT_ge ℓ) (Nat.le_self_pow (by omega) _)
-
-lemma kmQ_le_T (ℓ : ℕ) : kmQ ℓ ≤ kmT ℓ ^ 3 := by
-  have hTP : kmT ℓ * kmP ℓ ≤ kmT ℓ ^ 3 := by
-    calc kmT ℓ * kmP ℓ ≤ kmT ℓ * kmT ℓ ^ 2 := Nat.mul_le_mul_left _ (kmP_le_T ℓ)
-      _ = kmT ℓ ^ 3 := by ring
-  have e : kmT ℓ * kmP ℓ = 4096 * ((ℓ + 1) * kmP ℓ) := by unfold kmT; ring
-  have h3 := kmT_pow_ge ℓ 3 (by norm_num)
-  unfold kmQ
-  rw [e] at hTP
-  generalize (ℓ + 1) * kmP ℓ = x at *
-  generalize kmT ℓ ^ 3 = y at *
-  omega
-
-lemma kmKK_le_T (ℓ : ℕ) : kmKK ℓ ≤ kmT ℓ ^ 4 := by
-  have h := kmQ_le_T ℓ
-  have e : kmT ℓ ^ 4 = kmT ℓ * kmT ℓ ^ 3 := by ring
-  have h1 : 4096 * kmT ℓ ^ 3 ≤ kmT ℓ * kmT ℓ ^ 3 := Nat.mul_le_mul_right _ (kmT_ge ℓ)
-  have h3 := kmT_pow_ge ℓ 3 (by norm_num)
-  unfold kmKK
-  rw [e]
-  generalize kmT ℓ * kmT ℓ ^ 3 = z at *
-  generalize kmT ℓ ^ 3 = y at *
-  omega
-
-lemma kmN_le_T (ℓ : ℕ) : kmN ℓ ≤ kmT ℓ ^ 18 := by
-  have hk := kmKK_le_T ℓ
-  have hq := kmQ_le_T ℓ
-  set T := kmT ℓ
-  have h1 : (1600 * kmKK ℓ) ^ 2 ≤ 2560000 * T ^ 8 := by
-    calc (1600 * kmKK ℓ) ^ 2 ≤ (1600 * T ^ 4) ^ 2 := Nat.pow_le_pow_left (by omega) _
-      _ = 2560000 * T ^ 8 := by ring
-  have h2 : 2 + 800 * kmKK ℓ * kmQ ℓ ≤ 802 * T ^ 7 := by
-    have : kmKK ℓ * kmQ ℓ ≤ T ^ 4 * T ^ 3 := Nat.mul_le_mul hk hq
-    have e : T ^ 4 * T ^ 3 = T ^ 7 := by ring
-    have h7 := kmT_pow_ge ℓ 7 (by norm_num)
-    rw [e] at this
-    rw [mul_assoc]
-    generalize kmKK ℓ * kmQ ℓ = x at *
-    generalize T ^ 7 = y at *
-    omega
-  have h3 := kmT_pow_ge ℓ 3 (by norm_num)
-  have h3' : 4106240000 ≤ T ^ 3 := by
-    calc 4106240000 ≤ 4096 ^ 3 := by norm_num
-      _ ≤ T ^ 3 := Nat.pow_le_pow_left (kmT_ge ℓ) _
-  unfold kmN
-  calc 2 * (1600 * kmKK ℓ) ^ 2 * (2 + 800 * kmKK ℓ * kmQ ℓ)
-      ≤ 2 * (2560000 * T ^ 8) * (802 * T ^ 7) :=
-        Nat.mul_le_mul (Nat.mul_le_mul_left _ h1) h2
-    _ = 4106240000 * T ^ 15 := by ring
-    _ ≤ T ^ 3 * T ^ 15 := Nat.mul_le_mul_right _ h3'
-    _ = T ^ 18 := by ring
-
-lemma kmM_le_T (ℓ : ℕ) : kmM ℓ ≤ kmT ℓ ^ 22 := by
-  have hn := kmN_le_T ℓ
-  have hq := kmQ_le_T ℓ
-  set T := kmT ℓ
-  have h1 : kmN ℓ * kmQ ℓ ≤ T ^ 21 := by
-    calc kmN ℓ * kmQ ℓ ≤ T ^ 18 * T ^ 3 := Nat.mul_le_mul hn hq
-      _ = T ^ 21 := by ring
-  have h2 : 4096 * T ^ 21 ≤ T ^ 22 := by
-    calc 4096 * T ^ 21 ≤ T * T ^ 21 := Nat.mul_le_mul_right _ (kmT_ge ℓ)
-      _ = T ^ 22 := by ring
-  have h3 := kmT_pow_ge ℓ 21 (by norm_num)
-  unfold kmM
-  generalize kmN ℓ * kmQ ℓ = x at *
-  generalize T ^ 21 = y at *
-  omega
-
-lemma kmD_le_T (ℓ : ℕ) : kmD ℓ ≤ kmT ℓ ^ 24 := by
-  have hm := kmM_le_T ℓ
-  have hi := kmIt_le_T ℓ
-  set T := kmT ℓ
-  have hT := kmT_ge ℓ
-  unfold kmD
-  calc (kmIt ℓ + 1) * kmM ℓ ≤ (T * T) * T ^ 22 := Nat.mul_le_mul (by nlinarith) hm
-    _ = T ^ 24 := by ring
-
-lemma pow_le_exp_mul {t : ℝ} (ht : 0 ≤ t) (n : ℕ) : t ^ n ≤ exp (n * t) := by
-  rw [exp_nat_mul]
-  exact pow_le_pow_left₀ ht (by linarith [add_one_le_exp t]) n
-
-lemma natCast_le_exp_of_le_pow {x : ℕ} {t : ℝ} (ht : 0 ≤ t) {n : ℕ} (h : (x : ℝ) ≤ t ^ n) :
-    (x : ℝ) ≤ exp (n * t) := h.trans (pow_le_exp_mul ht n)
 
 /-- `400^Q ≤ e^(7Q)`. -/
 lemma four_hundred_pow_le (Q : ℕ) : (400 : ℝ) ^ Q ≤ exp (7 * Q) := by
@@ -135,42 +28,9 @@ lemma four_hundred_pow_le (Q : ℕ) : (400 : ℝ) ^ Q ≤ exp (7 * Q) := by
   calc (400 : ℝ) ^ Q ≤ exp 7 ^ Q := pow_le_pow_left₀ (by norm_num) this Q
     _ = exp (7 * Q) := by rw [← exp_nat_mul]; ring_nf
 
-lemma kmD_pos (ℓ : ℕ) : 1 ≤ kmD ℓ := by
-  unfold kmD; exact Nat.mul_pos (Nat.succ_pos _) (kmM_pos ℓ)
-
-lemma kmJ_le_nat (ℓ : ℕ) : kmJ ℓ ≤ kmT ℓ ^ 26 * 2 ^ ℓ := by
-  have hD := kmD_le_T ℓ
-  have hD1 := kmD_pos ℓ
-  have hT2 : 36001 ≤ kmT ℓ ^ 2 := le_trans (by norm_num) (Nat.pow_le_pow_left (kmT_ge ℓ) 2)
-  have hx : 1 ≤ kmD ℓ * 2 ^ ℓ := by
-    calc 1 = 1 * 1 := rfl
-      _ ≤ kmD ℓ * 2 ^ ℓ := Nat.mul_le_mul hD1 Nat.one_le_two_pow
-  have hxy : kmD ℓ * 2 ^ ℓ ≤ kmT ℓ ^ 24 * 2 ^ ℓ := Nat.mul_le_mul_right _ hD
-  unfold kmJ
-  calc 36000 * kmD ℓ * 2 ^ ℓ + 1 ≤ 36001 * (kmD ℓ * 2 ^ ℓ) := by
-        rw [mul_assoc]; omega
-    _ ≤ kmT ℓ ^ 2 * (kmT ℓ ^ 24 * 2 ^ ℓ) := Nat.mul_le_mul hT2 hxy
-    _ = kmT ℓ ^ 26 * 2 ^ ℓ := by ring
-
-lemma kmT_real_ge (ℓ : ℕ) : (4096 : ℝ) ≤ kmT ℓ := by exact_mod_cast kmT_ge ℓ
-
-lemma ell_le_T (ℓ : ℕ) : (ℓ : ℝ) ≤ kmT ℓ := by
-  have : ℓ ≤ kmT ℓ := by unfold kmT; omega
-  exact_mod_cast this
-
 lemma two_pow_le_exp (ℓ : ℕ) : (2 : ℝ) ^ ℓ ≤ exp ℓ := by
   rw [← exp_one_pow]
   exact pow_le_pow_left₀ (by norm_num) (by linarith [add_one_le_exp (1 : ℝ)]) ℓ
-
-lemma kmJ_le_exp (ℓ : ℕ) : (kmJ ℓ : ℝ) ≤ exp (27 * kmT ℓ) := by
-  have ht : (0 : ℝ) ≤ kmT ℓ := by positivity
-  have h : (kmJ ℓ : ℝ) ≤ (kmT ℓ : ℝ) ^ 26 * 2 ^ ℓ := by exact_mod_cast kmJ_le_nat ℓ
-  have h1 := pow_le_exp_mul ht 26
-  have h2 : (2 : ℝ) ^ ℓ ≤ exp (kmT ℓ) :=
-    (two_pow_le_exp ℓ).trans (exp_le_exp.2 (ell_le_T ℓ))
-  calc (kmJ ℓ : ℝ) ≤ (kmT ℓ : ℝ) ^ 26 * 2 ^ ℓ := h
-    _ ≤ exp (26 * kmT ℓ) * exp (kmT ℓ) := mul_le_mul h1 h2 (by positivity) (by positivity)
-    _ = exp (27 * kmT ℓ) := by rw [← exp_add]; ring_nf
 
 lemma le_exp_of_le_two_pow {c : ℝ} (n : ℕ) (hc : c ≤ 2 ^ n) : c ≤ exp n :=
   hc.trans (two_pow_le_exp n)
@@ -201,17 +61,6 @@ lemma J0_aux {D M A : ℝ} (Q : ℕ) (hD1 : 1 ≤ D) (hM : 0 ≤ M) (hDT : D ≤
     _ ≤ exp 7 * (exp A * exp (M / 2) * exp (7 * Q)) := by gcongr
     _ = exp (7 + A + M / 2 + 7 * Q) := by simp only [← exp_add]; ring_nf
 
-lemma kmJ0_le_exp (ℓ : ℕ) : (kmJ0 ℓ : ℝ) ≤
-    exp (7 + 24 * kmT ℓ + (kmM ℓ : ℝ) / 2 + 7 * kmQ ℓ) := by
-  have ht : (0 : ℝ) ≤ kmT ℓ := by positivity
-  have hDT : (kmD ℓ : ℝ) ≤ exp (24 * kmT ℓ) := by
-    have : (kmD ℓ : ℝ) ≤ (kmT ℓ : ℝ) ^ 24 := by exact_mod_cast kmD_le_T ℓ
-    exact this.trans (pow_le_exp_mul ht 24)
-  have hD1 : (1 : ℝ) ≤ kmD ℓ := by exact_mod_cast kmD_pos ℓ
-  have := J0_aux (kmQ ℓ) hD1 (Nat.cast_nonneg (kmM ℓ)) hDT
-  unfold kmJ0 kmKappa0 kmEta
-  exact this
-
 lemma kmR_ge_exp (ℓ : ℕ) : exp (-(7 * (kmQ ℓ : ℝ) + 4 * kmM ℓ)) ≤ kmR ℓ := by
   have hM : (0 : ℝ) < kmM ℓ := by exact_mod_cast kmM_pos ℓ
   have hQ := four_hundred_pow_le (kmQ ℓ)
@@ -233,22 +82,162 @@ lemma kmR_ge_exp (ℓ : ℕ) : exp (-(7 * (kmQ ℓ : ℝ) + 4 * kmM ℓ)) ≤ km
     _ ≤ 1 * 1 := mul_le_mul e1 e2 (by positivity) (by norm_num)
     _ = 1 := by norm_num
 
-lemma kmLam_ge_exp (ℓ : ℕ) : exp (-(23 + 136 * (kmT ℓ : ℝ) + 9 / 2 * kmM ℓ + 14 * kmQ ℓ)) ≤
-    kmLam ℓ (kmJ ℓ) (kmJ0 ℓ) := by
-  obtain ⟨T, hTdef⟩ : ∃ T : ℝ, T = kmT ℓ := ⟨_, rfl⟩
-  have ht : 0 ≤ T := by rw [hTdef]; positivity
+/-- `u = ℓ + 1 ≥ 1`. -/
+lemma one_le_u (ℓ : ℕ) : (1 : ℝ) ≤ ℓ + 1 := by
+  have := (Nat.cast_nonneg ℓ : (0 : ℝ) ≤ ℓ); linarith
+
+/-- `D ≥ 1`. -/
+lemma kmD_pos (ℓ : ℕ) : 1 ≤ kmD ℓ := by
+  unfold kmD; exact Nat.mul_pos (Nat.succ_pos _) (kmM_pos ℓ)
+
+/-- `p = 25(2u² + 9u + 11)`. -/
+lemma kmP_cast (ℓ : ℕ) : (kmP ℓ : ℝ) = 25 * (2 * ((ℓ : ℝ) + 1) ^ 2 + 9 * ((ℓ : ℝ) + 1) + 11) := by
+  unfold kmP kmK; push_cast; ring
+
+/-- `Q = up + 5`. -/
+lemma kmQ_cast (ℓ : ℕ) : (kmQ ℓ : ℝ) = ((ℓ : ℝ) + 1) * kmP ℓ + 5 := by
+  unfold kmQ; push_cast; ring
+
+/-- `Q ≤ 555u³`. -/
+lemma kmQ_le_u (ℓ : ℕ) : (kmQ ℓ : ℝ) ≤ 555 * ((ℓ : ℝ) + 1) ^ 3 := by
+  have hu := one_le_u ℓ
+  rw [kmQ_cast, kmP_cast]; nlinarith [pow_le_pow_right₀ hu (show 1 ≤ 2 by norm_num),
+    pow_le_pow_right₀ hu (show 1 ≤ 3 by norm_num), pow_le_pow_right₀ hu (show 2 ≤ 3 by norm_num)]
+
+/-- `Q ≥ 550u`. -/
+lemma kmQ_ge_u (ℓ : ℕ) : 550 * ((ℓ : ℝ) + 1) ≤ kmQ ℓ := by
+  have hu := one_le_u ℓ
+  rw [kmQ_cast, kmP_cast]; nlinarith
+
+/-- `kk ≤ 2777u³`. -/
+lemma kmKK_le_u (ℓ : ℕ) : (kmKK ℓ : ℝ) ≤ 2777 * ((ℓ : ℝ) + 1) ^ 3 := by
+  have hu : (1 : ℝ) ≤ (ℓ + 1) ^ 3 := one_le_pow₀ (one_le_u ℓ)
+  have := kmQ_le_u ℓ
+  unfold kmKK; push_cast; linarith
+
+/-- The number of Croot–Sisask samples: `n ≤ 10²³u¹²`. -/
+lemma kmN_le_u (ℓ : ℕ) : (kmN ℓ : ℝ) ≤ 10 ^ 23 * ((ℓ : ℝ) + 1) ^ 12 := by
+  set v : ℝ := ((ℓ : ℝ) + 1) ^ 3 with hv
+  have hv1 : 1 ≤ v := one_le_pow₀ (one_le_u ℓ)
+  have hk := kmKK_le_u ℓ
+  have hq := kmQ_le_u ℓ
+  rw [← hv] at hk hq
+  have e : ((ℓ : ℝ) + 1) ^ 12 = v ^ 4 := by rw [hv, ← pow_mul]
+  rw [e]
+  have hk0 : (0 : ℝ) ≤ kmKK ℓ := Nat.cast_nonneg _
+  have hq0 : (0 : ℝ) ≤ kmQ ℓ := Nat.cast_nonneg _
+  have h1 : (1600 * (kmKK ℓ : ℝ)) ^ 2 ≤ (1600 * 2777 * v) ^ 2 :=
+    pow_le_pow_left₀ (by positivity) (by nlinarith) 2
+  have h2 : 2 + 800 * (kmKK ℓ : ℝ) * kmQ ℓ ≤ 2 + 800 * (2777 * v) * (555 * v) := by
+    have := mul_le_mul hk hq hq0 (by positivity); nlinarith
+  have h3 := mul_le_mul h1 h2 (by positivity) (by positivity)
+  unfold kmN; push_cast
+  nlinarith [pow_le_pow_right₀ hv1 (show 2 ≤ 4 by norm_num),
+    pow_le_pow_right₀ hv1 (show 1 ≤ 4 by norm_num)]
+
+/-- `n ≥ 10⁷`. -/
+lemma kmN_ge (ℓ : ℕ) : (10 ^ 7 : ℝ) ≤ kmN ℓ := by
+  have hk : (1 : ℝ) ≤ kmKK ℓ := by exact_mod_cast kmKK_pos ℓ
+  have hq : (0 : ℝ) ≤ kmQ ℓ := Nat.cast_nonneg _
+  have h1 : (1600 : ℝ) ^ 2 ≤ (1600 * kmKK ℓ) ^ 2 := pow_le_pow_left₀ (by norm_num) (by linarith) 2
+  have h2 : (0 : ℝ) ≤ 800 * kmKK ℓ * kmQ ℓ := by positivity
+  unfold kmN; push_cast; nlinarith
+
+/-- `M = 8(3 + nQ)`. -/
+lemma kmM_cast (ℓ : ℕ) : (kmM ℓ : ℝ) = 8 * (3 + kmN ℓ * kmQ ℓ) := by
+  unfold kmM; push_cast; ring
+
+/-- The rank growth per step: `M ≤ 5·10²⁶u¹⁵`. -/
+lemma kmM_le_u (ℓ : ℕ) : (kmM ℓ : ℝ) ≤ 5 * 10 ^ 26 * ((ℓ : ℝ) + 1) ^ 15 := by
+  have hu := one_le_u ℓ
+  have hn := kmN_le_u ℓ
+  have hq := kmQ_le_u ℓ
+  have h := mul_le_mul hn hq (Nat.cast_nonneg _) (by positivity)
+  have e : (10 ^ 23 * ((ℓ : ℝ) + 1) ^ 12) * (555 * ((ℓ : ℝ) + 1) ^ 3) =
+      555 * 10 ^ 23 * ((ℓ : ℝ) + 1) ^ 15 := by ring
+  have h15 : (1 : ℝ) ≤ ((ℓ : ℝ) + 1) ^ 15 := one_le_pow₀ hu
+  rw [kmM_cast]; nlinarith
+
+/-- `M ≥ 8·10⁷Q`. -/
+lemma kmM_ge_Q (ℓ : ℕ) : 8 * 10 ^ 7 * (kmQ ℓ : ℝ) ≤ kmM ℓ := by
+  have := mul_le_mul_of_nonneg_right (kmN_ge ℓ) (Nat.cast_nonneg (kmQ ℓ))
+  rw [kmM_cast]; nlinarith
+
+/-- `M ≥ 4·10¹⁰u`. -/
+lemma kmM_ge_u (ℓ : ℕ) : 4 * 10 ^ 10 * ((ℓ : ℝ) + 1) ≤ kmM ℓ := by
+  have := kmM_ge_Q ℓ; have := kmQ_ge_u ℓ; nlinarith
+
+/-- `kk ≤ M`. -/
+lemma kmKK_le_M (ℓ : ℕ) : (kmKK ℓ : ℝ) ≤ kmM ℓ := by
+  have h := kmM_ge_Q ℓ
+  have hq : (1 : ℝ) ≤ kmQ ℓ := by exact_mod_cast kmQ_pos ℓ
+  unfold kmKK; push_cast; nlinarith
+
+/-- The rank budget: `D ≤ 2001uM`. -/
+lemma kmD_le_u (ℓ : ℕ) : (kmD ℓ : ℝ) ≤ 2001 * ((ℓ : ℝ) + 1) * kmM ℓ := by
+  have hu := one_le_u ℓ
+  have hM : (0 : ℝ) ≤ kmM ℓ := Nat.cast_nonneg _
+  unfold kmD kmIt; push_cast; nlinarith
+
+/-- `x² ≤ 2eˣ` for `x ≥ 0`. -/
+lemma sq_le_two_exp {x : ℝ} (hx : 0 ≤ x) : x ^ 2 ≤ 2 * exp x := by
+  have := quadratic_le_exp_of_nonneg hx; nlinarith
+
+/-- `D ≤ e^(12 + M)`. -/
+lemma kmD_le_exp (ℓ : ℕ) : (kmD ℓ : ℝ) ≤ exp (12 + kmM ℓ) := by
+  have hu := one_le_u ℓ
+  have hM := kmM_ge_u ℓ
+  have hD := kmD_le_u ℓ
+  have hsq := sq_le_two_exp (Nat.cast_nonneg (kmM ℓ) : (0 : ℝ) ≤ kmM ℓ)
+  have h9 : (4002 : ℝ) ≤ exp 12 := le_exp_of_le_two_pow 12 (by norm_num)
+  have h1 : (kmD ℓ : ℝ) ≤ 2001 * (kmM ℓ : ℝ) ^ 2 := by nlinarith
+  rw [exp_add]; nlinarith [exp_pos (kmM ℓ : ℝ)]
+
+/-- `x ≤ eˣ`. -/
+lemma le_exp_self {x : ℝ} : x ≤ exp x := by linarith [add_one_le_exp x]
+
+/-- `J ≤ e^(2M)`. -/
+lemma kmJ_le_exp (ℓ : ℕ) : (kmJ ℓ : ℝ) ≤ exp (2 * kmM ℓ) := by
+  have hu := one_le_u ℓ
+  have hM := kmM_ge_u ℓ
+  have hD := kmD_le_u ℓ
+  have hsq := sq_le_two_exp (Nat.cast_nonneg (kmM ℓ) : (0 : ℝ) ≤ kmM ℓ)
+  have h2 : (2 : ℝ) ^ ℓ ≤ exp ℓ := two_pow_le_exp ℓ
+  have hc : (36001 * 2001 * 2 : ℝ) ≤ exp 28 := le_exp_of_le_two_pow 28 (by norm_num)
+  have hD1 : (1 : ℝ) ≤ kmD ℓ := by exact_mod_cast kmD_pos ℓ
+  have hJ : (kmJ ℓ : ℝ) ≤ 36001 * kmD ℓ * 2 ^ ℓ := by
+    unfold kmJ; push_cast; nlinarith [one_le_pow₀ (show (1 : ℝ) ≤ 2 by norm_num) (n := ℓ)]
+  have h1 : (kmD ℓ : ℝ) ≤ 2001 * (kmM ℓ : ℝ) ^ 2 := by nlinarith
+  calc (kmJ ℓ : ℝ) ≤ 36001 * (2001 * 2 * exp (kmM ℓ)) * exp ℓ := by
+        refine hJ.trans (mul_le_mul (by nlinarith) h2 (by positivity) (by positivity))
+    _ = (36001 * 2001 * 2) * exp (kmM ℓ) * exp ℓ := by ring
+    _ ≤ exp 28 * exp (kmM ℓ) * exp ℓ := by gcongr
+    _ = exp (28 + kmM ℓ + ℓ) := by simp only [exp_add]
+    _ ≤ exp (2 * kmM ℓ) := exp_le_exp.2 (by linarith)
+
+/-- `J₀ ≤ e^(2M)`. -/
+lemma kmJ0_le_exp (ℓ : ℕ) : (kmJ0 ℓ : ℝ) ≤ exp (2 * kmM ℓ) := by
+  have hD1 : (1 : ℝ) ≤ kmD ℓ := by exact_mod_cast kmD_pos ℓ
+  have := J0_aux (kmQ ℓ) hD1 (Nat.cast_nonneg (kmM ℓ)) (kmD_le_exp ℓ)
+  have hM := kmM_ge_Q ℓ
+  have hM' := kmM_ge_u ℓ
+  have hu := one_le_u ℓ
+  unfold kmJ0 kmKappa0 kmEta
+  exact this.trans (exp_le_exp.2 (by linarith))
+
+/-- The radius ratio of one step: `λ ≥ e^(-17M)`. -/
+lemma kmLam_ge_exp (ℓ : ℕ) : exp (-(17 * (kmM ℓ : ℝ))) ≤ kmLam ℓ (kmJ ℓ) (kmJ0 ℓ) := by
   have hJ := kmJ_le_exp ℓ
   have hJ0 := kmJ0_le_exp ℓ
-  rw [← hTdef] at hJ hJ0 ⊢
-  have hkk : (kmKK ℓ : ℝ) ≤ exp (4 * T) := by
-    have : (kmKK ℓ : ℝ) ≤ T ^ 4 := by rw [hTdef]; exact_mod_cast kmKK_le_T ℓ
-    exact this.trans (pow_le_exp_mul ht 4)
+  have hkk : (kmKK ℓ : ℝ) ≤ exp (kmM ℓ) := (kmKK_le_M ℓ).trans le_exp_self
   have h16 : (65536 : ℝ) ≤ exp 16 := le_exp_of_le_two_pow 16 (by norm_num)
-  have hJ4 : (kmJ ℓ : ℝ) ^ 4 ≤ exp (27 * T) ^ 4 := pow_le_pow_left₀ (by positivity) hJ 4
+  have hJ4 : (kmJ ℓ : ℝ) ^ 4 ≤ exp (2 * kmM ℓ) ^ 4 := pow_le_pow_left₀ (by positivity) hJ 4
   have hR := kmR_ge_exp ℓ
+  have hM := kmM_ge_Q ℓ
+  have hM' := kmM_ge_u ℓ
+  have hu := one_le_u ℓ
   have hden : 65536 * (kmJ ℓ : ℝ) ^ 4 * kmKK ℓ * kmJ0 ℓ ≤
-      exp 16 * exp (27 * T) ^ 4 * exp (4 * T) *
-        exp (7 + 24 * T + (kmM ℓ : ℝ) / 2 + 7 * kmQ ℓ) := by gcongr
+      exp 16 * exp (2 * kmM ℓ) ^ 4 * exp (kmM ℓ) * exp (2 * kmM ℓ) := by gcongr
   have hden0 : (0 : ℝ) < 65536 * (kmJ ℓ : ℝ) ^ 4 * kmKK ℓ * kmJ0 ℓ := by
     have h1 : (0 : ℝ) < kmJ ℓ := by exact_mod_cast (show 0 < kmJ ℓ by unfold kmJ; omega)
     have h2 : (0 : ℝ) < kmKK ℓ := by exact_mod_cast kmKK_pos ℓ
@@ -256,51 +245,34 @@ lemma kmLam_ge_exp (ℓ : ℕ) : exp (-(23 + 136 * (kmT ℓ : ℝ) + 9 / 2 * kmM
     positivity
   unfold kmLam
   rw [le_div_iff₀ hden0]
-  refine le_trans (mul_le_mul_of_nonneg_left hden (by positivity)) (le_trans (le_of_eq ?_) hR)
+  refine le_trans (mul_le_mul_of_nonneg_left hden (by positivity)) (le_trans ?_ hR)
   rw [← exp_nat_mul]
   simp only [← exp_add]
-  congr 1
-  push_cast
-  ring
+  exact exp_le_exp.2 (by push_cast; linarith)
 
-lemma kmLam_ge_T (ℓ : ℕ) : exp (-(5 * (kmT ℓ : ℝ) ^ 22)) ≤ kmLam ℓ (kmJ ℓ) (kmJ0 ℓ) := by
-  refine le_trans (exp_le_exp.2 ?_) (kmLam_ge_exp ℓ)
-  have hM : (kmM ℓ : ℝ) ≤ (kmT ℓ : ℝ) ^ 22 := by exact_mod_cast kmM_le_T ℓ
-  have hQ : (kmQ ℓ : ℝ) ≤ (kmT ℓ : ℝ) ^ 3 := by exact_mod_cast kmQ_le_T ℓ
-  obtain ⟨T, hTdef⟩ : ∃ T : ℝ, T = kmT ℓ := ⟨_, rfl⟩
-  rw [← hTdef] at hM hQ ⊢
-  have hT : 4096 ≤ T := by rw [hTdef]; exact kmT_real_ge ℓ
-  have h1 : T ≤ T ^ 3 := le_self_pow₀ (by linarith) (by norm_num)
-  have h2 : T ^ 3 ≤ T ^ 21 := pow_le_pow_right₀ (by linarith) (by norm_num)
-  have h3 : 4096 * T ^ 21 ≤ T ^ 22 := by
-    rw [pow_succ]; nlinarith [pow_pos (by linarith : (0 : ℝ) < T) 21]
-  linarith
-
-/-- **Kelley–Meka, quasipolynomial form.** If `G` has odd order and contains a 3-AP-free set of
-density at least `2^(-ℓ)`, then `|G| < exp((4096(ℓ + 1))^48)`. -/
-theorem km_card_lt_exp {G : Type*} [AddCommGroup G] [Fintype G] (ℓ : ℕ)
+/-- **Kelley–Meka, quasipolynomial form.** If `G` has odd order and contains a 3-AP-free set
+of density at least `2^(-ℓ)`, then `|G| < exp((4096(ℓ + 1))^32)`. -/
+theorem km_card_lt_exp_32 {G : Type*} [AddCommGroup G] [Fintype G] (ℓ : ℕ)
     (hinj : Function.Injective fun x : G => x + x)
     (A : Finset G) (hA : ThreeAPFree (A : Set G))
     (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
-    (Fintype.card G : ℝ) < exp (((4096 * (ℓ + 1) : ℕ) : ℝ) ^ 48) := by
+    (Fintype.card G : ℝ) < exp ((4096 * ((ℓ : ℝ) + 1)) ^ 32) := by
   have hG := km_group_bound ℓ hinj A hA hdens
-  have hlam := kmLam_ge_T ℓ
+  have hlam := kmLam_ge_exp ℓ
   have hJ := kmJ_le_exp ℓ
-  have hD : (kmD ℓ : ℝ) ≤ (kmT ℓ : ℝ) ^ 24 := by exact_mod_cast kmD_le_T ℓ
-  have hK : (kmIt ℓ : ℝ) ≤ kmT ℓ := by exact_mod_cast kmIt_le_T ℓ
-  have hl := ell_le_T ℓ
+  have hD := kmD_le_u ℓ
+  have hMu := kmM_le_u ℓ
+  have hM := kmM_ge_u ℓ
+  have hu := one_le_u ℓ
   have hJ0 : (0 : ℝ) < kmJ ℓ := by exact_mod_cast (show 0 < kmJ ℓ by unfold kmJ; omega)
-  have hlam0 : 0 < kmLam ℓ (kmJ ℓ) (kmJ0 ℓ) := lt_of_lt_of_le (exp_pos _) hlam
-  change (Fintype.card G : ℝ) < exp ((kmT ℓ : ℝ) ^ 48)
-  obtain ⟨T, hTdef⟩ : ∃ T : ℝ, T = kmT ℓ := ⟨_, rfl⟩
-  rw [← hTdef] at hlam hJ hD hK hl ⊢
-  have hT : 4096 ≤ T := by rw [hTdef]; exact kmT_real_ge ℓ
   set lam := kmLam ℓ (kmJ ℓ) (kmJ0 ℓ)
   set J : ℝ := (kmJ ℓ : ℝ)
-  set D := kmD ℓ
+  set M : ℝ := (kmM ℓ : ℝ)
+  set u : ℝ := (ℓ : ℝ) + 1 with hudef
+  have hK : ((kmIt ℓ : ℕ) : ℝ) = 2000 * u := by unfold kmIt; push_cast; ring
   set K := kmIt ℓ
   -- the numerator
-  have hnum : 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 ≤ exp (3 * T) := by
+  have hnum : 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 ≤ exp (4 * u) := by
     have e : 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 = 2 ^ (2 * ℓ + 4) := by
       rw [div_eq_iff (by positivity), ← pow_mul, pow_add, show 2 * ℓ = ℓ * 2 by ring,
         mul_right_comm, ← mul_pow]
@@ -309,44 +281,55 @@ theorem km_card_lt_exp {G : Type*} [AddCommGroup G] [Fintype G] (ℓ : ℕ)
     refine (two_pow_le_exp _).trans (exp_le_exp.2 ?_)
     push_cast; linarith
   -- the base
-  have hbase : exp (-(6 * T ^ 23)) ≤ lam ^ K / (4 * J) / 11 := by
+  have hbase : exp (-(20 * M * K)) ≤ lam ^ K / (4 * J) / 11 := by
     have h44 : (44 : ℝ) ≤ exp 6 := le_exp_of_le_two_pow 6 (by norm_num)
-    have hlK : exp (-(5 * T ^ 22)) ^ K ≤ lam ^ K := pow_le_pow_left₀ (by positivity) hlam K
+    have hlK : exp (-(17 * M)) ^ K ≤ lam ^ K := pow_le_pow_left₀ (by positivity) hlam K
     rw [← exp_nat_mul] at hlK
     rw [div_div, le_div_iff₀ (by positivity)]
-    have hJ44 : 4 * J * 11 ≤ exp 6 * exp (27 * T) := by
+    have hJ44 : 4 * J * 11 ≤ exp 6 * exp (2 * M) := by
       have := mul_le_mul h44 hJ (by positivity) (by positivity); linarith
-    calc exp (-(6 * T ^ 23)) * (4 * J * 11) ≤ exp (-(6 * T ^ 23)) * (exp 6 * exp (27 * T)) :=
+    calc exp (-(20 * M * K)) * (4 * J * 11) ≤ exp (-(20 * M * K)) * (exp 6 * exp (2 * M)) :=
           mul_le_mul_of_nonneg_left hJ44 (by positivity)
-      _ = exp (-(6 * T ^ 23) + 6 + 27 * T) := by simp only [exp_add]; ring
-      _ ≤ exp (K * -(5 * T ^ 22)) := by
+      _ = exp (-(20 * M * K) + 6 + 2 * M) := by simp only [exp_add]; ring
+      _ ≤ exp (K * -(17 * M)) := by
           refine exp_le_exp.2 ?_
-          have h1 : T ≤ T ^ 22 := le_self_pow₀ (by linarith) (by norm_num)
-          have h2 : T ^ 22 * 4096 ≤ T ^ 23 := by
-            rw [pow_succ]; nlinarith [pow_pos (by linarith : (0 : ℝ) < T) 22]
-          have h3 : (K : ℝ) * T ^ 22 ≤ T * T ^ 22 :=
-            mul_le_mul_of_nonneg_right hK (by positivity)
-          have h4 : T * T ^ 22 = T ^ 23 := by ring
-          nlinarith
+          rw [hK]; nlinarith
       _ ≤ lam ^ K := hlK
-  have hb0 : 0 < lam ^ K / (4 * J) / 11 := by positivity
-  have hpow : exp (-(6 * T ^ 23)) ^ (2 * D) ≤ (lam ^ K / (4 * J) / 11) ^ (2 * D) :=
+  have hpow : exp (-(20 * M * K)) ^ (2 * kmD ℓ) ≤ (lam ^ K / (4 * J) / 11) ^ (2 * kmD ℓ) :=
     pow_le_pow_left₀ (by positivity) hbase _
   rw [← exp_nat_mul] at hpow
-  calc (Fintype.card G : ℝ) < 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 / (lam ^ K / (4 * J) / 11) ^ (2 * D) :=
-        hG
-    _ ≤ exp (3 * T) / exp (((2 * D : ℕ) : ℝ) * -(6 * T ^ 23)) := by
-        gcongr
-    _ = exp (3 * T + 12 * (D : ℝ) * T ^ 23) := by
+  calc (Fintype.card G : ℝ) < 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 /
+        (lam ^ K / (4 * J) / 11) ^ (2 * kmD ℓ) := hG
+    _ ≤ exp (4 * u) / exp (((2 * kmD ℓ : ℕ) : ℝ) * -(20 * M * K)) := by gcongr
+    _ = exp (4 * u + 40 * (kmD ℓ : ℝ) * M * K) := by
         rw [← exp_sub]; congr 1; push_cast; ring
-    _ ≤ exp (T ^ 48) := by
+    _ ≤ exp ((4096 * u) ^ 32) := by
         refine exp_le_exp.2 ?_
-        have h1 : (D : ℝ) * T ^ 23 ≤ T ^ 24 * T ^ 23 :=
-          mul_le_mul_of_nonneg_right hD (by positivity)
-        have h2 : T ^ 24 * T ^ 23 = T ^ 47 := by ring
-        have h3 : T ≤ T ^ 47 := le_self_pow₀ (by linarith) (by norm_num)
-        have h4 : T ^ 47 * 4096 ≤ T ^ 48 := by
-          rw [pow_succ]; nlinarith [pow_pos (by linarith : (0 : ℝ) < T) 47]
+        rw [hK]
+        have hM0 : 0 ≤ M := Nat.cast_nonneg _
+        have hu15 : (0 : ℝ) ≤ u ^ 15 := pow_nonneg (by linarith) _
+        have hM2 : M ^ 2 ≤ (5 * 10 ^ 26 * u ^ 15) ^ 2 := pow_le_pow_left₀ hM0 hMu 2
+        have hDM : (kmD ℓ : ℝ) * M * (2000 * u) ≤ 2001 * u * M * M * (2000 * u) := by
+          have := mul_le_mul_of_nonneg_right hD hM0; nlinarith
+        have hu32 : u ≤ u ^ 32 := le_self_pow₀ hu (by norm_num)
+        have e : (4096 * u) ^ 32 = 4096 ^ 32 * u ^ 32 := by ring
+        have e2 : 2001 * u * M * M * (2000 * u) = 4002000 * u ^ 2 * M ^ 2 := by ring
+        have hu2 : 0 ≤ u ^ 2 := by positivity
+        have h3 : u ^ 2 * M ^ 2 ≤ u ^ 2 * (5 * 10 ^ 26 * u ^ 15) ^ 2 :=
+          mul_le_mul_of_nonneg_left hM2 hu2
+        have e3 : u ^ 2 * (5 * 10 ^ 26 * u ^ 15) ^ 2 = 25 * 10 ^ 52 * u ^ 32 := by ring
         nlinarith
+
+/-- **Kelley–Meka, quasipolynomial form** (the earlier, weaker exponent `48`; a corollary of
+`km_card_lt_exp_32`). -/
+theorem km_card_lt_exp {G : Type*} [AddCommGroup G] [Fintype G] (ℓ : ℕ)
+    (hinj : Function.Injective fun x : G => x + x)
+    (A : Finset G) (hA : ThreeAPFree (A : Set G))
+    (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
+    (Fintype.card G : ℝ) < exp (((4096 * (ℓ + 1) : ℕ) : ℝ) ^ 48) := by
+  refine (km_card_lt_exp_32 ℓ hinj A hA hdens).trans_le (exp_le_exp.2 ?_)
+  push_cast
+  have : (1 : ℝ) ≤ 4096 * ((ℓ : ℝ) + 1) := by have := one_le_u ℓ; linarith
+  exact pow_le_pow_right₀ this (by norm_num)
 
 end Erdos142Lean.KelleyMeka
