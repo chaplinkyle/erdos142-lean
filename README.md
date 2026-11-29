@@ -99,6 +99,7 @@ Erdos142Lean/
   KelleyMeka/BohrAlmostPeriods.lean            a low-rank Bohr set of L² almost periods
   KelleyMeka/BohrIncrement.lean                L² almost periods on B ⇒ A dense on a translate of B
   KelleyMeka/OneStep.lean                      one Kelley–Meka increment step for 3-AP-free sets
+  KelleyMeka/OneStepParams.lean                the step with concrete parameters: factor 1 + 1/40
   KelleyMeka/BohrPeriods.lean                   a Bohr set of almost periods (CS + Bogolyubov)
   KelleyMeka/Increment.lean                     density increment on a translate from correlation
 scripts/AxiomCheck.lean                         axiom audit of every declaration
@@ -136,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (386 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (388 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -265,6 +266,13 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    (`exists_levelSet_dense_translate`) makes `S` dense on a translate of `-B`, losing only
    `(N/|A_s|)^(1/q) ≤ (4 (8/(9α))^p)^(1/q)`, which is `O(1)` once `q ≳ p log(1/α)`; item 9's
    level-set variant then gives the increment. No weighted Croot–Sisask is needed.
+19. **The parameters close** (`km_increment_step_clean`). With `ε = 1/(1600k)`, `ε' = 1/2`,
+   `ρ = exp(-8q)`, and assuming `4(17/18)^p ≤ 1/100`, `q ≥ 2`, `k ≥ 8q + 1`,
+   `R = 4(8/(9α))^p ≤ exp q` and the sample condition on `n`: `A` has density
+   `≥ (1 + 1/40) α` on a translate of `B(Λ, exp(-8q)/(|Λ|+1))` with
+   `|Λ| ≤ 8 (log 2 + (n+1) log R)` (`km_err_le` does the numerics). Taking `m ≍ log(2/α)`,
+   `p ≍ log²(2/α)`, `q ≍ log³(2/α)`, `k ≍ q`, `n ≍ q³ log q` gives rank `polylog(1/α)` and radius
+   `exp(-polylog(1/α))`.
 12. Croot–Sisask in `L^p` (`croot_sisask_Lp`, `croot_sisask_Lp_nsmul`): for real `p ≥ 1` and
    `4 exp(-(n+1)ε²/2) ≤ (2ε)^p` there is `T` with `|A|^(n+1) ≤ 2 |A - A|^n |T|` such that
    every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from
