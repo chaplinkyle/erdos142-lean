@@ -3,93 +3,49 @@ Copyright (c) 2026 Kyle Chaplin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Chaplin
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Combinatorics.Additive.AP.Three.Defs
+import Mathlib.FieldTheory.Finiteness
+import Mathlib.Tactic.LinearCombination
+import Erdos142Lean.ForMathlib.LinearAlgebra.DualZModThree
 
 /-!
 # Meshulam's theorem for cap sets in `𝔽₃`-vector spaces
 
-Fully proved, no placeholders. Proof: a character-free "Fourier" identity over the dual space
-`Module.Dual (ZMod 3) V`. For a functional `f` with fibre counts `a_j = |A ∩ {f = j}|`,
-* `3·#{(x,y,z) ∈ A³ : f x + f y + f z = 0} = |A|³ + ∏_j (3a_j - |A|)`  (`triple_fiber`),
-* `∑_f ∏_j (3a_j - |A|) = 2|V|·#{x+y+z=0}`  (`sum_dual_triple`), `= 2|V||A|` for caps,
-* `∑_f ∑_j (3a_j - |A|)² = 6|V||A|`  (Parseval, `sum_dual_pair`).
-These give a hyperplane coset with `3a_j·|V| ≥ |A|·|V| + |A|² - |V|` (`exists_increment`),
-i.e. density `α' ≥ α + α² - 1/|V|`, and induction on dimension gives
-`|A|·(n+1) ≤ 3^(n+1)` (`meshulam`).
+A *cap set* is a subset of a vector space over `𝔽₃ = ZMod 3` without non-trivial three-term
+arithmetic progressions, i.e. a `ThreeAPFree` set.
+
+## Main results
+
+* `Erdos142Lean.Meshulam.exists_increment`: the density-increment step. A cap set `A` in `V`
+  has density at least `α + α² - 1/|V|` on some affine hyperplane, where `α = |A| / |V|`.
+* `Erdos142Lean.Meshulam.meshulam_finrank`: if `finrank V = d` then `|A| (d + 1) ≤ 3 ^ (d + 1)`.
+* `Erdos142Lean.Meshulam.meshulam`, `meshulam_nat_div`, `meshulam_real`: the same bound for
+  `V = Fin n → ZMod 3`.
+
+## Implementation notes
+
+The Fourier step is carried out with integer identities summed over the dual space
+`Module.Dual (ZMod 3) V` instead of complex characters. For a functional `f` with fibre counts
+`a_j = |A ∩ {f = j}|` and `s = |A|`:
+* `triple_fiber`: `3 #{(x, y, z) ∈ A³ | f x + f y + f z = 0} = s³ + ∏_j (3 a_j - s)`;
+* `sum_dual_triple`, `cap_triple`: `∑_f ∏_j (3 a_j - s) = 2 |V| s` for a cap set;
+* `sum_dual_pair`: `∑_f ∑_j (3 a_j - s)² = 6 |V| s` (Parseval).
+
+## References
+
+* R. Meshulam, *On subsets of finite abelian groups with no 3-term arithmetic progressions*,
+  J. Combin. Theory Ser. A 71 (1995), 168–172.
 -/
 
-set_option linter.unusedSectionVars false
+namespace Erdos142Lean.Meshulam
 
-namespace Meshulam
-
-open Finset
+open Finset Erdos142Lean
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 3) V]
 
-local notation "𝔻" => Module.Dual (ZMod 3) V
-
-lemma sum_zmod3 {M : Type*} [AddCommMonoid M] (f : ZMod 3 → M) :
-    ∑ i : ZMod 3, f i = f 0 + f 1 + f 2 :=
-  Fin.sum_univ_three f
-
-lemma three_smul_eq_zero (y : V) : (3 : ℕ) • y = 0 := by
-  have : ((3 : ℕ) : ZMod 3) • y = 0 := by simp; exact Or.inl rfl
-  rwa [Nat.cast_smul_eq_nsmul] at this
-
-/-- In characteristic 3, `x + y + z = 0 ↔ x + z = y + y`. -/
-lemma add_add_eq_zero_iff (x y z : V) : x + y + z = 0 ↔ x + z = y + y := by
-  have h3 := three_smul_eq_zero y
-  have : (3:ℕ) • y = y + y + y := by simp [succ_nsmul, add_assoc]
-  constructor
-  · intro h
-    have : x + z = -y := by rw [← sub_eq_zero]; rw [← h]; abel
-    rw [this]; rw [neg_eq_iff_add_eq_zero]; rw [← ‹(3:ℕ) • y = _›.symm.trans h3] ; abel
-  · intro h
-    calc x + y + z = (x + z) + y := by abel
-      _ = (3:ℕ) • y := by rw [h, ‹(3:ℕ) • y = _›]
-      _ = 0 := h3
-
-
-section Count
-
-variable [DecidableEq V] [Fintype (Module.Dual (ZMod 3) V)]
-
-omit [DecidableEq V] in
-lemma card_fiber_eq (w : V) (g : Module.Dual (ZMod 3) V) (hg : g w = 1) (j : ZMod 3) :
-    #{f : Module.Dual (ZMod 3) V | f w = j} = #{f : Module.Dual (ZMod 3) V | f w = 0} := by
-  classical
-  refine Finset.card_bij (fun f _ => f - j • g) ?_ ?_ ?_
-  · intro f hf
-    simp only [mem_filter, mem_univ, true_and] at hf ⊢
-    simp [hf, hg]
-  · intro a _ b _ h
-    simpa using h
-  · intro f hf
-    refine ⟨f + j • g, ?_, by simp⟩
-    simp only [mem_filter, mem_univ, true_and] at hf ⊢
-    simp [hf, hg]
-
-/-- Counting linear functionals vanishing at `w`. -/
-lemma three_mul_card_ker (w : V) :
-    (3 * #{f : Module.Dual (ZMod 3) V | f w = 0} : ℤ) =
-      Fintype.card (Module.Dual (ZMod 3) V) +
-        if w = 0 then 2 * Fintype.card (Module.Dual (ZMod 3) V) else 0 := by
-  classical
-  by_cases hw : w = 0
-  · subst hw
-    simp [Finset.filter_true_of_mem]
-    ring
-  · rw [if_neg hw, Nat.cast_zero, add_zero]
-    obtain ⟨g, hg⟩ := Module.Projective.exists_dual_eq_one (ZMod 3) hw
-    have h := Finset.card_eq_sum_card_fiberwise (f := fun f : Module.Dual (ZMod 3) V => f w)
-      (s := univ) (t := univ) (fun _ _ => mem_coe.2 (mem_univ _))
-    rw [sum_zmod3, card_fiber_eq w g hg 1, card_fiber_eq w g hg 2, card_univ] at h
-    rw [h]; push_cast; ring
-
-end Count
-
 /-- The addition facts in `ZMod 3` needed below, proved by `rfl` (kernel reduction). -/
-lemma zmod3_facts :
+lemma zmod_three_facts :
     ((0 : ZMod 3) + 0 + 0 = 0) ∧ ((0 : ZMod 3) + 1 + 2 = 0) ∧ ((0 : ZMod 3) + 2 + 1 = 0) ∧
     ((1 : ZMod 3) + 0 + 2 = 0) ∧ ((1 : ZMod 3) + 1 + 1 = 0) ∧ ((1 : ZMod 3) + 2 + 0 = 0) ∧
     ((2 : ZMod 3) + 0 + 1 = 0) ∧ ((2 : ZMod 3) + 1 + 0 = 0) ∧ ((2 : ZMod 3) + 2 + 2 = 0) ∧
@@ -110,78 +66,85 @@ section Fiber
 variable [DecidableEq V]
 
 /-- Fibre counts of a map `g : V → ZMod 3` restricted to `A`. -/
-def cnt (g : V → ZMod 3) (A : Finset V) (j : ZMod 3) : ℕ := #{x ∈ A | g x = j}
+def fiberCard (g : V → ZMod 3) (A : Finset V) (j : ZMod 3) : ℕ := #{x ∈ A | g x = j}
 
-omit [DecidableEq V] in
+omit [AddCommGroup V] [Module (ZMod 3) V] [DecidableEq V] in
+/-- Summing a function of `g x` over `A` is the same as weighting by fibre counts. -/
 lemma fiber_sum (g : V → ZMod 3) (A : Finset V) (φ : ZMod 3 → ℤ) :
-    ∑ x ∈ A, φ (g x) = ∑ j, (cnt g A j : ℤ) * φ j := by
+    ∑ x ∈ A, φ (g x) = ∑ j, (fiberCard g A j : ℤ) * φ j := by
   rw [← Finset.sum_fiberwise A g (fun x => φ (g x))]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finset.sum_congr rfl (g := fun _ => φ j) (fun x hx => by rw [(mem_filter.1 hx).2]),
-    sum_const, nsmul_eq_mul, cnt]
+    sum_const, nsmul_eq_mul, fiberCard]
 
-omit [DecidableEq V] in
-lemma sum_cnt (g : V → ZMod 3) (A : Finset V) :
-    (cnt g A 0 : ℤ) + cnt g A 1 + cnt g A 2 = #A := by
+omit [AddCommGroup V] [Module (ZMod 3) V] [DecidableEq V] in
+/-- The three fibre counts of `g` on `A` add up to `|A|`. -/
+lemma sum_fiberCard (g : V → ZMod 3) (A : Finset V) :
+    (fiberCard g A 0 : ℤ) + fiberCard g A 1 + fiberCard g A 2 = #A := by
   have := fiber_sum g A (fun _ => 1)
-  simp only [sum_const, nsmul_eq_mul, mul_one, sum_zmod3] at this
+  simp only [sum_const, nsmul_eq_mul, mul_one, sum_zmod_three] at this
   exact_mod_cast this.symm
 
-omit [DecidableEq V] in
+omit [AddCommGroup V] [Module (ZMod 3) V] [DecidableEq V] in
 /-- The key per-functional identity: `3 N_g = |A|^3 + ∏_j (3 a_j - |A|)`. -/
 lemma triple_fiber (g : V → ZMod 3) (A : Finset V) :
     3 * (∑ x ∈ A, ∑ y ∈ A, ∑ z ∈ A, if g x + g y + g z = 0 then (1 : ℤ) else 0) =
-      (#A : ℤ) ^ 3 + (3 * cnt g A 0 - #A) * (3 * cnt g A 1 - #A) * (3 * cnt g A 2 - #A) := by
+      (#A : ℤ) ^ 3 +
+        (3 * fiberCard g A 0 - #A) * (3 * fiberCard g A 1 - #A) * (3 * fiberCard g A 2 - #A) := by
   have hz : ∀ i j : ZMod 3, ∑ z ∈ A, (if i + j + g z = 0 then (1 : ℤ) else 0) =
-      ∑ k, (cnt g A k : ℤ) * (if i + j + k = 0 then 1 else 0) :=
+      ∑ k, (fiberCard g A k : ℤ) * (if i + j + k = 0 then 1 else 0) :=
     fun i j => fiber_sum g A (fun k => if i + j + k = 0 then 1 else 0)
   simp_rw [hz]
-  have hy : ∀ i : ZMod 3, ∑ y ∈ A, ∑ k, (cnt g A k : ℤ) * (if i + g y + k = 0 then 1 else 0) =
-      ∑ j, (cnt g A j : ℤ) * ∑ k, (cnt g A k : ℤ) * (if i + j + k = 0 then 1 else 0) :=
-    fun i => fiber_sum g A (fun j => ∑ k, (cnt g A k : ℤ) * (if i + j + k = 0 then 1 else 0))
+  have hy : ∀ i : ZMod 3, ∑ y ∈ A, ∑ k, (fiberCard g A k : ℤ) * (if i + g y + k = 0 then 1 else 0) =
+      ∑ j, (fiberCard g A j : ℤ) * ∑ k, (fiberCard g A k : ℤ) * (if i + j + k = 0 then 1 else 0) :=
+    fun i => fiber_sum g A (fun j => ∑ k, (fiberCard g A k : ℤ) * (if i + j + k = 0 then 1 else 0))
   simp_rw [hy]
-  rw [fiber_sum g A (fun i => ∑ j, (cnt g A j : ℤ) *
-      ∑ k, (cnt g A k : ℤ) * (if i + j + k = 0 then 1 else 0))]
-  rw [← sum_cnt g A]
-  simp only [sum_zmod3]
-  simp only [zmod3_facts, ↓reduceIte, mul_one, mul_zero]
+  rw [fiber_sum g A (fun i => ∑ j, (fiberCard g A j : ℤ) *
+      ∑ k, (fiberCard g A k : ℤ) * (if i + j + k = 0 then 1 else 0))]
+  rw [← sum_fiberCard g A]
+  simp only [sum_zmod_three]
+  simp only [zmod_three_facts, ↓reduceIte, mul_one, mul_zero]
   ring
 
-omit [DecidableEq V] in
+omit [AddCommGroup V] [Module (ZMod 3) V] [DecidableEq V] in
+/-- The number of pairs in `A` with equal `g`-value is the sum of the squared fibre counts. -/
 lemma pair_fiber (g : V → ZMod 3) (A : Finset V) :
     (∑ x ∈ A, ∑ y ∈ A, if g x = g y then (1 : ℤ) else 0) =
-      (cnt g A 0 : ℤ) ^ 2 + (cnt g A 1 : ℤ) ^ 2 + (cnt g A 2 : ℤ) ^ 2 := by
+      (fiberCard g A 0 : ℤ) ^ 2 + (fiberCard g A 1 : ℤ) ^ 2 + (fiberCard g A 2 : ℤ) ^ 2 := by
   have hy : ∀ i : ZMod 3, ∑ y ∈ A, (if i = g y then (1 : ℤ) else 0) =
-      ∑ k, (cnt g A k : ℤ) * (if i = k then 1 else 0) :=
+      ∑ k, (fiberCard g A k : ℤ) * (if i = k then 1 else 0) :=
     fun i => fiber_sum g A (fun k => if i = k then 1 else 0)
   simp_rw [hy]
-  rw [fiber_sum g A (fun i => ∑ k, (cnt g A k : ℤ) * (if i = k then 1 else 0))]
-  simp only [sum_zmod3]
-  simp only [zmod3_facts, ↓reduceIte, mul_one, mul_zero]
+  rw [fiber_sum g A (fun i => ∑ k, (fiberCard g A k : ℤ) * (if i = k then 1 else 0))]
+  simp only [sum_zmod_three]
+  simp only [zmod_three_facts, ↓reduceIte, mul_one, mul_zero]
   ring
 
 end Fiber
 
-lemma alg_pos (x y t : ℤ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hxt : x ≤ t) (hyt : y ≤ t) :
+/-- Elementary inequality behind `neg_three_mul_prod_le` (case of two non-negative entries). -/
+lemma three_mul_mul_add_le (x y t : ℤ) (hx : 0 ≤ x) (hy : 0 ≤ y) (hxt : x ≤ t) (hyt : y ≤ t) :
     3 * (x * y * (x + y)) ≤ t * (x ^ 2 + y ^ 2 + (x + y) ^ 2) := by
   nlinarith [mul_nonneg (mul_nonneg hx hy) (by linarith : (0:ℤ) ≤ 2 * t - x - y),
     mul_nonneg (by linarith : (0:ℤ) ≤ t) (sq_nonneg (x - y))]
 
-lemma alg (b0 b1 b2 t : ℤ) (hs : b0 + b1 + b2 = 0) (h0 : b0 ≤ t) (h1 : b1 ≤ t) (h2 : b2 ≤ t) :
+/-- If `b₀ + b₁ + b₂ = 0` and each `bᵢ ≤ t`, then `-3 b₀ b₁ b₂ ≤ t (b₀² + b₁² + b₂²)`. -/
+lemma neg_three_mul_prod_le (b0 b1 b2 t : ℤ) (hs : b0 + b1 + b2 = 0) (h0 : b0 ≤ t) (h1 : b1 ≤ t)
+    (h2 : b2 ≤ t) :
     -3 * (b0 * b1 * b2) ≤ t * (b0 ^ 2 + b1 ^ 2 + b2 ^ 2) := by
   have ht : 0 ≤ t := by linarith
   have hQ : 0 ≤ t * (b0 ^ 2 + b1 ^ 2 + b2 ^ 2) := by positivity
   rcases le_total 0 b0 with ha | ha <;> rcases le_total 0 b1 with hb | hb <;>
     rcases le_total 0 b2 with hc | hc
   · nlinarith [mul_nonneg (mul_nonneg ha hb) hc]
-  · have := alg_pos b0 b1 t ha hb h0 h1
+  · have := three_mul_mul_add_le b0 b1 t ha hb h0 h1
     have e : b2 = -(b0 + b1) := by linarith
     subst e; nlinarith
-  · have := alg_pos b0 b2 t ha hc h0 h2
+  · have := three_mul_mul_add_le b0 b2 t ha hc h0 h2
     have e : b1 = -(b0 + b2) := by linarith
     subst e; nlinarith
   · nlinarith [mul_nonneg (mul_nonneg ha (neg_nonneg.2 hb)) (neg_nonneg.2 hc)]
-  · have := alg_pos b1 b2 t hb hc h1 h2
+  · have := three_mul_mul_add_le b1 b2 t hb hc h1 h2
     have e : b0 = -(b1 + b2) := by linarith
     subst e; nlinarith
   · nlinarith [mul_nonneg (mul_nonneg (neg_nonneg.2 ha) hb) (neg_nonneg.2 hc)]
@@ -222,7 +185,8 @@ local notation "D" => (Fintype.card (Module.Dual (ZMod 3) V) : ℤ)
 lemma sum_dual_triple (A : Finset V) :
     ∑ f : Module.Dual (ZMod 3) V,
         3 * (∑ x ∈ A, ∑ y ∈ A, ∑ z ∈ A, if f x + f y + f z = 0 then (1 : ℤ) else 0) =
-      D * (#A : ℤ) ^ 3 + 2 * D * ∑ x ∈ A, ∑ y ∈ A, ∑ z ∈ A, if x + y + z = 0 then (1 : ℤ) else 0 := by
+      D * (#A : ℤ) ^ 3 +
+        2 * D * ∑ x ∈ A, ∑ y ∈ A, ∑ z ∈ A, if x + y + z = 0 then (1 : ℤ) else 0 := by
   have key : ∀ x y z : V, (∑ f : Module.Dual (ZMod 3) V,
       3 * (if f x + f y + f z = 0 then (1 : ℤ) else 0)) =
       D + 2 * D * (if x + y + z = 0 then 1 else 0) := by
@@ -243,11 +207,13 @@ lemma sum_dual_triple (A : Finset V) :
         simp_rw [key, Finset.sum_add_distrib, ← Finset.mul_sum, sum_const, nsmul_eq_mul]
         ring
 
+omit [DecidableEq V] in
 /-- Parseval-type identity summed over all functionals. -/
 lemma sum_dual_pair (A : Finset V) :
     ∑ f : Module.Dual (ZMod 3) V,
         3 * (∑ x ∈ A, ∑ y ∈ A, if f x = f y then (1 : ℤ) else 0) =
       D * (#A : ℤ) ^ 2 + 2 * D * #A := by
+  classical
   have key : ∀ x y : V, (∑ f : Module.Dual (ZMod 3) V,
       3 * (if f x = f y then (1 : ℤ) else 0)) =
       D + 2 * D * (if x - y = 0 then 1 else 0) := by
@@ -270,19 +236,21 @@ lemma sum_dual_pair (A : Finset V) :
         simp [Finset.sum_ite_eq]
         ring
 
+omit [DecidableEq V] in
 /-- **Meshulam density-increment step** (integer form). If `A` is a cap set, some nonzero
 functional `f` and level `j` satisfy `|A|^2 - D ≤ (3·|A ∩ {f = j}| - |A|)·D`, where `D` is the
 number of functionals (`= |V|`). -/
 theorem exists_increment (A : Finset V) (hA : ThreeAPFree (A : Set V))
     (hne : ∃ f : Module.Dual (ZMod 3) V, f ≠ 0) :
     ∃ f : Module.Dual (ZMod 3) V, f ≠ 0 ∧ ∃ j : ZMod 3,
-      (#A : ℤ) ^ 2 - D ≤ (3 * cnt f A j - #A) * D := by
+      (#A : ℤ) ^ 2 - D ≤ (3 * fiberCard f A j - #A) * D := by
+  classical
   classical
   set s : ℤ := (#A : ℤ) with hs_def
   let P : Module.Dual (ZMod 3) V → ℤ := fun f =>
-    (3 * cnt f A 0 - s) * (3 * cnt f A 1 - s) * (3 * cnt f A 2 - s)
+    (3 * fiberCard f A 0 - s) * (3 * fiberCard f A 1 - s) * (3 * fiberCard f A 2 - s)
   let Q : Module.Dual (ZMod 3) V → ℤ := fun f =>
-    (3 * cnt f A 0 - s) ^ 2 + (3 * cnt f A 1 - s) ^ 2 + (3 * cnt f A 2 - s) ^ 2
+    (3 * fiberCard f A 0 - s) ^ 2 + (3 * fiberCard f A 1 - s) ^ 2 + (3 * fiberCard f A 2 - s) ^ 2
   have hP : ∑ f, P f = 2 * D * s := by
     have h := sum_dual_triple A
     simp_rw [triple_fiber, cap_triple A hA] at h
@@ -293,9 +261,10 @@ theorem exists_increment (A : Finset V) (hA : ThreeAPFree (A : Set V))
     have h := sum_dual_pair A
     simp_rw [pair_fiber] at h
     have hQf : ∀ f : Module.Dual (ZMod 3) V, Q f =
-        3 * (3 * ((cnt f A 0 : ℤ) ^ 2 + (cnt f A 1 : ℤ) ^ 2 + (cnt f A 2 : ℤ) ^ 2)) - 3 * s ^ 2 := by
+        3 * (3 * ((fiberCard f A 0 : ℤ) ^ 2 + (fiberCard f A 1 : ℤ) ^ 2 +
+          (fiberCard f A 2 : ℤ) ^ 2)) - 3 * s ^ 2 := by
       intro f
-      have := sum_cnt (⇑f) A
+      have := sum_fiberCard (⇑f) A
       rw [← hs_def] at this
       simp only [Q]
       linear_combination (-6 * s) * this
@@ -306,17 +275,17 @@ theorem exists_increment (A : Finset V) (hA : ThreeAPFree (A : Set V))
   have hSne : ((univ.filter (fun f : Module.Dual (ZMod 3) V => f ≠ 0)) ×ˢ
       (univ : Finset (ZMod 3))).Nonempty := ⟨(f₁, 0), by simp [hf₁]⟩
   obtain ⟨⟨f₀, j₀⟩, hmem, hmax⟩ := Finset.exists_max_image _
-    (fun p : Module.Dual (ZMod 3) V × ZMod 3 => 3 * (cnt p.1 A p.2 : ℤ) - s) hSne
+    (fun p : Module.Dual (ZMod 3) V × ZMod 3 => 3 * (fiberCard p.1 A p.2 : ℤ) - s) hSne
   simp only [mem_product, mem_filter, mem_univ, true_and, and_true] at hmem
-  set M : ℤ := 3 * (cnt f₀ A j₀ : ℤ) - s with hM
-  have hbound : ∀ f : Module.Dual (ZMod 3) V, f ≠ 0 → ∀ j, 3 * (cnt f A j : ℤ) - s ≤ M := by
+  set M : ℤ := 3 * (fiberCard f₀ A j₀ : ℤ) - s with hM
+  have hbound : ∀ f : Module.Dual (ZMod 3) V, f ≠ 0 → ∀ j, 3 * (fiberCard f A j : ℤ) - s ≤ M := by
     intro f hf j
     exact hmax (f, j) (by simp [hf])
   have hM0 : 0 ≤ M := by
     have h0 := hbound f₀ hmem 0
     have h1 := hbound f₀ hmem 1
     have h2 := hbound f₀ hmem 2
-    have := sum_cnt (⇑f₀) A
+    have := sum_fiberCard (⇑f₀) A
     linarith
   have hs0 : 0 ≤ s := by positivity
   have hD0 : 0 ≤ D := by positivity
@@ -324,26 +293,26 @@ theorem exists_increment (A : Finset V) (hA : ThreeAPFree (A : Set V))
     intro f _
     by_cases hf : f = 0
     · subst hf
-      have c0 : (cnt (⇑(0 : Module.Dual (ZMod 3) V)) A 0 : ℤ) = s := by
-        simp [cnt, hs_def]
-      have c1 : (cnt (⇑(0 : Module.Dual (ZMod 3) V)) A 1 : ℤ) = 0 := by
-        simp [cnt]
-      have c2 : (cnt (⇑(0 : Module.Dual (ZMod 3) V)) A 2 : ℤ) = 0 := by
-        simp [cnt, zmod3_facts]
+      have c0 : (fiberCard (⇑(0 : Module.Dual (ZMod 3) V)) A 0 : ℤ) = s := by
+        simp [fiberCard, hs_def]
+      have c1 : (fiberCard (⇑(0 : Module.Dual (ZMod 3) V)) A 1 : ℤ) = 0 := by
+        simp [fiberCard]
+      have c2 : (fiberCard (⇑(0 : Module.Dual (ZMod 3) V)) A 2 : ℤ) = 0 := by
+        simp [fiberCard, zmod_three_facts]
       simp only [P, Q, c0, c1, c2]
       nlinarith [mul_nonneg hM0 (sq_nonneg s), pow_nonneg hs0 3]
-    · have := alg _ _ _ M (by have := sum_cnt (⇑f) A; linarith)
+    · have := neg_three_mul_prod_le _ _ _ M (by have := sum_fiberCard (⇑f) A; linarith)
         (hbound f hf 0) (hbound f hf 1) (hbound f hf 2)
       simp only [P, Q]
       linarith
   have hsingle := Finset.single_le_sum hnn (mem_univ (0 : Module.Dual (ZMod 3) V))
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hP, hQ] at hsingle
-  have c0 : (cnt (⇑(0 : Module.Dual (ZMod 3) V)) A 0 : ℤ) = s := by
-    simp [cnt, hs_def]
-  have c1 : (cnt (⇑(0 : Module.Dual (ZMod 3) V)) A 1 : ℤ) = 0 := by
-    simp [cnt]
-  have c2 : (cnt (⇑(0 : Module.Dual (ZMod 3) V)) A 2 : ℤ) = 0 := by
-    simp [cnt, zmod3_facts]
+  have c0 : (fiberCard (⇑(0 : Module.Dual (ZMod 3) V)) A 0 : ℤ) = s := by
+    simp [fiberCard, hs_def]
+  have c1 : (fiberCard (⇑(0 : Module.Dual (ZMod 3) V)) A 1 : ℤ) = 0 := by
+    simp [fiberCard]
+  have c2 : (fiberCard (⇑(0 : Module.Dual (ZMod 3) V)) A 2 : ℤ) = 0 := by
+    simp [fiberCard, zmod_three_facts]
   simp only [P, Q, c0, c1, c2] at hsingle
   refine ⟨f₀, hmem, j₀, ?_⟩
   rw [← hM]
@@ -360,10 +329,12 @@ end Global
 section Hyperplane
 
 /-- A level set `{f = j}` of a cap set embeds as a cap set in `ker f`. -/
-lemma exists_cap_in_ker [Fintype V] [DecidableEq V] (A : Finset V) (hA : ThreeAPFree (A : Set V))
+lemma exists_cap_in_ker [Finite V] (A : Finset V) (hA : ThreeAPFree (A : Set V))
     (f : Module.Dual (ZMod 3) V) (hf : f ≠ 0) (j : ZMod 3) :
-    ∃ B : Finset (LinearMap.ker f), ThreeAPFree (B : Set (LinearMap.ker f)) ∧ #B = cnt f A j := by
+    ∃ B : Finset (LinearMap.ker f), ThreeAPFree (B : Set (LinearMap.ker f)) ∧
+      #B = fiberCard f A j := by
   classical
+  have : Fintype V := Fintype.ofFinite V
   obtain ⟨v, hv⟩ : ∃ v, f v ≠ 0 := by
     by_contra h; push Not at h; exact hf (LinearMap.ext h)
   set x₀ : V := (j * (f v)⁻¹) • v with hx₀
@@ -378,7 +349,7 @@ lemma exists_cap_in_ker [Fintype V] [DecidableEq V] (A : Finset V) (hA : ThreeAP
       rw [show (a : V) + x₀ + ((c : V) + x₀) = (a + c : V) + (x₀ + x₀) by abel, this]
       abel)
     exact Subtype.ext (add_right_cancel h)
-  · unfold cnt
+  · unfold fiberCard
     refine Finset.card_bij (fun y _ => (y : V) + x₀) ?_ ?_ ?_
     · intro y hy
       simp only [mem_filter, mem_univ, true_and] at hy ⊢
@@ -392,20 +363,10 @@ lemma exists_cap_in_ker [Fintype V] [DecidableEq V] (A : Finset V) (hA : ThreeAP
       · simp only [mem_filter, mem_univ, true_and]; simpa using hx.1
       · simp
 
-lemma finrank_ker (f : Module.Dual (ZMod 3) V) (hf : f ≠ 0) [Module.Finite (ZMod 3) V] :
-    Module.finrank (ZMod 3) (LinearMap.ker f) + 1 = Module.finrank (ZMod 3) V := by
-  have h := LinearMap.finrank_range_add_finrank_ker f
-  have hr : LinearMap.range f = ⊤ := by
-    obtain ⟨v, hv⟩ : ∃ v, f v ≠ 0 := by
-      by_contra h; push Not at h; exact hf (LinearMap.ext h)
-    rw [LinearMap.range_eq_top]
-    intro c
-    exact ⟨(c * (f v)⁻¹) • v, by rw [map_smul, smul_eq_mul, mul_assoc, inv_mul_cancel₀ hv, mul_one]⟩
-  rw [hr, finrank_top, Module.finrank_self] at h
-  omega
 
 end Hyperplane
 
+/-- `d (d + 1) ≤ 3 ^ d` for `d ≥ 3`. -/
 lemma three_pow_ge (d : ℕ) (hd : 3 ≤ d) : d * (d + 1) ≤ 3 ^ d := by
   induction d, hd using Nat.le_induction with
   | base => norm_num
@@ -414,7 +375,7 @@ lemma three_pow_ge (d : ℕ) (hd : 3 ≤ d) : d * (d + 1) ≤ 3 ^ d := by
     nlinarith
 
 /-- Arithmetic heart of the iteration. -/
-lemma iter_arith (d s c N : ℤ) (hd : 3 ≤ d) (hN : d * (d + 1) ≤ N) (hs0 : 0 ≤ s)
+lemma meshulam_iter_arith (d s c N : ℤ) (hd : 3 ≤ d) (hN : d * (d + 1) ≤ N) (hs0 : 0 ≤ s)
     (hs : 3 * N < s * (d + 1)) (hcd : c * d ≤ N)
     (hinc : s ^ 2 - N ≤ (3 * c - s) * N) : False := by
   have hNpos : 0 < N := by nlinarith
@@ -477,14 +438,15 @@ theorem meshulam_finrank (d : ℕ) :
   have hIH := ih (d - 1) (by omega) (LinearMap.ker f) (by omega) B hB
   rw [show d - 1 + 1 = d by omega, hBcard] at hIH
   rw [hDcard] at hinc
-  exact iter_arith d #A (cnt f A j) (3 ^ d) (by exact_mod_cast hd)
+  exact meshulam_iter_arith d #A (fiberCard f A j) (3 ^ d) (by exact_mod_cast hd)
     (by exact_mod_cast three_pow_ge d hd) (by positivity)
     (by rw [pow_succ] at hcon; linarith)
     (by exact_mod_cast hIH) (by push_cast at hinc ⊢; linarith)
 
 /-- **Meshulam's theorem** for `(ZMod 3)^n`: `|A| · (n + 1) ≤ 3^(n+1)`, i.e.
 `|A| ≤ 3 · 3^n / (n + 1)`. -/
-theorem meshulam (n : ℕ) (A : Finset (Fin n → ZMod 3)) (hA : ThreeAPFree (A : Set (Fin n → ZMod 3))) :
+theorem meshulam (n : ℕ) (A : Finset (Fin n → ZMod 3))
+    (hA : ThreeAPFree (A : Set (Fin n → ZMod 3))) :
     #A * (n + 1) ≤ 3 ^ (n + 1) :=
   meshulam_finrank n (Fin n → ZMod 3) (by simp) A hA
 
@@ -504,4 +466,4 @@ theorem meshulam_real (n : ℕ) (hn : 1 ≤ n) (A : Finset (Fin n → ZMod 3))
   have hA0 : (0 : ℝ) ≤ #A := by positivity
   nlinarith [pow_succ (3 : ℝ) n]
 
-end Meshulam
+end Erdos142Lean.Meshulam

@@ -1,5 +1,4 @@
-/.lake
+/.lake/
+/board/.lake/
 *.olean
-*.ilean
-*.trace
-*.hash
+axioms.txt

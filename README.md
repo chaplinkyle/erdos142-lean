@@ -1,118 +1,196 @@
-# Meshulam's cap-set bound in Lean 4
+# erdos142-lean
 
-A complete, `sorry`-free Lean 4 + Mathlib proof of Meshulam's bound for cap sets in `𝔽₃ⁿ`.
+Lean 4 + Mathlib proofs, with no `sorry` and no custom axioms, of
+
+* **Meshulam's theorem** for `𝔽₃`-vector spaces (cap sets have size `O(3ⁿ/n)`), and
+* **Roth's theorem** with Roth's original bound `r₃(N) = O(N / log log N)`, with explicit constants,
+
+together with a bridge to the statement of
+[Erdős problem 142](https://www.erdosproblems.com/142) in
+[google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures).
+
+## Headline theorems
+
+Both are stated in [`Main.lean`](Main.lean) using only standard Mathlib notions (`Finset`, `ZMod`,
+`Module.finrank`, `ThreeAPFree`, `rothNumberNat`, `Real.log`). No project definition appears in
+either statement.
 
 ```lean
-theorem Meshulam.meshulam (n : ℕ) (A : Finset (Fin n → ZMod 3))
-    (hA : ThreeAPFree (A : Set (Fin n → ZMod 3))) :
-    #A * (n + 1) ≤ 3 ^ (n + 1)
+/-- Meshulam's theorem. A 3AP-free set (cap set) in a finite `ZMod 3`-vector space `V`
+satisfies `|A| · (dim V + 1) ≤ 3 ^ (dim V + 1)`. -/
+theorem Erdos142Lean.meshulam_capset (V : Type*) [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
+    (A : Finset V) (hA : ThreeAPFree (A : Set V)) :
+    A.card * (finrank (ZMod 3) V + 1) ≤ 3 ^ (finrank (ZMod 3) V + 1)
+
+/-- Roth's theorem with the classical bound. -/
+theorem Erdos142Lean.roth_explicit (N : ℕ) :
+    (rothNumberNat N : ℝ) * Real.log (Real.log N) ≤ 1100 * N
 ```
 
-So every 3AP-free subset (cap set) of `(ZMod 3)^n` has `|A| ≤ 3·3ⁿ/(n+1)`.
-`ThreeAPFree` is Mathlib's own definition. The project does not redefine it.
+`Main.lean` also contains:
 
-Other forms of the result:
+* `meshulam_capset_pi`: `(A.card : ℝ) ≤ 3 * 3 ^ n / (n + 1)` for `A ⊆ Fin n → ZMod 3`;
+* `rothNumberNat_isBigO`: `rothNumberNat N = O(N / log log N)`;
+* sanity checks. `ThreeAPFree` unfolds by `Iff.rfl` to the usual condition, `ZMod 3` is not
+  3AP-free, `{0, 1}` is 3AP-free, and in dimension 8 the bound gives `|A| ≤ 2187`.
 
-| Declaration | Statement |
-|---|---|
-| `Meshulam.meshulam_finrank d` | `#A * (d+1) ≤ 3^(d+1)` for any finite `ZMod 3`-vector space of `finrank = d` |
-| `Meshulam.meshulam_nat_div` | `#A ≤ 3^(n+1) / (n+1)` (natural-number division) |
-| `Meshulam.meshulam_real` | `(#A : ℝ) ≤ 3 * 3^n / n` for `n ≥ 1` |
-| `Meshulam.Statement.cap_set_bound` | `(A.card : ℝ) ≤ 3 * 3^n / (n+1)` (plain statement, `Meshulam/Statement.lean`) |
-| `Meshulam.exists_increment` | the density-increment step (see below) |
+The board part (`board/`) adds `Erdos142Board.r_three_isBigO`, which states
+`Erdos142.r 3 N = O(N / log log N)` for the board's own `Erdos142.r`, plus related facts about
+`Erdos142.r k N` (monotonicity, Behrend-type lower bounds and window lemmas). These results do
+**not** settle the open Erdős 142 problem. They are the `k = 3` case and structural lemmas.
 
-## Proof sketch
+## Layout
 
-The proof is Meshulam's density-increment argument, with one change. The Fourier step is done
-with **integer identities summed over the dual space** `Module.Dual (ZMod 3) V`, so no complex
-characters are needed. For a linear functional `f`, write `a_j = |A ∩ {f = j}|` and `s = |A|`.
+```
+Main.lean                                       headline statements (Mathlib types only)
+Erdos142Lean.lean                               root import
+Erdos142Lean/
+  ForMathlib/                                   general lemmas, candidates for Mathlib
+    Combinatorics/ThreeAPFreeAffine.lean        ThreeAPFree under affine maps and casts to ZMod
+    LinearAlgebra/DualZModThree.lean            dual of a ZMod 3-space: orthogonality, kernel dim
+    Fourier/ThreeAP.lean                        3AP counting identity, Parseval, large coefficient,
+                                                density increment on finite abelian groups
+    Fourier/ThreeAPBalanced.lean                trilinear Cauchy–Schwarz bounds, telescoping,
+                                                balanced-function large coefficient
+  CapSet/Meshulam.lean                          Meshulam's theorem (character-free)
+  Roth/Int.lean                                 transfer from [0, n) to ZMod M; Dirichlet
+  Roth/Incr.lean                                density increment on progressions
+  Roth/Iter.lean                                iteration: r₃(N) log log N ≤ 1100 N
+scripts/AxiomCheck.lean                         axiom audit of every declaration
+board/                                          bridge to formal-conjectures (separate package)
+```
 
-1. **Orthogonality** (`three_mul_card_ker`): `3·#{f : f w = 0} = |V*| + 2|V*|·[w = 0]`.
-2. **Per-functional identity** (`triple_fiber`): `3·#{(x,y,z) ∈ A³ : f x + f y + f z = 0} = s³ + ∏_j (3a_j − s)`.
-3. **Counting 3APs** (`sum_dual_triple`, `cap_triple`): `∑_f ∏_j (3a_j − s) = 2|V|·#{x+y+z = 0}`. For a
-   cap set this count is `|A|`, because in characteristic 3, `x+y+z = 0` is the same as `x+z = 2y`.
-4. **Parseval** (`sum_dual_pair`): `∑_f ∑_j (3a_j − s)² = 6|V|·s`.
-5. **Elementary inequality** (`alg`): if `b₀+b₁+b₂ = 0` and every `b_i ≤ t`, then `−3·b₀b₁b₂ ≤ t·∑b_i²`.
-6. **Density increment** (`exists_increment`): some `f ≠ 0` and `j` satisfy
-   `|A|² − |V| ≤ (3a_j − |A|)·|V|`. In density terms, `α' ≥ α + α² − 1/|V|` on the affine hyperplane `{f = j}`.
-7. **Restricting to a hyperplane** (`exists_cap_in_ker`, `finrank_ker`): translating `A ∩ {f = j}` gives a cap set
-   in `ker f`, which has dimension one less.
-8. **Induction on dimension** (`meshulam_finrank`, `iter_arith`): this proves `|A|(d+1) ≤ 3^(d+1)`. The cases
-   `d ≤ 2` are trivial. For `d ≥ 3`, the increment contradicts the induction hypothesis, using `d(d+1) ≤ 3^d`.
+## Building
 
-## Build
+Pinned versions:
+
+* Lean `leanprover/lean4:v4.33.1` (`lean-toolchain`)
+* Mathlib `0df444a360eaa60ab8c11dca51a86af692955474` (tag `v4.33.1`, `lake-manifest.json`)
+* formal-conjectures `7efc6d1bc4e8a3ade51d63269ac108058fd6f3cc` (board part only)
+
+Core library (Mathlib only):
 
 ```bash
 lake exe cache get
-lake build
-./scripts_check.sh   # build + axiom check + leanchecker replay + cheat grep
+lake build                              # builds Erdos142Lean and Main
+lake env lean scripts/AxiomCheck.lean   # axiom audit
 ```
 
-Pinned versions:
-- Lean: `leanprover/lean4:v4.33.1` (see `lean-toolchain`)
-- Mathlib: `0df444a360eaa60ab8c11dca51a86af692955474` (tag `v4.33.1`; see `lakefile.toml` and `lake-manifest.json`)
+Board part (requires formal-conjectures, which uses the same Mathlib revision):
 
-A clean build gives `Build completed successfully (8709 jobs)` with no warnings.
+```bash
+cd board
+lake exe cache get
+lake build
+lake env lean AxiomCheck.lean
+```
+
+The core does not depend on formal-conjectures. The board package depends on the core through
+`path = ".."`.
 
 ## Verification
 
-- `#print axioms` was run on **every** declaration in `Meshulam/Basic.lean` (25 declarations) and on
-  `Meshulam.Statement.cap_set_bound`. The script is `AxiomCheck.lean` and the output is in
-  `axioms_output.txt`. Every theorem depends only on `[propext, Classical.choice, Quot.sound]`.
-  The definition `cnt` depends only on `[propext, Quot.sound]`.
-- `lake env leanchecker Meshulam.Basic Meshulam.Statement` replays these modules through the Lean kernel. Exit code 0.
-- The sources contain none of `sorry`, `admit`, `axiom`, `native_decide`, `decide`, `implemented_by`, `extern`,
-  `unsafe`, `opaque` or `debug.*` options. The only `set_option` is `linter.unusedSectionVars false`.
-- `Meshulam/Statement.lean` has sanity checks:
-  - `ThreeAPFree` unfolds by `Iff.rfl` to Mathlib's definition.
-  - Bounds for n = 1, 2, 8.
-  - `ZMod 3` itself is *not* 3AP-free.
-  - `{0, 1}` is 3AP-free.
+* `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
+  package (122 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
+  after a `lake build --wfail`.
+* `lake env leanchecker` replays the modules through the Lean kernel.
+* The core sources contain no `sorry`, `admit`, `native_decide`, `decide`, `axiom`,
+  `implemented_by` or `extern`, and set no options at all (in particular no `maxHeartbeats`).
+  The board files use kernel `decide` (not `native_decide`) for a few small finite checks.
+* `board/AxiomCheck.lean` runs the same audit on all 72 board declarations.
+* The build is warning-free with Mathlib's standard linter set
+  (`weak.linter.mathlibStandardSet = true`), and `#lint` (Batteries) passes on `Erdos142Lean`.
 
-## Scope and relation to the original paper
+## Mathematics
 
-R. Meshulam, *On subsets of finite abelian groups with no 3-term arithmetic progressions*,
-J. Combin. Theory Ser. A **71** (1995), no. 1, 168–172. doi:[10.1016/0097-3165(95)90024-1](https://doi.org/10.1016/0097-3165(95)90024-1). MR1335785.
+**Meshulam (`CapSet/Meshulam.lean`).** This is a character-free version of Meshulam's
+density-increment argument. Everything is an integer identity summed over the dual space
+`Module.Dual (ZMod 3) V`. For a functional `f`, write `aⱼ = |A ∩ {f = j}|` and `s = |A|`.
 
-Meshulam proves `D(G) ≤ 2|G|/n` for every finite abelian group `G = ℤ_{k₁} ⊕ ⋯ ⊕ ℤ_{kₙ}` of odd order.
-This repository formalizes only the **`𝔽₃ⁿ` case** (any finite `ZMod 3`-vector space), with constant 3
-and denominator `n+1` instead of 2 and `n`. The proof here is a character-free version of the same
-density-increment method. It does not follow the paper line by line.
+1. Orthogonality: `3·#{f | f w = 0} = |V*| + 2|V*|·[w = 0]`.
+2. `3·#{(x,y,z) ∈ A³ | f x + f y + f z = 0} = s³ + ∏ⱼ (3aⱼ − s)`.
+3. `∑_f ∏ⱼ (3aⱼ − s) = 2|V|·#{x + y + z = 0}`, which equals `2|V|·s` for a cap set.
+4. Parseval: `∑_f ∑ⱼ (3aⱼ − s)² = 6|V|·s`.
+5. If `b₀ + b₁ + b₂ = 0` and `bᵢ ≤ t`, then `−3 b₀b₁b₂ ≤ t ∑ bᵢ²`. This gives a hyperplane with
+   `s² − |V| ≤ (3aⱼ − s)|V|`.
+6. Translate into `ker f` and induct on `finrank`.
 
-## Prior art (as of 2026-11-28; not exhaustive)
+**Roth (`ForMathlib/Fourier`, `Roth/`).** This follows Roth's 1953 argument. Fourier analysis on
+`ZMod M` (`AddChar`) and a balanced-function Cauchy–Schwarz bound give a large Fourier
+coefficient. Dirichlet approximation turns it into a density increment `δ ↦ δ + δ²/384` on a
+long arithmetic progression. Iterating that increment gives
+`rothNumberNat N · log log N ≤ 1100 N` for every `N`.
 
-- **Mathlib** (at the pinned rev): has `ThreeAPFree`, `addRothNumber`, Behrend's construction and finite-abelian
-  Fourier analysis. It has no cap-set upper bound.
-- **Dahmen–Hölzl–Lewis**, *Formalizing the Solution to the Cap Set Problem* (ITP 2019),
-  <https://github.com/lean-forward/cap_set_problem>, <https://lean-forward.github.io/e-g/>, arXiv:1907.01449.
-  This formalizes the much stronger **Ellenberg–Gijswijt** bound `|A| ≤ 3·c^n` with `c ≈ 2.7551`, in **Lean 3.4.2**.
-  We found no Lean 4 port.
-- **APAP** (Dillies, Bloom, Mehta et al.), <https://github.com/YaelDillies/APAP>, Lean 4. This formalizes Kelley–Meka-type
-  bounds (Bloom–Sisask exposition). Its finite-field theorem `ff` (`APAP/FiniteField.lean`) states
-  `finrank (ZMod q) G ≤ 2^148 · 𝓛(dens A)^9` for 3AP-free `A`, `q ≥ 3` prime. That is asymptotically far stronger than
-  Meshulam, but it is a different statement with huge constants. We have not audited whether its transitive
-  dependencies are `sorry`-free at HEAD.
-- **atlas-lean** (facebookresearch), <https://github.com/facebookresearch/atlas-lean>, Lean 4. Exact cap-set numbers in
-  dimensions 3 and 4 (`MathlibExt/Combinatorics/Additive/CapSetDim{Three,Four}.lean`). Dimensions 5 and 6 are listed as
-  `theorem_wanted`.
-- **leaps-in-bounds**, <https://github.com/daniel-munro/leaps-in-bounds>. Cap-set bound *statements* (`IsCap`,
-  `UpperBound`), no Meshulam proof.
-- **LeanGenius** Erdős #185 page, <https://leangenius.org/proof/erdos-185>. Takes Meshulam's bound as an **axiom**
-  (`meshulam_upper_bound`).
-- **google-deepmind/formal-conjectures**. Green's open problem 26 (statements with `sorry`). No Meshulam proof.
-- GitHub code search (`meshulam language:Lean`) and web searches of Isabelle AFP, Coq and Zulip found no other
-  formal proof of Meshulam's bound.
+## Candidate Mathlib PRs
 
-As far as we can tell, this is the first Lean 4 proof of Meshulam's `O(3ⁿ/n)` bound without `sorry` or axioms.
-We would welcome corrections.
+1. `Erdos142Lean/ForMathlib/Combinatorics/ThreeAPFreeAffine.lean`:
+   `ThreeAPFree` is preserved by `x ↦ a + q x` (preimage and image), and by the cast
+   `[0, n) → ZMod M` when `2n ≤ M`. Target: `Mathlib/Combinatorics/Additive/AP/Three/Defs.lean`.
+2. `Erdos142Lean/ForMathlib/LinearAlgebra/DualZModThree.lean`:
+   orthogonality `3·#{f : V* | f w = 0} = |V*| + 2|V*|[w = 0]`, fibre counts of a functional, and
+   `finrank (ker f) = finrank V − 1` for `f ≠ 0`. Generalising from `ZMod 3` to any finite field
+   `𝔽_q` would be the natural form for Mathlib.
+3. `Erdos142Lean/ForMathlib/Fourier/ThreeAP.lean`: the 3AP counting identity, Parseval for
+   unnormalised coefficients, and the large-coefficient lemma for 3AP-free sets in groups of odd
+   order. Target: near `Mathlib/Analysis/Fourier/FiniteAbelian/`. This should be aligned with
+   Mathlib's `dft` / `ZMod.dft` conventions first.
+4. `Erdos142Lean/ForMathlib/Fourier/ThreeAPBalanced.lean`: the trilinear bound
+   `‖T(f,g,h)‖ ≤ ‖f̂‖_∞ ‖g‖₂ ‖h‖₂` and telescoping for `threeAPSum`.
+5. Meshulam's theorem itself (`CapSet/Meshulam.lean`), as a quantitative companion to Mathlib's
+   `roth_3ap_theorem`. It would sit near `Mathlib/Combinatorics/Additive/AP/Three/`.
 
-## License
+## Prior art (searched 2026-11-28; not exhaustive)
 
-Apache-2.0 (same as Mathlib). See `LICENSE`.
+* **Mathlib** (pinned rev) has `ThreeAPFree`, `rothNumberNat`, Behrend's construction, and the
+  qualitative Roth theorem `roth_3ap_theorem` / `roth_3ap_theorem_nat` via the corners theorem
+  ([docs](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/Additive/Corner/Roth.html)).
+  It has no cap-set upper bound and no `N / log log N` bound.
+* **Dahmen–Hölzl–Lewis**, *Formalizing the Solution to the Cap Set Problem* (ITP 2019,
+  [arXiv:1907.01449](https://arxiv.org/abs/1907.01449),
+  [code](https://github.com/lean-forward/cap_set_problem)), formalizes the much stronger
+  Ellenberg–Gijswijt bound in **Lean 3**. We found no Lean 4 port.
+* **APAP** ([YaelDillies/APAP](https://github.com/YaelDillies/APAP), Lean 4) formalizes
+  Kelley–Meka-type bounds. Its finite-field theorem `ff` is asymptotically far stronger than
+  Meshulam, with large constants. We have not audited its transitive `sorry` status at HEAD.
+* **atlas-lean** ([facebookresearch/atlas-lean](https://github.com/facebookresearch/atlas-lean))
+  has exact cap-set sizes in dimensions 3 and 4.
+* **LeanGenius** ([erdos-185](https://leangenius.org/proof/erdos-185),
+  [roth-theorem-k3](https://leangenius.org/proof/roth-theorem-k3-oq-01)) takes Meshulam's bound
+  and the quantitative Roth bounds as **axioms**.
+* **leaps-in-bounds** ([daniel-munro/leaps-in-bounds](https://github.com/daniel-munro/leaps-in-bounds))
+  and **formal-conjectures** contain statements only.
+* We found no Isabelle or Coq formalization of Meshulam's bound or of Roth's `N / log log N`
+  bound.
 
-## Citation
+As far as we can tell, these are the first axiom-free Lean 4 proofs of Meshulam's `O(3ⁿ/n)` bound
+and of Roth's `O(N / log log N)` bound. Corrections are welcome.
+
+## Scope
+
+Meshulam proves `|A| ≤ 2|G|/n` for every finite abelian group `G` of odd order with `n` cyclic
+factors. Only the `𝔽₃ⁿ` case is formalized here, with constant `3` and denominator `n + 1`. The
+Roth constant `1100` is not optimized.
+
+## References
+
+* K. F. Roth, *On certain sets of integers*, J. London Math. Soc. **28** (1953), 104–109.
+  [doi:10.1112/jlms/s1-28.1.104](https://doi.org/10.1112/jlms/s1-28.1.104)
+* R. Meshulam, *On subsets of finite abelian groups with no 3-term arithmetic progressions*,
+  J. Combin. Theory Ser. A **71** (1995), no. 1, 168–172.
+  [doi:10.1016/0097-3165(95)90024-1](https://doi.org/10.1016/0097-3165(95)90024-1), MR1335785.
 
 ```bibtex
+@article{Roth1953,
+  author  = {Roth, K. F.},
+  title   = {On certain sets of integers},
+  journal = {Journal of the London Mathematical Society},
+  volume  = {s1-28},
+  number  = {1},
+  pages   = {104--109},
+  year    = {1953},
+  doi     = {10.1112/jlms/s1-28.1.104}
+}
 @article{Meshulam1995,
   author  = {Meshulam, Roy},
   title   = {On subsets of finite abelian groups with no 3-term arithmetic progressions},
@@ -124,3 +202,7 @@ Apache-2.0 (same as Mathlib). See `LICENSE`.
   doi     = {10.1016/0097-3165(95)90024-1}
 }
 ```
+
+## License
+
+Apache-2.0. See `LICENSE`.

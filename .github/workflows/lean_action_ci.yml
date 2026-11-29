@@ -1,0 +1,29 @@
+name: Lean Action CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          # Fetch the Mathlib build cache and build the default targets (`Erdos142Lean`, `Main`).
+          use-mathlib-cache: true
+          build-args: "--wfail"
+      - name: Axiom audit (only propext, Classical.choice, Quot.sound)
+        shell: bash
+        run: |
+          lake env lean scripts/AxiomCheck.lean | tee axioms.txt
+          if grep -q sorryAx axioms.txt; then exit 1; fi
+      - name: No sorry / admit / native_decide / custom axioms in sources
+        shell: bash
+        run: |
+          if grep -rnwE 'sorry|admit|native_decide|^axiom|implemented_by|extern' \
+              --include='*.lean' Erdos142Lean Erdos142Lean.lean Main.lean; then
+            exit 1
+          fi

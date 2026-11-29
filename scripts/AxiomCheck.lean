@@ -1,0 +1,46 @@
+/-
+Copyright (c) 2026 Kyle Chaplin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Kyle Chaplin
+-/
+import Erdos142Lean
+import Main
+
+/-!
+# Axiom audit
+
+Run with `lake env lean scripts/AxiomCheck.lean`. For every declaration defined in a module of
+this package (`Erdos142Lean.*` and `Main`), collects the axioms it depends on and fails unless they
+are among `propext`, `Classical.choice` and `Quot.sound`. In particular this rules out `sorryAx`
+and any `axiom` declared in this package; it also prints the axioms of the headline theorems.
+-/
+
+open Lean Elab Command
+
+/-- The axioms a declaration is allowed to depend on. -/
+def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+
+/-- Is `m` one of this package's modules? -/
+def isOurModule (m : Name) : Bool :=
+  (`Erdos142Lean).isPrefixOf m || m == `Main
+
+run_cmd do
+  let env ← getEnv
+  let mut checked : Nat := 0
+  let mut bad : Array (Name × List Name) := #[]
+  for (n, _) in env.constants.map₁.toList do
+    let some idx := env.getModuleIdxFor? n | continue
+    let some m := env.header.moduleNames[idx.toNat]? | continue
+    if !isOurModule m || n.isInternal then continue
+    let axs ← liftCoreM <| collectAxioms n
+    checked := checked + 1
+    let extra := axs.toList.filter (!allowedAxioms.contains ·)
+    if !extra.isEmpty then bad := bad.push (n, extra)
+  logInfo m!"checked {checked} declarations"
+  if !bad.isEmpty then
+    throwError m!"declarations using disallowed axioms: {bad.toList}"
+
+#print axioms Erdos142Lean.meshulam_capset
+#print axioms Erdos142Lean.meshulam_capset_pi
+#print axioms Erdos142Lean.roth_explicit
+#print axioms Erdos142Lean.rothNumberNat_isBigO
