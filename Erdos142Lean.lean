@@ -26,6 +26,7 @@ import Erdos142Lean.KelleyMeka.LocalSmoothing
 import Erdos142Lean.KelleyMeka.LocalBohrAlmostPeriods
 import Erdos142Lean.KelleyMeka.LocalStep
 import Erdos142Lean.KelleyMeka.Iteration
+import Erdos142Lean.KelleyMeka.WeightedUnbalancing
 import Erdos142Lean.KelleyMeka.BohrPeriods
 import Erdos142Lean.KelleyMeka.Increment
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding

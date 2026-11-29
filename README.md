@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (429 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (434 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -338,6 +338,12 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    (`steps_le_of_pow_mul_le_one`); with the Kelley–Meka factor `1 + 1/40`, `k ≤ 41 log(1/α)`
    (`steps_le_41_log`). After `k` steps of rank growth `R` and radius loss `λ`, the Bohr set has
    size `≥ (ρ₀λ^k/11)^(2(d₀ + kR)) N` (`card_bohr_ge_of_budget`).
+
+27. **Weighted positivity and unbalancing** (`KelleyMeka/WeightedUnbalancing.lean`). For all
+   real `f, g` and every `k`, `∑ₓ (g ∘ g)(x)(f ∘ f)(x)^k = ∑_{d ∈ G^k} (∑_z g(z) ∏ᵢ f(z + dᵢ))² ≥ 0`
+   (`sum_autocorrR_mul_pow_eq`, `sum_autocorrR_mul_pow_nonneg`), proved in physical space; and
+   unbalancing against any nonnegative weight (`unbalance_weighted`). These are the relative
+   (`μ_{B'} ∘ μ_{B'}`-weighted) forms of the spectral positivity and unbalancing steps.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

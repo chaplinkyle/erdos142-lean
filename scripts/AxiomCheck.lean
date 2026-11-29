@@ -135,3 +135,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.steps_le_of_pow_mul_le_one
 #print axioms Erdos142Lean.KelleyMeka.steps_le_41_log
 #print axioms Erdos142Lean.KelleyMeka.card_bohr_ge_of_budget
+#print axioms Erdos142Lean.KelleyMeka.autocorrR_pow_eq
+#print axioms Erdos142Lean.KelleyMeka.sum_autocorrR_mul_pow_eq
+#print axioms Erdos142Lean.KelleyMeka.sum_autocorrR_mul_pow_nonneg
+#print axioms Erdos142Lean.KelleyMeka.sum_weight_abs_pow_le
+#print axioms Erdos142Lean.KelleyMeka.unbalance_weighted
