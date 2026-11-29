@@ -140,3 +140,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.sum_autocorrR_mul_pow_nonneg
 #print axioms Erdos142Lean.KelleyMeka.sum_weight_abs_pow_le
 #print axioms Erdos142Lean.KelleyMeka.unbalance_weighted
+#print axioms Erdos142Lean.KelleyMeka.sum_pow_eq_sum_prod
+#print axioms Erdos142Lean.KelleyMeka.sum_sum_mul_pow_sub
+#print axioms Erdos142Lean.KelleyMeka.sum_P_sq
+#print axioms Erdos142Lean.KelleyMeka.sum_Q_sq
+#print axioms Erdos142Lean.KelleyMeka.sum_autocorrR_mul_convR_pow_eq
+#print axioms Erdos142Lean.KelleyMeka.abs_sum_autocorrR_mul_convR_pow_le
+#print axioms Erdos142Lean.KelleyMeka.relative_holder_lift

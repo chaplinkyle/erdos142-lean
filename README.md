@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (434 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (441 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -344,6 +344,14 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    (`sum_autocorrR_mul_pow_eq`, `sum_autocorrR_mul_pow_nonneg`), proved in physical space; and
    unbalancing against any nonnegative weight (`unbalance_weighted`). These are the relative
    (`μ_{B'} ∘ μ_{B'}`-weighted) forms of the spectral positivity and unbalancing steps.
+
+28. **Hölder lifting against a positive-definite weight** (`KelleyMeka/HolderLifting.lean`).
+   For all real `λ, F` and every `k`,
+   `|∑_c (λ ∘ λ)(c)(F ∗ F)(c)^k| ≤ ∑_x (λ ∘ λ)(x)(F ∘ F)(x)^k`
+   (`abs_sum_autocorrR_mul_convR_pow_le`): Cauchy–Schwarz on `G^k`, proved in physical space
+   with no loss. This is the weighted form of the Fourier comparison `∑|f ∗ f|^(2m) ≤ ∑|f ∘ f|^(2m)`.
+   With Hölder on a set `C` where `λ ∘ λ ≥ τ` (`relative_holder_lift`):
+   `τ|∑_{c ∈ C}(F ∗ F)(c)|^(2m+2) ≤ |C|^(2m+1) ∑_x (λ ∘ λ)(x)(F ∘ F)(x)^(2m+2)`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
