@@ -21,6 +21,7 @@ import Erdos142Lean.KelleyMeka.BohrAlmostPeriods
 import Erdos142Lean.KelleyMeka.BohrIncrement
 import Erdos142Lean.KelleyMeka.OneStep
 import Erdos142Lean.KelleyMeka.OneStepParams
+import Erdos142Lean.KelleyMeka.RelativeAlmostPeriodic
 import Erdos142Lean.KelleyMeka.BohrPeriods
 import Erdos142Lean.KelleyMeka.Increment
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding

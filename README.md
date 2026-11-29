@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (389 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (393 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -280,6 +280,15 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from
    item 7 (bad points cost at most `1` each) and Minkowski (`IsLpAlmostPeriod.add`). The
    sample count `n ≈ 2ε⁻²(p log(1/(2ε)) + log 4)` has an extra `log(1/ε)` over the sharp form.
+
+20. **Local Croot–Sisask** (`KelleyMeka/RelativeAlmostPeriodic.lean`), the first piece of the
+   Bohr-relative iteration. For nonempty `A`, `S`, `Y`, `0 ≤ f ≤ 1` and
+   `4 exp(-(n+1)ε²/2) ≤ (2ε)^p`, `p ≥ 1`, there is `X ⊆ S` with
+   `|A|^(n+1) |S| ≤ 2 |A + S|^(n+1) |X|` such that every `t ∈ k • (X - X)` satisfies
+   `(∑_{z ∈ Z} |μ_A ∗ f (z) - μ_A ∗ f (z - t)|^p)^(1/p) ≤ k (3|Y|)^(1/p) 2ε` on every region `Z`
+   whose `j • (S - S)`-translates (`j ≤ k`) stay in `Y` (`croot_sisask_rel_Lp_nsmul`). The
+   exceptional set is measured inside `Y` and the size of `X` depends only on the relative
+   doubling `|A + S|/|A|`, not on `|G|`, so inside Bohr sets nothing depends on the rank.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

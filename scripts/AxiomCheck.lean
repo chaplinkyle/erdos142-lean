@@ -99,3 +99,7 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.km_increment_step
 #print axioms Erdos142Lean.KelleyMeka.km_increment_step_clean
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_increment
+#print axioms Erdos142Lean.KelleyMeka.card_good_samples_ge_rel
+#print axioms Erdos142Lean.KelleyMeka.croot_sisask_rel
+#print axioms Erdos142Lean.KelleyMeka.nsmul_subset_nsmul_of_subset
+#print axioms Erdos142Lean.KelleyMeka.croot_sisask_rel_Lp_nsmul
