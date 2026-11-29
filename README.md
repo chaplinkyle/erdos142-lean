@@ -2,7 +2,9 @@
 
 Lean 4 + Mathlib proofs, with no `sorry` and no custom axioms, of
 
-* **Meshulam's theorem** for `𝔽₃`-vector spaces (cap sets have size `O(3ⁿ/n)`), and
+* **Meshulam's theorem** for `𝔽₃`-vector spaces (cap sets have size `O(3ⁿ/n)`), by an elementary
+  density-increment argument (LeanAPAP already has a much stronger finite-field bound; see
+  *Prior art*), and
 * **Roth's theorem** with Roth's original bound `r₃(N) = O(N / log log N)`, with explicit constants,
 
 together with a bridge to the statement of
@@ -150,9 +152,19 @@ long arithmetic progression. Iterating that increment gives
   [arXiv:1907.01449](https://arxiv.org/abs/1907.01449),
   [code](https://github.com/lean-forward/cap_set_problem)), formalizes the much stronger
   Ellenberg–Gijswijt bound in **Lean 3**. We found no Lean 4 port.
-* **APAP** ([YaelDillies/APAP](https://github.com/YaelDillies/APAP), Lean 4) formalizes
-  Kelley–Meka-type bounds. Its finite-field theorem `ff` is asymptotically far stronger than
-  Meshulam, with large constants. We have not audited its transitive `sorry` status at HEAD.
+* **LeanAPAP** ([YaelDillies/LeanAPAP](https://github.com/YaelDillies/LeanAPAP), audited at commit
+  [`b401f6e`](https://github.com/YaelDillies/LeanAPAP/commit/b401f6e22417e6dbe6f87d6620571ea6c513aed3),
+  2026-11-23; Lean `v4.37.0-rc1`, Mathlib `c47f9ad`). This is the Bloom–Sisask exposition of
+  Kelley–Meka. Its finite-field theorem `ff` (`APAP/FiniteField.lean`) states that for prime
+  `q ≥ 3` and a nonempty 3AP-free `A` in a `ZMod q`-vector space `G`,
+  `finrank (ZMod q) G ≤ 2^148 · 𝓛(dens A)^9`. We built it and ran `#print axioms ff`, which gives
+  `[propext, Classical.choice, Quot.sound]`. So `ff` is **sorry-free**, even though the repository
+  contains unsound `sorry`-based `positivity` helpers (`APAP/Prereqs/DummyPositivity.lean`) in its
+  import cone. The `sorry`s in `APAP/Prereqs/Bohr/` are outside `ff`'s import cone.
+  **`ff` is a far stronger finite-field bound than Meshulam's** (density `exp(-c n^{1/9})` instead
+  of `O(1/n)`), and in `𝔽₃ⁿ` it already implies a cap-set bound of Meshulam type.
+  The integer theorem `int` (`APAP/Integer.lean`) is still `:= sorry`, and `#print axioms int`
+  includes `sorryAx`.
 * **atlas-lean** ([facebookresearch/atlas-lean](https://github.com/facebookresearch/atlas-lean))
   has exact cap-set sizes in dimensions 3 and 4.
 * **LeanGenius** ([erdos-185](https://leangenius.org/proof/erdos-185),
@@ -163,8 +175,18 @@ long arithmetic progression. Iterating that increment gives
 * We found no Isabelle or Coq formalization of Meshulam's bound or of Roth's `N / log log N`
   bound.
 
-As far as we can tell, these are the first axiom-free Lean 4 proofs of Meshulam's `O(3ⁿ/n)` bound
-and of Roth's `O(N / log log N)` bound. Corrections are welcome.
+Positioning:
+
+* **Cap sets.** LeanAPAP's sorry-free `ff` is a much stronger finite-field result. The
+  contribution here is an *elementary, self-contained, Mathlib-only* formalization of Meshulam's
+  density-increment argument with explicit constants (`|A|(n + 1) ≤ 3^(n+1)`). It uses no
+  almost-periodicity, about 500 lines and no dependencies beyond Mathlib. It is not the first
+  cap-set bound in Lean 4.
+* **Integers.** We found no complete, sorry-free quantitative upper bound for `rothNumberNat` in
+  Lean. Mathlib has only `o(N)`, LeanAPAP's `int` is `sorry`, and LeanGenius and others state the
+  bounds as axioms. As far as we can tell, `roth_explicit`
+  (`r₃(N) · log log N ≤ 1100 N`) is the first complete quantitative integer Roth bound in Lean.
+  Corrections are welcome.
 
 ## Scope
 

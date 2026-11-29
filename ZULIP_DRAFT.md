@@ -1,5 +1,5 @@
 <!-- DRAFT ONLY. Not posted. Suggested stream: #mathlib4 (or #Is there code for X?) -->
-**Topic:** Meshulam's cap-set bound and Roth's N / log log N bound, sorry-free in Lean 4
+**Topic:** Roth's N / log log N bound (and an elementary Meshulam), sorry-free in Lean 4
 
 Hi all! I've formalized two classical quantitative results on 3AP-free sets in Lean 4 + Mathlib
 (Lean v4.33.1, Mathlib `0df444a3`). Both statements use only Mathlib notions:
@@ -25,9 +25,11 @@ theorem roth_explicit (N : ℕ) :
 Repo: <LINK TBD>
 
 Questions:
-1. Does anyone know of an existing Lean 4 proof of either bound? I know of Dahmen–Hölzl–Lewis
-   (Ellenberg–Gijswijt, Lean 3), APAP (Kelley–Meka-type), and Mathlib's qualitative
-   `roth_3ap_theorem`.
+1. Prior art as I understand it: LeanAPAP's finite-field `ff` (Kelley–Meka via Bloom–Sisask) is
+   sorry-free at `b401f6e` and much stronger than Meshulam. So the cap-set part here is only an
+   elementary, Mathlib-only formalization of Meshulam's argument, not a new result. On the
+   integer side, LeanAPAP's `int` is still `sorry` and Mathlib has only `o(N)`. I couldn't find
+   a complete quantitative integer Roth bound in Lean. Does anyone know of one?
 2. Are any of these upstreamable? The candidates are `ThreeAPFree` under affine maps, the
    dual-space orthogonality count over `ZMod 3` (or `𝔽_q`), the 3AP Fourier counting identity
    with Parseval, and Meshulam's bound itself. I'm happy to refactor to fit Mathlib's `dft`
