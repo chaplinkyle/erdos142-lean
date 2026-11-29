@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (462 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (473 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -382,6 +382,13 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    deficit of `A` gives `(|D₂|(|A'|E)^K)² ≤ (|A'|^(K-1))²W₁W₂`. `relative_balancedAutocorr_pow_ge₂`:
    with `κ ≤ α/8` and `α|A| ≥ 4`, one of the normalised moments is `≥ |D₁||A'|/2^K` (for `D₁`)
    or `≥ |D₂|²|A'|/(|D₁|2^K)` (for `D₂`). The loss is `|A'|/|D₁|`, not exponential in the rank.
+
+33. **Halved Bohr sets and relative step 1 at two scales** (`KelleyMeka/HalvedBohr.lean`).
+   For odd order, `halveChars Γ = {γ ∘ (x ↦ x/2)}` satisfies `2·B(Γ, σ) = B(Γ^{1/2}, σ)`
+   (`image_add_self_bohr`) and `|B(Γ^{1/2}, σ)| = |B(Γ, σ)|` (`card_bohr_halve`), with rank
+   `≤ |Γ|`. `relative_step1_halved`: for a 3-AP-free `A ⊆ B(Γ, ρ)` (regularity, `κ ≤ α/8`,
+   `α|A| ≥ 4`) and `B(Γ, ρ₂)` regular to scale `σ` with constant `κ₂`, some
+   `D = B(Γ^{1/2}, ρ')` with `ρ' ∈ {ρ₂, ρ₂ + σ}` has `∑(1_D ∘ 1_D) f^K ≥ |D||A'|/((1 + κ₂)2^K)`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

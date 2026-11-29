@@ -167,3 +167,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.relative_count_abs_ge
 #print axioms Erdos142Lean.KelleyMeka.relative_threeAP_holder₂
 #print axioms Erdos142Lean.KelleyMeka.relative_balancedAutocorr_pow_ge₂
+#print axioms Erdos142Lean.KelleyMeka.dblEquiv
+#print axioms Erdos142Lean.KelleyMeka.dblEquiv_apply
+#print axioms Erdos142Lean.KelleyMeka.halveChars
+#print axioms Erdos142Lean.KelleyMeka.card_halveChars_le
+#print axioms Erdos142Lean.KelleyMeka.add_self_mem_bohr_halve
+#print axioms Erdos142Lean.KelleyMeka.image_add_self_bohr
+#print axioms Erdos142Lean.KelleyMeka.card_bohr_halve
+#print axioms Erdos142Lean.KelleyMeka.relative_step1_halved
