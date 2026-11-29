@@ -47,3 +47,6 @@ run_cmd do
 #print axioms Erdos142Lean.bourgain_explicit
 #print axioms Erdos142Lean.rothNumberNat_isBigO_bourgain
 #print axioms Erdos142Lean.bourgain_group
+#print axioms Erdos142Lean.Fourier.sum_pow_nonneg_of_spectral
+#print axioms Erdos142Lean.Fourier.sum_balancedAutocorr_pow_nonneg
+#print axioms Erdos142Lean.Fourier.sum_abs_pow_le_two_mul_sum_posPart_pow
