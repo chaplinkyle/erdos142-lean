@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (408 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (419 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -306,6 +306,13 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `∑ₓ ‖h x - h(x - y)‖² ≤ ((2κ/η + |Λ| r)² + 4 ε^(2k)) ∑ₓ ‖g x‖²`, with `|Λ| < M` under the
    hypotheses of item 21 (`δ = ε`). This is item 13 inside a Bohr set, with rank growth
    `O(ε⁻² log (|S|/|X|))`.
+
+23. **Local smoothing** (`KelleyMeka/LocalSmoothing.lean`). `(μ_T ∗)^k g = ∑_τ w_k(τ) g(· - τ)`
+   with `w_k` a probability weight on `k • T` (`avgTR_iterate_eq_sum`, `wIter_support`), so by
+   Jensen `∑_{z ∈ Z} |g - (μ_T ∗)^k g|^p ≤ max_{τ ∈ k • T} ∑_{z ∈ Z} |g z - g(z - τ)|^p` on any
+   region `Z` (`sum_region_sub_iterate_le`). With item 20 (`local_croot_sisask_smoothing`):
+   `μ_A ∗ f` is within `k (3|Y|)^(1/p) 2ε` in `L^p(Z)` of its `k`-fold average over a translate
+   of `X ⊆ S`, `|X| ≥ |S|/(2 (|A + S|/|A|)^(n+1))`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

@@ -117,3 +117,11 @@ run_cmd do
 #print axioms Erdos142Lean.Bohr.local_chang_bohr_subset
 #print axioms Erdos142Lean.Bohr.norm_sum_image_add
 #print axioms Erdos142Lean.Bohr.local_bohr_invariance
+#print axioms Erdos142Lean.KelleyMeka.wIter_succ
+#print axioms Erdos142Lean.KelleyMeka.avgTR_iterate_eq_sum
+#print axioms Erdos142Lean.KelleyMeka.avgTR_nonneg
+#print axioms Erdos142Lean.KelleyMeka.wIter_nonneg
+#print axioms Erdos142Lean.KelleyMeka.sum_wIter
+#print axioms Erdos142Lean.KelleyMeka.wIter_support
+#print axioms Erdos142Lean.KelleyMeka.sum_region_sub_iterate_le
+#print axioms Erdos142Lean.KelleyMeka.local_croot_sisask_smoothing
