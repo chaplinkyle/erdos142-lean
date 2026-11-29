@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (419 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (421 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -313,6 +313,14 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    region `Z` (`sum_region_sub_iterate_le`). With item 20 (`local_croot_sisask_smoothing`):
    `μ_A ∗ f` is within `k (3|Y|)^(1/p) 2ε` in `L^p(Z)` of its `k`-fold average over a translate
    of `X ⊆ S`, `|X| ≥ |S|/(2 (|A + S|/|A|)^(n+1))`.
+
+24. **Local Bohr almost periods** (`KelleyMeka.local_bohr_almostPeriods_Lp`), items 22 + 23
+   combined. For `S = B(Γ₀, ρ)` with `|B(Γ₀, ρ + s)| ≤ (1 + κ)|S|`, `0 ≤ f ≤ 1`,
+   `K = |A + S|/|A|`, `2 log (4K^(n+1)) < ε'² M` and `η e^(ε' M) ≤ 1`, there is `Λ`, `|Λ| < M`,
+   such that every `y ∈ B(Γ₀ ∪ Λ, min s r)` satisfies, on every region `Z` with
+   `Z - y - j•(S - S), Z - j•(S - S) ⊆ Y` (`j ≤ k`),
+   `‖μ_A ∗ f - μ_A ∗ f(· - y)‖_{L^p(Z)} ≤ 4kε(3|Y|)^(1/p) + (((2κ/η + |Λ|r)² + 4ε'^(2k))‖f‖₁)^(1/p)`.
+   The rank grows by `< M ≈ 2ε'⁻²(n+1) log 4K`, independent of `|Γ₀|` and `|G|`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

@@ -125,3 +125,5 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.wIter_support
 #print axioms Erdos142Lean.KelleyMeka.sum_region_sub_iterate_le
 #print axioms Erdos142Lean.KelleyMeka.local_croot_sisask_smoothing
+#print axioms Erdos142Lean.KelleyMeka.sum_avgConv
+#print axioms Erdos142Lean.KelleyMeka.local_bohr_almostPeriods_Lp
