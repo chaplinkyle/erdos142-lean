@@ -31,6 +31,7 @@ import Erdos142Lean.KelleyMeka.HolderLifting
 import Erdos142Lean.KelleyMeka.RelativeSifting
 import Erdos142Lean.KelleyMeka.RelativeHolder
 import Erdos142Lean.KelleyMeka.RelativeUnbalancing
+import Erdos142Lean.KelleyMeka.TwoScaleLifting
 import Erdos142Lean.KelleyMeka.BohrPeriods
 import Erdos142Lean.KelleyMeka.Increment
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding

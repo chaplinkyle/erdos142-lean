@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (456 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (462 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -375,6 +375,13 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `ν = λ ∘ λ` and `f = c(F ∘ F)` with `-1 ≤ f ≤ L`, `∑ν|f|^K ≥ (∑ν)ε^K` gives
    `∑ν(1 + f)^p ≥ (∑ν)(1 + ε/2)^p` for odd `k ≥ K` with `(3/4)^k ≤ 1/4` and
    `4L^k(1 + ε/2)^p ≤ ε^k(1 + 3ε/4)^p`. This links item 30 (input) to item 29 (output).
+
+32. **Two-scale Hölder lifting** (`KelleyMeka/TwoScaleLifting.lean`).
+   `sq_sum_cross_mul_convR_pow_le`: `(∑_c (l₂ ⋆ l₁)(c)(F ∗ F)(c)^k)² ≤ W₁W₂`, where
+   `W_i = ∑(l_i ∘ l_i)(F ∘ F)^k`. `relative_threeAP_holder₂`: if `D₂ + 2·A' ⊆ D₁`, the 3-AP
+   deficit of `A` gives `(|D₂|(|A'|E)^K)² ≤ (|A'|^(K-1))²W₁W₂`. `relative_balancedAutocorr_pow_ge₂`:
+   with `κ ≤ α/8` and `α|A| ≥ 4`, one of the normalised moments is `≥ |D₁||A'|/2^K` (for `D₁`)
+   or `≥ |D₂|²|A'|/(|D₁|2^K)` (for `D₂`). The loss is `|A'|/|D₁|`, not exponential in the rank.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
