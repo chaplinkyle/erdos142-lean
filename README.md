@@ -12,9 +12,9 @@ Pick as many numbers as you can from `1, …, N` without ever picking three even
 (like 5, 9, 13). Call the largest possible count `r₃(N)`. Mathematicians have proved on paper
 that `r₃(N)` is much smaller than `N`; the strongest known bound is due to Kelley and Meka (2023).
 This repository proves a bound of the Kelley–Meka type in Lean, a proof checker that verifies
-every step. As a consequence it proves, against the official formal statement, the `k = 3` case
-of the "lower" variant of Erdős problem 142. It does **not** solve Erdős problem 142: the
-asymptotic formula for `r₃(N)` and the cases `k ≥ 4` remain open.
+every step. As a consequence it proves the `k = 3` case of the "lower" variant of Erdős problem
+142, as stated in formal-conjectures. It does **not** solve Erdős problem 142: the asymptotic
+formula for `r₃(N)` is open, and the cases `k ≥ 4` are not proved here.
 
 ## Headline theorems
 
