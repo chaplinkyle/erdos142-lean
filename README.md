@@ -73,6 +73,7 @@ Erdos142Lean/
                                                 autocorrelation, odd-moment unbalancing
     Fourier/MomentComparison.lean               even moments: convolution ≤ autocorrelation;
                                                 Hölder step
+    Combinatorics/SamplingHoeffding.lean        Hoeffding's inequality for uniform sampling
   CapSet/Meshulam.lean                          Meshulam's theorem (character-free)
   Roth/Int.lean                                 transfer from [0, n) to ZMod M; Dirichlet
   Roth/Incr.lean                                density increment on progressions
@@ -87,6 +88,8 @@ Erdos142Lean/
   KelleyMeka/Holder.lean                        Kelley–Meka step 1 (large autocorrelation moment)
   KelleyMeka/Unbalancing.lean                   Kelley–Meka step 2 (‖μ_A ∘ μ_A‖_p ≥ 9/8)
   KelleyMeka/Sifting.lean                       Kelley–Meka step 3 (dependent random choice)
+  KelleyMeka/Sampling.lean                      sampling a convolution (most samples are good)
+  KelleyMeka/AlmostPeriodic.lean                Croot–Sisask almost periodicity, k-fold sums
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -122,7 +125,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (296 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (320 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -174,23 +177,29 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
 4. Kelley–Meka step 1: a 3AP-free `A` with `α² N ≥ 2` in a group where doubling is injective has
    `𝔼_x |μ_A ∘ μ_A - 1|^(2m+2) ≥ α / 4^(m+1)` (`sum_balancedAutocorr_pow_ge_of_dense`). The
    integer and board forms are `rothNumberNat_balancedAutocorr` and
-   `Erdos142Board.r_three_balancedAutocorr`;
+   `Erdos142Board.r_three_balancedAutocorr`.
 5. Kelley–Meka step 2 (unbalancing), in a weaker form than theirs: the same `A` has
    `𝔼_x (μ_A ∘ μ_A)(x)^p ≥ (9/8)^p` for `p ≍ log²(1/α)` (`sum_normAutocorr_pow_ge`;
    Kelley–Meka get `p ≍ log(1/α)`). Integer and board forms: `rothNumberNat_normAutocorr`,
    `Erdos142Board.r_three_normAutocorr`.
-
 6. Kelley–Meka step 3 (sifting / dependent random choice): with `A_s = ⋂ᵢ (A + sᵢ)`,
    `∑_s |A_s| = N|A|^p` and `∑_s #{(a,b) ∈ A_s² | b - a ∈ T} = N ∑_{x∈T} (1_A ∘ 1_A)(x)^p`
    (`sum_card_siftSet`, `sum_pairs_siftSet`). The averaging lemma `exists_sifted` then gives,
    for 3AP-free `A` (`exists_sifted_of_threeAPFree`), a set `A'` with `|A'| > N (9α/8)^p / 4`
-   and at most a `4 (17/18)^p` share of its difference pairs outside the popular set
-   `{μ_A ∘ μ_A > 17/16}`. Integer and board forms: `rothNumberNat_sifted`,
+   and at most a `4 (17/18)^p` share of its difference pairs in the non-popular set
+   `{μ_A ∘ μ_A ≤ 17/16}`. Integer and board forms: `rothNumberNat_sifted`,
    `Erdos142Board.r_three_sifted`.
+7. Croot–Sisask almost periodicity (`croot_sisask`), in the `L^∞`-off-a-small-set form. It uses
+   a counting proof of Hoeffding's inequality for uniform sampling
+   (`Sampling.card_abs_sum_ge_le`). For `0 ≤ f ≤ 1` there is `T` with
+   `|T| ≥ |A|^(n+1) / (2 |A - A|^n)` such that every `t ∈ T` moves `μ_A ∗ f` by `< 2ε` off
+   `2ηN` points, once `4 exp(-(n+1)ε²/2) ≤ η`. Almost periods add (`IsAlmostPeriod.add`), so
+   all of `k • T` consists of almost periods (`croot_sisask_nsmul`).
 
-Still missing for `o(N / log N)`: almost-periodicity (Croot–Sisask) to get a density increment on a Bohr set of
-rank `O(polylog(1/α))`, and the Bohr-set iteration. The Bohr-set iteration can reuse
-`Bohr/` and `Bourgain/`.
+Still missing for `o(N / log N)`: the `L^p` form of almost periodicity applied to the sifted
+sets, Chang's lemma (or a Bogolyubov-type argument) to find a Bohr set of rank
+`O(polylog(1/α))` inside `k • T`, the resulting density increment on a translate of that Bohr
+set, and the iteration. The Bohr-set iteration can reuse `Bohr/` and `Bourgain/`.
 
 The board file `board/Erdos142Board/Reductions.lean` records what the target needs:
 `O(N / (log N)^(1+c))` for any `c > 0` already gives `o(N / log N)`

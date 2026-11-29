@@ -63,3 +63,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.exists_sifted
 #print axioms Erdos142Lean.KelleyMeka.exists_sifted_of_threeAPFree
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_sifted
+#print axioms Erdos142Lean.Sampling.card_abs_sum_ge_le
+#print axioms Erdos142Lean.KelleyMeka.card_bad_sample_le
+#print axioms Erdos142Lean.KelleyMeka.card_good_samples_ge
+#print axioms Erdos142Lean.KelleyMeka.croot_sisask
+#print axioms Erdos142Lean.KelleyMeka.croot_sisask_nsmul

@@ -12,6 +12,9 @@ import Erdos142Lean.ForMathlib.Fourier.MomentComparison
 import Erdos142Lean.KelleyMeka.Holder
 import Erdos142Lean.KelleyMeka.Unbalancing
 import Erdos142Lean.KelleyMeka.Sifting
+import Erdos142Lean.KelleyMeka.Sampling
+import Erdos142Lean.KelleyMeka.AlmostPeriodic
+import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding
 import Erdos142Lean.CapSet.Meshulam
 import Erdos142Lean.Roth.Int
 import Erdos142Lean.Roth.Incr
