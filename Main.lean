@@ -27,9 +27,15 @@ can check the statements without reading any project-specific definition.
 * `Erdos142Lean.rothNumberNat_isBigO_bourgain`: `r₃(N) = O(N √(log log N / log N))`.
 * `Erdos142Lean.bourgain_group`: the finite-group form. A 3AP-free set of density `α` in a finite
   abelian group `G` of odd order satisfies `α² log |G| < 2³⁵ (1 + log (1/α))`.
+* `Erdos142Lean.kelley_meka_explicit`: a **Kelley–Meka-type bound**,
+  `r₃(N) ≤ 12 N exp(-(log N)^(1/48) / 6000)` for every `N`.
+* `Erdos142Lean.rothNumberNat_isLittleO_div_log`: `r₃(N) = o(N / log N)`.
+* `Erdos142Lean.kelley_meka_group`: the finite-group form. A 3AP-free set of density `≥ 2^(-ℓ)`
+  in a finite abelian group `G` of odd order forces `|G| < exp((4096 (ℓ + 1))^48)`.
 
 ## References
 
+* Z. Kelley, R. Meka, *Strong bounds for 3-progressions*, FOCS 2023, arXiv:2302.05537.
 * K. F. Roth, *On certain sets of integers*, J. London Math. Soc. 28 (1953), 104–109.
 * J. Bourgain, *On triples in arithmetic progression*, Geom. Funct. Anal. 9 (1999), no. 5,
   968–984.
