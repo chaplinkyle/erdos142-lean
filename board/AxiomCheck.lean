@@ -41,3 +41,4 @@ run_cmd do
 #print axioms Erdos142Board.r_three_balancedAutocorr
 #print axioms Erdos142Board.r_three_normAutocorr
 #print axioms Erdos142Board.r_three_sifted
+#print axioms Erdos142Board.r_three_increment

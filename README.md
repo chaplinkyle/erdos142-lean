@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (388 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (389 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -272,28 +272,27 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `≥ (1 + 1/40) α` on a translate of `B(Λ, exp(-8q)/(|Λ|+1))` with
    `|Λ| ≤ 8 (log 2 + (n+1) log R)` (`km_err_le` does the numerics). Taking `m ≍ log(2/α)`,
    `p ≍ log²(2/α)`, `q ≍ log³(2/α)`, `k ≍ q`, `n ≍ q³ log q` gives rank `polylog(1/α)` and radius
-   `exp(-polylog(1/α))`.
+   `exp(-polylog(1/α))`. Integer and board forms: `rothNumberNat_increment` (an extremal
+   3-AP-free set in `ZMod (2N+1)`) and `Erdos142Board.r_three_increment`, stated with
+   `Erdos142.r 3 N`.
 12. Croot–Sisask in `L^p` (`croot_sisask_Lp`, `croot_sisask_Lp_nsmul`): for real `p ≥ 1` and
    `4 exp(-(n+1)ε²/2) ≤ (2ε)^p` there is `T` with `|A|^(n+1) ≤ 2 |A - A|^n |T|` such that
    every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from
    item 7 (bad points cost at most `1` each) and Minkowski (`IsLpAlmostPeriod.add`). The
    sample count `n ≈ 2ε⁻²(p log(1/(2ε)) + log 4)` has an extra `log(1/ε)` over the sharp form.
 
-The intended chain is: item 3 gives a sifted set `A_s` with almost all differences in the
-level set `S = {N/|A|² · (1_A ∘ 1_A) > 17/16}`; items 15–17 (with `μ_{-A_s} ∗ 1_{A_s}` and
-`C = S`) should make `S` dense on a translate of a low-rank Bohr set; item 9's level-set variant
-then gives the increment for `A`. The gap is quantitative: items 15–17 measure errors in the
-unnormalised `ℓ^p(G)` norm, so the error must beat `|A_s|/N ≈ α^p`, which forces far too many
-samples. Kelley–Meka measure almost periodicity relative to `μ_{A_s}` and use that `A_s` has
-small doubling relative to `A`; that relative (`L^p(μ_{A_s})`) form is not formalized.
+Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
+unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
+(`L^p(μ_{A_s})`) Croot–Sisask is needed for a single step.
 
-Still missing for `o(N / log N)`: running items 15–17 on the sifted sets of item 3 (where
-`|A_s - A_s|`-type doubling is controlled and the relevant function has a large `L^p` norm,
-for `p ≍ log(1/α)`, item 17); checking that the parameters close (in item 17 the Bohr radius
-`ρ` must be about `exp(-p)` for the error `ρ^(2/p)` to be small, which costs only a
-`log(1/ρ)` factor in the size of the Bohr set); relativising everything to a (regular) Bohr set in
-place of the whole group, as in `Bohr/`; and iterating `O(polylog(1/α))` times. The Bohr-set
-iteration can reuse `Bohr/` and `Bourgain/`.
+Still missing for `o(N / log N)`: the iteration. After one step, `A` is denser on a translate
+of a Bohr set `B`, not on a group, so the next step must run relative to `μ_B` with `B` regular
+(sifting, Hölder, almost periodicity and Chang all relative to a Bohr set, as in Kelley–Meka and
+Bloom–Sisask), and the whole step must be repeated `O(log(1/α))` times (each step multiplies
+the density by `1 + 1/40`).
+`Bohr/Basic.lean` provides regular radii and `card_bohr_ge`. Passing instead to a long
+arithmetic progression inside `B` after each step is far too lossy with polylog rank: it gives
+only `α ≳ (log N)^(-1/(C log log log N))`, weaker than what the board already has.
 
 The board file `board/Erdos142Board/Reductions.lean` records what the target needs:
 `O(N / (log N)^(1+c))` for any `c > 0` already gives `o(N / log N)`

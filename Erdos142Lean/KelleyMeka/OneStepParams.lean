@@ -24,6 +24,8 @@ a single step close at Kelley–Meka strength.
 ## Main results
 
 * `Erdos142Lean.KelleyMeka.km_increment_step_clean`
+* `Erdos142Lean.KelleyMeka.rothNumberNat_increment`: the same for an extremal set in
+  `ZMod (2N+1)`.
 -/
 
 namespace Erdos142Lean.KelleyMeka
@@ -131,5 +133,40 @@ theorem km_increment_step_clean (hinj : Function.Injective fun x : G => x + x) (
     linarith
   have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hfac hα0) hB
   exact this
+
+/-- **One Kelley–Meka step for an extremal set in `ZMod (2N+1)`.** `km_increment_step_clean`
+for a 3-AP-free `A ⊆ ZMod (2N+1)` of size `r = rothNumberNat N` (the image of an extremal set in
+`[0, N)`), with `M = 2N + 1`. -/
+theorem rothNumberNat_increment (N : ℕ) {m p : ℕ} (hm : 1 ≤ m)
+    (hdense : 2 * ((2 * N + 1 : ℕ) : ℝ) ≤ (rothNumberNat N : ℝ) ^ 2)
+    (hα : ((2 * N + 1 : ℕ) : ℝ) ≤ rothNumberNat N * 4 ^ (m + 1))
+    (hp : 4 * (((2 * N + 1 : ℕ) : ℝ) / rothNumberNat N) ^ (2 * m + 3) * (9 / 8) ^ p ≤
+      (1 / 4) ^ (2 * m + 3) * (19 / 16) ^ p)
+    (hp100 : 4 * (17 / 18 : ℝ) ^ p ≤ 1 / 100)
+    {q : ℝ} (hq : 2 ≤ q)
+    (hR : 4 * (8 * ((2 * N + 1 : ℕ) : ℝ) / (9 * rothNumberNat N)) ^ p ≤ exp q)
+    {k : ℕ} (hk : 8 * q + 1 ≤ k) (n : ℕ)
+    (hsmall : 4 * exp (-((n + 1 : ℕ) * (1 / (1600 * k)) ^ 2 / 2)) ≤
+      (2 * (1 / (1600 * k))) ^ q) :
+    ∃ A : Finset (ZMod (2 * N + 1)), A.card = rothNumberNat N ∧
+      ThreeAPFree (A : Set (ZMod (2 * N + 1))) ∧ ∃ Λ : Finset (AddChar (ZMod (2 * N + 1)) ℂ),
+      (Λ.card : ℝ) ≤ 8 * (log 2 + (n + 1) *
+        log (4 * (8 * ((2 * N + 1 : ℕ) : ℝ) / (9 * rothNumberNat N)) ^ p)) ∧
+      ∃ w : ZMod (2 * N + 1), (1 + 1 / 40) * ((rothNumberNat N : ℝ) / ((2 * N + 1 : ℕ) : ℝ)) *
+          (bohr Λ (exp (-(8 * q)) / (Λ.card + 1))).card ≤
+        ((bohr Λ (exp (-(8 * q)) / (Λ.card + 1))).filter fun b => w - b ∈ A).card := by
+  obtain ⟨B, hBsub, hBcard, hB⟩ := rothNumberNat_spec N
+  have hBN : ∀ a ∈ B, a < N := fun a ha => Finset.mem_range.mp (hBsub ha)
+  have hfree := threeAPFree_cast_zmod (M := 2 * N + 1) hBN (by omega) hB
+  have hcard := card_image_cast_zmod (M := 2 * N + 1) (A := B)
+    (fun a ha => by have := hBN a ha; omega)
+  have hodd : Odd (Fintype.card (ZMod (2 * N + 1))) := by rw [ZMod.card]; exact ⟨N, rfl⟩
+  refine ⟨_, hcard.trans hBcard, hfree, ?_⟩
+  have key := km_increment_step_clean (double_injective_of_odd_card hodd) _ hfree
+    (by rw [ZMod.card, hcard, hBcard]; exact hdense) hm
+    (by rw [ZMod.card, hcard, hBcard]; exact hα) (by rw [ZMod.card, hcard, hBcard]; exact hp)
+    hp100 hq (by rw [ZMod.card, hcard, hBcard]; exact hR) hk n hsmall
+  rw [ZMod.card, hcard, hBcard] at key
+  exact key
 
 end Erdos142Lean.KelleyMeka

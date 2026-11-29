@@ -5,6 +5,7 @@ Authors: Kyle Chaplin
 -/
 import Erdos142Board.Target
 import Erdos142Lean.KelleyMeka.Sifting
+import Erdos142Lean.KelleyMeka.OneStepParams
 
 /-!
 # Erdős 142 — Kelley–Meka milestones stated for the board's `Erdos142.r 3`
@@ -14,7 +15,9 @@ The Kelley–Meka route to `Erdos142.r 3 N = o(N / log N)` (via a bound
 the fact that a dense 3-AP-free set has a large balanced autocorrelation moment. This file
 records that first step, and the unbalanced form `‖μ_A ∘ μ_A‖_p ≥ 9/8` from the second step,
 and the sifting (dependent random choice) output of the third step, for an extremal set of size
-`Erdos142.r 3 N`.
+`Erdos142.r 3 N`, and one full Kelley–Meka density-increment step (`r_three_increment`): the
+extremal set has relative density `≥ (1 + 1/40) r/M` on a translate of a Bohr set whose rank is
+logarithmic in the parameters.
 -/
 
 namespace Erdos142Board
@@ -70,5 +73,33 @@ theorem r_three_sifted (N : ℕ) {m p : ℕ} (hm : 1 ≤ m)
         4 * (17 / 18) ^ p * ((siftSet A s).card : ℝ) ^ 2 := by
   rw [erdos_142_r_three] at hdense hα hp ⊢
   exact rothNumberNat_sifted N hm hdense hα hp
+
+/-- **One Kelley–Meka density-increment step for `Erdos142.r 3`.** With `r = Erdos142.r 3 N` and
+`M = 2N + 1`, under the sifting hypotheses (`m`, `p`), `4 (17/18)^p ≤ 1/100`,
+`R = 4 (8M/(9r))^p ≤ exp q` with `q ≥ 2`, `k ≥ 8q + 1`, and the sampling condition on `n` for
+`ε = 1/(1600k)`: some extremal 3-AP-free `A ⊆ ZMod M` with `|A| = r` has
+`|A ∩ (w - B)| ≥ (1 + 1/40) (r/M) |B|` for a Bohr set `B = B(Λ, exp(-8q)/(|Λ|+1))` with
+`|Λ| ≤ 8 (log 2 + (n+1) log R)`. -/
+theorem r_three_increment (N : ℕ) {m p : ℕ} (hm : 1 ≤ m)
+    (hdense : 2 * ((2 * N + 1 : ℕ) : ℝ) ≤ (Erdos142.r 3 N : ℝ) ^ 2)
+    (hα : ((2 * N + 1 : ℕ) : ℝ) ≤ Erdos142.r 3 N * 4 ^ (m + 1))
+    (hp : 4 * (((2 * N + 1 : ℕ) : ℝ) / Erdos142.r 3 N) ^ (2 * m + 3) * (9 / 8) ^ p ≤
+      (1 / 4) ^ (2 * m + 3) * (19 / 16) ^ p)
+    (hp100 : 4 * (17 / 18 : ℝ) ^ p ≤ 1 / 100)
+    {q : ℝ} (hq : 2 ≤ q)
+    (hR : 4 * (8 * ((2 * N + 1 : ℕ) : ℝ) / (9 * Erdos142.r 3 N)) ^ p ≤ Real.exp q)
+    {k : ℕ} (hk : 8 * q + 1 ≤ k) (n : ℕ)
+    (hsmall : 4 * Real.exp (-((n + 1 : ℕ) * (1 / (1600 * k)) ^ 2 / 2)) ≤
+      (2 * (1 / (1600 * k))) ^ q) :
+    ∃ A : Finset (ZMod (2 * N + 1)), A.card = Erdos142.r 3 N ∧
+      ThreeAPFree (A : Set (ZMod (2 * N + 1))) ∧ ∃ Λ : Finset (AddChar (ZMod (2 * N + 1)) ℂ),
+      (Λ.card : ℝ) ≤ 8 * (Real.log 2 + (n + 1) *
+        Real.log (4 * (8 * ((2 * N + 1 : ℕ) : ℝ) / (9 * Erdos142.r 3 N)) ^ p)) ∧
+      ∃ w : ZMod (2 * N + 1), (1 + 1 / 40) * ((Erdos142.r 3 N : ℝ) / ((2 * N + 1 : ℕ) : ℝ)) *
+          (Erdos142Lean.Bohr.bohr Λ (Real.exp (-(8 * q)) / (Λ.card + 1))).card ≤
+        ((Erdos142Lean.Bohr.bohr Λ (Real.exp (-(8 * q)) / (Λ.card + 1))).filter
+          fun b => w - b ∈ A).card := by
+  rw [erdos_142_r_three] at hdense hα hp hR ⊢
+  exact rothNumberNat_increment N hm hdense hα hp hp100 hq hR hk n hsmall
 
 end Erdos142Board
