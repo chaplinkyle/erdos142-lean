@@ -127,3 +127,7 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.local_croot_sisask_smoothing
 #print axioms Erdos142Lean.KelleyMeka.sum_avgConv
 #print axioms Erdos142Lean.KelleyMeka.local_bohr_almostPeriods_Lp
+#print axioms Erdos142Lean.KelleyMeka.sum_sub_avgTR_le_holder_local
+#print axioms Erdos142Lean.KelleyMeka.exists_levelSet_dense_translate_local
+#print axioms Erdos142Lean.KelleyMeka.exists_dense_translate_of_levelSet_rel
+#print axioms Erdos142Lean.KelleyMeka.local_dense_translate_of_correlation

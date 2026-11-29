@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (421 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (425 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -321,6 +321,15 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `Z - y - j•(S - S), Z - j•(S - S) ⊆ Y` (`j ≤ k`),
    `‖μ_A ∗ f - μ_A ∗ f(· - y)‖_{L^p(Z)} ≤ 4kε(3|Y|)^(1/p) + (((2κ/η + |Λ|r)² + 4ε'^(2k))‖f‖₁)^(1/p)`.
    The rank grows by `< M ≈ 2ε'⁻²(n+1) log 4K`, independent of `|Γ₀|` and `|G|`.
+
+25. **Local increment pieces** (`KelleyMeka/LocalStep.lean`). Hölder and the dense-translate
+   step on a region `Z ⊇ A₂` (`sum_sub_avgTR_le_holder_local`,
+   `exists_levelSet_dense_translate_local`); the level-set increment with any normaliser
+   `D > 0` in place of `N` (`exists_dense_translate_of_levelSet_rel`, e.g. `D = |B|` for
+   `A ⊆ B`); and the assembled almost-periodicity half of a relative step
+   (`local_dense_translate_of_correlation`): if `∑_{x ∈ A₂} μ_{A₁} ∗ 1_S ≥ (1 - δ)|A₂|`, then
+   some translate of `B* = B(Γ₀ ∪ Λ, min s r)`, `|Λ| < M`, has a `1 - δ - E|A₂|^(-1/q)`
+   fraction in `S`, with `E = 4kε(3|Y|)^(1/q) + (((2κ/η + |Λ|r)² + 4ε'^(2k))|S|)^(1/q)`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
