@@ -87,3 +87,4 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.sum_sub_avgTR_le
 #print axioms Erdos142Lean.KelleyMeka.lp_sub_avgTR_iterate_le
 #print axioms Erdos142Lean.KelleyMeka.croot_sisask_smoothing
+#print axioms Erdos142Lean.KelleyMeka.bohr_almostPeriods_L2
