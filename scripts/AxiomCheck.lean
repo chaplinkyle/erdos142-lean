@@ -154,3 +154,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.sum_pairs_relSift
 #print axioms Erdos142Lean.KelleyMeka.autocorrR_indR_zero
 #print axioms Erdos142Lean.KelleyMeka.exists_relSift
+#print axioms Erdos142Lean.KelleyMeka.card_filter_map_mem_ge
+#print axioms Erdos142Lean.KelleyMeka.sum_indR_mul_indR
+#print axioms Erdos142Lean.KelleyMeka.convR_sub_smul
+#print axioms Erdos142Lean.KelleyMeka.relative_threeAP_holder
+#print axioms Erdos142Lean.KelleyMeka.relative_balancedAutocorr_pow_ge

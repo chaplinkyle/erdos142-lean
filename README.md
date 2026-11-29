@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (449 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (454 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -360,6 +360,15 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    choice inside `X` (`exists_relSift`): if `T` carries at most an `η` share of
    `Q = ∑ₓ(1_X ∘ 1_X)(x)(1_A ∘ 1_A)(x)^p`, some `A_s^X ⊆ X` has `|A_s^X| > Q/(4|A|^p|X|)` and
    fewer than `4η|A_s^X|²` pairs with difference in `T`.
+
+30. **Kelley–Meka step 1 relative to a Bohr set** (`KelleyMeka/RelativeHolder.lean`). For a
+   3-AP-free `A ⊆ B = B(Γ, ρ)`, `α = |A|/|B|`, `A' ⊆ A ∩ B(Γ, σ)`, `F = 1_A - α1_B`,
+   `B' = B(Γ, σ')`, with `|B(Γ, ρ + 2σ)| ≤ (1 + κ)|B|` and `|B(Γ, σ' + 2σ)| ≤ (1 + κ')|B'|`:
+   `(1 - κ')|B'|(|A'|(α|A| - 1 - 2ακ|B|))^(2m+2) ≤ |A'|^(2m+1) ∑ₓ(1_{B'} ∘ 1_{B'})(x)(F ∘ F)(x)^(2m+2)`
+   (`relative_threeAP_holder`: trivial-3-AP count on `2·A'`, regularity estimates, item 28).
+   Normalised (`relative_balancedAutocorr_pow_ge`): if `κ ≤ α/8`, `κ' ≤ 1/2`, `α|A| ≥ 4`, then
+   `∑ₓ ν(x) f(x)^(2m+2) ≥ |B'||A'|/2^(2m+3)` for `ν = 1_{B'} ∘ 1_{B'}`, `f = (|B|/|A|²)(F ∘ F)`,
+   i.e. `‖f‖_{L^(2m+2)(μ_{B'} ∘ μ_{B'})} ≥ 1/8` once `2m + 2 ≥ log₂(|B'|/|A'|)`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
