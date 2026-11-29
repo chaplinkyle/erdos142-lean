@@ -82,3 +82,5 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.croot_sisask_Lp_nsmul
 #print axioms Erdos142Lean.Bohr.chang_bohr
 #print axioms Erdos142Lean.Bohr.sum_norm_sub_translate_le
+#print axioms Erdos142Lean.Bohr.fhat_avgT
+#print axioms Erdos142Lean.Bohr.bohr_invariance

@@ -82,6 +82,7 @@ Erdos142Lean/
   Bohr/Basic.lean                               Bohr sets: covering, size, doubling, regularity
   Bohr/Bogolyubov.lean                          Bogolyubov: B(Γ, 1/2) ⊆ 2T - 2T, |Γ| ≤ 4/τ²
   Bohr/ChangBogolyubov.lean                     Chang–Bogolyubov: rank ≤ 8 τ⁻¹ log(1/τ)
+  Bohr/Invariance.lean                          (μ_T ∗)^k g is L²-invariant under a Chang Bohr set
   Bourgain/Incr.lean                            L²→L∞ increment on a translate of a Bohr set
   Bourgain/Step.lean                            one step of Bourgain's Bohr-set increment
   Bourgain/Iter.lean                            iteration with a fixed density floor
@@ -131,7 +132,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (358 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (364 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -221,6 +222,11 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `B(Λ, ρ/(|Λ|+1)) ⊆ B(Spec_δ(A), ρ)` with `|Λ| ≤ 2 δ⁻² log (N/|A|)`, and
    `Bohr.sum_norm_sub_translate_le` shows that `y ∈ B(Γ, ρ)` moves any `h` in `L²` by at most
    `ρ ‖h‖₂` plus the Fourier mass of `h` off `Γ`.
+13. Bohr invariance (`Bohr.bohr_invariance`): for nonempty `T`, `ε > 0` and `k`, there is `Λ`
+   with `ε² |Λ| ≤ 2 log (N/|T|)` such that every `y ∈ B(Λ, ρ/(|Λ|+1))` moves the `k`-fold
+   average `h = (μ_T ∗)^k g` by `∑ₓ ‖h x - h(x - y)‖² ≤ (ρ² + 4 ε^(2k)) ∑ₓ ‖g x‖²`. This is
+   the `L²` form of the Bloom–Sisask step from almost periods to a Bohr set: if `T` has density
+   `exp(-polylog(1/α))`, the rank is polylogarithmic for constant `ε`.
 12. Croot–Sisask in `L^p` (`croot_sisask_Lp`, `croot_sisask_Lp_nsmul`): for real `p ≥ 1` and
    `4 exp(-(n+1)ε²/2) ≤ (2ε)^p` there is `T` with `|A|^(n+1) ≤ 2 |A - A|^n |T|` such that
    every `t ∈ k • T` has `‖μ_A ∗ f - μ_A ∗ f(· - t)‖_p ≤ k (3N)^(1/p) 2ε`. It follows from
@@ -228,11 +234,11 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    sample count `n ≈ 2ε⁻²(p log(1/(2ε)) + log 4)` has an extra `log(1/ε)` over the sharp form.
 
 Still missing for `o(N / log N)`: applying the `L^p` almost periodicity (item 12) to the sifted
-sets, giving a set `T` of almost periods of density `τ = exp(-polylog(1/α))`; Chang's lemma
-for `T` at a *constant* level `ε` (item 10, rank `2 ε⁻² log(1/τ)`, polylogarithmic), used
-through the Bloom–Sisask "`μ_T^{∗k}` is nearly invariant under a Bohr set" argument (item 11
-uses the level `√τ/2` and so only gets rank `8 τ⁻¹ log(1/τ)`); the resulting density
-increment on a translate of that Bohr set; and the iteration. The Bohr-set iteration can reuse `Bohr/` and `Bourgain/`.
+sets, giving a set `T` of almost periods of density `τ = exp(-polylog(1/α))`; combining
+item 12 (`μ_A ∗ f ≈ (μ_T ∗)^k (μ_A ∗ f)` in `L^p`, by averaging over `k • T`) with item 13
+(Bohr invariance, rank `2 ε⁻² log(1/τ)`) and passing between `L^p` and `L²`; the resulting
+density increment on a translate of that Bohr set (relative to the Bohr set, as in `Bohr/`);
+and the iteration. The Bohr-set iteration can reuse `Bohr/` and `Bourgain/`.
 
 The board file `board/Erdos142Board/Reductions.lean` records what the target needs:
 `O(N / (log N)^(1+c))` for any `c > 0` already gives `o(N / log N)`
