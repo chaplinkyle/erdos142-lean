@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (454 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (456 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -369,6 +369,12 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    Normalised (`relative_balancedAutocorr_pow_ge`): if `κ ≤ α/8`, `κ' ≤ 1/2`, `α|A| ≥ 4`, then
    `∑ₓ ν(x) f(x)^(2m+2) ≥ |B'||A'|/2^(2m+3)` for `ν = 1_{B'} ∘ 1_{B'}`, `f = (|B|/|A|²)(F ∘ F)`,
    i.e. `‖f‖_{L^(2m+2)(μ_{B'} ∘ μ_{B'})} ≥ 1/8` once `2m + 2 ≥ log₂(|B'|/|A'|)`.
+
+31. **Kelley–Meka step 2 relative to a weight** (`KelleyMeka/RelativeUnbalancing.lean`).
+   Weighted monotonicity of moments (`weighted_mean_pow_le`), and `relative_unbalancing`: for
+   `ν = λ ∘ λ` and `f = c(F ∘ F)` with `-1 ≤ f ≤ L`, `∑ν|f|^K ≥ (∑ν)ε^K` gives
+   `∑ν(1 + f)^p ≥ (∑ν)(1 + ε/2)^p` for odd `k ≥ K` with `(3/4)^k ≤ 1/4` and
+   `4L^k(1 + ε/2)^p ≤ ε^k(1 + 3ε/4)^p`. This links item 30 (input) to item 29 (output).
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

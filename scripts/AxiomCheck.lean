@@ -159,3 +159,5 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.convR_sub_smul
 #print axioms Erdos142Lean.KelleyMeka.relative_threeAP_holder
 #print axioms Erdos142Lean.KelleyMeka.relative_balancedAutocorr_pow_ge
+#print axioms Erdos142Lean.KelleyMeka.weighted_mean_pow_le
+#print axioms Erdos142Lean.KelleyMeka.relative_unbalancing
