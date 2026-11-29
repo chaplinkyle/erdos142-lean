@@ -189,3 +189,5 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.nsmul_sub_bohr_subset
 #print axioms Erdos142Lean.KelleyMeka.exists_translate_of_levelSet_sub
 #print axioms Erdos142Lean.KelleyMeka.relative_dense_translate_of_sift
+#print axioms Erdos142Lean.KelleyMeka.sum_avgConv_compl_inter_ge
+#print axioms Erdos142Lean.KelleyMeka.relative_increment_step

@@ -137,7 +137,7 @@ The core does not depend on formal-conjectures. The board package depends on the
 ## Verification
 
 * `scripts/AxiomCheck.lean` runs `collectAxioms` on **every** declaration defined in this
-  package (487 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
+  package (489 declarations) and fails unless each one depends only on `propext`, `Classical.choice` and
   `Quot.sound`. The CI workflow (`.github/workflows/lean_action_ci.yml`) runs it on every push,
   after a `lake build --wfail`.
 * `lake env leanchecker` replays the modules through the Lean kernel.
@@ -411,8 +411,19 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `∑_{A₁} μ_{A₁} ∗ 1_{Tᶜ} ≥ (1 - 4η)|A₁|`. `relative_dense_translate_of_sift`: for such an
    `A₁ ⊆ Z` with `T = {D₀/|A|²(1_A ∘ 1_A) ≤ θ}`, local almost periodicity (items 24–25) gives `Λ`,
    `|Λ| < M`, and `y ∈ A`, `w` with `|A ∩ (y + (w - B*))| ≥ θ(1 - 4η - E|A₁|^(-1/q))(|A|/D₀)|B*|`
-   for `B* = B(Γ₀ ∪ Λ, min s r)`. Also `nsmul_sub_bohr_subset`:
+   for `B* = B(Γ₀ ∪ Λ, min s r)`; the cost `E` sees only `|Tᶜ ∩ W|` for any `W ⊇ A₁ - A₁`
+   (`sum_avgConv_compl_inter_ge`). Also `nsmul_sub_bohr_subset`:
    `j•(B(Γ, ρ) - B(Γ, ρ)) ⊆ B(Γ, 2jρ)`.
+
+37. **One full Kelley–Meka step relative to a Bohr set** (`KelleyMeka/RelativeIncrement.lean`).
+   `relative_increment_step` chains items 35 and 36: for a 3-AP-free `A ⊆ B(Γ, ρ)` of density
+   `α`, `B(Γ, ρ)` regular to scale `4(σ' + σ)` and `A' ⊆ A ∩ B(Γ, σ)`, under explicit numeric
+   parameter conditions, there are a sifted `A₁ ⊆ D = B(Γ^{1/2}, ρ')` (`ρ' ∈ {σ', σ' + σ}`)
+   with `|A₁| > |D|α^p((1 + ε/4)^p - (1 + ε/8)^p)/4`, `Λ` with `|Λ| < M`, and `y ∈ A`, `w` with
+   `|A ∩ (y + (w - B*))| ≥ (1 + ε/8)(1 - 4ηₛ - E)α|B*|` for `B* = B(Γ^{1/2} ∪ Λ, min t r)`. Every
+   region in `E` and in the rank bound `M` is a Bohr set in `Γ^{1/2}`, not `G`. Choosing the
+   parameters (so that `E ≤ ε/64` with `M = O_ε(log^{O(1)}(1/α))`) and running item 26 is
+   not yet formalised.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

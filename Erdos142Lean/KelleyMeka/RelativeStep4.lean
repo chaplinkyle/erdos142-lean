@@ -39,6 +39,20 @@ lemma sum_avgConv_compl_ge (A₁ T : Finset G) (hA₁ : A₁.Nonempty) {η : ℝ
   rw [e, le_div_iff₀ hA0]
   nlinarith
 
+/-- Restricting `Tᶜ` to a set `W` containing all differences of `A₁` keeps the correlation:
+`∑_{x ∈ A₁} (μ_{A₁} ∗ 1_{Tᶜ ∩ W})(x) ≥ (1 - 4η)|A₁|`. -/
+lemma sum_avgConv_compl_inter_ge (A₁ T W : Finset G) (hA₁ : A₁.Nonempty) {η : ℝ}
+    (hW : ∀ a ∈ A₁, ∀ b ∈ A₁, b - a ∈ W)
+    (hpairs : ∑ a ∈ A₁, ∑ b ∈ A₁, (if b - a ∈ T then (1 : ℝ) else 0) <
+      4 * η * (A₁.card : ℝ) ^ 2) :
+    (1 - 4 * η) * A₁.card ≤ ∑ x ∈ A₁, avgConv A₁ (indR (Tᶜ ∩ W)) x := by
+  refine (sum_avgConv_compl_ge A₁ T hA₁ hpairs).trans_eq (Finset.sum_congr rfl fun x hx => ?_)
+  simp only [avgConv]
+  congr 1
+  refine Finset.sum_congr rfl fun b hb => ?_
+  have := hW b hb x hx
+  by_cases h : x - b ∈ T <;> simp [indR, h, this]
+
 /-- `j • (B(Γ, ρ) - B(Γ, ρ)) ⊆ B(Γ, j(ρ + ρ))`. -/
 lemma nsmul_sub_bohr_subset (Γ : Finset (AddChar G ℂ)) (ρ : ℝ) (j : ℕ) :
     j • (bohr Γ ρ - bohr Γ ρ) ⊆ bohr Γ (j * (ρ + ρ)) := by
@@ -80,13 +94,15 @@ lemma exists_translate_of_levelSet_sub (A Bs : Finset G) (hA : A.Nonempty) {θ �
   exact ⟨y, hy, by rwa [hcard] at h⟩
 
 /-- **Relative step 4: dense translate from a sifted set.** Let `A₁ ⊆ Z` be nonempty with
-fewer than `4ηₛ|A₁|²` pairs whose difference lies in `T = {D₀/|A|² (1_A ∘ 1_A) ≤ θ}`. Under
+fewer than `4ηₛ|A₁|²` pairs whose difference lies in `T = {D₀/|A|² (1_A ∘ 1_A) ≤ θ}`, and
+let `W` contain `A₁ - A₁` (so the almost-periodicity cost sees only `|Tᶜ ∩ W|`). Under
 the hypotheses of `local_dense_translate_of_correlation`, there are `Λ` (`|Λ| < M`), `w` and
 `y ∈ A` such that `B* = B(Γ₀ ∪ Λ, min s r)` satisfies
 `|A ∩ (y + (w - B*))| ≥ θ(1 - 4ηₛ - E|A₁|^(-1/q))(|A|/D₀)|B*|`. -/
 theorem relative_dense_translate_of_sift [DecidableEq (AddChar G ℂ)]
     (A A₁ Z Y : Finset G) (hA : A.Nonempty) (hA₁ : A₁.Nonempty) (hA₁Z : A₁ ⊆ Z)
-    (hY : Y.Nonempty) {θ D₀ ηs : ℝ} (hθ : 0 ≤ θ) (hD₀ : 0 < D₀)
+    (hY : Y.Nonempty) {θ D₀ ηs : ℝ} (hθ : 0 ≤ θ) (hD₀ : 0 < D₀) (W : Finset G)
+    (hW : ∀ a ∈ A₁, ∀ b ∈ A₁, b - a ∈ W)
     (hpairs : ∑ a ∈ A₁, ∑ b ∈ A₁, (if b - a ∈ univ.filter (fun x =>
       D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) x ≤ θ) then (1 : ℝ) else 0) <
         4 * ηs * (A₁.card : ℝ) ^ 2)
@@ -102,24 +118,27 @@ theorem relative_dense_translate_of_sift [DecidableEq (AddChar G ℂ)]
     ∃ Λ : Finset (AddChar G ℂ), Λ.card < M ∧ ∃ w : G, ∃ y ∈ A,
       θ * (1 - 4 * ηs - (2 * (k * ((3 * Y.card) ^ (1 / q) * (2 * ε))) +
           (((2 * κ / η + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) *
-            ((univ.filter (fun x => D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) x ≤ θ))ᶜ.card)) ^
+            (((univ.filter (fun x => D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) x ≤ θ))ᶜ ∩
+              W).card)) ^
               (1 / q)) * (A₁.card : ℝ) ^ (-(1 / q))) * ((A.card : ℝ) / D₀) *
         (bohr (Γ₀ ∪ Λ) (min s r)).card ≤
       (((bohr (Γ₀ ∪ Λ) (min s r)).image fun b => w - b).filter fun z => y + z ∈ A).card := by
   set T := univ.filter (fun x => D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) x ≤ θ) with hT
-  have hcorr := sum_avgConv_compl_ge A₁ T hA₁ hpairs
-  obtain ⟨Λ, hΛ, w, hw⟩ := local_dense_translate_of_correlation A₁ A₁ Tᶜ Z Y hA₁ hA₁ hA₁Z hY
+  have hcorr := sum_avgConv_compl_inter_ge A₁ T W hA₁ hW hpairs
+  obtain ⟨Λ, hΛ, w, hw⟩ := local_dense_translate_of_correlation A₁ A₁ (Tᶜ ∩ W) Z Y hA₁ hA₁ hA₁Z hY
     Γ₀ hρ hs hr hreg n hε hq hsmall hε' hη0 hη1 M hM hηM k hZ hcorr
   refine ⟨Λ, hΛ, w, ?_⟩
   set E' := (2 * (k * ((3 * Y.card) ^ (1 / q) * (2 * ε))) +
-    (((2 * κ / η + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * (Tᶜ.card : ℝ)) ^ (1 / q)) *
+    (((2 * κ / η + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * ((Tᶜ ∩ W).card : ℝ)) ^ (1 / q)) *
       (A₁.card : ℝ) ^ (-(1 / q)) with hE'
-  have hTc : Tᶜ = univ.filter (fun z => θ < D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) z) := by
-    ext z; simp [hT]
+  have hTc : Tᶜ ∩ W ⊆ univ.filter (fun z => θ < D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) z) := by
+    intro z hz; simpa [hT] using (Finset.mem_inter.1 hz).1
   have hw2 : (1 - (4 * ηs + E')) * (bohr (Γ₀ ∪ Λ) (min s r)).card ≤
       (((bohr (Γ₀ ∪ Λ) (min s r)).filter fun b => w - b ∈
         univ.filter (fun z => θ < D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) z)).card : ℝ) := by
-    rw [← hTc]; linarith
+    refine le_trans (by linarith) (Nat.cast_le.2 (Finset.card_le_card fun b hb => ?_))
+    obtain ⟨hb1, hb2⟩ := Finset.mem_filter.1 hb
+    exact Finset.mem_filter.2 ⟨hb1, hTc hb2⟩
   obtain ⟨y, hy, h⟩ := exists_translate_of_levelSet_sub A _ hA hθ hD₀ w hw2
   refine ⟨y, hy, ?_⟩
   rw [show 1 - 4 * ηs - E' = 1 - (4 * ηs + E') by ring]
