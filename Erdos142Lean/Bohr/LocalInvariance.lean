@@ -41,7 +41,7 @@ lemma norm_sum_image_add [Finite G] [DecidableEq G] (X : Finset G) (u : G) (ψ :
 
 /-- A **local Chang property** for `Γ₀` at scale `ρ`: every nonempty `X ⊆ B(Γ₀, ρ)` with
 `2 log (2|B(Γ₀, ρ)|/|X|) < ε² M` and every set `Γ` of characters with
-`‖∑_{x ∈ X} γ(x)‖ ≥ ε|X|` admit `Λ ⊆ Γ` with `|Λ| < M` and
+`‖∑_{x ∈ X} γ(x)‖ ≥ ε|X|` have `Λ ⊆ Γ` with `|Λ| < M` and
 `B(Γ₀ ∪ Λ, min s r) ⊆ B(Γ, w + |Λ| r)`. It holds with `w = 2κ/η` by `local_chang_bohr_subset`
 (`localChangAt_of_regular`) and with `w = 4κ` by `local_chang_bohr_subset_poly`
 (`localChangAt_poly`). -/
