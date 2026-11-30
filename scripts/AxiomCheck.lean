@@ -215,7 +215,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.km_E
 #print axioms Erdos142Lean.KelleyMeka.km_core_step_of
 #print axioms Erdos142Lean.KelleyMeka.km_core_step
+#print axioms Erdos142Lean.KelleyMeka.changSupply_of_regular
+#print axioms Erdos142Lean.KelleyMeka.km_after_recenter_of
 #print axioms Erdos142Lean.KelleyMeka.km_after_recenter
+#print axioms Erdos142Lean.KelleyMeka.km_full_step_of
 #print axioms Erdos142Lean.KelleyMeka.km_full_step
 #print axioms Erdos142Lean.KelleyMeka.km_group_bound
 #print axioms Erdos142Lean.KelleyMeka.unbalance_weighted_moment

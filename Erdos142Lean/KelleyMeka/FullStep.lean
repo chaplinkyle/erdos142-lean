@@ -189,19 +189,53 @@ lemma threeAPFree_filter_add {A : Finset G} (hA : ThreeAPFree (A : Set G)) (E : 
   have := hA hx' hy' hz' h
   simpa using this
 
+/-- A **supply of local Chang radii**: for every `Γ` with `|Γ| + kmM ℓ ≤ D` and every `x > 0`
+there is `ρ₀ ∈ [x, 2x)` at which every frequency set with the Bohr-set sizes of `Γ` has the
+local Chang property with slack `ρ₀/(2J₀)`, radius `kmR ℓ`, threshold `1/2`, width
+`2κ₀/η = 400^(-Q)/4` and rank increment `kmM ℓ`. -/
+def ChangSupply (ℓ D J₀ : ℕ) : Prop :=
+  ∀ Γ : Finset (AddChar G ℂ), Γ.card + kmM ℓ ≤ D → ∀ x : ℝ, 0 < x → ∃ ρ₀, x ≤ ρ₀ ∧ ρ₀ < 2 * x ∧
+    ∀ Γ₀ : Finset (AddChar G ℂ), (∀ y, ((bohr Γ₀ y).card : ℝ) = (bohr Γ y).card) →
+      LocalChangAt Γ₀ ρ₀ (ρ₀ / (2 * J₀)) (kmR ℓ) (1 / 2) (2 * kmKappa0 ℓ / kmEta ℓ) (kmM ℓ)
+
+lemma kmEta_pos (ℓ : ℕ) : 0 < kmEta ℓ := exp_pos _
+
+lemma kmEta_lt_one (ℓ : ℕ) : kmEta ℓ < 1 := by
+  have hM0 : (0 : ℝ) < kmM ℓ := by exact_mod_cast kmM_pos ℓ
+  unfold kmEta; rw [← exp_zero]; exact exp_lt_exp.2 (by linarith)
+
+lemma kmEta_mul_exp (ℓ : ℕ) : kmEta ℓ * exp (1 / 2 * kmM ℓ) ≤ 1 := by
+  unfold kmEta; rw [← exp_add]; apply le_of_eq; rw [exp_eq_one_iff]; ring
+
+omit [DecidableEq G] in
+/-- Regular radii with constant `κ₀ = kmKappa0 ℓ` supply the exponential-width local Chang
+lemma. -/
+lemma changSupply_of_regular (ℓ : ℕ) {D J₀ : ℕ} (hJ₀ : 0 < J₀)
+    (hJ₀D : 9 * (D : ℝ) ≤ kmKappa0 ℓ * J₀) : ChangSupply (G := G) ℓ D J₀ := by
+  intro Γ hΓD x hx
+  have hD : (Γ.card : ℝ) ≤ D := by exact_mod_cast (Nat.le_add_right _ _).trans hΓD
+  obtain ⟨ρ₀, h1, h2, hreg⟩ := exists_isRegularRadius Γ (κ := kmKappa0 ℓ) hx (kmKappa0_le ℓ) hJ₀
+    (by linarith)
+  have hJ : (0 : ℝ) < J₀ := by exact_mod_cast hJ₀
+  refine ⟨ρ₀, h1, h2, fun Γ₀ hcard => localChangAt_of_regular Γ₀
+    (div_nonneg (hx.le.trans h1) (by positivity)) (kmR_pos ℓ).le ?_ (by norm_num)
+    (kmEta_pos ℓ) (kmEta_lt_one ℓ) _ (kmEta_mul_exp ℓ)⟩
+  rw [hcard, hcard]; exact hreg
+
 set_option maxHeartbeats 1000000 in
 -- Many elementary inequalities between the chosen radii.
 omit [DecidableEq G] in
-/-- **The main branch after recentring.** Let `σ₂ < σ/(16J)` be radii regular for `Γ` (slack
+/-- **The main branch after recentring**, for any supply of local Chang radii
+(`ChangSupply ℓ D J₀`). Let `σ₂ < σ/(16J)` be radii regular for `Γ` (slack
 `ρ/(2J)`, constant `kmKap ℓ`), let `A_s ⊆ B(Γ, σ)` be 3-AP-free of relative density
 `≥ (1 - 1/200)α` and `A'_s ⊆ A_s ∩ B(Γ, σ₂)` of relative density `≥ α/2`, with `2^(-ℓ) ≤ α`,
 `|B(Γ, σ)| ≥ 16 · 4^ℓ` and `|Γ| + kmM ℓ ≤ D`. Then there are `Γ'` with
 `|Γ'| ≤ |Γ| + kmM ℓ`, a radius `ρ' ≤ σ₂` regular for `Γ'`, bounded below by
 `kmR ℓ · σ₂/(512 J² kk J₀)`, and a 3-AP-free `A₂ ⊆ B(Γ', ρ')` of relative density
 `≥ (1 + 1/2000)α`. -/
-theorem km_after_recenter (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
+theorem km_after_recenter_of (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
     (Γ : Finset (AddChar G ℂ)) {D J J₀ : ℕ} (hJ : 0 < J) (hJD : 9 * (D : ℝ) ≤ kmKap ℓ * J)
-    (hJ₀ : 0 < J₀) (hJ₀D : 9 * (D : ℝ) ≤ kmKappa0 ℓ * J₀) (hΓD : Γ.card + kmM ℓ ≤ D)
+    (hJ₀ : 0 < J₀) (hsup : ChangSupply (G := G) ℓ D J₀) (hΓD : Γ.card + kmM ℓ ≤ D)
     {σ σ₂ α : ℝ} (hσ₂ : 0 < σ₂) (hσ₂1 : σ₂ ≤ 1) (hσσ : σ₂ * (16 * J) < σ)
     (hregσ : IsRegularRadius Γ σ (σ / (2 * J)) (kmKap ℓ))
     (hregσ₂ : IsRegularRadius Γ σ₂ (σ₂ / (2 * J)) (kmKap ℓ))
@@ -243,8 +277,7 @@ theorem km_after_recenter (ℓ : ℕ) (hinj : Function.Injective fun x : G => x 
     rw [mul_div_assoc', lt_div_iff₀ (by positivity)] at h
     linarith
   -- choose ρ₀ and t
-  obtain ⟨ρ₀, hρ₀1, hρ₀2, hreg₀⟩ := exists_isRegularRadius Γ (κ := kmKappa0 ℓ)
-    (ρ := σ' / (16 * J * kk)) (div_pos hσ'0 hJ8) (kmKappa0_le ℓ) hJ₀ (by linarith)
+  obtain ⟨ρ₀, hρ₀1, hρ₀2, hchang⟩ := hsup Γ hΓD (σ' / (16 * J * kk)) (div_pos hσ'0 hJ8)
   have hρ₀0 : 0 < ρ₀ := lt_of_lt_of_le (div_pos hσ'0 hJ8) hρ₀1
   have hρ₀σ' : ρ₀ * (8 * J * kk) < σ' := by
     have h := hρ₀2
@@ -326,8 +359,8 @@ theorem km_after_recenter (ℓ : ℕ) (hinj : Function.Injective fun x : G => x 
     rw [← Finset.card_pos]
     have : (0 : ℝ) < 1 / 2 * α * (bohr Γ σ₂).card := mul_pos (by linarith) hBσ₂
     exact_mod_cast this.trans_le h2
-  obtain ⟨Γ', hΓ', hB⟩ := km_core_step ℓ hinj Γ hσ.le hσ₂.le hσ'0.le As As' hAs hAsB hAs'A
-    hAs'B hAs'ne hαℓs hreg hκs hdense hεK hρ₀0.le ht0.le hreg₀ hregD
+  obtain ⟨Γ', hΓ', hB⟩ := km_core_step_of ℓ hinj Γ hσ.le hσ₂.le hσ'0.le As As' hAs hAsB hAs'A
+    hAs'B hAs'ne hαℓs hreg hκs hdense hεK hρ₀0.le ht0.le hchang hregD
   have hR0 := kmR_pos ℓ
   have hR1 := kmR_le ℓ
   set m := min t (kmR ℓ) with hmdef
@@ -381,18 +414,46 @@ theorem km_after_recenter (ℓ : ℕ) (hinj : Function.Injective fun x : G => x 
           mul_le_mul_of_nonneg_right this hB0
       _ ≤ A₂.card := hden
 
+omit [DecidableEq G] in
+/-- **The main branch after recentring.** Let `σ₂ < σ/(16J)` be radii regular for `Γ` (slack
+`ρ/(2J)`, constant `kmKap ℓ`), let `A_s ⊆ B(Γ, σ)` be 3-AP-free of relative density
+`≥ (1 - 1/200)α` and `A'_s ⊆ A_s ∩ B(Γ, σ₂)` of relative density `≥ α/2`, with `2^(-ℓ) ≤ α`,
+`|B(Γ, σ)| ≥ 16 · 4^ℓ` and `|Γ| + kmM ℓ ≤ D`. Then there are `Γ'` with
+`|Γ'| ≤ |Γ| + kmM ℓ`, a radius `ρ' ≤ σ₂` regular for `Γ'`, bounded below by
+`kmR ℓ · σ₂/(512 J² kk J₀)`, and a 3-AP-free `A₂ ⊆ B(Γ', ρ')` of relative density
+`≥ (1 + 1/2000)α`. -/
+theorem km_after_recenter (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
+    (Γ : Finset (AddChar G ℂ)) {D J J₀ : ℕ} (hJ : 0 < J) (hJD : 9 * (D : ℝ) ≤ kmKap ℓ * J)
+    (hJ₀ : 0 < J₀) (hJ₀D : 9 * (D : ℝ) ≤ kmKappa0 ℓ * J₀) (hΓD : Γ.card + kmM ℓ ≤ D)
+    {σ σ₂ α : ℝ} (hσ₂ : 0 < σ₂) (hσ₂1 : σ₂ ≤ 1) (hσσ : σ₂ * (16 * J) < σ)
+    (hregσ : IsRegularRadius Γ σ (σ / (2 * J)) (kmKap ℓ))
+    (hregσ₂ : IsRegularRadius Γ σ₂ (σ₂ / (2 * J)) (kmKap ℓ))
+    (As As' : Finset G) (hAs : ThreeAPFree (As : Set G)) (hAsB : As ⊆ bohr Γ σ)
+    (hAs'A : As' ⊆ As) (hAs'B : As' ⊆ bohr Γ σ₂)
+    (hαℓ : (1 / 2 : ℝ) ^ ℓ ≤ α)
+    (h1 : (1 - 1 / 200) * α * (bohr Γ σ).card ≤ As.card)
+    (h2 : 1 / 2 * α * (bohr Γ σ₂).card ≤ As'.card)
+    (hsize : 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 ≤ (bohr Γ σ).card) :
+    ∃ (Γ' : Finset (AddChar G ℂ)) (ρ' : ℝ) (A₂ : Finset G), Γ'.card ≤ Γ.card + kmM ℓ ∧
+      kmR ℓ * σ₂ / (512 * J ^ 2 * kmKK ℓ * J₀) ≤ ρ' ∧ ρ' ≤ σ₂ ∧
+      IsRegularRadius Γ' ρ' (ρ' / (2 * J)) (kmKap ℓ) ∧ A₂ ⊆ bohr Γ' ρ' ∧
+      ThreeAPFree (A₂ : Set G) ∧ (1 + 1 / 2000) * α * (bohr Γ' ρ').card ≤ A₂.card :=
+  km_after_recenter_of ℓ hinj Γ hJ hJD hJ₀ (changSupply_of_regular ℓ hJ₀ hJ₀D) hΓD hσ₂ hσ₂1 hσσ
+    hregσ hregσ₂ As As' hAs hAsB hAs'A hAs'B hαℓ h1 h2 hsize
+
 /-- The radius ratio of one full step, `λ = kmR ℓ/(65536 J⁴ kk J₀)`. -/
 noncomputable def kmLam (ℓ J J₀ : ℕ) : ℝ := kmR ℓ / (65536 * (J : ℝ) ^ 4 * kmKK ℓ * J₀)
 
 omit [DecidableEq G] in
-/-- **One full Kelley–Meka step on a regular Bohr set.** Let `B(Γ, ρ)` (`0 < ρ ≤ 1`) be regular
+/-- **One full Kelley–Meka step on a regular Bohr set**, for any supply of local Chang radii
+(`ChangSupply ℓ D J₀`). Let `B(Γ, ρ)` (`0 < ρ ≤ 1`) be regular
 (slack `ρ/(2J)`, constant `kmKap ℓ`), `A ⊆ B(Γ, ρ)` 3-AP-free of density `α ≥ 2^(-ℓ)`, with
 `|B(Γ, ρ/(4J))| ≥ 16 · 4^ℓ` and `|Γ| + kmM ℓ ≤ D`. Then there is a regular `B(Γ', ρ')` with
 `|Γ'| ≤ |Γ| + kmM ℓ`, `λρ ≤ ρ' ≤ ρ` (`λ = kmLam ℓ J J₀`), containing a 3-AP-free set of density
 `≥ (1 + 1/2000)α`. -/
-theorem km_full_step (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
+theorem km_full_step_of (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
     (Γ : Finset (AddChar G ℂ)) {D J J₀ : ℕ} (hJ : 0 < J) (hJD : 9 * (D : ℝ) ≤ kmKap ℓ * J)
-    (hJ₀ : 0 < J₀) (hJ₀D : 9 * (D : ℝ) ≤ kmKappa0 ℓ * J₀) (hΓD : Γ.card + kmM ℓ ≤ D)
+    (hJ₀ : 0 < J₀) (hsup : ChangSupply (G := G) ℓ D J₀) (hΓD : Γ.card + kmM ℓ ≤ D)
     {ρ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hreg : IsRegularRadius Γ ρ (ρ / (2 * J)) (kmKap ℓ))
     (A : Finset G) (hA : ThreeAPFree (A : Set G)) (hAB : A ⊆ bohr Γ ρ)
     (hαℓ : (1 / 2 : ℝ) ^ ℓ ≤ (A.card : ℝ) / (bohr Γ ρ).card)
@@ -485,8 +546,8 @@ theorem km_full_step (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
     have hsizeσ : 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 ≤ (bohr Γ σ).card :=
       hsize.trans (Nat.cast_le.2 (Finset.card_le_card (bohr_mono hσ1)))
     rw [key] at hx1 hx2
-    obtain ⟨Γ', ρ', A₂, hΓ', hlow, hρ'σ₂, hreg', hA₂B, hA₂, hden⟩ := km_after_recenter ℓ hinj Γ
-      hJ hJD hJ₀ hJ₀D hΓD hσ₂0 (by linarith) hσσ hregσ hregσ₂
+    obtain ⟨Γ', ρ', A₂, hΓ', hlow, hρ'σ₂, hreg', hA₂B, hA₂, hden⟩ := km_after_recenter_of ℓ hinj Γ
+      hJ hJD hJ₀ hsup hΓD hσ₂0 (by linarith) hσσ hregσ hregσ₂
       ((bohr Γ σ).filter fun s => x + s ∈ A) ((bohr Γ σ₂).filter fun s => x + s ∈ A)
       (threeAPFree_filter_add hA _ x) (filter_subset _ _)
       (Finset.filter_subset_filter _ (bohr_mono hσ₂σ)) (filter_subset _ _) hαℓ hx1 hx2 hsizeσ
@@ -498,5 +559,25 @@ theorem km_full_step (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
     · have hρ'0 : 0 < ρ' :=
         (div_pos (mul_pos (kmR_pos ℓ) hσ₂0) (by rw [← hkkdef]; exact hP)).trans_le hlow
       rw [le_div_iff₀ (by exact_mod_cast (bohr_nonempty Γ' hρ'0.le).card_pos)]; exact hden
+
+omit [DecidableEq G] in
+/-- **One full Kelley–Meka step on a regular Bohr set.** Let `B(Γ, ρ)` (`0 < ρ ≤ 1`) be regular
+(slack `ρ/(2J)`, constant `kmKap ℓ`), `A ⊆ B(Γ, ρ)` 3-AP-free of density `α ≥ 2^(-ℓ)`, with
+`|B(Γ, ρ/(4J))| ≥ 16 · 4^ℓ` and `|Γ| + kmM ℓ ≤ D`. Then there is a regular `B(Γ', ρ')` with
+`|Γ'| ≤ |Γ| + kmM ℓ`, `λρ ≤ ρ' ≤ ρ` (`λ = kmLam ℓ J J₀`), containing a 3-AP-free set of density
+`≥ (1 + 1/2000)α`. -/
+theorem km_full_step (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
+    (Γ : Finset (AddChar G ℂ)) {D J J₀ : ℕ} (hJ : 0 < J) (hJD : 9 * (D : ℝ) ≤ kmKap ℓ * J)
+    (hJ₀ : 0 < J₀) (hJ₀D : 9 * (D : ℝ) ≤ kmKappa0 ℓ * J₀) (hΓD : Γ.card + kmM ℓ ≤ D)
+    {ρ : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1) (hreg : IsRegularRadius Γ ρ (ρ / (2 * J)) (kmKap ℓ))
+    (A : Finset G) (hA : ThreeAPFree (A : Set G)) (hAB : A ⊆ bohr Γ ρ)
+    (hαℓ : (1 / 2 : ℝ) ^ ℓ ≤ (A.card : ℝ) / (bohr Γ ρ).card)
+    (hsize : 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 ≤ (bohr Γ (ρ / (4 * J))).card) :
+    ∃ (Γ' : Finset (AddChar G ℂ)) (ρ' : ℝ) (A' : Finset G), Γ'.card ≤ Γ.card + kmM ℓ ∧
+      kmLam ℓ J J₀ * ρ ≤ ρ' ∧ ρ' ≤ ρ ∧ IsRegularRadius Γ' ρ' (ρ' / (2 * J)) (kmKap ℓ) ∧
+      A' ⊆ bohr Γ' ρ' ∧ ThreeAPFree (A' : Set G) ∧
+      (1 + 1 / 2000) * ((A.card : ℝ) / (bohr Γ ρ).card) ≤ (A'.card : ℝ) / (bohr Γ' ρ').card :=
+  km_full_step_of ℓ hinj Γ hJ hJD hJ₀ (changSupply_of_regular ℓ hJ₀ hJ₀D) hΓD hρ hρ1 hreg A hA
+    hAB hαℓ hsize
 
 end Erdos142Lean.KelleyMeka
