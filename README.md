@@ -66,6 +66,9 @@ theorem Erdos142Lean.kelley_meka_zmod3_5 (V : Type*) [AddCommGroup V] [Module (Z
 The exponent `1/5` in `kelley_meka_zmod3_5` is for `ZMod 3`-vector spaces only. For the integers
 the bound here is still `1/6` up to `log log`; the extra power comes from shrinking the Bohr
 radius at every step, which has no analogue over `ZMod 3`.
+The status of exponent `1/5` for the integers, the open step and a conditional reduction
+(`KelleyMeka.km_card_lt_exp_5_of_supply`) are described in
+[`docs/ROUTE_TO_1_5.md`](docs/ROUTE_TO_1_5.md).
 
 The [`board/`](board) package restates these for `Erdos142.r` from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)

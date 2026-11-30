@@ -299,6 +299,9 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.km_group_bound_of6_exp3
 #print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_5_exp3
 #print axioms Erdos142Lean.kelley_meka_zmod3_5
+#print axioms Erdos142Lean.KelleyMeka.km_group_bound_of_supply
+#print axioms Erdos142Lean.KelleyMeka.kmStepSupply_six
+#print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_5_of_supply
 #print axioms Erdos142Lean.KelleyMeka.deficit_of_linf
 #print axioms Erdos142Lean.KelleyMeka.exists_isRegularRadius2
 #print axioms Erdos142Lean.KelleyMeka.km_core_step_gen6
