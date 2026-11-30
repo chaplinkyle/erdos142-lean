@@ -9,9 +9,10 @@ import Erdos142Lean.KelleyMeka.GroupBound
 # The Kelley–Meka bound in quasipolynomial form
 
 With `u = ℓ + 1`, the parameters of `km_group_bound` satisfy `Q ≤ 1180u²`, `kk ≤ 5902u²`,
-`n ≤ 10²⁴u⁸`, `M ≤ 10²⁸u¹⁰`, `D ≤ 2001uM`, `J, J₀ ≤ e^(2M)` and `λ ≥ e^(-17M)`. Since the
-iteration has `K = 2000u` steps, `log |G| ≲ D·K·M ≲ u²M² ≲ u²²`, giving `km_card_lt_exp_22`:
-an odd-order group with a 3-AP-free set of density `≥ 2^(-ℓ)` has `|G| < exp((4096(ℓ + 1))^22)`.
+`n ≤ 10¹⁸u⁶b`, `M ≤ 10²²u⁸b` with `b = 25 + 2 log₂ u` (so `M² ≤ 10⁴⁷u¹⁷`), `D ≤ 2001uM`,
+`J, J₀ ≤ e^(2M)` and `λ ≥ e^(-17M)`. Since the iteration has `K = 2000u` steps,
+`log |G| ≲ D·K·M ≲ u²M² ≲ u¹⁹`, giving `km_card_lt_exp_19`: an odd-order group with a 3-AP-free
+set of density `≥ 2^(-ℓ)` has `|G| < exp((4096(ℓ + 1))^19)`.
 -/
 
 namespace Erdos142Lean.KelleyMeka
@@ -114,48 +115,68 @@ lemma kmKK_le_u (ℓ : ℕ) : (kmKK ℓ : ℝ) ≤ 5902 * ((ℓ : ℝ) + 1) ^ 2 
   have := kmQ_le_u ℓ
   unfold kmKK; push_cast; linarith
 
-/-- The number of Croot–Sisask samples: `n ≤ 10²⁴u⁸`. -/
-lemma kmN_le_u (ℓ : ℕ) : (kmN ℓ : ℝ) ≤ 10 ^ 24 * ((ℓ : ℝ) + 1) ^ 8 := by
+/-- `25 ≤ b`. -/
+lemma kmB_ge (ℓ : ℕ) : (25 : ℝ) ≤ kmB ℓ := by
+  exact_mod_cast (show 25 ≤ kmB ℓ by unfold kmB; omega)
+
+/-- The number of Croot–Sisask samples: `n ≤ 10¹⁸u⁶b`. -/
+lemma kmN_le_u (ℓ : ℕ) : (kmN ℓ : ℝ) ≤ 10 ^ 18 * ((ℓ : ℝ) + 1) ^ 6 * kmB ℓ := by
   set v : ℝ := ((ℓ : ℝ) + 1) ^ 2 with hv
   have hv1 : 1 ≤ v := one_le_pow₀ (one_le_u ℓ)
   have hk := kmKK_le_u ℓ
   have hq := kmQ_le_u ℓ
+  have hb := kmB_ge ℓ
   rw [← hv] at hk hq
-  have e : ((ℓ : ℝ) + 1) ^ 8 = v ^ 4 := by rw [hv, ← pow_mul]
+  have e : ((ℓ : ℝ) + 1) ^ 6 = v ^ 3 := by rw [hv, ← pow_mul]
   rw [e]
   have hk0 : (0 : ℝ) ≤ kmKK ℓ := Nat.cast_nonneg _
-  have hq0 : (0 : ℝ) ≤ kmQ ℓ := Nat.cast_nonneg _
   have h1 : (1600 * (kmKK ℓ : ℝ)) ^ 2 ≤ (1600 * 5902 * v) ^ 2 :=
     pow_le_pow_left₀ (by positivity) (by nlinarith) 2
-  have h2 : 2 + 800 * (kmKK ℓ : ℝ) * kmQ ℓ ≤ 2 + 800 * (5902 * v) * (1180 * v) := by
-    have := mul_le_mul hk hq hq0 (by positivity); nlinarith
+  have h2 : 2 + (kmB ℓ : ℝ) * kmQ ℓ ≤ 1181 * kmB ℓ * v := by nlinarith
   have h3 := mul_le_mul h1 h2 (by positivity) (by positivity)
+  have e2 : (1600 * 5902 * v) ^ 2 * (1181 * kmB ℓ * v) = (1600 * 5902) ^ 2 * 1181 * (v ^ 3 * kmB ℓ) := by
+    ring
+  have hvb : (0 : ℝ) ≤ v ^ 3 * kmB ℓ := by positivity
   unfold kmN; push_cast
-  nlinarith [pow_le_pow_right₀ hv1 (show 2 ≤ 4 by norm_num),
-    pow_le_pow_right₀ hv1 (show 1 ≤ 4 by norm_num)]
+  nlinarith
 
 /-- `n ≥ 10⁷`. -/
 lemma kmN_ge (ℓ : ℕ) : (10 ^ 7 : ℝ) ≤ kmN ℓ := by
   have hk : (1 : ℝ) ≤ kmKK ℓ := by exact_mod_cast kmKK_pos ℓ
   have hq : (0 : ℝ) ≤ kmQ ℓ := Nat.cast_nonneg _
   have h1 : (1600 : ℝ) ^ 2 ≤ (1600 * kmKK ℓ) ^ 2 := pow_le_pow_left₀ (by norm_num) (by linarith) 2
-  have h2 : (0 : ℝ) ≤ 800 * kmKK ℓ * kmQ ℓ := by positivity
+  have h2 : (0 : ℝ) ≤ kmB ℓ * kmQ ℓ := by positivity
   unfold kmN; push_cast; nlinarith
 
 /-- `M = 8(3 + nQ)`. -/
 lemma kmM_cast (ℓ : ℕ) : (kmM ℓ : ℝ) = 8 * (3 + kmN ℓ * kmQ ℓ) := by
   unfold kmM; push_cast; ring
 
-/-- The rank growth per step: `M ≤ 10²⁸u¹⁰`. -/
-lemma kmM_le_u (ℓ : ℕ) : (kmM ℓ : ℝ) ≤ 10 ^ 28 * ((ℓ : ℝ) + 1) ^ 10 := by
+/-- The rank growth per step: `M ≤ 10²²u⁸b`. -/
+lemma kmM_le_u (ℓ : ℕ) : (kmM ℓ : ℝ) ≤ 10 ^ 22 * ((ℓ : ℝ) + 1) ^ 8 * kmB ℓ := by
   have hu := one_le_u ℓ
   have hn := kmN_le_u ℓ
   have hq := kmQ_le_u ℓ
+  have hb := kmB_ge ℓ
   have h := mul_le_mul hn hq (Nat.cast_nonneg _) (by positivity)
-  have e : (10 ^ 24 * ((ℓ : ℝ) + 1) ^ 8) * (1180 * ((ℓ : ℝ) + 1) ^ 2) =
-      1180 * 10 ^ 24 * ((ℓ : ℝ) + 1) ^ 10 := by ring
-  have h10 : (1 : ℝ) ≤ ((ℓ : ℝ) + 1) ^ 10 := one_le_pow₀ hu
+  have e : (10 ^ 18 * ((ℓ : ℝ) + 1) ^ 6 * kmB ℓ) * (1180 * ((ℓ : ℝ) + 1) ^ 2) =
+      1180 * 10 ^ 18 * (((ℓ : ℝ) + 1) ^ 8 * kmB ℓ) := by ring
+  have h8 : (25 : ℝ) ≤ ((ℓ : ℝ) + 1) ^ 8 * kmB ℓ := by nlinarith [one_le_pow₀ hu (n := 8)]
   rw [kmM_cast]; nlinarith
+
+/-- `M² ≤ 10⁴⁷u¹⁷`, using `b² ≤ 625u`. -/
+lemma kmM_sq_le_u (ℓ : ℕ) : (kmM ℓ : ℝ) ^ 2 ≤ 10 ^ 47 * ((ℓ : ℝ) + 1) ^ 17 := by
+  have hu := one_le_u ℓ
+  have hM := pow_le_pow_left₀ (Nat.cast_nonneg _) (kmM_le_u ℓ) 2
+  have hb : (kmB ℓ : ℝ) ^ 2 ≤ 625 * ((ℓ : ℝ) + 1) := by exact_mod_cast kmB_sq_le ℓ
+  have hu16 : (0 : ℝ) ≤ ((ℓ : ℝ) + 1) ^ 16 := by positivity
+  have h := mul_le_mul_of_nonneg_left hb (show (0 : ℝ) ≤ 10 ^ 44 * ((ℓ : ℝ) + 1) ^ 16 by positivity)
+  have e : (10 ^ 22 * ((ℓ : ℝ) + 1) ^ 8 * kmB ℓ) ^ 2 =
+      10 ^ 44 * ((ℓ : ℝ) + 1) ^ 16 * (kmB ℓ : ℝ) ^ 2 := by ring
+  have e2 : 10 ^ 44 * ((ℓ : ℝ) + 1) ^ 16 * (625 * ((ℓ : ℝ) + 1)) =
+      625 * 10 ^ 44 * ((ℓ : ℝ) + 1) ^ 17 := by ring
+  have h17 : (0 : ℝ) ≤ ((ℓ : ℝ) + 1) ^ 17 := by positivity
+  nlinarith
 
 /-- `M ≥ 8·10⁷Q`. -/
 lemma kmM_ge_Q (ℓ : ℕ) : 8 * 10 ^ 7 * (kmQ ℓ : ℝ) ≤ kmM ℓ := by
@@ -250,17 +271,17 @@ lemma kmLam_ge_exp (ℓ : ℕ) : exp (-(17 * (kmM ℓ : ℝ))) ≤ kmLam ℓ (km
   exact exp_le_exp.2 (by push_cast; linarith)
 
 /-- **Kelley–Meka, quasipolynomial form.** If `G` has odd order and contains a 3-AP-free set
-of density at least `2^(-ℓ)`, then `|G| < exp((4096(ℓ + 1))^22)`. -/
-theorem km_card_lt_exp_22 {G : Type*} [AddCommGroup G] [Fintype G] (ℓ : ℕ)
+of density at least `2^(-ℓ)`, then `|G| < exp((4096(ℓ + 1))^19)`. -/
+theorem km_card_lt_exp_19 {G : Type*} [AddCommGroup G] [Fintype G] (ℓ : ℕ)
     (hinj : Function.Injective fun x : G => x + x)
     (A : Finset G) (hA : ThreeAPFree (A : Set G))
     (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
-    (Fintype.card G : ℝ) < exp ((4096 * ((ℓ : ℝ) + 1)) ^ 22) := by
+    (Fintype.card G : ℝ) < exp ((4096 * ((ℓ : ℝ) + 1)) ^ 19) := by
   have hG := km_group_bound ℓ hinj A hA hdens
   have hlam := kmLam_ge_exp ℓ
   have hJ := kmJ_le_exp ℓ
   have hD := kmD_le_u ℓ
-  have hMu := kmM_le_u ℓ
+  have hMu := kmM_sq_le_u ℓ
   have hM := kmM_ge_u ℓ
   have hu := one_le_u ℓ
   have hJ0 : (0 : ℝ) < kmJ ℓ := by exact_mod_cast (show 0 < kmJ ℓ by unfold kmJ; omega)
@@ -302,22 +323,30 @@ theorem km_card_lt_exp_22 {G : Type*} [AddCommGroup G] [Fintype G] (ℓ : ℕ)
     _ ≤ exp (4 * u) / exp (((2 * kmD ℓ : ℕ) : ℝ) * -(20 * M * K)) := by gcongr
     _ = exp (4 * u + 40 * (kmD ℓ : ℝ) * M * K) := by
         rw [← exp_sub]; congr 1; push_cast; ring
-    _ ≤ exp ((4096 * u) ^ 22) := by
+    _ ≤ exp ((4096 * u) ^ 19) := by
         refine exp_le_exp.2 ?_
         rw [hK]
         have hM0 : 0 ≤ M := Nat.cast_nonneg _
-        have hu10 : (0 : ℝ) ≤ u ^ 10 := pow_nonneg (by linarith) _
-        have hM2 : M ^ 2 ≤ (10 ^ 28 * u ^ 10) ^ 2 := pow_le_pow_left₀ hM0 hMu 2
         have hDM : (kmD ℓ : ℝ) * M * (2000 * u) ≤ 2001 * u * M * M * (2000 * u) := by
           have := mul_le_mul_of_nonneg_right hD hM0; nlinarith
-        have hu22 : u ≤ u ^ 22 := le_self_pow₀ hu (by norm_num)
-        have e : (4096 * u) ^ 22 = 4096 ^ 22 * u ^ 22 := by ring
-        have e2 : 2001 * u * M * M * (2000 * u) = 4002000 * u ^ 2 * M ^ 2 := by ring
-        have hu2 : 0 ≤ u ^ 2 := by positivity
-        have h3 : u ^ 2 * M ^ 2 ≤ u ^ 2 * (10 ^ 28 * u ^ 10) ^ 2 :=
-          mul_le_mul_of_nonneg_left hM2 hu2
-        have e3 : u ^ 2 * (10 ^ 28 * u ^ 10) ^ 2 = 10 ^ 56 * u ^ 22 := by ring
+        have hu19 : u ≤ u ^ 19 := le_self_pow₀ hu (by norm_num)
+        have e : (4096 * u) ^ 19 = 4096 ^ 19 * u ^ 19 := by ring
+        have e2 : 2001 * u * M * M * (2000 * u) = 4002000 * (u ^ 2 * M ^ 2) := by ring
+        have h3 : u ^ 2 * M ^ 2 ≤ u ^ 2 * (10 ^ 47 * u ^ 17) :=
+          mul_le_mul_of_nonneg_left hMu (by positivity)
+        have e3 : u ^ 2 * (10 ^ 47 * u ^ 17) = 10 ^ 47 * u ^ 19 := by ring
         nlinarith
+
+/-- **Kelley–Meka, quasipolynomial form** with the intermediate exponent `22` (a corollary of
+`km_card_lt_exp_19`). -/
+theorem km_card_lt_exp_22 {G : Type*} [AddCommGroup G] [Fintype G] (ℓ : ℕ)
+    (hinj : Function.Injective fun x : G => x + x)
+    (A : Finset G) (hA : ThreeAPFree (A : Set G))
+    (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
+    (Fintype.card G : ℝ) < exp ((4096 * ((ℓ : ℝ) + 1)) ^ 22) := by
+  refine (km_card_lt_exp_19 ℓ hinj A hA hdens).trans_le (exp_le_exp.2 ?_)
+  have : (1 : ℝ) ≤ 4096 * ((ℓ : ℝ) + 1) := by have := one_le_u ℓ; linarith
+  exact pow_le_pow_right₀ this (by norm_num)
 
 /-- **Kelley–Meka, quasipolynomial form** with the intermediate exponent `32` (a corollary of
 `km_card_lt_exp_22`). -/

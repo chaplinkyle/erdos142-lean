@@ -42,6 +42,7 @@ run_cmd do
 #print axioms Erdos142Board.r_three_normAutocorr
 #print axioms Erdos142Board.r_three_sifted
 #print axioms Erdos142Board.r_three_increment
+#print axioms Erdos142Board.r_three_le_km_19
 #print axioms Erdos142Board.r_three_le_km_22
 #print axioms Erdos142Board.r_three_le_km_32
 #print axioms Erdos142Board.r_three_le_km

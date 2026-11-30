@@ -55,7 +55,7 @@ Erdos142Lean/
   KelleyMeka/FullStep.lean                      the step with those parameters
   KelleyMeka/GroupBound.lean                    iterating it: the Kelley–Meka group bound
   KelleyMeka/Polylog.lean                       `|G| < exp((4096(ℓ+1))^48)`
-  KelleyMeka/Roth.lean                          `r₃(N) ≤ 12 N exp(-(log N)^(1/22)/6000)`
+  KelleyMeka/Roth.lean                          `r₃(N) ≤ 12 N exp(-(log N)^(1/19)/6000)`
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -386,10 +386,12 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `|G| < 16·4^ℓ / ((λ^K/(4J))/11)^(2D)`.
 
 43. **Quasipolynomial form and transfer** (`KelleyMeka/Polylog.lean`, `KelleyMeka/Roth.lean`).
-   With `u = ℓ + 1`: `Q ≲ u²`, `kk ≲ u²`, `n ≲ u⁸`, `M ≲ u¹⁰`, `D ≲ uM`, `λ ≥ e^(-17M)` over
-   `K = 2000u` steps, so `log |G| ≲ u²M² ≲ u²²` and `km_card_lt_exp_22`:
-   `|G| < exp((4096(ℓ + 1))^22)` (`km_card_lt_exp_32`, `km_card_lt_exp`: the earlier `32`, `48`). On `ZMod (2N + 1)`
-   this gives `rothNumberNat_le_km_22`: `r₃(N) ≤ 12 N exp(-(log N)^(1/22)/6000)` for every `N`,
+   With `u = ℓ + 1` and `b = 25 + 2 log₂ u`: `Q ≲ u²`, `kk ≲ u²`, `n ≲ u⁶b`, `M ≲ u⁸b` (the
+   Croot–Sisask sample count needs only `bQ`, not `kk·Q`), so `M² ≲ u¹⁷` as `b² ≤ 625u`;
+   `D ≲ uM`, `λ ≥ e^(-17M)` over `K = 2000u` steps, so `log |G| ≲ u²M² ≲ u¹⁹` and
+   `km_card_lt_exp_19`: `|G| < exp((4096(ℓ + 1))^19)` (`km_card_lt_exp_22`, `km_card_lt_exp_32`,
+   `km_card_lt_exp`: the earlier `22`, `32`, `48`). On `ZMod (2N + 1)`
+   this gives `rothNumberNat_le_km_19`: `r₃(N) ≤ 12 N exp(-(log N)^(1/19)/6000)` for every `N`,
    hence `r₃(N) = O(N/(log N)²)` and `r₃(N) = o(N/log N)`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the

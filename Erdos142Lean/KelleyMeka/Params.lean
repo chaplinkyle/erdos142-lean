@@ -38,8 +38,11 @@ def kmQ (ℓ : ℕ) : ℕ := (ℓ + 1) * kmP ℓ + 5
 /-- `kk = 5Q + 2`. -/
 def kmKK (ℓ : ℕ) : ℕ := 5 * kmQ ℓ + 2
 
-/-- The number of Croot–Sisask samples plus one, `2(1600 kk)²(2 + 800 kk Q)`. -/
-def kmN (ℓ : ℕ) : ℕ := 2 * (1600 * kmKK ℓ) ^ 2 * (2 + 800 * kmKK ℓ * kmQ ℓ)
+/-- `b = 25 + 2 log₂(ℓ + 1)`, a logarithmic proxy with `800 kk ≤ 2^b` (`kmKK_le_two_pow`). -/
+@[irreducible] def kmB (ℓ : ℕ) : ℕ := 25 + 2 * Nat.log 2 (ℓ + 1)
+
+/-- The number of Croot–Sisask samples plus one, `2(1600 kk)²(2 + bQ)`. -/
+def kmN (ℓ : ℕ) : ℕ := 2 * (1600 * kmKK ℓ) ^ 2 * (2 + kmB ℓ * kmQ ℓ)
 
 /-- The rank growth `M = 8(3 + (n + 1)Q)`. -/
 def kmM (ℓ : ℕ) : ℕ := 8 * (3 + kmN ℓ * kmQ ℓ)
@@ -75,6 +78,35 @@ lemma kmN_pos (ℓ : ℕ) : 1 ≤ kmN ℓ := by
   exact Nat.mul_pos (Nat.mul_pos two_pos h1) (by omega)
 
 lemma kmM_pos (ℓ : ℕ) : 0 < kmM ℓ := by unfold kmM; omega
+
+/-- `kk ≤ 5902(ℓ + 1)²`. -/
+lemma kmKK_le_nat (ℓ : ℕ) : kmKK ℓ ≤ 5902 * (ℓ + 1) ^ 2 := by
+  unfold kmKK kmQ kmP kmK; nlinarith
+
+/-- `800 kk ≤ 2^b`. -/
+lemma kmKK_le_two_pow (ℓ : ℕ) : 800 * kmKK ℓ ≤ 2 ^ kmB ℓ := by
+  have hu : ℓ + 1 ≤ 2 ^ (Nat.log 2 (ℓ + 1) + 1) := (Nat.lt_pow_succ_log_self (by norm_num) _).le
+  have hu2 : (ℓ + 1) ^ 2 ≤ (2 ^ (Nat.log 2 (ℓ + 1) + 1)) ^ 2 := Nat.pow_le_pow_left hu 2
+  have e : 2 ^ kmB ℓ = 2 ^ 23 * (2 ^ (Nat.log 2 (ℓ + 1) + 1)) ^ 2 := by
+    unfold kmB; rw [← pow_mul, ← pow_add]; congr 1; ring
+  rw [e]
+  have := kmKK_le_nat ℓ
+  nlinarith
+
+/-- `(25 + 2m)² ≤ 625 · 2^m`. -/
+lemma sq_le_pow_two (m : ℕ) : (25 + 2 * m) ^ 2 ≤ 625 * 2 ^ m := by
+  induction m with
+  | zero => norm_num
+  | succ m ih =>
+    calc (25 + 2 * (m + 1)) ^ 2 ≤ 2 * (25 + 2 * m) ^ 2 := by ring_nf; nlinarith [Nat.zero_le (m ^ 2)]
+      _ ≤ 2 * (625 * 2 ^ m) := by omega
+      _ = 625 * 2 ^ (m + 1) := by ring
+
+/-- `b² ≤ 625(ℓ + 1)`: the proxy `b` is logarithmic in `ℓ`. -/
+lemma kmB_sq_le (ℓ : ℕ) : kmB ℓ ^ 2 ≤ 625 * (ℓ + 1) := by
+  have h := sq_le_pow_two (Nat.log 2 (ℓ + 1))
+  have h2 := Nat.pow_log_le_self 2 (Nat.succ_ne_zero ℓ)
+  unfold kmB; nlinarith
 
 /-- `2^j ≤ (35/34)^(25 j)`. -/
 lemma two_pow_le_35_34 (j : ℕ) : (2 : ℝ) ^ j ≤ (35 / 34) ^ (25 * j) := by
@@ -179,25 +211,31 @@ lemma km_hsmall (ℓ : ℕ) :
     4 * exp (-((kmN ℓ : ℝ) * kmEps1 ℓ ^ 2 / 2)) ≤ (2 * kmEps1 ℓ) ^ (kmQ ℓ : ℝ) := by
   have hkk : (1 : ℝ) ≤ kmKK ℓ := by exact_mod_cast kmKK_pos ℓ
   set c : ℝ := 800 * kmKK ℓ with hc
+  set b : ℝ := (kmB ℓ : ℝ) with hb
   have hc0 : 0 < c := by positivity
-  have he : (kmN ℓ : ℝ) * kmEps1 ℓ ^ 2 / 2 = 2 + c * kmQ ℓ := by
-    unfold kmN kmEps1; push_cast; rw [hc]; field_simp
+  have hcb : c ≤ exp b := by
+    have h : c ≤ 2 ^ kmB ℓ := by rw [hc]; exact_mod_cast kmKK_le_two_pow ℓ
+    refine h.trans ?_
+    rw [hb, ← mul_one (kmB ℓ : ℝ), exp_nat_mul]
+    exact pow_le_pow_left₀ (by norm_num) (by linarith [add_one_le_exp (1 : ℝ)]) _
+  have he : (kmN ℓ : ℝ) * kmEps1 ℓ ^ 2 / 2 = 2 + b * kmQ ℓ := by
+    unfold kmN kmEps1; push_cast; rw [hb]; field_simp
   have h2 : 2 * kmEps1 ℓ = 1 / c := by unfold kmEps1; rw [hc]; field_simp; norm_num
   rw [he, h2, rpow_natCast, one_div_pow, le_div_iff₀ (by positivity)]
   rw [neg_add, exp_add]
-  have h3 : c ^ kmQ ℓ ≤ exp (c * kmQ ℓ) := by
+  have h3 : c ^ kmQ ℓ ≤ exp (b * kmQ ℓ) := by
     rw [mul_comm, exp_nat_mul]
-    exact pow_le_pow_left₀ hc0.le (by linarith [add_one_le_exp c]) _
+    exact pow_le_pow_left₀ hc0.le hcb _
   have h4 : (4 : ℝ) ≤ exp 2 := by
     have := add_one_le_exp (1 : ℝ)
     rw [show (2 : ℝ) = 1 + 1 by norm_num, exp_add]; nlinarith
   have h5 : exp (-2) * exp 2 = 1 := by rw [← exp_add]; simp
-  have h6 : exp (-(c * kmQ ℓ)) * exp (c * kmQ ℓ) = 1 := by rw [← exp_add]; simp
+  have h6 : exp (-(b * kmQ ℓ)) * exp (b * kmQ ℓ) = 1 := by rw [← exp_add]; simp
   have hp1 : 0 < exp (-2) := exp_pos _
-  have hp2 : 0 < exp (-(c * kmQ ℓ)) := exp_pos _
-  calc 4 * (exp (-2) * exp (-(c * kmQ ℓ))) * c ^ kmQ ℓ
-      ≤ exp 2 * (exp (-2) * exp (-(c * kmQ ℓ))) * exp (c * kmQ ℓ) := by gcongr
-    _ = (exp (-2) * exp 2) * (exp (-(c * kmQ ℓ)) * exp (c * kmQ ℓ)) := by ring
+  have hp2 : 0 < exp (-(b * kmQ ℓ)) := exp_pos _
+  calc 4 * (exp (-2) * exp (-(b * kmQ ℓ))) * c ^ kmQ ℓ
+      ≤ exp 2 * (exp (-2) * exp (-(b * kmQ ℓ))) * exp (b * kmQ ℓ) := by gcongr
+    _ = (exp (-2) * exp 2) * (exp (-(b * kmQ ℓ)) * exp (b * kmQ ℓ)) := by ring
     _ = 1 := by rw [h5, h6, one_mul]
 
 /-- **Rank condition.** If `0 < L` and `8/L ≤ 2^Q`, then `2 log(4(8/L)^(n+1)) < ε'² M`. -/

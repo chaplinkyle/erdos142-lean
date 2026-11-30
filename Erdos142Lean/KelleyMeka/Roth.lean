@@ -9,10 +9,10 @@ import Erdos142Lean.Bourgain.Sharp
 /-!
 # Kelley–Meka for `rothNumberNat`
 
-Transferring `km_card_lt_exp_22` to `ZMod (2N + 1)` (`exists_zmod_data`):
+Transferring `km_card_lt_exp_19` to `ZMod (2N + 1)` (`exists_zmod_data`):
 
-* `rothNumberNat_le_km_22`: `r₃(N) ≤ 12 N exp(-(log N)^(1/22)/6000)` for every `N`
-  (and `rothNumberNat_le_km_pow` for every exponent `1/d`, `d ≥ 22`);
+* `rothNumberNat_le_km_19`: `r₃(N) ≤ 12 N exp(-(log N)^(1/19)/6000)` for every `N`
+  (and `rothNumberNat_le_km_pow` for every exponent `1/d`, `d ≥ 19`);
 * `rothNumberNat_isBigO_div_log_sq`: `r₃(N) = O(N/(log N)²)`;
 * `rothNumberNat_isLittleO_div_log`: `r₃(N) = o(N/log N)`.
 -/
@@ -20,9 +20,9 @@ Transferring `km_card_lt_exp_22` to `ZMod (2N + 1)` (`exists_zmod_data`):
 namespace Erdos142Lean.KelleyMeka
 open Real Asymptotics Filter
 
-/-- **Kelley–Meka for `r₃`.** For `d ≥ 22`,
+/-- **Kelley–Meka for `r₃`.** For `d ≥ 19`,
 `r₃(N) < 4(2N + 1)·exp(-(log 2/4096)·(log(2N + 1))^(1/d))` whenever `r₃(N) > 0`. -/
-theorem rothNumberNat_lt_km_pow (d : ℕ) (hd : 22 ≤ d) (N : ℕ) (hpos : 0 < rothNumberNat N) :
+theorem rothNumberNat_lt_km_pow (d : ℕ) (hd : 19 ≤ d) (N : ℕ) (hpos : 0 < rothNumberNat N) :
     (rothNumberNat N : ℝ) <
       4 * (2 * N + 1) * exp (-(log 2 / 4096 * log (2 * N + 1) ^ (1 / d : ℝ))) := by
   obtain ⟨A, hfree, hdens, hodd⟩ := Erdos142Lean.Bourgain.exists_zmod_data N
@@ -50,7 +50,7 @@ theorem rothNumberNat_lt_km_pow (d : ℕ) (hd : 22 ≤ d) (N : ℕ) (hpos : 0 < 
       linarith
   have hd' : (1 / 2 : ℝ) ^ ℓ * Fintype.card (ZMod (2 * N + 1)) ≤ A.card :=
     le_trans (mul_le_mul_of_nonneg_right hℓ (Nat.cast_nonneg _)) hdens
-  have key := km_card_lt_exp_22 ℓ (double_injective_of_odd_card hodd) A hfree hd'
+  have key := km_card_lt_exp_19 ℓ (double_injective_of_odd_card hodd) A hfree hd'
   rw [ZMod.card] at key
   push_cast at key
   have hT : (1 : ℝ) ≤ 4096 * ((ℓ : ℝ) + 1) := by
@@ -84,9 +84,9 @@ theorem rothNumberNat_lt_km_pow (d : ℕ) (hd : 22 ≤ d) (N : ℕ) (hpos : 0 < 
     _ ≤ 4 * (2 * N + 1) * exp (-(log 2 / 4096 * log (2 * N + 1) ^ (1 / d : ℝ))) :=
         mul_le_mul_of_nonneg_left hexp (by positivity)
 
-/-- **Kelley–Meka bound for `r₃`, explicit form.** For `d ≥ 22` and every `N`,
+/-- **Kelley–Meka bound for `r₃`, explicit form.** For `d ≥ 19` and every `N`,
 `r₃(N) ≤ 12 N exp(-(log N)^(1/d)/6000)`. -/
-theorem rothNumberNat_le_km_pow (d : ℕ) (hd : 22 ≤ d) (N : ℕ) :
+theorem rothNumberNat_le_km_pow (d : ℕ) (hd : 19 ≤ d) (N : ℕ) :
     (rothNumberNat N : ℝ) ≤ 12 * N * exp (-(log N ^ (1 / d : ℝ) / 6000)) := by
   rcases Nat.eq_zero_or_pos (rothNumberNat N) with h0 | hpos
   · rw [h0]; push_cast; positivity
@@ -118,11 +118,16 @@ theorem rothNumberNat_le_km_pow (d : ℕ) (hd : 22 ≤ d) (N : ℕ) :
     _ ≤ (12 * N) * exp (-(log N ^ (1 / d : ℝ) / 6000)) :=
         mul_le_mul (by linarith) hexp (by positivity) (by positivity)
 
-/-- **Kelley–Meka bound for `r₃`, exponent `1/22`.** For every `N`,
-`r₃(N) ≤ 12 N exp(-(log N)^(1/22)/6000)`. -/
+/-- **Kelley–Meka bound for `r₃`, exponent `1/19`.** For every `N`,
+`r₃(N) ≤ 12 N exp(-(log N)^(1/19)/6000)`. -/
+theorem rothNumberNat_le_km_19 (N : ℕ) :
+    (rothNumberNat N : ℝ) ≤ 12 * N * exp (-(log N ^ (1 / 19 : ℝ) / 6000)) := by
+  convert rothNumberNat_le_km_pow 19 le_rfl N using 6; norm_num
+
+/-- The earlier exponent `1/22`: `r₃(N) ≤ 12 N exp(-(log N)^(1/22)/6000)`. -/
 theorem rothNumberNat_le_km_22 (N : ℕ) :
     (rothNumberNat N : ℝ) ≤ 12 * N * exp (-(log N ^ (1 / 22 : ℝ) / 6000)) := by
-  convert rothNumberNat_le_km_pow 22 le_rfl N using 6; norm_num
+  convert rothNumberNat_le_km_pow 22 (by norm_num) N using 6; norm_num
 
 /-- The earlier exponent `1/32`: `r₃(N) ≤ 12 N exp(-(log N)^(1/32)/6000)`. -/
 theorem rothNumberNat_le_km_32 (N : ℕ) :
@@ -134,21 +139,21 @@ theorem rothNumberNat_le_km (N : ℕ) :
     (rothNumberNat N : ℝ) ≤ 12 * N * exp (-(log N ^ (1 / 48 : ℝ) / 6000)) := by
   convert rothNumberNat_le_km_pow 48 (by norm_num) N using 6; norm_num
 
-/-- `(log N)² · exp(-(log N)^(1/22)/6000) → 0`. -/
+/-- `(log N)² · exp(-(log N)^(1/19)/6000) → 0`. -/
 lemma tendsto_log_sq_mul_exp :
-    Tendsto (fun N : ℕ => log N ^ 2 * exp (-(log N ^ (1 / 22 : ℝ) / 6000))) atTop (nhds 0) := by
+    Tendsto (fun N : ℕ => log N ^ 2 * exp (-(log N ^ (1 / 19 : ℝ) / 6000))) atTop (nhds 0) := by
   have hlog : Tendsto (fun N : ℕ => log N) atTop atTop :=
     tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  have hy : Tendsto (fun N : ℕ => log N ^ (1 / 22 : ℝ) / 6000) atTop atTop :=
+  have hy : Tendsto (fun N : ℕ => log N ^ (1 / 19 : ℝ) / 6000) atTop atTop :=
     ((tendsto_rpow_atTop (by norm_num)).comp hlog).atTop_div_const (by norm_num)
-  have h := ((tendsto_pow_mul_exp_neg_atTop_nhds_zero 44).comp hy).const_mul ((6000 : ℝ) ^ 44)
+  have h := ((tendsto_pow_mul_exp_neg_atTop_nhds_zero 38).comp hy).const_mul ((6000 : ℝ) ^ 38)
   rw [mul_zero] at h
   refine h.congr' ?_
   filter_upwards [hlog.eventually_ge_atTop 0] with N hN
   simp only [Function.comp]
-  have e : log N ^ 2 = (6000 : ℝ) ^ 44 * (log N ^ (1 / 22 : ℝ) / 6000) ^ 44 := by
-    rw [div_pow, mul_div_cancel₀ _ (by positivity), ← rpow_natCast (log N ^ (1 / 22 : ℝ)) 44,
-      ← rpow_mul hN, show (1 / 22 : ℝ) * ((44 : ℕ) : ℝ) = ((2 : ℕ) : ℝ) by norm_num, rpow_natCast]
+  have e : log N ^ 2 = (6000 : ℝ) ^ 38 * (log N ^ (1 / 19 : ℝ) / 6000) ^ 38 := by
+    rw [div_pow, mul_div_cancel₀ _ (by positivity), ← rpow_natCast (log N ^ (1 / 19 : ℝ)) 38,
+      ← rpow_mul hN, show (1 / 19 : ℝ) * ((38 : ℕ) : ℝ) = ((2 : ℕ) : ℝ) by norm_num, rpow_natCast]
   rw [e]; ring
 
 /-- **`r₃(N) = O(N / (log N)²)`**, from the Kelley–Meka bound. -/
@@ -162,18 +167,18 @@ theorem rothNumberNat_isBigO_div_log_sq :
   have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _),
     Real.norm_of_nonneg (show (0 : ℝ) ≤ N / log N ^ 2 by positivity)]
-  refine (rothNumberNat_le_km_22 N).trans ?_
+  refine (rothNumberNat_le_km_19 N).trans ?_
   have hsq : 0 < log N ^ 2 := by positivity
-  have key2 : (N : ℝ) * exp (-(log (N : ℝ) ^ (1 / 22 : ℝ) / 6000)) ≤
+  have key2 : (N : ℝ) * exp (-(log (N : ℝ) ^ (1 / 19 : ℝ) / 6000)) ≤
       (N : ℝ) / log (N : ℝ) ^ 2 := by
     rw [le_div_iff₀ hsq]
     have := mul_le_mul_of_nonneg_left h1 hN0
-    calc (N : ℝ) * exp (-(log (N : ℝ) ^ (1 / 22 : ℝ) / 6000)) * log (N : ℝ) ^ 2 =
-        (N : ℝ) * (log (N : ℝ) ^ 2 * exp (-(log (N : ℝ) ^ (1 / 22 : ℝ) / 6000))) := by ring
+    calc (N : ℝ) * exp (-(log (N : ℝ) ^ (1 / 19 : ℝ) / 6000)) * log (N : ℝ) ^ 2 =
+        (N : ℝ) * (log (N : ℝ) ^ 2 * exp (-(log (N : ℝ) ^ (1 / 19 : ℝ) / 6000))) := by ring
       _ ≤ (N : ℝ) * 1 := this
       _ = N := mul_one _
-  calc 12 * (N : ℝ) * exp (-(log (N : ℝ) ^ (1 / 22 : ℝ) / 6000)) =
-      12 * ((N : ℝ) * exp (-(log (N : ℝ) ^ (1 / 22 : ℝ) / 6000))) := by ring
+  calc 12 * (N : ℝ) * exp (-(log (N : ℝ) ^ (1 / 19 : ℝ) / 6000)) =
+      12 * ((N : ℝ) * exp (-(log (N : ℝ) ^ (1 / 19 : ℝ) / 6000))) := by ring
     _ ≤ 12 * ((N : ℝ) / log (N : ℝ) ^ 2) := by linarith
 
 /-- **`r₃(N) = o(N / log N)`.** -/
