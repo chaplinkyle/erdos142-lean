@@ -44,6 +44,7 @@ import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
 import Erdos142Lean.KelleyMeka.GroupBound
 import Erdos142Lean.KelleyMeka.Polylog
+import Erdos142Lean.KelleyMeka.PolylogPoly
 import Erdos142Lean.KelleyMeka.Roth
 import Erdos142Lean.KelleyMeka.BohrPeriods
 import Erdos142Lean.KelleyMeka.Increment
