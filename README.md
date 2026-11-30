@@ -78,6 +78,12 @@ have size `9ᵏ` in `𝔽₃^{3k}`, and no hyperplane carries relative bias abov
 hyperplane" step exists. This rules out the E″ route in
 [`docs/ROUTE_TO_1_5.md`](docs/ROUTE_TO_1_5.md).
 
+`Isotropic.exists_totallySingular` formalizes the classical Witt-index bound over `𝔽₃` (a
+quadratic form on `𝔽₃^m` vanishes on a subspace of dimension `(m−1)/2`). With it,
+`NormGraph.lev_increment` shows that Lev's sets, despite their flat spectrum, have 3× density on
+a subspace of codimension `k + 2`. This is the multi-direction increment ("E‴") discussed in the
+route document.
+
 The [`board/`](board) package restates these for `Erdos142.r` from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
 (pinned at `7efc6d1`), in

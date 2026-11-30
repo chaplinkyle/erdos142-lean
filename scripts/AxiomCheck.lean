@@ -321,3 +321,7 @@ run_cmd do
 #print axioms Erdos142Lean.NormGraph.graph_fiber_sq
 #print axioms Erdos142Lean.NormGraph.exists_flat_cap
 #print axioms Erdos142Lean.NormGraph.no_hyperplane_step
+#print axioms Erdos142Lean.Isotropic.ternary_zero
+#print axioms Erdos142Lean.Isotropic.exists_totallySingular
+#print axioms Erdos142Lean.NormGraph.graph_increment
+#print axioms Erdos142Lean.NormGraph.lev_increment

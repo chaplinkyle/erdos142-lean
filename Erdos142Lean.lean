@@ -77,6 +77,8 @@ import Erdos142Lean.KelleyMeka.Increment
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingMoment
 import Erdos142Lean.CapSet.Deficiency
+import Erdos142Lean.CapSet.GraphIncrement
+import Erdos142Lean.CapSet.Isotropic
 import Erdos142Lean.CapSet.Meshulam
 import Erdos142Lean.CapSet.NormGraph
 import Erdos142Lean.CapSet.NormGraphGF

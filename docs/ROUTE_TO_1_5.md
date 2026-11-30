@@ -572,6 +572,117 @@ rather than single large coefficients.
 11. `KmStepSupply` bookkeeping: an E‴-type step with `b < 3` (relative to the rank count used
     in `km_card_lt_exp_pow_of_supply`) would plug in directly. No such step is proved.
 
+## E‴: rate per codimension (2026-11-30, second round)
+
+**Target.** E‴: a set with 3AP deficiency `D` has an affine subspace of codimension
+`r ≤ C·L^b` with `log(α_W/α) ≥ c·r·D/L`, where `L = log₂(1/α)`.
+
+### Search for the best codimension-r increments
+`docs/experiments/e3_codim_search.py` runs a beam search over affine subspaces. Each step adds
+the (functional, level) pair that keeps the most points; all functionals are scored at once by
+one FFT, and functionals in the span of the earlier ones are masked out. The results are lower
+bounds on the true optimum. On Lev `k = 2` the search matches the exhaustive search for every
+`r ≤ 4`. The table gives best density / α.
+
+| set | L | r=1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Lev k=3 (n=9) | 4.75 | 1.04 | 1.15 | 1.48 | 2.33 | 4.00 | 7.0 | 12 | 18 |
+| Lev k=4 (n=12) | 6.34 | 1.01 | 1.05 | 1.16 | 1.49 | 2.22 | 3.78 | 6.33 | 11 |
+| Lev k=5 (n=15) | 7.92 | 1.004 | 1.016 | 1.05 | 1.17 | 1.40 | 1.85 | 2.74 | 4.33 |
+| greedy cap n=10 | 6.05 | 1.18 | 1.49 | 2.12 | 3.28 | 5.73 | 10.6 | 19.7 | 29.5 |
+| greedy cap n=12 | 7.52 | 1.12 | 1.33 | 1.70 | 2.36 | 3.70 | 6.57 | 12.1 | 22.7 |
+| greedy cap n=14 | 9.01 | 1.07 | 1.20 | 1.43 | 1.88 | 2.69 | 4.23 | 7.29 | 14.1 |
+| greedy cap n=16 | 10.5 | 1.04 | 1.12 | 1.25 | 1.49 | 1.93 | 2.77 | 4.71 | — (time limit) |
+
+**Shape of the r-dependence.** The gain is not linear in `r` at first. For `r` below about
+`log₃(1/α)`, the gain minus 1 grows like `3^r·α` (exponential in `r`), up to the flat-spectrum
+ceiling below. After that, the log-gain grows linearly: each extra codimension multiplies the
+density by about 1.6–1.9. A power-law fit `log gain ~ r^e` over `r = 1..8` gives `e ≈ 2.2, 2.7,
+3.0` for Lev `k = 3, 4, 5` and `e ≈ 1.5, 1.6, 1.8` for greedy caps `n = 10, 12, 14`. That growth
+of `e` with size is the signature of the exponential regime, not a true power law.
+
+**The E‴ statistic.** Let `r_e` be the codimension needed to gain a factor `e` (by
+interpolation). Then `r_e / L ≈ 0.9` for Lev `k = 3, 4, 5` and `≈ 0.6` for greedy caps
+`n = 10…16`, and this ratio stays flat as `L` grows. So E‴ holds on these sets with `b = 1` and
+`c ≈ 1.1–1.7` (natural-log gains).
+
+**E‴ cannot be improved (rigorous, paper).** If every non-trivial coefficient has `|μ̂| ≤ α`,
+as in Lev's sets, then every coset of codimension `r` has density at most `α(1 + (3^r − 1)α)`
+(standard: expand the coset indicator in the `3^r` characters vanishing on it). So a gain of a
+constant factor needs `r ≥ log₃(1/α) − O(1) ≈ 0.63·L`. The rate `1/L` per codimension in E‴ is
+best possible, and `b ≥ 1` is forced. (Lean has the `r = 1` case, `NormGraph.exists_flat_cap`.)
+
+### E‴ for graphs of anisotropic quadratic maps (proved)
+* `Isotropic.ternary_zero` (Lean, by `decide`): every ternary quadratic form over `𝔽₃` has a
+  non-trivial zero (Chevalley–Warning in its smallest case).
+* `Isotropic.exists_totallySingular` (Lean): a quadratic form on `𝔽₃^m` vanishes on a subspace
+  of dimension `(m − 1)/2`. This is the classical Witt-index lower bound, proved by greedy
+  extension.
+* `NormGraph.graph_increment` (Lean): if `β ∘ N` is a quadratic form for some `β ≠ 0`, the graph
+  of `N` has **3× its density** on a subspace of codimension `m − (m−1)/2 + 1`.
+* `NormGraph.lev_increment` (Lean): Lev's cap sets have both properties at once. No hyperplane
+  carries bias above `√6·α`, yet some subspace of codimension `k + 2` carries density `3α`. So
+  the log-gain per codimension is `log 3/(k+2) ≍ 1/L`. That is E‴ with `b = 1`, and by the
+  ceiling above the rate cannot be beaten.
+* For a general anisotropic quadratic map `𝔽₃^m → 𝔽₃^k`, Chevalley–Warning gives `m ≤ 2k`
+  (`k` quadrics in more than `2k` variables have a common non-trivial zero). So the same
+  theorem gives E‴ with `b = 1` for every such graph. The `m ≤ 2k` step is on paper only; Mathlib
+  has Chevalley–Warning (`char_dvd_card_solutions_of_sum_lt`), but it is not connected here.
+
+### Angles (proof attempts for quadratic graphs, and beyond)
+1. One form, Witt index: done (Lean). Factor 3 at codimension `≤ k + 2`.
+2. Iterating: the restriction of an anisotropic quadratic graph to `U × ker β` is again an
+   anisotropic quadratic graph (`N|_U : U → ker β`), so the step repeats at every scale.
+3. Several forms at once (paper sketch, not checked in Lean): `t` forms have a common totally singular subspace of
+   dimension `≈ (m − 2t)/(t + 1)` (greedy plus Chevalley–Warning for `t` quadrics). That gives
+   factor `3^t` at codimension `≈ m·t/(t+1) + t`. Small codimensions gain more than with one
+   form, matching the super-linear start in the table.
+4. The flat-spectrum ceiling `α(1 + (3^r−1)α)`: shows `b ≥ 1` and that the rate `1/L` is
+   optimal.
+5. Fourier view of the increment: on an `r`-dimensional annihilator `Γ`, the gain is the
+   coherent sum `Σ_{γ∈Γ} μ̂(γ) ω^{γ·x}`. Lev's isotropic subspaces are exactly the `Γ` on which
+   `3^r` coefficients of size `α` line up in phase. For general sets E‴ asks for such a
+   phase-aligned subspace of the large spectrum. That is a "structured large spectrum"
+   statement in the spirit of Bateman–Katz, and is open.
+6. Energy increment over subspaces (`Σ_{γ∈Γ}|μ̂|²` large): this gives `L²` gains only up to
+   the logarithmic barrier recorded in "Lead 2" above, so it does not reach `r/L`.
+7. Greedy caps: E‴ holds empirically with `r_e/L ≈ 0.6`, and their large spectrum is
+   noise-level. So E‴, if true, cannot be proved from a few large coefficients; it has to use
+   phase alignment.
+8. Products, lifts and sections: E‴ is preserved by products (fix one factor's coordinates) and
+   by lifts.
+9. Polynomial method (slice rank): in `𝔽₃ⁿ` it gives `n ≲ L` directly, which is stronger than
+   anything E‴ would give there. It does not produce subspace increments, so it is not a route
+   to E‴.
+10. Integer analogue: see below. Sphere states are anisotropic over `ℝ` (positive definite), so
+    there are no isotropic subspaces; narrowing (restricting to a small cap of the sphere) plays
+    their role.
+
+### What E‴ would give (if it held for all sets)
+* **In `𝔽₃ⁿ`:** each step gains a factor `e` in density on about `L/c` new codimensions, and
+  about `L` steps reach density 1. So `n ≲ L²/c`, i.e. density `≤ exp(−c·(log|V|)^{1/2})`.
+  That is weaker than the polynomial method, so there is no contradiction.
+* **Integers, via `km_card_lt_exp_pow_of_supply`:** the rank spent per constant-factor gain
+  would be `M ≍ u` (`u = ℓ + 1 ≈ log₂(1/α)`), i.e. `a = 1`. The theorem then gives
+  `|G| < exp(C·u³ log u)`, which is **exponent 1/3** (with a `log log` factor). For comparison:
+  Raghavan's 1/6 is the best known exponent; Behrend's construction shows nothing beyond 1/2 is
+  possible; and the sphere barrier ("Idea 10") caps local steps at `1/(2 + log_u M) = 1/3` for
+  `M ~ u`. So E‴ is exactly as strong as that barrier allows.
+
+### Sketch of the Bohr-set analogue (E‴_ℤ)
+Let `B = Bohr(Γ, ρ)` be regular of rank `d`, and let `A ⊂ B` have relative density `α` and
+relative 3AP deficiency `D`. One **unit** of structure is either a new frequency added to `Γ`,
+or an `e`-fold narrowing of the radius in one direction. E‴_ℤ: there is a Bohr set `B'`
+obtained from `B` by `r ≤ C·L^b` units, with radius loss at most `(c/(dL))^{O(1)}` per unit,
+and a translate of `B'` on which `A` has relative density `≥ α·exp(c·r·D/L)`.
+* Sphere states: no new frequencies help (the spectrum is spread), but narrowing to a cap of
+  angular radius `θ` makes the sphere look like a slab and gains about `log(1/θ)` units. The
+  barrier accounting then applies unit by unit.
+* Plugged into `KmStepSupply` with rank-or-narrowing units counted in `M`, E‴_ℤ is a step with
+  `a = 1`.
+* The open core: a Croot–Sisask / almost-periodicity statement that finds a *phase-aligned*
+  structure of `~L` units instead of `~L⁴` (today's `M ≈ u⁴`).
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction
@@ -585,8 +696,12 @@ rather than single large coefficients.
 4. Rank growth `M`: the sifted-pair → Croot–Sisask pipeline is capped at `M ~ u⁴` on threshold
    sets (section above). Candidates: Croot–Sisask with relative doubling, or a direct energy
    step. Any such step plugs into `km_card_lt_exp_pow_of_supply`.
-5. E″ is refuted (Lev's cap sets, formalized; section above). The live question is E‴: a
-   log-density gain `≳ r·D/L` on some subspace of codimension `r ≤ L^b`. Next: test E‴ by
-   exhaustive subspace search on Lev `k = 3` and greedy caps, then try to prove it for
-   graphs of quadratic maps (where the isotropic-subspace mechanism is explicit) before
-   attacking general sets.
+5. E″ is refuted (Lev's cap sets, formalized). E‴ (log-gain `≳ r·D/L` at codimension
+   `r ≲ L`) is proved for anisotropic quadratic graphs (Lev's sets in Lean), holds empirically
+   on greedy caps with `r_e/L ≈ 0.6`, and is optimal by the flat-spectrum ceiling. If E‴ held in
+   general, it would give `a = 1`, i.e. exponent 1/3 for the integers via
+   `km_card_lt_exp_pow_of_supply`.
+   Next: (i) a "phase-aligned spectrum" lemma for general sets in `𝔽₃ⁿ`: find an `r`-dimensional
+   `Γ` of the large spectrum whose coefficients add coherently. Start with sets of the form
+   "graph ∪ noise" and with greedy caps. (ii) Connect Mathlib's Chevalley–Warning to get
+   `m ≤ 2k` and the multi-form version in Lean.
