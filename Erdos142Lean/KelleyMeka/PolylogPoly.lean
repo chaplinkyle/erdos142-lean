@@ -140,7 +140,7 @@ lemma kmLamP_ge_exp (ℓ : ℕ) :
   have hden : 65536 * (kmJ ℓ : ℝ) ^ 4 * kmKK ℓ * kmJ0P ℓ ≤
       exp 16 * exp (110 + 11 * ((ℓ : ℝ) + 1)) ^ 4 * exp (80 + 9 * ((ℓ : ℝ) + 1)) *
         exp (300 + 29 * ((ℓ : ℝ) + 1) + 7 * kmQ ℓ) := by gcongr
-  unfold kmLam
+  unfold kmLam kmLamW
   rw [le_div_iff₀ hden0]
   refine le_trans (mul_le_mul_of_nonneg_left hden (by positivity)) (le_trans ?_ hR)
   rw [← exp_nat_mul]

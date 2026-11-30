@@ -267,7 +267,7 @@ lemma kmLam_ge_exp (ℓ : ℕ) : exp (-(17 * (kmM ℓ : ℝ))) ≤ kmLam ℓ (km
     have h2 : (0 : ℝ) < kmKK ℓ := by exact_mod_cast kmKK_pos ℓ
     have h3 : (0 : ℝ) < kmJ0 ℓ := by exact_mod_cast (show 0 < kmJ0 ℓ by unfold kmJ0; omega)
     positivity
-  unfold kmLam
+  unfold kmLam kmLamW
   rw [le_div_iff₀ hden0]
   refine le_trans (mul_le_mul_of_nonneg_left hden (by positivity)) (le_trans ?_ hR)
   rw [← exp_nat_mul]

@@ -284,3 +284,7 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_10
 #print axioms Erdos142Lean.kelley_meka_explicit_10
 #print axioms Erdos142Lean.kelley_meka_group_10
+#print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_9
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_9
+#print axioms Erdos142Lean.kelley_meka_explicit_9
+#print axioms Erdos142Lean.kelley_meka_group_9

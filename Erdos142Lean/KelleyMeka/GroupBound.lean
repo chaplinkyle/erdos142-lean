@@ -48,13 +48,15 @@ omit [DecidableEq G] in
 lemma bohr_empty (ρ : ℝ) : bohr (∅ : Finset (AddChar G ℂ)) ρ = univ := by
   ext x; simp [mem_bohr]
 
-lemma kmLam_pos (ℓ J J₀ : ℕ) (hJ : 0 < J) (hJ₀ : 0 < J₀) : 0 < kmLam ℓ J J₀ := by
+lemma kmLamW_pos {r : ℝ} (hr : 0 < r) (ℓ J J₀ : ℕ) (hJ : 0 < J) (hJ₀ : 0 < J₀) :
+    0 < kmLamW r ℓ J J₀ := by
   have h1 : (0 : ℝ) < kmKK ℓ := by exact_mod_cast (kmKK_pos ℓ)
   have h2 : (0 : ℝ) < J := by exact_mod_cast hJ
   have h3 : (0 : ℝ) < J₀ := by exact_mod_cast hJ₀
-  unfold kmLam; exact div_pos (kmR_pos ℓ) (by positivity)
+  unfold kmLamW; exact div_pos hr (by positivity)
 
-lemma kmLam_le (ℓ J J₀ : ℕ) (hJ : 0 < J) (hJ₀ : 0 < J₀) : kmLam ℓ J J₀ ≤ 1 := by
+lemma kmLamW_le {r : ℝ} (hr : r ≤ 1) (ℓ J J₀ : ℕ) (hJ : 0 < J) (hJ₀ : 0 < J₀) :
+    kmLamW r ℓ J J₀ ≤ 1 := by
   have h1 : (1 : ℝ) ≤ kmKK ℓ := by exact_mod_cast (kmKK_pos ℓ)
   have h2 : (1 : ℝ) ≤ J := by exact_mod_cast hJ
   have h3 : (1 : ℝ) ≤ J₀ := by exact_mod_cast hJ₀
@@ -62,7 +64,13 @@ lemma kmLam_le (ℓ J J₀ : ℕ) (hJ : 0 < J) (hJ₀ : 0 < J₀) : kmLam ℓ J 
   have e2 := one_le_mul_of_one_le_of_one_le e1 h1
   have e3 := one_le_mul_of_one_le_of_one_le e2 h3
   have hP : (0 : ℝ) < 65536 * (J : ℝ) ^ 4 * kmKK ℓ * J₀ := by nlinarith
-  unfold kmLam; rw [div_le_one hP]; nlinarith [kmR_le ℓ]
+  unfold kmLamW; rw [div_le_one hP]; nlinarith
+
+lemma kmLam_pos (ℓ J J₀ : ℕ) (hJ : 0 < J) (hJ₀ : 0 < J₀) : 0 < kmLam ℓ J J₀ :=
+  kmLamW_pos (kmR_pos ℓ) ℓ J J₀ hJ hJ₀
+
+lemma kmLam_le (ℓ J J₀ : ℕ) (hJ : 0 < J) (hJ₀ : 0 < J₀) : kmLam ℓ J J₀ ≤ 1 :=
+  kmLamW_le (kmR_le ℓ) ℓ J J₀ hJ hJ₀
 
 /-- `(1 + 1/2000)^(2000(ℓ+1)) ≥ 2^(ℓ+1)`. -/
 lemma km_growth (ℓ : ℕ) : (2 : ℝ) ^ (ℓ + 1) ≤ (1 + 1 / 2000) ^ kmIt ℓ := by
@@ -75,16 +83,18 @@ lemma km_growth (ℓ : ℕ) : (2 : ℝ) ^ (ℓ + 1) ≤ (1 + 1 / 2000) ^ kmIt �
 
 omit [DecidableEq G] in
 /-- **The Kelley–Meka group bound** for any supply of local Chang radii
-(`ChangSupply ℓ D J₀`). If `G` has odd order and contains a 3-AP-free set of
+(`ChangSupply ℓ D J₀ r w`, with `w + M r ≤ 2^(-(ℓ+1))/400`). If `G` has odd order and
+contains a 3-AP-free set of
 density at least `2^(-ℓ)`, then
 `|G| < 16 · 4^ℓ / ((λ^K/(4J))/11)^(2D)` with `K = kmIt ℓ`, `D = kmD ℓ`, `J = kmJ ℓ` and
-`λ = kmLam ℓ J J₀`; all of `K`, `D`, `log J`, `log(1/λ)` are polynomial in `ℓ`. -/
+`λ = kmLamW r ℓ J J₀`; all of `K`, `D`, `log J`, `log(1/λ)` are polynomial in `ℓ`. -/
 theorem km_group_bound_of (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
-    {J₀ : ℕ} (hJ₀ : 0 < J₀) (hsup : ChangSupply (G := G) ℓ (kmD ℓ) J₀)
+    {J₀ : ℕ} (hJ₀ : 0 < J₀) {r w : ℝ} (hsup : ChangSupply (G := G) ℓ (kmD ℓ) J₀ r w)
+    (hr0 : 0 < r) (hr1 : r ≤ 1) (hw0 : 0 ≤ w) (hw : w + kmM ℓ * r ≤ (1 / 2 : ℝ) ^ (ℓ + 1) / 400)
     (A : Finset G) (hA : ThreeAPFree (A : Set G))
     (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
     (Fintype.card G : ℝ) < 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 /
-      ((kmLam ℓ (kmJ ℓ) J₀ ^ kmIt ℓ / (4 * kmJ ℓ)) / 11) ^ (2 * kmD ℓ) := by
+      ((kmLamW r ℓ (kmJ ℓ) J₀ ^ kmIt ℓ / (4 * kmJ ℓ)) / 11) ^ (2 * kmD ℓ) := by
   classical
   set a : ℝ := (1 / 2 : ℝ) ^ ℓ with ha
   have ha0 : 0 < a := by positivity
@@ -93,9 +103,9 @@ theorem km_group_bound_of (ℓ : ℕ) (hinj : Function.Injective fun x : G => x 
   set M := kmM ℓ with hMdef
   set K := kmIt ℓ with hKdef
   have hJ : 0 < J := by rw [hJdef]; unfold kmJ; omega
-  set lam := kmLam ℓ J J₀ with hlam
-  have hlam0 : 0 < lam := kmLam_pos ℓ J J₀ hJ hJ₀
-  have hlam1 : lam ≤ 1 := kmLam_le ℓ J J₀ hJ hJ₀
+  set lam := kmLamW r ℓ J J₀ with hlam
+  have hlam0 : 0 < lam := kmLamW_pos hr0 ℓ J J₀ hJ hJ₀
+  have hlam1 : lam ≤ 1 := kmLamW_le hr1 ℓ J J₀ hJ hJ₀
   let S := Finset (AddChar G ℂ) × ℝ × Finset G
   let dens : S → ℝ := fun x => (x.2.2.card : ℝ) / (bohr x.1 x.2.1).card
   let Inv : ℕ → S → Prop := fun k x => x.1.card ≤ k * M ∧ lam ^ k ≤ x.2.1 ∧ x.2.1 ≤ 1 ∧
@@ -122,7 +132,7 @@ theorem km_group_bound_of (ℓ : ℕ) (hinj : Function.Injective fun x : G => x 
     rintro k ⟨Γ, ρ, B⟩ ⟨hΓ, hρ, hρ1, hreg, hB, hBf, hd⟩ ⟨hΓD, hsize⟩
     have hρ0 : 0 < ρ := (pow_pos hlam0 k).trans_le hρ
     obtain ⟨Γ', ρ', A', hΓ', hρ', hρ'ρ, hreg', hA'B, hA', hd'⟩ := km_full_step_of ℓ hinj Γ hJ
-      (kmJ_spec ℓ) hJ₀ hsup hΓD hρ0 hρ1 hreg B hBf hB hd hsize
+      (kmJ_spec ℓ) hJ₀ hsup hr0 hr1 hw0 hw hΓD hρ0 hρ1 hreg B hBf hB hd hsize
     refine ⟨(Γ', ρ', A'), ⟨?_, ?_, hρ'ρ.trans hρ1, hreg', hA'B, hA', ?_⟩, hd'⟩
     · change Γ'.card ≤ (k + 1) * M
       have hΓ0 : Γ.card ≤ k * M := hΓ
@@ -193,7 +203,7 @@ theorem km_group_bound (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x
     (Fintype.card G : ℝ) < 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 /
       ((kmLam ℓ (kmJ ℓ) (kmJ0 ℓ) ^ kmIt ℓ / (4 * kmJ ℓ)) / 11) ^ (2 * kmD ℓ) :=
   km_group_bound_of ℓ hinj (Nat.succ_pos _) (changSupply_of_regular ℓ (Nat.succ_pos _)
-    (kmJ0_spec ℓ)) A hA hdens
+    (kmJ0_spec ℓ)) (kmR_pos ℓ) (kmR_le ℓ) (kmWidth0_nonneg ℓ) (km_width_le ℓ) A hA hdens
 
 /-- `J₁ = 36D + 1`: regularity at the large scale `ρ₀` with constant `1/4`. -/
 def kmJ1 (ℓ : ℕ) : ℕ := 36 * kmD ℓ + 1
@@ -226,7 +236,8 @@ theorem km_group_bound_poly (ℓ : ℕ) (hinj : Function.Injective fun x : G => 
     (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
     (Fintype.card G : ℝ) < 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 /
       ((kmLam ℓ (kmJ ℓ) (kmJ0P ℓ) ^ kmIt ℓ / (4 * kmJ ℓ)) / 11) ^ (2 * kmD ℓ) :=
-  km_group_bound_of ℓ hinj (kmJ0P_pos ℓ) (changSupply_poly ℓ (Nat.succ_pos _) (kmJ1_spec ℓ)
-    (Nat.succ_pos _) (kmJ2_spec ℓ) le_rfl) A hA hdens
+  km_group_bound_of ℓ hinj (kmJ0P_pos ℓ) (changSupply_poly ℓ (kmKappa2_le ℓ) (kmR_pos ℓ).le
+    (Nat.succ_pos _) (kmJ1_spec ℓ) (Nat.succ_pos _) (kmJ2_spec ℓ) le_rfl) (kmR_pos ℓ) (kmR_le ℓ)
+    (by have := kmKappa2_pos ℓ; positivity) (four_kmKappa2 ℓ ▸ km_width_le ℓ) A hA hdens
 
 end Erdos142Lean.KelleyMeka

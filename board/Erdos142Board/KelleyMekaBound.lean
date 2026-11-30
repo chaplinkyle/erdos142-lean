@@ -17,7 +17,12 @@ namespace Erdos142Board
 
 open Asymptotics Filter
 
-/-- `Erdos142.r 3 N ≤ 12 N exp(-(log N)^(1/10)/6000)` for every `N`. -/
+/-- `Erdos142.r 3 N ≤ 12 N exp(-(log N)^(1/9)/6000)` for every `N`. -/
+theorem r_three_le_km_9 (N : ℕ) :
+    (Erdos142.r 3 N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 9 : ℝ) / 6000)) := by
+  rw [erdos_142_r_three]; exact Erdos142Lean.KelleyMeka.rothNumberNat_le_km_9 N
+
+/-- The earlier exponent `1/10`: `Erdos142.r 3 N ≤ 12 N exp(-(log N)^(1/10)/6000)`. -/
 theorem r_three_le_km_10 (N : ℕ) :
     (Erdos142.r 3 N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 10 : ℝ) / 6000)) := by
   rw [erdos_142_r_three]; exact Erdos142Lean.KelleyMeka.rothNumberNat_le_km_10 N
