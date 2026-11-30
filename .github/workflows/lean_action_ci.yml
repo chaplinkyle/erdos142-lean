@@ -20,6 +20,7 @@ jobs:
         run: |
           lake env lean scripts/AxiomCheck.lean | tee axioms.txt
           if grep -q sorryAx axioms.txt; then exit 1; fi
+          python3 scripts/check_axioms.py axioms.txt
       - name: No sorry / admit / native_decide / custom axioms in sources
         shell: bash
         run: |

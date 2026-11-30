@@ -91,6 +91,14 @@ which gives `m ≤ 2k`). `NormGraph.quadGraph_increment_multi` is the several-fo
 `r`, Lev's sets have density at most `α(1 + 3^r α)`. E‴ for general sets remains open. The integer
 exponent bound proved here is unchanged.
 
+`Isotropic.exists_totallySingular_of_bias` shows that a quadratic form over `𝔽₃` whose zero count
+deviates from `|W|/3` by `ε` vanishes on a subspace of size `≥ ε/18`. The proof is elementary and
+avoids Gauss sums. With it, `NormGraph.deficientGraph_increment` proves the 3× increment for every
+3AP-deficient quadratic graph (not necessarily 3AP-free), at codimension
+`≤ log₃(1/α) + log₃(1/D) + 3` whatever the ambient dimension. `Isotropic.levelSet_increment`
+turns density on a quadric level set into density on an affine subspace, for arbitrary sets. The
+missing step for general sets (deficiency ⇒ correlation with a biased quadric) is open.
+
 The [`board/`](board) package restates these for `Erdos142.r` from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
 (pinned at `7efc6d1`), in

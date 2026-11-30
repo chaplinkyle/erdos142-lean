@@ -337,3 +337,10 @@ run_cmd do
 #print axioms Erdos142Lean.Isotropic.exists_common_totallySingular
 #print axioms Erdos142Lean.NormGraph.graph_increment_multi
 #print axioms Erdos142Lean.NormGraph.quadGraph_increment_multi
+#print axioms Erdos142Lean.Isotropic.bias_step
+#print axioms Erdos142Lean.Isotropic.bias_le_card_totallySingular
+#print axioms Erdos142Lean.Isotropic.exists_totallySingular_of_bias
+#print axioms Erdos142Lean.NormGraph.sum_three_mul_zeros
+#print axioms Erdos142Lean.NormGraph.deficientGraph_increment
+#print axioms Erdos142Lean.Isotropic.levelSet_increment
+#print axioms Erdos142Lean.Isotropic.biasedQuadric_increment

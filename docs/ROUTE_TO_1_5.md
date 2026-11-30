@@ -808,6 +808,121 @@ Findings.
 optimal order of codimension, also pinned in Lean by the ceiling. General E‴ remains **open**.
 The integer exponent remains **1/6** (Raghavan); nothing here improves it.
 
+## E‴, fourth round: tests with `n ≫ L`, and a rank-controlled inverse step for quadratic graphs (2026-11-30)
+
+### (1) Experiments where codimension is not free
+
+For cap sets the polynomial method gives `n ≤ 8.2·L`, so codimension is free (third round, angle
+8). Here the sets are 3AP-*deficient* but not 3AP-free, and `n` grows while `L` stays fixed.
+Scripts: `docs/experiments/e5_deficient.py` and `e6_deficient_graphs.py`. `r_e` is the
+codimension for an `e`-fold gain. It comes from a beam search, so it is an upper bound. The
+E‴ rate predicts `r_e ≲ L/D`.
+
+| family | n | L | D | r_e | r_e·D/L | n/L |
+|---|---|---|---|---|---|---|
+| Lev k=2 × 𝔽₃^pad, random linear twist (pad 0/4/8) | 6/10/14 | 3.17 | 0.889 | 3.28 | 0.92 | 1.9/3.2/4.4 |
+| Lev k=2 × random(1/3) in 𝔽₃^pad (pad 4/8) | 10/14 | 5.19/4.77 | 0.88 | 2.02/3.28 | 0.34/0.61 | 1.9/2.9 |
+| graph of `N(x) + q(z)·e`, `β₀(e)=0` (m = 4/6/8) | 10/12/14 | 3.17 | 0.30/0.25/0.21 | **3.76** (all m) | 0.35/0.29/0.25 | 3.2–4.4 |
+| same + 25% random noise | 10/12/14 | 2.88 | 0.15/0.13/0.11 | 4.08/4.65/5.68 | ≈0.2 | 3.5–4.9 |
+| union of two twisted Lev lifts | 10/12 | 2.25 | 0.18 | 4.3 | 0.35 | 4.4/5.3 |
+| graph of `N(x) + q(z)` (q random into all of Y) | 10/12/14 | 3.17 | 0.05/0.02/≈0 | 4.95/5.83/6.95 | ≈0 | 3.2–4.4 |
+
+Findings.
+* In every deficient family, `r_e·D/L` stays between 0.2 and 0.92 as `n/L` grows to 5.3. In the
+  deficient quadratic graphs, the 3× increment is at codimension exactly 4 for every `m`, as the
+  theorem below predicts: `β₀ ∘ M` has rank 4 whatever `m` is (ranks printed by the script). With
+  noise, `r_e` grows slowly while `D` drops, so `r_e·D/L` stays about constant (≈0.2).
+* The control family `N(x) + q(z)` is **not** deficient (`D → 0`), because the norm map hits every
+  non-zero value. Its `r_e` grows with `n`. This is consistent with E‴, which promises nothing
+  when `D ≈ 0`, and it shows that deficiency is what keeps the codimension bounded.
+
+### (2) Rank-controlled quadratic inverse step: what is now proved (Lean)
+
+* `Isotropic.exists_totallySingular_of_bias` (`CapSet/BiasIsotropic.lean`). For every quadratic
+  form `Q` on a finite `𝔽₃`-space there is a totally singular `U` with
+  `|3·#{Q = 0} − |W|| ≤ 18·|U|`. So a zero count biased by `ε|W|` forces a subspace of codimension
+  `≤ log₃(18/ε)` on which `Q` vanishes. This is rank control from bias, the content of the classical
+  Gauss-sum bound `|3z − |W|| ≤ 2|W|·3^{−rank/2}` (e.g. Lidl–Niederreiter, Ch. 6). Our proof is
+  elementary and uses no characters: split off an isotropic vector `v`; on `S ∖ ker polar(v,·)`
+  each line `x + 𝔽₃v` has exactly one zero; on the rest `Q` is constant along `v`. So the bias
+  triples while the totally singular subspace gains a dimension (`bias_step`).
+* `NormGraph.deficientGraph_increment` (`CapSet/DeficientGraph.lean`): **E‴ for every 3AP-deficient
+  quadratic graph, in any dimension.**
+  - Setting: `N : W → Y` is quadratic and `Z = #{N = 0}`. The graph has `|W|·Z` 3APs, so its
+    deficiency is `D = 1 − |Y|Z/|W|`.
+  - Statement: if `|Y|Z < |W|`, there is a subspace `S` with density exactly `3α` and
+    `D·|V| ≤ 27(|Y|−1)·|S|`, i.e. codimension `≤ log₃(1/α) + log₃(1/D) + 3`.
+  - Proof: by orthogonality, `Σ_{β≠0}(3z_β − |W|) = 2(|Y|Z − |W|)` (`sum_three_mul_zeros`), so
+    some `β∘N` is biased. The bias lemma gives a large totally singular `U`, and
+    `graph_increment_multi` turns `U × ker β` into the increment.
+  - Codimension versus `n`: it does **not** depend on `dim W`. That is exactly the `n ≫ L` regime
+    where the polynomial method gives nothing. The log-gain `log 3` at codimension
+    `≈ L + log(1/D)` meets the E‴ rate `c·r·D/L` (because `D·log(1/D) ≤ 1`).
+  - Scope: this covers quadratic graphs only, not general sets.
+* `Isotropic.levelSet_increment` and `biasedQuadric_increment` (`CapSet/LevelSetIncrement.lean`):
+  the "combine" half for **general sets**. If `A` has relative density `δ` on a level set
+  `{Q = t}`, then `A` has density `≥ δ` on an affine subspace inside `{Q = t}` of codimension
+  `≤ codim U + 1`, where `U` is any totally singular subspace. With the bias lemma, the
+  codimension is `≤ log₃(54/ε)` when `Q`'s zero count is biased by `ε|W|`. Proof: on each coset
+  `x₀ + U`, `Q` is affine, so `{Q = t}` splits into affine pieces; then a mediant argument.
+
+So the general inverse step reduces to: **a 3AP-deficient set has relative density `≥ (1+η)α`
+on a level set of a quadratic form whose zero count is biased by `ε ≥ exp(−O(L))`, with
+`η ≳ D/L`.** That statement is open.
+
+### (2) Angles on the open half (status)
+
+1. *Quadratic graphs* (proved above): there the inverse step is automatic, because the set lies
+   inside a level set of every `β(y) − Q_β(x)`, and orthogonality forces one of them to be biased.
+2. *Dual quadratic phases:* deficiency is a Fourier (`U²`) statement:
+   `Σ_{ξ≠0} Re μ̂(ξ)³ = −D`. In Lev's sets, and in the third-round phase data, the gain comes from
+   coefficients whose **phases** are aligned along a subspace `Γ`. Conjecture: `ξ ↦ arg μ̂(ξ)` is
+   close to a quadratic function on some `Γ` of dimension `≲ L`. The Fourier transform of a
+   quadratic phase is a quadratic phase (Gauss sums), so that would give correlation with a quadric
+   level set of rank `≲ L`. This is an inverse theorem on the **dual** side, not for `1_A`. Open.
+3. *U³ of `1_A`*: wrong object. 3AP counts are controlled by `U²`, and at our sizes `U³` of `1_A`
+   is indistinguishable from random even for Lev (third round). Inverse `U³` theorems
+   (Green–Tao; Samorodnitsky for `p = 2`) also give no rank bound in terms of `L`.
+4. *Bias lemma as the rank-control tool* (proved): whatever produces the quadric only has to
+   produce a **biased** one. Bias `ε` costs codimension `log₃(1/ε)`, so `ε = exp(−O(L))` is
+   affordable. This is much weaker than asking for rank `≲ L` directly.
+5. *Energy increment:* the best coset of `Γ^⊥` has relative density `≥ 1 + Σ_{γ∈Γ∖0}|μ̂(γ)|²`
+   (Parseval plus `max ≥ mean of squares / mean`). For Lev this needs `dim Γ ≈ 2k`, so it is
+   `O(L)` but twice the optimum. In general it needs an `O(L)`-dimensional `Γ` capturing `L²`-mass
+   `≥ 1`. That is additive structure of the spectrum, and Chang's lemma only gives `dim ≲ L/δ²`.
+   On paper only, not formalized this round.
+6. *Chang / Bloom–Sisask spectral bounds:* useless for flat spectra (`δ = α`). Rank control has to
+   use the phases, not just the magnitudes (angle 2).
+7. *Kelley–Meka / Bloom–Sisask almost-periodicity:* this is the known general step. It gives a
+   constant gain at codimension `poly(L)` (`b > 1`). It is the benchmark any inverse step must beat.
+8. *Arithmetic regularity over quadratic factors* (Green–Tao): complexity grows too fast; no
+   `poly(L)` rank.
+9. *Several biased directions at once:* if `t` of the `β_i ∘ N` are biased, then
+   `graph_increment_multi` with a common totally singular subspace gives gain `3^t`. Extending
+   the bias lemma to a joint version (`t` forms, common `U`) is the natural next Lean step.
+10. *Weaker target, `a < 4` in `km_card_lt_exp_pow_of_supply`:* that needs an integer step with rank
+    increment `M ≲ u^{a}` and `a < 4`. Nothing here is an integer statement, so **no improvement**
+    to the integer exponent (still 1/6) follows. The `𝔽₃ⁿ` results only show what shape such a
+    step could take.
+11. *Random restriction / noise robustness:* the noisy deficient graphs keep `r_e·D/L ≈ 0.2`. A
+    robust version of `deficientGraph_increment` (`A` = graph plus noise, or a dense subset of a
+    graph) follows from `levelSet_increment` whenever `A` keeps relative density `≳ α` on the
+    graph's level set. Only the exact graph case is formalized.
+
+### (3) Integer / Bohr analogue of the quadratic-graph increment (sketch only, not started in Lean)
+
+* Behrend-type sphere states `{x : Σ dᵢ² = R}` (digits `dᵢ`) are cut out by a **definite**
+  quadratic form. Over `ℝ` a definite form has Witt index 0. So the `𝔽₃` mechanism (a large
+  subspace on which the form vanishes) has **no direct analogue**, and fixing digits is the only
+  cheap restriction. That is the sphere-state barrier already recorded above.
+* The analogue that does transfer is the level-set mechanism. A quadratic phase `θx²` is nearly
+  linear on a progression `x₀ + d·[ℓ]` once `‖θd²‖ ≲ 1/ℓ²` (Weyl / van der Corput). Such `d` exist
+  with `d ≤ N^{o(1)}` only at a polynomial loss in `ℓ`. Quadratic Bohr sets (Green–Tao) are the
+  standard framework. The bias lemma would become: a biased quadratic phase on a Bohr set has a
+  large "isotropic" sub-Bohr set. The rank-versus-radius bookkeeping is exactly where the
+  integer losses appear, and we have no estimate yet.
+* Status: no integer statement is proved here, and the integer exponent stays **1/6** (Raghavan).
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction
@@ -822,9 +937,10 @@ The integer exponent remains **1/6** (Raghavan); nothing here improves it.
    sets (section above). Candidates: Croot–Sisask with relative doubling, or a direct energy
    step. Any such step plugs into `km_card_lt_exp_pow_of_supply`.
 5. E″ is refuted (Lev's cap sets, formalized). E‴ is proved in Lean for every anisotropic
-   quadratic graph (Chevalley–Warning connected; several-forms version too). The codimension
-   ceiling `α(1 + 3^r α)` is in Lean, so the order is optimal. General E‴ is open, and the integer
-   exponent stays 1/6. Next: (i) test E‴ on 3AP-*deficient* (not 3AP-free) sets in `𝔽₃ⁿ` with
-   `n ≫ L`, where the polynomial method does not trivialize codimension (section above,
-   angle 8); (ii) a rank-controlled quadratic inverse step (angle 3): deficiency `D` ⇒ a
-   quadric-like structure of rank `≲ L` correlating with `A`.
+   quadratic graph, and (fourth round) for every 3AP-**deficient** quadratic graph in any
+   dimension (`deficientGraph_increment`, codim `≤ L + log(1/D) + O(1)` independent of `n`). The
+   codimension ceiling is in Lean. For general sets, the "combine" half (`levelSet_increment` +
+   bias lemma) is in Lean. The open half is: deficiency ⇒ density `(1+η)α` on a biased quadric
+   level set (angle 2: quadratic structure of Fourier phases). General E‴ is open, and the integer
+   exponent stays 1/6. Next: (i) the joint bias lemma (`t` forms, common totally singular
+   subspace); (ii) test the dual-phase conjecture numerically on greedy caps and noisy graphs.
