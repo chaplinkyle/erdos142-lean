@@ -84,6 +84,7 @@ import Erdos142Lean.CapSet.DeficientGraph
 import Erdos142Lean.CapSet.GraphIncrement
 import Erdos142Lean.CapSet.Isotropic
 import Erdos142Lean.CapSet.LevelSetIncrement
+import Erdos142Lean.CapSet.JointBias
 import Erdos142Lean.CapSet.Meshulam
 import Erdos142Lean.CapSet.MultiForm
 import Erdos142Lean.CapSet.NormGraph

@@ -99,6 +99,14 @@ avoids Gauss sums. With it, `NormGraph.deficientGraph_increment` proves the 3× 
 turns density on a quadric level set into density on an affine subspace, for arbitrary sets. The
 missing step for general sets (deficiency ⇒ correlation with a biased quadric) is open.
 
+`Isotropic.exists_common_totallySingular_of_bias` (joint version) gives one subspace totally
+singular for `t` forms at once, of codimension `≤ Σ 2c_i`, and `NormGraph.jointBias_increment`
+turns this into a `3^t` gain for quadratic graphs. `Isotropic.noisyGraph_increment` is the robust
+version for any set (noisy or partial graphs). Numerical tests of the missing step
+(`docs/experiments/e7_phase_quadric.py`) find no signal above random-set baselines for greedy caps,
+and the search used is too weak to recover planted structure at `n ≥ 8`, so they neither support
+nor refute it (details in the route document).
+
 The [`board/`](board) package restates these for `Erdos142.r` from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
 (pinned at `7efc6d1`), in

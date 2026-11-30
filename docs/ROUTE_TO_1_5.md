@@ -923,6 +923,119 @@ on a level set of a quadratic form whose zero count is biased by `ε ≥ exp(−
   integer losses appear, and we have no estimate yet.
 * Status: no integer statement is proved here, and the integer exponent stays **1/6** (Raghavan).
 
+## E‴, fifth round: Fourier-phase tests, the open half against baselines, joint bias in Lean (2026-11-30)
+
+Script: `docs/experiments/e7_phase_quadric.py` (modes `phase`, `quadric`, `coset`). Families:
+greedy caps (`n = 8, 9, 10`), Lev's `k = 2` cap lifted to `n = 6, 8, 10` with a random linear
+twist, a deficient quadratic-map graph (`m = 4`, `n = 10`), the same graph with 25% of its points
+replaced by random points, and random sets of the same sizes as baselines.
+
+### (1a) Are the large Fourier phases quadratic on a subspace? Not detectably, except for planted structure
+
+* **Linear subspaces spanned by top coefficients (`phase` mode, `r = 3, 4`).** The best
+  quadratic fit is never above the shuffled-phase baseline (e.g. Lev `r = 4`: 0.35 vs 0.42;
+  greedy `n = 8`: 0.44 vs 0.47; deficient graph: 0.42 vs 0.48). The conjecture in its naive
+  "phases quadratic on a linear subspace" form is **not supported**. This is expected for Lev:
+  its coefficients are Gauss sums, quadratic in `ξ` only on an affine slice `{(ξ, β)}` with `β`
+  fixed, and a linear span of top coefficients mixes slices.
+* **Affine cosets `γ₀ + span(γᵢ - γ₀)` through top coefficients (`coset` mode, dim 3, 2000
+  trials, score = best `|Σ μ̂ ω^{-q}| / Σ |μ̂|` over all quadratic `q`).**
+
+  | family | D | best fit | shuffled phases |
+  |---|---|---|---|
+  | greedy cap n=8 / 9 / 10 | 0.90 / 0.91 / 0.92 | 0.88 / 0.84 / 0.90 | 0.89 / 0.93 / 0.88 |
+  | Lev lift n=6 / 8 / 10 | 0.89 | 1.00 / 1.00 / 1.00 | 0.90 / 0.94 / 0.82 |
+  | deficient graph / + 25% noise | 0.22 / 0.11 | 1.00 / 1.00 | 0.95 / 0.96 |
+  | random sets (same sizes) | ≈ 0 | 0.92 – 0.98 | 0.86 – 0.97 |
+
+  With 27 points and `3⁹` candidate polynomials the score overfits (random sets reach 0.92–0.98),
+  so only an exact 1.00 is a signal. Planted quadratic structure (Lev, graphs, and the noisy
+  graph) is found exactly. **Greedy caps, the only unplanted deficient sets here, show nothing
+  beyond the random baseline.**
+
+### (1b) The open half: does deficiency force `(1+η)α` on a level set of a biased quadric?
+
+`quadric` mode: local search over `Q + λ` with bias `ε(Q) ≥ 3^{-(L+2)}` (rounded) and level set
+of size `≥ 3ⁿ/27`; reports the best relative gain `η` on a level set, against `D/L`.
+
+| family | D/L | best η | random set, same size: best η |
+|---|---|---|---|
+| greedy cap n=8 | 0.193 | 0.430 | 0.372 |
+| greedy cap n=9 | 0.171 | 0.265 | 0.234 |
+| greedy cap n=10 | 0.152 | 0.185 | 0.202 |
+| Lev lift n=6 / 8 / 10 | 0.280 | 0.640 / 0.215 / 0.058 | 0.625 / 0.238 / 0.050 |
+| deficient graph n=10 | 0.070 | 0.070 | (run not finished this round) |
+| graph + 25% noise | 0.039 | 0.050 | (run not finished this round) |
+
+Reading, plainly:
+
+* The greedy caps beat `D/L`, but random sets with no deficiency reach the same `η` (0.372 vs
+  0.430; 0.234 vs 0.265; at `n = 10` the random set is higher, 0.202 vs 0.185). Every family is
+  within the search's overfitting floor, so **this is not evidence for the open half**.
+* The search is too weak to be evidence against it either: on Lev's lifts the true answer is
+  `η = 2` (a factor-3 increment on a quadric level set, `lev_increment`), but the local search
+  finds only 0.215 at `n = 8` and 0.058 at `n = 10`.
+* Verdict: **the open half survives the numerics, but untested**: nothing contradicts it and
+  nothing beyond baseline supports it for unplanted sets. A useful test needs larger `n` with a
+  search that can recover planted structure (e.g. seeded by the affine slices that the coset test
+  detects), which we did not build this round.
+
+### (2) Lean: joint bias and the `3^t` increment (`Erdos142Lean/CapSet/JointBias.lean`)
+
+* `Isotropic.radical_totallySingular`, `Isotropic.two_mul_finrank_le_radical`: if `U` is
+  totally singular for `Q` then `2 dim U ≤ dim W + dim rad(Q)`, and `rad(Q)` is totally singular.
+  So rank`(Q) ≤ 2 codim U`: a biased form has low rank.
+* `Isotropic.finrank_common_radical`: the common radical of `t` forms with totally singular
+  `U_i` of codimension `c_i` has codimension at most `Σ 2c_i` (Finset induction).
+* `Isotropic.exists_common_totallySingular_of_bias`: for any `t` forms there are `c_i` with
+  `|3 z_i - |W|| · 3^{c_i} ≤ 18 |W|` and **one** subspace `U`, totally singular for every form,
+  of codimension at most `Σ 2c_i`.
+* `NormGraph.jointBias_increment`: for a graph of a quadratic map `N` and `t` functionals
+  `β_i`, there is an affine piece of codimension at most `Σ 2c_i + t` on which the graph has
+  density `3^t` times its global density. With bias `ε_i` for `β_i ∘ N`, this is a `3^t` gain
+  at codimension `t + 2 Σ log₃(18/ε_i)`. The factor 2 (radical instead of a maximal common
+  totally singular subspace) is the price of a clean joint statement.
+* Also new (`LevelSetIncrement.lean`): `levelSet_increment_poly` and `biasedPoly_increment`
+  (level sets of `Q + λ`, `λ` linear), and `noisyGraph_increment`: for **any** `A ⊆ W × Y` and
+  `U` totally singular for `Q_β`, there is an affine `p + S ⊆ {β(y) = Q_β(x)}` with
+  `|U| · |Y| ≤ 3|S|` on which `A` is at least as dense as on that set. This is the robust
+  (noisy or partial graph) version that round 4 left on paper.
+
+All clean: `lake build --wfail` passes; `scripts/AxiomCheck.lean` (313 theorems) shows only
+`propext`, `Classical.choice`, `Quot.sound`.
+
+### (3) Angles on the open half
+
+1. *Affine-slice phase structure.* Numerics above: structure is visible on affine cosets for
+   planted examples, invisible for greedy caps. A proof would have to produce the slice, not
+   just a linear span of the spectrum.
+2. *Bias ⇔ low rank* (Lean, one direction). Totally singular `U` of codim `c` forces rank `≤ 2c`
+   (`two_mul_finrank_le_radical`); conversely a rank-`R` form has bias `≈ 3^{-R/2}` (Gauss sums;
+   standard, not formalized). So the open half can be stated with "rank `≲ L`" in place of
+   "bias `≳ 3^{-L}`".
+3. *Joint bias* (Lean). Several biased directions combine with additive codimension and
+   multiplicative gain, so the open half needs only one quadric per step.
+4. *Inhomogeneous quadrics and noise* (Lean). `noisyGraph_increment` reduces the combine half for
+   noisy or partial graphs to relative density on `{β(y) = Q_β(x)}`. The open half for general
+   `A` is therefore exactly: deficiency forces density `(1+η)α` on a level set of a low-rank
+   quadratic polynomial.
+5. *Overfitting baselines.* The same search on random sets gives `η` close to the caps' `η`; any
+   future numerical claim must report this baseline.
+6. *Search power.* The local search does not recover Lev's planted `η = 2` at `n ≥ 8`; numerics at
+   these sizes cannot decide the open half.
+7. *Energy / Chang.* Deficiency puts mass `≳ D` on the large spectrum, and Chang bounds its
+   dimension by `O(ρ^{-2} L)`. Turning that into a quadric needs relations among the phases; the
+   coset test finds none in greedy caps.
+8. *Kelley–Meka / Bloom–Sisask.* Gives a constant gain at codimension `poly(L)`, the benchmark;
+   the quadric route would beat it only if the open half holds with `η ≳ D/L`.
+9. *Quadratic regularity* (Green–Tao). Produces quadratic structure, but with tower-type
+   complexity; no `poly(L)` rank.
+10. *Iterating graph steps.* Restricting a quadratic graph to `x₀ + U` gives again a quadratic
+    graph (with an affine-quadratic map), so `deficientGraph_increment` iterates; the deficiency
+    of the piece is not controlled, so no rate follows.
+11. *Integer side.* Nothing here is an integer statement. The integer exponent stays **1/6**
+    (Raghavan), and general E‴ stays **open**.
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction

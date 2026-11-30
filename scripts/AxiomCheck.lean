@@ -344,3 +344,12 @@ run_cmd do
 #print axioms Erdos142Lean.NormGraph.deficientGraph_increment
 #print axioms Erdos142Lean.Isotropic.levelSet_increment
 #print axioms Erdos142Lean.Isotropic.biasedQuadric_increment
+#print axioms Erdos142Lean.Isotropic.levelSet_increment_poly
+#print axioms Erdos142Lean.Isotropic.biasedPoly_increment
+#print axioms Erdos142Lean.Isotropic.noisyGraph_increment
+#print axioms Erdos142Lean.Isotropic.radical_totallySingular
+#print axioms Erdos142Lean.Isotropic.two_mul_finrank_le_radical
+#print axioms Erdos142Lean.Isotropic.finrank_add_le_finrank_inf_add
+#print axioms Erdos142Lean.Isotropic.finrank_common_radical
+#print axioms Erdos142Lean.Isotropic.exists_common_totallySingular_of_bias
+#print axioms Erdos142Lean.NormGraph.jointBias_increment
