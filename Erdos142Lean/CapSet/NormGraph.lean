@@ -114,12 +114,15 @@ lemma fiberCard_graph (N : W → Y) (f : Module.Dual (ZMod 3) (W × Y)) (j : ZMo
   simp [fiberCard, graph, filter_map]
   rfl
 
-/-- **Flat spectrum.** Every non-zero functional has `(3 a_j - |A|)² ≤ 6 |A|` on the graph. -/
-theorem graph_fiber_sq (N : W → Y)
+/-- **Flat spectrum, summed form.** Every non-zero functional has
+`∑_j (3 a_j - |A|)² ≤ 6 |A|` on the graph (i.e. `|μ̂| ≤ |A|^{-1/2}`). -/
+theorem graph_sum_sq (N : W → Y)
     (hflat : ∀ β : Y →ₗ[ZMod 3] ZMod 3, β ≠ 0 → ∀ h : W, h ≠ 0 →
       ∃ ℓ : W →ₗ[ZMod 3] ZMod 3, ℓ ≠ 0 ∧ ∀ x, β (N (x + h)) = β (N x) + ℓ x + β (N h))
-    (f : Module.Dual (ZMod 3) (W × Y)) (hf : f ≠ 0) (j : ZMod 3) :
-    (3 * (fiberCard f (graph N) j : ℤ) - #(graph N)) ^ 2 ≤ 6 * #(graph N) := by
+    (f : Module.Dual (ZMod 3) (W × Y)) (hf : f ≠ 0) :
+    (3 * (fiberCard f (graph N) 0 : ℤ) - #(graph N)) ^ 2 +
+      (3 * (fiberCard f (graph N) 1 : ℤ) - #(graph N)) ^ 2 +
+      (3 * (fiberCard f (graph N) 2 : ℤ) - #(graph N)) ^ 2 ≤ 6 * #(graph N) := by
   classical
   set s : ℤ := (#(graph N) : ℤ) with hs
   have hsW : s = Fintype.card W := by rw [hs, card_graph]
@@ -136,13 +139,14 @@ theorem graph_fiber_sq (N : W → Y)
       apply LinearMap.ext
       rintro ⟨x, y⟩
       rw [hsplit, hl, hb]; simp
-    have hfib : 3 * (fiberCard f (graph N) j : ℤ) = s := by
+    have hfib : ∀ j, 3 * (fiberCard f (graph N) j : ℤ) = s := by
+      intro j
       rw [fiberCard_graph, hsW]
       have := three_mul_card_fiber lam hl j
       have e : #{x | f (x, N x) = j} = #{x | lam x = j} := by
         congr 1; ext x; simp [hsplit, hb]
       rw [e]; exact_mod_cast this
-    rw [hfib]; simp only [sub_self]; positivity
+    rw [hfib 0, hfib 1, hfib 2]; simp only [sub_self]; positivity
   · -- the sum of the squared fibres
     set g : W → ZMod 3 := fun x => f (x, N x) with hg
     have hpair : (∑ i : ZMod 3, (fiberCard f (graph N) i : ℤ) ^ 2) * 3 = s ^ 2 + 2 * s := by
@@ -181,17 +185,20 @@ theorem graph_fiber_sq (N : W → Y)
       linarith
     have hsum := sum_fiberCard (⇑f) (graph N)
     rw [← hs] at hsum
-    have hsq : ∀ i : ZMod 3, (3 * (fiberCard f (graph N) i : ℤ) - s) ^ 2 ≤
-        (3 * (fiberCard f (graph N) 0 : ℤ) - s) ^ 2 + (3 * (fiberCard f (graph N) 1 : ℤ) - s) ^ 2 +
-          (3 * (fiberCard f (graph N) 2 : ℤ) - s) ^ 2 := by
-      intro i
-      have h0 := sq_nonneg (3 * (fiberCard f (graph N) 0 : ℤ) - s)
-      have h1 := sq_nonneg (3 * (fiberCard f (graph N) 1 : ℤ) - s)
-      have h2 := sq_nonneg (3 * (fiberCard f (graph N) 2 : ℤ) - s)
-      rcases (by revert i; decide : ∀ i : ZMod 3, i = 0 ∨ i = 1 ∨ i = 2) i with
-        rfl | rfl | rfl <;> linarith
     rw [sum_zmod_three] at hpair
-    have := hsq j
-    nlinarith [this, hpair, hsum]
+    nlinarith [hpair, hsum]
+
+/-- **Flat spectrum.** Every non-zero functional has `(3 a_j - |A|)² ≤ 6 |A|` on the graph. -/
+theorem graph_fiber_sq (N : W → Y)
+    (hflat : ∀ β : Y →ₗ[ZMod 3] ZMod 3, β ≠ 0 → ∀ h : W, h ≠ 0 →
+      ∃ ℓ : W →ₗ[ZMod 3] ZMod 3, ℓ ≠ 0 ∧ ∀ x, β (N (x + h)) = β (N x) + ℓ x + β (N h))
+    (f : Module.Dual (ZMod 3) (W × Y)) (hf : f ≠ 0) (j : ZMod 3) :
+    (3 * (fiberCard f (graph N) j : ℤ) - #(graph N)) ^ 2 ≤ 6 * #(graph N) := by
+  have h := graph_sum_sq N hflat f hf
+  have h0 := sq_nonneg (3 * (fiberCard f (graph N) 0 : ℤ) - #(graph N))
+  have h1 := sq_nonneg (3 * (fiberCard f (graph N) 1 : ℤ) - #(graph N))
+  have h2 := sq_nonneg (3 * (fiberCard f (graph N) 2 : ℤ) - #(graph N))
+  rcases (by revert j; decide : ∀ j : ZMod 3, j = 0 ∨ j = 1 ∨ j = 2) j with
+    rfl | rfl | rfl <;> linarith
 
 end Erdos142Lean.NormGraph

@@ -626,8 +626,7 @@ best possible, and `b ≥ 1` is forced. (Lean has the `r = 1` case, `NormGraph.e
   ceiling above the rate cannot be beaten.
 * For a general anisotropic quadratic map `𝔽₃^m → 𝔽₃^k`, Chevalley–Warning gives `m ≤ 2k`
   (`k` quadrics in more than `2k` variables have a common non-trivial zero). So the same
-  theorem gives E‴ with `b = 1` for every such graph. The `m ≤ 2k` step is on paper only; Mathlib
-  has Chevalley–Warning (`char_dvd_card_solutions_of_sum_lt`), but it is not connected here.
+  theorem gives E‴ with `b = 1` for every such graph. (Round 3: now in Lean, see below.)
 
 ### Angles (proof attempts for quadratic graphs, and beyond)
 1. One form, Witt index: done (Lean). Factor 3 at codimension `≤ k + 2`.
@@ -683,6 +682,132 @@ and a translate of `B'` on which `A` has relative density `≥ α·exp(c·r·D/L
 * The open core: a Croot–Sisask / almost-periodicity statement that finds a *phase-aligned*
   structure of `~L` units instead of `~L⁴` (today's `M ≈ u⁴`).
 
+## E‴, third round: the whole quadratic family and the ceiling in Lean; phase alignment (2026-11-30)
+
+### (A) Chevalley–Warning connected; E‴ for every anisotropic quadratic graph (Lean)
+
+* `Isotropic.exists_common_zero` (`CapSet/ChevalleyQuad.lean`): `t` quadratic forms on a
+  `𝔽₃`-space of dimension `> 2t` have a common non-zero zero. Proof: write each form in a basis
+  as the degree-2 polynomial `∑ᵢⱼ 2·polar(bᵢ,bⱼ) XᵢXⱼ` (over `𝔽₃`, `Q(v) = 2·polar(v,v)`) and
+  apply Mathlib's Chevalley–Warning (`char_dvd_card_solutions_of_fintype_sum_lt`): `3` divides
+  the number of common zeros, and `0` is one of them.
+* `NormGraph.finrank_le_two_mul`: if every `β ∘ N` is a quadratic form and `N` has no non-trivial
+  zero, then `dim W ≤ 2·dim Y`.
+* `NormGraph.quadGraph_increment`: for every such `N` with `Y ≠ 0`, the graph (a cap set of
+  density `α = 3^{-dim Y}` by `graph_threeAPFree`) has density exactly `3α` on a subspace of
+  codimension `≤ dim Y + 2 = log₃(1/α) + 2`. That is E‴ with `b = 1` for the whole family, not
+  just Lev's sets.
+* Several forms (`CapSet/MultiForm.lean`): `Isotropic.exists_common_totallySingular` (greedy
+  extension inside the joint orthogonal of `t` polar forms, each step by `exists_common_zero`):
+  `t` forms on `𝔽₃^m` share a totally singular subspace of every dimension `d` with
+  `2t + (t+1)(d−1) < m`. `NormGraph.quadGraph_increment_multi`: for `t ≤ dim Y`, density exactly
+  `3^t·α` on a subspace of codimension `m − d + t`. For `m = 2k` this is log-gain `t·log 3` at
+  codimension about `2t(k+1)/(t+1) + t`, i.e. a rate per codimension up to `(t+1)/2` times the
+  `t = 1` rate `log 3/(k+2)` (same order `1/L`, better constant).
+
+### (B) The multi-direction ceiling (Lean)
+
+* `Meshulam.coset_sq_bound` (`CapSet/CosetBound.lean`): if `F : V → T` is linear and every
+  non-zero functional `g` on `T` has `∑ⱼ (3a_j(g∘F) − |A|)² ≤ 6E` (i.e. `|Â(g∘F)|² ≤ E`), then
+  every fibre satisfies `(|T|·|A ∩ F⁻¹c| − |A|)² ≤ |T|(|T|−1)·E`. This is Parseval on `V/ker F`
+  written with integer fibre counts; no characters needed.
+* `NormGraph.graph_sum_sq`: the flat graphs satisfy the summed bound with `E = |A|`
+  (`graph_fiber_sq` is now a corollary).
+* `NormGraph.lev_coset_bound`: for Lev's sets (`|V| = 27^k`, `|A| = 9^k`) and every surjective
+  `F` onto `T`, `|T| = 3^r`: `(3^r|A∩C| − |A|)² ≤ 3^r(3^r − 1)|A|` on every coset `C`. In density
+  terms, `α_C ≤ α(1 + 3^r·α)`. (The paper bound from the triangle inequality was
+  `α(1 + (3^r − 1)α)`; the Lean version is the `L²` form `α(1 + √(3^r(3^r−1))·α)`, which is
+  slightly weaker.) Consequence: a factor-3 increment needs `3^r ≥ 2·3^k`, i.e.
+  `r ≥ k + 1`; `lev_increment` achieves `r = k + 2`. So for Lev's sets the optimal codimension for
+  a factor 3 is `k + 1` or `k + 2`, both now pinned in Lean. (Search, `k = 3`: best found at
+  `r = 4` is `2.33×`, at `r = 5` it is `4×`.)
+
+### (C) General E‴: experiments
+
+`docs/experiments/e4_phase_u3.py`. Each row decomposes the gain of a greedily built best coset
+of codimension `r` into its `3^r − 1` character contributions `Re(μ̂(γ)·ω^{level})` (they add
+up to `gain − 1` exactly).
+
+| set | r | gain−1 | aligned (`Re>0`) | coherence `Σ contrib / Σ|μ̂|` | share from `|μ̂| < max/2` |
+|---|---|---|---|---|---|
+| Lev k=3 | 1 / 3 / 5 / 6 | 0.04 / 0.48 / 3.0 / 6.0 | 1.00 / 1.00 / 0.87 / 0.79 | 0.50 / 0.50 / 0.35 / 0.23 | 0 (flat) |
+| greedy n=10 | 1 / 3 / 5 / 6 | 0.16 / 1.09 / 4.5 / 9.0 | 1.00 / 1.00 / 0.79 / 0.73 | 0.96 / 0.91 / 0.52 / 0.38 | 0 / 0.85 / 0.78 / 0.82 |
+| greedy n=12 | 1 / 3 / 5 / 6 | 0.12 / 0.67 / 2.7 / 5.9 | 1.00 / 1.00 / 0.83 / 0.74 | 0.95 / 0.89 / 0.59 / 0.46 | 0 / 0.49 / 0.70 / 0.82 |
+
+Findings.
+1. **Phase alignment is real and is where the gain comes from.** In greedy caps, from `r = 3` on,
+   50–85% of the gain comes from coefficients below half the maximum. They add coherently: all
+   contributions are positive up to `r = 3`, and coherence stays at 0.4–0.6 at `r = 6`. A random
+   choice of phases would give coherence `≈ 0`. So the increment at codimension `r` is
+   collective, not driven by one large coefficient. This is the mechanism E‴ needs, and why E″
+   (one large coefficient) fails.
+2. In Lev's sets every contribution has `|μ̂| = α`. Coherence is exactly `1/2` up to `r = 3`,
+   then decays. This
+   is the algebraic version of the same phenomenon.
+3. **Noise and subsampling** (Lev `k = 2, 3`, `r_e` = codimension for an `e`-fold gain):
+
+   | set | L | r_e/L |
+   |---|---|---|
+   | Lev k=2 / k=3 | 3.17 / 4.75 | 1.04 / 0.90 |
+   | Lev ∪ random (2×, not a cap set) | 2.27 / 3.77 | 1.27 / 1.03 |
+   | Lev, 50% subsample | 3.78 / 5.72 | 0.64 / 0.55 |
+   | Lev, 25% subsample | 4.75 / 6.80 | 0.35 / 0.34 |
+
+   Subsampling makes E‴ easier, not harder: the rate improves because random sparsification adds
+   large random coefficients. Lev's sets remain the hardest examples we have found.
+4. **U³ test (inconclusive at these sizes).** `‖1_A/α − 1‖_{U³}` for Lev `k = 2, 3` and greedy
+   caps (`n = 7, 8`) is within 1–2% of a random set of the same size (e.g. 1.717 vs 1.706 for
+   Lev `k = 3`). At these sizes the norm of a sparse set is dominated by its diagonal terms. So
+   these sizes cannot detect the quadratic structure that Lev's sets certainly have (their
+   indicator is an average of `|Y|` quadratic phases).
+
+### (C) General E‴: angles (status)
+
+1. *Phase alignment / coherent `Γ`* (above): measured; it is the mechanism. Open: a lemma
+   producing an `r`-dimensional `Γ` with `Σ_{γ∈Γ} Re(μ̂(γ)ω^{ℓ(γ)}) ≥ c·r·D/L` from the
+   deficiency alone.
+2. *Flat-spectrum ceiling* (now in Lean): any proof must use about `3^r` coefficients coherently
+   at codimension `r`. No single-coefficient argument can work (E″ is false).
+3. *U³ inverse / quadratic phases.* Inverse `U³` theorems in `𝔽_pⁿ` (Green–Tao; Samorodnitsky
+   for `p = 2`) give correlation with a quadratic phase. But turning a quadratic phase of rank
+   `ρ` into a subspace costs codimension `≈ ρ/2` (Witt index: `exists_totallySingular`). For Lev,
+   `ρ ≈ 2L`, so this is affordable. For a general quadratic phase on `𝔽₃ⁿ`, `ρ ≈ n` is not. The
+   missing ingredient is **rank control**: the correlating quadratic phase has rank `≲ L`. Our
+   Lean results cover exactly the case where the rank is controlled by construction.
+4. *Energy increment over quadratic factors* (arithmetic regularity, Green–Tao): energy grows by
+   `poly(α)` per step, but the factor complexity grows too fast to keep the total codimension
+   `≲ L`. Same rank-control obstruction.
+5. *Bogolyubov–Ruzsa in 2A−2A (Sanders: codim `O(L⁴)`):* produces a subspace inside `2A − 2A`,
+   not a dense coset of `A`. Via Kelley–Meka-style almost-periodicity this gives a constant
+   log-gain at codimension `poly(L)`. E‴ asks for `b = 1`: codimension `≍ L` for constant
+   log-gain. The current best `b` in the Kelley–Meka/Bloom–Sisask line is a fixed power `> 1`.
+6. *Spectral-sum dichotomy:* either `Σ_{Spec}|μ̂|` over a low-dimensional piece of the large
+   spectrum is large (then the ceiling becomes a floor if the phases align), or the spectrum is
+   spread out (then the deficiency should force a quadric-like structure as in Lev). Chang's
+   lemma bounds the dimension of the large spectrum, but not its coherence. Open.
+7. *Sifting with codimension counting* (Route B above): blocked by the threshold-set obstruction.
+   That obstruction concerns one-sided sifting, not E‴.
+8. *Polynomial method (Ellenberg–Gijswijt, after Croot–Lev–Pach).* For 3AP-free `A ⊂ 𝔽₃ⁿ` it
+   gives `n ≤ 8.2·L` (L in bits). **Caveat for the `𝔽₃ⁿ` model:** for cap sets, any codimension
+   `r ≤ n` is already `O(L)`, and a single point is a coset with log-gain `L`. So "E‴ with
+   `b = 1`" is automatic for genuine cap sets in `𝔽₃ⁿ`. The content of our `𝔽₃ⁿ` experiments is
+   the constant (measured `r_e/L ≈ 0.6–1.0` against the trivial `n/L ≈ 1.3–1.9`) and the
+   mechanism. The meaningful `𝔽₃ⁿ` test of E‴ is for sets with deficiency `D` but **not**
+   3AP-free (so `n` is unconstrained), or with `r ≤ εL`. The integer analogue is unaffected:
+   there the rank budget is `log N`, which can be `≫ L` (Behrend).
+9. *Bateman–Katz strong increments:* rate `d/n` per codimension `d`. That matches E‴ only when
+   `n ≍ L`, which is the trivial regime of item 8.
+10. *Multi-form greedy* (proved above for quadratic graphs): `t` directions at once give a better
+    constant, `(t+1)/2`. For general sets this suggests looking for `t` "quadric-like" directions
+    simultaneously rather than one at a time.
+11. *Product and lifting:* `A × 𝔽₃^m` keeps `α` and `D` and lifts every increment with the same
+    codimension. So deficient non-cap test sets with large `n` can be built from Lev-type pieces.
+    This is the planned next experiment (item 8).
+
+**Status.** E‴ is proved (in Lean) for the whole family of anisotropic quadratic graphs, with the
+optimal order of codimension, also pinned in Lean by the ceiling. General E‴ remains **open**.
+The integer exponent remains **1/6** (Raghavan); nothing here improves it.
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction
@@ -696,12 +821,10 @@ and a translate of `B'` on which `A` has relative density `≥ α·exp(c·r·D/L
 4. Rank growth `M`: the sifted-pair → Croot–Sisask pipeline is capped at `M ~ u⁴` on threshold
    sets (section above). Candidates: Croot–Sisask with relative doubling, or a direct energy
    step. Any such step plugs into `km_card_lt_exp_pow_of_supply`.
-5. E″ is refuted (Lev's cap sets, formalized). E‴ (log-gain `≳ r·D/L` at codimension
-   `r ≲ L`) is proved for anisotropic quadratic graphs (Lev's sets in Lean), holds empirically
-   on greedy caps with `r_e/L ≈ 0.6`, and is optimal by the flat-spectrum ceiling. If E‴ held in
-   general, it would give `a = 1`, i.e. exponent 1/3 for the integers via
-   `km_card_lt_exp_pow_of_supply`.
-   Next: (i) a "phase-aligned spectrum" lemma for general sets in `𝔽₃ⁿ`: find an `r`-dimensional
-   `Γ` of the large spectrum whose coefficients add coherently. Start with sets of the form
-   "graph ∪ noise" and with greedy caps. (ii) Connect Mathlib's Chevalley–Warning to get
-   `m ≤ 2k` and the multi-form version in Lean.
+5. E″ is refuted (Lev's cap sets, formalized). E‴ is proved in Lean for every anisotropic
+   quadratic graph (Chevalley–Warning connected; several-forms version too). The codimension
+   ceiling `α(1 + 3^r α)` is in Lean, so the order is optimal. General E‴ is open, and the integer
+   exponent stays 1/6. Next: (i) test E‴ on 3AP-*deficient* (not 3AP-free) sets in `𝔽₃ⁿ` with
+   `n ≫ L`, where the polynomial method does not trivialize codimension (section above,
+   angle 8); (ii) a rank-controlled quadratic inverse step (angle 3): deficiency `D` ⇒ a
+   quadric-like structure of rank `≲ L` correlating with `A`.

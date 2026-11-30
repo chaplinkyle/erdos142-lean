@@ -84,6 +84,13 @@ quadratic form on `𝔽₃^m` vanishes on a subspace of dimension `(m−1)/2`). 
 a subspace of codimension `k + 2`. This is the multi-direction increment ("E‴") discussed in the
 route document.
 
+`NormGraph.quadGraph_increment` extends this to every graph of an anisotropic quadratic map
+`N : 𝔽₃^m → 𝔽₃^k`, using Mathlib's Chevalley–Warning theorem (via `Isotropic.exists_common_zero`,
+which gives `m ≤ 2k`). `NormGraph.quadGraph_increment_multi` is the several-forms version (density
+`3^t·α`). `NormGraph.lev_coset_bound` proves the matching ceiling: on every coset of codimension
+`r`, Lev's sets have density at most `α(1 + 3^r α)`. E‴ for general sets remains open. The integer
+exponent bound proved here is unchanged.
+
 The [`board/`](board) package restates these for `Erdos142.r` from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
 (pinned at `7efc6d1`), in

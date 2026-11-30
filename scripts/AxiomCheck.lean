@@ -325,3 +325,15 @@ run_cmd do
 #print axioms Erdos142Lean.Isotropic.exists_totallySingular
 #print axioms Erdos142Lean.NormGraph.graph_increment
 #print axioms Erdos142Lean.NormGraph.lev_increment
+#print axioms Erdos142Lean.NormGraph.graph_sum_sq
+#print axioms Erdos142Lean.Meshulam.coset_sq_bound
+#print axioms Erdos142Lean.Meshulam.card_dual_eq
+#print axioms Erdos142Lean.NormGraph.graph_coset_sq_bound
+#print axioms Erdos142Lean.NormGraph.lev_coset_bound
+#print axioms Erdos142Lean.Isotropic.exists_common_zero
+#print axioms Erdos142Lean.NormGraph.finrank_le_two_mul
+#print axioms Erdos142Lean.NormGraph.quadGraph_increment
+#print axioms Erdos142Lean.Isotropic.exists_common_extend
+#print axioms Erdos142Lean.Isotropic.exists_common_totallySingular
+#print axioms Erdos142Lean.NormGraph.graph_increment_multi
+#print axioms Erdos142Lean.NormGraph.quadGraph_increment_multi
