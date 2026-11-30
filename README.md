@@ -70,6 +70,14 @@ The status of exponent `1/5` for the integers, the open step and a conditional r
 (`KelleyMeka.km_card_lt_exp_5_of_supply`) are described in
 [`docs/ROUTE_TO_1_5.md`](docs/ROUTE_TO_1_5.md).
 
+Cap-set side results (`Erdos142Lean/CapSet/`): `Meshulam.exists_increment_of_count` is the
+deficiency form of Meshulam's step for any set. `NormGraph.exists_flat_cap` formalizes Lev's
+classical norm-graph cap sets (see Gowers's 2011 blog post "More on the cap-set problem"). These
+have size `9ᵏ` in `𝔽₃^{3k}`, and no hyperplane carries relative bias above `√6·α`.
+`NormGraph.no_hyperplane_step` derives from them that no "increment `≳ 1/log(1/α)` on a
+hyperplane" step exists. This rules out the E″ route in
+[`docs/ROUTE_TO_1_5.md`](docs/ROUTE_TO_1_5.md).
+
 The [`board/`](board) package restates these for `Erdos142.r` from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
 (pinned at `7efc6d1`), in

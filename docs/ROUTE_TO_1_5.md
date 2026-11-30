@@ -400,6 +400,9 @@ trivial reasons (they are juntas or low-dimensional), so they cannot test the le
 
 ### Lead 2: a direct spectral/energy step
 
+*Update (later on 2026-11-30): E″ below is false. See "E″ stress test" further down: Lev's cap
+sets, formalized as `NormGraph.no_hyperplane_step`.*
+
 In `𝔽₃ⁿ` we have `−2 = 1`, so the normalized 3AP count is `Σ_γ μ̂(γ)³` (`μ̂(0) = 1`). The
 deficiency is `D = −Σ_{γ≠0} μ̂(γ)³`. A step "few 3APs ⇒ a coefficient `|μ̂(γ)| ≥ cD/L`"
 (**E″**) gives gain `1 + c/L` on codimension 1, i.e. `M ~ u` per constant gain (`a = 1`).
@@ -466,6 +469,109 @@ narrows to E″ in `𝔽₃ⁿ`. E″ is consistent with experiments at small `L
 Fourier statement, and its integer analogue fails on sphere states. No Lean theorem was added
 this round: nothing new holds rigorously beyond the experiments.
 
+## E″ stress test: E″ is false (Lev's cap sets), and what survives (2026-11-30)
+
+**Result.** E″ ("a set with 3AP deficiency `D` has a nontrivial Fourier coefficient
+`≥ c·D/L`, `L = log₂(1/α)`") is **false** in `𝔽₃ⁿ`, and this is now proved in Lean. The
+counterexample is a classical construction due to V. Lev (described by T. Gowers, *More on the
+cap-set problem*, blog post, 18 January 2011, who points out that its Fourier coefficients are no
+larger than Meshulam's argument forces). Nothing new is claimed about the construction; the
+Lean formalization and the consequences for this project are the new part here.
+
+**The construction.** `K = GF(q²)`, `q = 3ᵏ`, `Y = GF(q)`, `N(x) = x^{q+1}` (the norm),
+`A = {(x, N x)} ⊂ K × Y ≅ 𝔽₃^{3k}`. Then `|A| = q²`, `|V| = q³`, `α = 1/q`, and
+* `A` is a cap set: `N(x) + N(x+2d) − 2N(x+d) = 2N(d) ≠ 0` for `d ≠ 0`;
+* the spectrum is flat: every nontrivial coefficient has `|μ̂| ∈ {0, α}`. The proof is the
+  usual squaring trick, done with integer fibre counts: for `h ≠ 0`, `x ↦ β(N(x+h) − N(x))`
+  is a non-zero affine functional, because the relative trace `z ↦ z + z^q` maps onto `Y`.
+
+So `L·max|μ̂|/D = k·log₂3/(q−1) → 0`.
+
+**Lean** (no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound` only):
+* `Meshulam.exists_increment_of_count` (`CapSet/Deficiency.lean`): for **any** finite `A`, some
+  hyperplane has relative density `≥ α(1 + α𝒟/(1−α))`, where `𝒟 = 1 − |V|T/|A|³` and `T` counts
+  the solutions of `x+y+z = 0` in `A`. This is the deficiency version of Meshulam's step.
+* `NormGraph.graph_threeAPFree`, `NormGraph.graph_fiber_sq` (`CapSet/NormGraph.lean`): for any
+  anisotropic quadratic map `N : W → Y` with "non-degenerate differences", the graph is a cap set
+  and every non-zero functional has `(3a_j − |A|)² ≤ 6|A|`.
+* `NormGraph.exists_flat_cap` (`CapSet/NormGraphGF.lean`): for every `k ≥ 1` there is a cap set
+  of size `9ᵏ` in a space of size `27ᵏ` with `(3a_j − |A|)² ≤ 6|A|` for every hyperplane.
+  Its relative hyperplane increment is at most `√6·α`.
+* `NormGraph.no_hyperplane_step`: for every `c > 0` there is such a cap set of density `3^{-k}`
+  in which every hyperplane has relative increment `≤ c/k`. This is the formal negation of E″
+  (codimension 1, rate `1/L`).
+
+Together, the first and third results pin the codimension-one step down to the Meshulam rate:
+it is always at least `α𝒟/(1−α)` and can be at most `√6·α`.
+
+**Experiments** (`docs/experiments/e2_stress.py`, `e2_paraboloid.py`, `e2_lev_subspaces.py`;
+`c = L·max|μ̂|/D`, `L = log₂(1/α)`, `D` = full deficiency including trivial solutions):
+
+| family | n | \|A\| | L | max\|μ̂\| | c |
+|---|---|---|---|---|---|
+| Lev k=1…5 | 3, 6, 9, 12, 15 | 9 … 59049 | 1.6 … 7.9 | exactly α | 0.79, 0.40, 0.18, 0.079, **0.033** |
+| random greedy caps | 9 … 16 | 478 … 29703 | 5.4 … 10.5 | ≈ random-noise level | 1.02, 0.79, 0.67, 0.59–0.66, 0.47, 0.40, 0.34, 0.29 |
+| hill-climbed (swap) | 9, 10 | 310 … 3745 | 3 … 6 | | 1.0 … 2.9 |
+| random → 3AP-killed | 9, 10 | 452 … 1020 | 4.9 … 6.4 | | 1.0 … 3.5 |
+| quadric levels → killed | 9 | 378 … 742 | 4.7 … 5.7 | | 1.6 … 2.9 |
+| unions of cosets → killed | 9 | 188 … 292 | 6.1 … 6.7 | | 2.1 … 5.4 |
+| random sections of product caps | 10 | 432 … 880 | 6.1 … 7.1 | | 2.4 … 5.2 |
+| product `B³` (`B` = 20-cap in `𝔽₃⁴`) | 12 | 8000 | 6.05 | 0.35 (same as `B`) | 2.14 (base 0.89) |
+
+Pure quadric level sets and vector "shells" have `D ≈ 0` (they are 3AP-random), so they do not
+test E″. Products cannot be counterexamples: the coefficients of `B^k` are those of `B`, while
+`L` scales by `k` and `D` grows at most `k`-fold. Lifting `A ↦ A × 𝔽₃^m` preserves `α`, `D` and
+the coefficients, so a hypothesis like "`n ≥ L^K`" cannot rescue E″. The random greedy caps
+behave like Lev's sets: their largest coefficient sits at the noise level `≈ √(n/|A|)`, while
+`|A| ≈ 3^{n/2}·poly(n)`, so `c` decays as `n` grows.
+
+**What survives: rate per codimension (E‴).** Lev's sets do have increments, but only on
+subspaces of codimension comparable to `L`. The exhaustive search for `k = 2` (`α = 1/9`) gives:
+
+| codim r | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| best density / α | 1.11 | 1.44 | 2.33 | 4.00 |
+
+On paper, a maximal isotropic subspace of `ℓ∘N` gives a factor-3 increment at codimension `≈ k+2 ≈ 0.63L`.
+The candidate replacement step is
+
+> **E‴.** If `A` has deficiency `D`, then some affine subspace of codimension `r ≤ C·L^b` has
+> `log(α_W/α) ≥ c·r·D/L`.
+
+E‴ holds on every family above: Lev's sets, products (fix a factor's coordinates), and greedy
+caps (there `n ≈ 1.3L`, so a point already qualifies). In `𝔽₃ⁿ`, E‴ would give `n ≲ L²`. That
+is weaker than the polynomial method (`n ≲ L`), so it contradicts nothing, but it is far beyond
+any Fourier/density-increment result we know of: Bateman–Katz's "strong increments" have rate
+`d/n` per codimension `d`, not `d/L`. **E‴ is open**, and so is the honest integer analogue.
+
+**Integer side.** Lev's cap sets and the integer sphere states of "Idea 10" are the same kind of
+object: 3AP-free sets cut out by a quadric, whose spectrum is spread thin. In both, a
+one-frequency step only gains at the Meshulam/Roth rate, and real increments need a structure of
+size `~L`: an isotropic subspace in `𝔽₃ⁿ`, a narrowing in `ℤ`. So an integer step with `a < 4`
+must be "quadric-aware", i.e. it must find and exploit such isotropic or narrowed structure
+rather than single large coefficients.
+
+### Angles tried this round
+1. E″ at large `L` on structured families: **refuted** (Lev; Lean `no_hyperplane_step`).
+2. Dimension hypothesis `n ≥ L^K`: useless, because lifting preserves every statistic.
+3. Weaker codimension-1 rates `α^θ`, `θ < 1`: refuted by the same sets (bias `≤ √6·α`).
+4. Codimension-1 at rate `α`: true for every `A` (Lean `exists_increment_of_count`). This is
+   sharp up to the constant.
+5. E′ (Chang energy at level `c/L`): for Lev with `k ≥ 2`, every coefficient is `α < 1/(2L)`,
+   so the spectrum at that level is empty. This is a rigorous version of last round's numerical
+   E′ failure.
+6. Products and tensor powers: provably no worse than the factor (ratio non-decreasing).
+7. Random sections of product caps: single-block coefficients survive (`max ≈ 0.37–0.5`), so
+   these are far from counterexamples.
+8. Adversarial hill-climbing and 3AP-killing from random, quadric or subspace-union starts:
+   `c ≥ 0.93` at `n ≤ 10`. These are weaker than greedy caps, which are weaker than Lev's sets.
+9. E‴ (aggregate rate `r/L`, codimension `≤ L^b`): consistent with every family. This is the
+   new target.
+10. Integer analogue: sphere states are the `ℤ`-version of Lev's sets, so any integer step must
+    handle "quadric" sets via narrowing or isotropic structure.
+11. `KmStepSupply` bookkeeping: an E‴-type step with `b < 3` (relative to the rank count used
+    in `km_card_lt_exp_pow_of_supply`) would plug in directly. No such step is proved.
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction
@@ -479,6 +585,8 @@ this round: nothing new holds rigorously beyond the experiments.
 4. Rank growth `M`: the sifted-pair → Croot–Sisask pipeline is capped at `M ~ u⁴` on threshold
    sets (section above). Candidates: Croot–Sisask with relative doubling, or a direct energy
    step. Any such step plugs into `km_card_lt_exp_pow_of_supply`.
-5. Leads 1–2 (section above): the concrete open question is E″ in `𝔽₃ⁿ`, i.e. whether a set
-   with 3AP deficiency `D` has a nontrivial coefficient `≳ D/log(1/α)`. Test it at larger `L`,
-   e.g. on structured high-dimensional families that are not juntas.
+5. E″ is refuted (Lev's cap sets, formalized; section above). The live question is E‴: a
+   log-density gain `≳ r·D/L` on some subspace of codimension `r ≤ L^b`. Next: test E‴ by
+   exhaustive subspace search on Lev `k = 3` and greedy caps, then try to prove it for
+   graphs of quadratic maps (where the isotropic-subspace mechanism is explicit) before
+   attacking general sets.

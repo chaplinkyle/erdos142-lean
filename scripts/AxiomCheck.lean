@@ -316,3 +316,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.localized_increment_step_rg
 #print axioms Erdos142Lean.KelleyMeka.exists_iterated_sift
 #print axioms Erdos142Lean.KelleyMeka.relative_dense_translate_of_sift_rg
+#print axioms Erdos142Lean.Meshulam.exists_increment_of_count
+#print axioms Erdos142Lean.NormGraph.graph_threeAPFree
+#print axioms Erdos142Lean.NormGraph.graph_fiber_sq
+#print axioms Erdos142Lean.NormGraph.exists_flat_cap
+#print axioms Erdos142Lean.NormGraph.no_hyperplane_step
