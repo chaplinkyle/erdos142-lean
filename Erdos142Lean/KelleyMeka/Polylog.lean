@@ -111,9 +111,7 @@ lemma kmQ_ge_u (ℓ : ℕ) : 1175 * ((ℓ : ℝ) + 1) ≤ kmQ ℓ := by
 
 /-- `kk ≤ 5902u²`. -/
 lemma kmKK_le_u (ℓ : ℕ) : (kmKK ℓ : ℝ) ≤ 5902 * ((ℓ : ℝ) + 1) ^ 2 := by
-  have hu : (1 : ℝ) ≤ (ℓ + 1) ^ 2 := one_le_pow₀ (one_le_u ℓ)
-  have := kmQ_le_u ℓ
-  unfold kmKK; push_cast; linarith
+  exact_mod_cast kmKK_le_nat ℓ
 
 /-- `25 ≤ b`. -/
 lemma kmB_ge (ℓ : ℕ) : (25 : ℝ) ≤ kmB ℓ := by
@@ -194,8 +192,10 @@ lemma kmM_ge_u (ℓ : ℕ) : 4 * 10 ^ 10 * ((ℓ : ℝ) + 1) ≤ kmM ℓ := by
 /-- `kk ≤ M`. -/
 lemma kmKK_le_M (ℓ : ℕ) : (kmKK ℓ : ℝ) ≤ kmM ℓ := by
   have h := kmM_ge_Q ℓ
-  have hq : (1 : ℝ) ≤ kmQ ℓ := by exact_mod_cast kmQ_pos ℓ
-  unfold kmKK; push_cast; nlinarith
+  have hq : (kmKK ℓ : ℝ) ≤ kmQ ℓ := by
+    have : kmKK ℓ ≤ kmQ ℓ := by unfold kmKK kmQ kmP kmK; nlinarith
+    exact_mod_cast this
+  linarith
 
 /-- The rank budget: `D ≤ 2001uM`. -/
 lemma kmD_le_u (ℓ : ℕ) : (kmD ℓ : ℝ) ≤ 2001 * ((ℓ : ℝ) + 1) * kmM ℓ := by

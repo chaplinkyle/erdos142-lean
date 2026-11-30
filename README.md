@@ -11,8 +11,9 @@ three-term arithmetic progression, connected to
 Pick as many numbers as you can from `1, …, N` without ever picking three evenly spaced ones
 (like 5, 9, 13). Call the largest possible count `r₃(N)`. Mathematicians have proved on paper
 that `r₃(N)` is much smaller than `N`; the strongest known bound is due to Kelley and Meka (2023).
-This repository proves the Kelley–Meka bound, with their exponent `1/12`, in Lean, a proof
-checker that verifies every step. It is an independent formalization with explicit constants;
+This repository proves the Kelley–Meka bound in Lean, a proof checker that verifies every step,
+with their exponent `1/12` and, using the later bootstrapping idea of Bloom and Sisask, with
+exponent `1/10`. It is an independent formalization with explicit constants;
 an earlier Lean proof of the same bound exists (see [Prior art](#prior-art-searched-2026-11-28-updated-2026-11-29-not-exhaustive)). As a consequence it proves the `k = 3` case of the "lower" variant of Erdős problem
 142, as stated in formal-conjectures. It does **not** solve Erdős problem 142: the asymptotic
 formula for `r₃(N)` is open, and the cases `k ≥ 4` are not proved here.
@@ -22,9 +23,10 @@ formula for `r₃(N)` is open, and the cases `k ≥ 4` are not proved here.
 `r₃ = rothNumberNat` (Mathlib). Statements in [`Main.lean`](Main.lean) use only Mathlib notions.
 
 ```lean
-/-- Kelley–Meka bound (2023) with their exponent 1/12 (Bloom–Sisask later reached 1/9). -/
-theorem Erdos142Lean.kelley_meka_explicit_12 (N : ℕ) :
-    (rothNumberNat N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 12 : ℝ) / 6000))
+/-- Kelley–Meka (2023) with Bloom–Sisask bootstrapping (2023); exponent 1/10
+(Kelley–Meka's 1/12 is `kelley_meka_explicit_12`; Bloom–Sisask reach 1/9 on paper). -/
+theorem Erdos142Lean.kelley_meka_explicit_10 (N : ℕ) :
+    (rothNumberNat N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 10 : ℝ) / 6000))
 
 /-- Bourgain's bound (1999). -/
 theorem Erdos142Lean.bourgain_explicit (N : ℕ) (hN : 1024 ≤ N) :
@@ -46,8 +48,8 @@ The [`board/`](board) package restates these for `Erdos142.r` from
 [`board/Erdos142Board/KelleyMekaBound.lean`](board/Erdos142Board/KelleyMekaBound.lean):
 
 ```lean
-theorem Erdos142Board.r_three_le_km_12 (N : ℕ) :
-    (Erdos142.r 3 N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 12 : ℝ) / 6000))
+theorem Erdos142Board.r_three_le_km_10 (N : ℕ) :
+    (Erdos142.r 3 N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 10 : ℝ) / 6000))
 
 /-- The `k = 3` case of `Erdos142.erdos_142.variants.lower`, in the board's exact form. -/
 theorem Erdos142Board.erdos_142_lower_three :
@@ -58,8 +60,8 @@ The board statement quantifies over all `k > 1`; only `k = 3` is proved here.
 
 Also proved: `r₃(N) = O(N / log log N)`, `O(N √(log log N / log N))`, `O(N / (log N)²)` and
 `o(N / log N)`; `r₃(N) ≤ 9754 N / (log N)^(1/3)` and `≤ 335 N / (log N)^(1/5)`; finite-group forms
-of the Bourgain and Kelley–Meka bounds (`bourgain_group`, `kelley_meka_group_12`) for abelian
-groups of odd order. The earlier exponents `1/13`, `1/19`, `1/22`, `1/32` and `1/48` are kept. Proof sketches and the source layout are in
+of the Bourgain and Kelley–Meka bounds (`bourgain_group`, `kelley_meka_group_10`) for abelian
+groups of odd order. The earlier exponents `1/12`, `1/13`, `1/19`, `1/22`, `1/32` and `1/48` are kept. Proof sketches and the source layout are in
 [`docs/DETAILS.md`](docs/DETAILS.md).
 
 ## Build and check
@@ -140,9 +142,9 @@ Positioning:
   repository, in plby/lean-proofs (see above). The formalization here is independent, with a
   different route (regular Bohr sets in `ZMod (2N + 1)`, a localised Croot–Sisask lemma and a
   polynomial-width local Chang lemma) and fully explicit constants:
-  `kelley_meka_explicit_12` gives `12 N exp(-(log N)^(1/12)/6000)` for every `N` (exponent `1/12`,
-  matching Kelley–Meka; the later `1/9` of Bloom–Sisask is not reached; constants not
-  optimized). LeanAPAP's integer theorem `int` is still `sorry` at the audited commit, and
+  `kelley_meka_explicit_10` gives `12 N exp(-(log N)^(1/10)/6000)` for every `N` (exponent `1/10`
+  with Bloom–Sisask bootstrapping; `kelley_meka_explicit_12` has Kelley–Meka's `1/12`; the `1/9`
+  of Bloom–Sisask is not reached; constants not optimized). LeanAPAP's integer theorem `int` is still `sorry` at the audited commit, and
   LeanGenius states the bounds as axioms.
 * **Bourgain and Roth.** The prior-art search found no other Lean formalization of Bourgain's
   bound (`bourgain_explicit`) or of Roth's `N / log log N` bound with explicit constants.

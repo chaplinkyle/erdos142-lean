@@ -3,7 +3,7 @@ Copyright (c) 2026 Kyle Chaplin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Chaplin
 -/
-import Erdos142Lean.KelleyMeka.Polylog12
+import Erdos142Lean.KelleyMeka.Polylog10
 import Erdos142Lean.Bourgain.Sharp
 
 /-!
@@ -20,9 +20,9 @@ Transferring `km_card_lt_exp_12` to `ZMod (2N + 1)` (`exists_zmod_data`):
 namespace Erdos142Lean.KelleyMeka
 open Real Asymptotics Filter
 
-/-- **Kelley–Meka for `r₃`.** For `d ≥ 12`,
+/-- **Kelley–Meka for `r₃`.** For `d ≥ 10`,
 `r₃(N) < 4(2N + 1)·exp(-(log 2/4096)·(log(2N + 1))^(1/d))` whenever `r₃(N) > 0`. -/
-theorem rothNumberNat_lt_km_pow (d : ℕ) (hd : 12 ≤ d) (N : ℕ) (hpos : 0 < rothNumberNat N) :
+theorem rothNumberNat_lt_km_pow (d : ℕ) (hd : 10 ≤ d) (N : ℕ) (hpos : 0 < rothNumberNat N) :
     (rothNumberNat N : ℝ) <
       4 * (2 * N + 1) * exp (-(log 2 / 4096 * log (2 * N + 1) ^ (1 / d : ℝ))) := by
   obtain ⟨A, hfree, hdens, hodd⟩ := Erdos142Lean.Bourgain.exists_zmod_data N
@@ -50,7 +50,7 @@ theorem rothNumberNat_lt_km_pow (d : ℕ) (hd : 12 ≤ d) (N : ℕ) (hpos : 0 < 
       linarith
   have hd' : (1 / 2 : ℝ) ^ ℓ * Fintype.card (ZMod (2 * N + 1)) ≤ A.card :=
     le_trans (mul_le_mul_of_nonneg_right hℓ (Nat.cast_nonneg _)) hdens
-  have key := km_card_lt_exp_12 ℓ (double_injective_of_odd_card hodd) A hfree hd'
+  have key := km_card_lt_exp_10 ℓ (double_injective_of_odd_card hodd) A hfree hd'
   rw [ZMod.card] at key
   push_cast at key
   have hT : (1 : ℝ) ≤ 4096 * ((ℓ : ℝ) + 1) := by
@@ -84,9 +84,9 @@ theorem rothNumberNat_lt_km_pow (d : ℕ) (hd : 12 ≤ d) (N : ℕ) (hpos : 0 < 
     _ ≤ 4 * (2 * N + 1) * exp (-(log 2 / 4096 * log (2 * N + 1) ^ (1 / d : ℝ))) :=
         mul_le_mul_of_nonneg_left hexp (by positivity)
 
-/-- **Kelley–Meka bound for `r₃`, explicit form.** For `d ≥ 12` and every `N`,
+/-- **Kelley–Meka bound for `r₃`, explicit form.** For `d ≥ 10` and every `N`,
 `r₃(N) ≤ 12 N exp(-(log N)^(1/d)/6000)`. -/
-theorem rothNumberNat_le_km_pow (d : ℕ) (hd : 12 ≤ d) (N : ℕ) :
+theorem rothNumberNat_le_km_pow (d : ℕ) (hd : 10 ≤ d) (N : ℕ) :
     (rothNumberNat N : ℝ) ≤ 12 * N * exp (-(log N ^ (1 / d : ℝ) / 6000)) := by
   rcases Nat.eq_zero_or_pos (rothNumberNat N) with h0 | hpos
   · rw [h0]; push_cast; positivity
@@ -118,11 +118,17 @@ theorem rothNumberNat_le_km_pow (d : ℕ) (hd : 12 ≤ d) (N : ℕ) :
     _ ≤ (12 * N) * exp (-(log N ^ (1 / d : ℝ) / 6000)) :=
         mul_le_mul (by linarith) hexp (by positivity) (by positivity)
 
+/-- **Kelley–Meka bound for `r₃`, exponent `1/10`.** For every `N`,
+`r₃(N) ≤ 12 N exp(-(log N)^(1/10)/6000)`. -/
+theorem rothNumberNat_le_km_10 (N : ℕ) :
+    (rothNumberNat N : ℝ) ≤ 12 * N * exp (-(log N ^ (1 / 10 : ℝ) / 6000)) := by
+  convert rothNumberNat_le_km_pow 10 le_rfl N using 6; norm_num
+
 /-- **Kelley–Meka bound for `r₃`, exponent `1/12`.** For every `N`,
 `r₃(N) ≤ 12 N exp(-(log N)^(1/12)/6000)`. -/
 theorem rothNumberNat_le_km_12 (N : ℕ) :
     (rothNumberNat N : ℝ) ≤ 12 * N * exp (-(log N ^ (1 / 12 : ℝ) / 6000)) := by
-  convert rothNumberNat_le_km_pow 12 le_rfl N using 6; norm_num
+  convert rothNumberNat_le_km_pow 12 (by norm_num) N using 6; norm_num
 
 /-- **Kelley–Meka bound for `r₃`, exponent `1/13`.** For every `N`,
 `r₃(N) ≤ 12 N exp(-(log N)^(1/13)/6000)`. -/

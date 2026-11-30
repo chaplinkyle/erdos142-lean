@@ -3,7 +3,7 @@ Copyright (c) 2026 Kyle Chaplin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Chaplin
 -/
-import Erdos142Lean.KelleyMeka.LocalizedStep
+import Erdos142Lean.KelleyMeka.Bootstrap
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.Bourgain.Step
@@ -21,13 +21,94 @@ open Finset Erdos142Lean.Bohr Erdos142Lean.Bourgain Real
 
 variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
 
+/-- The widths used with the exponential-width local Chang lemma are small:
+`2κ₀/η + M r = 400^(-Q)/2 ≤ 2^(-(ℓ+1))/400`. -/
+lemma km_width_le (ℓ : ℕ) :
+    2 * kmKappa0 ℓ / kmEta ℓ + kmM ℓ * kmR ℓ ≤ (1 / 2 : ℝ) ^ (ℓ + 1) / 400 := by
+  have hM0 : (0 : ℝ) < kmM ℓ := by exact_mod_cast kmM_pos ℓ
+  have hη : 2 * kmKappa0 ℓ / kmEta ℓ = (1 / 400 : ℝ) ^ kmQ ℓ / 4 := by
+    unfold kmKappa0; have := exp_pos (-((kmM ℓ : ℝ) / 2)); unfold kmEta; field_simp; ring
+  have hr : (kmM ℓ : ℝ) * kmR ℓ = (1 / 400 : ℝ) ^ kmQ ℓ / 4 := by unfold kmR; field_simp
+  have hQ : (1 / 400 : ℝ) ^ kmQ ℓ ≤ (1 / 400) ^ (ℓ + 2) :=
+    pow_le_pow_of_le_one (by norm_num) (by norm_num) (by unfold kmQ kmP; nlinarith)
+  have h2 : (1 / 400 : ℝ) ^ (ℓ + 1) ≤ (1 / 2) ^ (ℓ + 1) :=
+    pow_le_pow_left₀ (by norm_num) (by norm_num) _
+  rw [hη, hr, pow_succ (1 / 400 : ℝ) (ℓ + 1)] at *
+  nlinarith [pow_nonneg (show (0 : ℝ) ≤ 1 / 400 by norm_num) (ℓ + 1)]
+
 omit [DecidableEq G] in
-/-- **The localised step with explicit parameters.** For `A ⊆ B(Γ, ρ)` 3-AP-free of density
-`α ≥ 2^(-(ℓ+1))`, a centred dense `A' ⊆ A ∩ B(Γ, σ)` and the regularity hypotheses of
-`localized_increment_step` (with `κ ≤ α/64`, `kk = kmKK ℓ`, and the local Chang property at
-`(ρ₀, t)` of width `2κ₀/η = 400^(-Q)/4`), there is `Γ'` with `|Γ'| ≤ |Γ| + kmM ℓ` such that
-every nonempty `B ⊆ B(Γ', min t (kmR ℓ))` contains a 3-AP-free set of density
-`≥ (1 + 1/100)α`. -/
+/-- **The localised step with explicit parameters**, for any Bohr widths. For `A ⊆ B(Γ, ρ)`
+3-AP-free of density `α ≥ 2^(-(ℓ+1))`, a centred dense `A' ⊆ A ∩ B(Γ, σ)` and the regularity
+hypotheses of `localized_increment_step_bs` (with `κ ≤ α/64`, `kk = kmKK ℓ`, and the local
+Chang property at `(ρ₀, t)` with widths `wd + M r ≤ 2^(-(ℓ+1))/400`), there is `Γ'` with
+`|Γ'| ≤ |Γ| + kmM ℓ` such that every nonempty `B ⊆ B(Γ', min t r)` contains a 3-AP-free set of
+density `≥ (1 + 1/100)α`. -/
+theorem km_core_step_gen (ℓ : ℕ)
+    (hinj : Function.Injective fun x : G => x + x)
+    (Γ : Finset (AddChar G ℂ)) {ρ σ σ' κ : ℝ} (hρ : 0 ≤ ρ) (hσ : 0 ≤ σ) (hσ' : 0 ≤ σ')
+    (A A' : Finset G) (hA : ThreeAPFree (A : Set G)) (hAB : A ⊆ bohr Γ ρ)
+    (hA'A : A' ⊆ A) (hA'σ : A' ⊆ bohr Γ σ) (hA' : A'.Nonempty)
+    (hαℓ : (1 / 2 : ℝ) ^ (ℓ + 1) ≤ (A.card : ℝ) / (bohr Γ ρ).card)
+    (hreg : ((bohr Γ (ρ + 4 * (σ' + σ))).card : ℝ) ≤ (1 + κ) * (bohr Γ ρ).card)
+    (hκ : κ ≤ (A.card : ℝ) / (bohr Γ ρ).card / 64)
+    (hdense : 4 ≤ (A.card : ℝ) / (bohr Γ ρ).card * A.card)
+    (hεK : (1 / 2 : ℝ) ^ (2 * ℓ + 2) ≤ (A'.card : ℝ) / (bohr Γ (σ' + σ)).card)
+    {ρ₀ t wd r : ℝ} (hρ₀ : 0 ≤ ρ₀) (ht : 0 ≤ t) (hwd : 0 ≤ wd) (hr : 0 ≤ r)
+    (hw : wd + kmM ℓ * r ≤ (1 / 2 : ℝ) ^ (ℓ + 1) / 400)
+    (hchang : ∀ Γ₀ : Finset (AddChar G ℂ), (∀ x, ((bohr Γ₀ x).card : ℝ) = (bohr Γ x).card) →
+      LocalChangAt Γ₀ ρ₀ t r (1 / 2) wd (kmM ℓ))
+    (hregD : ∀ ρ', (ρ' = σ' ∨ ρ' = σ' + σ) →
+      ((bohr Γ (ρ' + t + kmKK ℓ * (ρ₀ + ρ₀))).card : ℝ) ≤ 2 * (bohr Γ ρ').card) :
+    ∃ Γ' : Finset (AddChar G ℂ), Γ'.card ≤ Γ.card + kmM ℓ ∧
+      ∀ B ⊆ bohr Γ' (min t r), B.Nonempty → ∃ A₂ ⊆ B, ThreeAPFree (A₂ : Set G) ∧
+        (1 + 1 / 100) * ((A.card : ℝ) / (bohr Γ ρ).card) * B.card ≤ A₂.card := by
+  classical
+  set α : ℝ := (A.card : ℝ) / (bohr Γ ρ).card with hα
+  have hα0 : 0 < α := lt_of_lt_of_le (by positivity) hαℓ
+  have hQ2 : (2 : ℝ) ≤ (kmQ ℓ : ℝ) := by
+    have : 2 ≤ kmQ ℓ := by unfold kmQ; omega
+    exact_mod_cast this
+  obtain ⟨n, hn⟩ : ∃ n, kmN ℓ = n + 1 := ⟨kmN ℓ - 1, (Nat.sub_add_cancel (kmN_pos ℓ)).symm⟩
+  have hεK' : (1 / 4 : ℝ) ^ (2 * ℓ + 2) ≤
+      (A'.card : ℝ) / (bohr Γ (σ' + σ)).card / 2 ^ (2 * ℓ + 2) := by
+    rw [le_div_iff₀ (by positivity), ← mul_pow, show (1 / 4 : ℝ) * 2 = 1 / 2 by norm_num]
+    exact hεK
+  have hL24 := km_L_bound ℓ hαℓ
+  set L := α ^ kmP ℓ * ((1 + (1 / 4 : ℝ) / 4) ^ kmP ℓ - (1 + (1 / 4 : ℝ) / 8) ^ kmP ℓ)
+    with hLdef
+  have hL0 : 0 < L := mul_pos (pow_pos hα0 _) (by linarith [km_R_ge ℓ])
+  have hL8 : 8 / L ≤ 2 ^ kmQ ℓ :=
+    le_trans (div_le_div_of_nonneg_right (by norm_num) hL0.le) hL24
+  have hM := km_hM ℓ hL0 hL8
+  rw [hn] at hM
+  have hsmall : CSSampleBound n (kmEps1 ℓ) (kmQ ℓ) := by
+    have h := km_hsample ℓ
+    rw [hn] at h
+    exact Or.inr h
+  have hηκ : 2 * κ * (bohr Γ ρ).card / A.card ≤ (1 / 4 : ℝ) / 8 := by
+    rw [show 2 * κ * (bohr Γ ρ).card / A.card = 2 * κ / α by rw [hα]; field_simp]
+    rw [div_le_iff₀ hα0]; linarith
+  obtain ⟨Γ', hΓ', hB⟩ := localized_increment_step_bs (G := G) hinj Γ hρ hσ hσ' (ε := 1 / 4)
+    (by norm_num) A A' hA hAB hA'A hA'σ hA' hreg (by linarith) hdense hηκ ℓ hεK'
+    (k := kmK ℓ) (p := kmP ℓ) (kmK_ge ℓ) (kmK_odd ℓ) (kmK_pow_le ℓ) (km_hkp ℓ) (km_hp ℓ)
+    (ηs := 1 / 400)
+    (by norm_num) (km_hpar' ℓ) (ρ₀ := ρ₀) (t := t) (ε₁ := kmEps1 ℓ)
+    (q := kmQ ℓ) (ε' := 1 / 2) (wd := wd) (r := r) hρ₀ ht hr hwd
+    (kmKK ℓ) (kmKK_pos ℓ) hregD n (kmEps1_pos ℓ) hQ2 hsmall (by norm_num) (kmM ℓ) hM hchang
+  refine ⟨Γ', hΓ', fun B hB' hBne => ?_⟩
+  obtain ⟨A₂, hA₂B, hA₂, hden⟩ := hB B hB' hBne
+  refine ⟨A₂, hA₂B, hA₂, le_trans ?_ hden⟩
+  rw [← hLdef]
+  have hE := km_E_bs ℓ hαℓ hL0 hL24 (by positivity) hw
+  have hαB : 0 ≤ α * B.card := by positivity
+  have := mul_le_mul_of_nonneg_right hE hαB
+  calc (1 + 1 / 100 : ℝ) * α * B.card = (1 + 1 / 100) * (α * B.card) := by ring
+    _ ≤ _ := this
+    _ = _ := by ring
+
+omit [DecidableEq G] in
+/-- **The localised step with explicit parameters.** `km_core_step_gen` with the widths
+`2κ₀/η` and `r = kmR ℓ` (`km_width_le`). -/
 theorem km_core_step_of (ℓ : ℕ)
     (hinj : Function.Injective fun x : G => x + x)
     (Γ : Finset (AddChar G ℂ)) {ρ σ σ' κ : ℝ} (hρ : 0 ≤ ρ) (hσ : 0 ≤ σ) (hσ' : 0 ≤ σ')
@@ -45,68 +126,10 @@ theorem km_core_step_of (ℓ : ℕ)
       ((bohr Γ (ρ' + t + kmKK ℓ * (ρ₀ + ρ₀))).card : ℝ) ≤ 2 * (bohr Γ ρ').card) :
     ∃ Γ' : Finset (AddChar G ℂ), Γ'.card ≤ Γ.card + kmM ℓ ∧
       ∀ B ⊆ bohr Γ' (min t (kmR ℓ)), B.Nonempty → ∃ A₂ ⊆ B, ThreeAPFree (A₂ : Set G) ∧
-        (1 + 1 / 100) * ((A.card : ℝ) / (bohr Γ ρ).card) * B.card ≤ A₂.card := by
-  classical
-  set α : ℝ := (A.card : ℝ) / (bohr Γ ρ).card with hα
-  have hα0 : 0 < α := lt_of_lt_of_le (by positivity) hαℓ
-  have hAc : (0 : ℝ) < A.card := by
-    exact_mod_cast (hA'.mono hA'A).card_pos
-  have hBc : (0 : ℝ) < (bohr Γ ρ).card := by
-    exact_mod_cast (bohr_nonempty Γ hρ).card_pos
-  have hR0 : 0 ≤ kmR ℓ := by unfold kmR; positivity
-  have hM0 : (0 : ℝ) < kmM ℓ := by exact_mod_cast kmM_pos ℓ
-  have hQ2 : (2 : ℝ) ≤ (kmQ ℓ : ℝ) := by
-    have : 2 ≤ kmQ ℓ := by unfold kmQ; omega
-    exact_mod_cast this
-  obtain ⟨n, hn⟩ : ∃ n, kmN ℓ = n + 1 := ⟨kmN ℓ - 1, (Nat.sub_add_cancel (kmN_pos ℓ)).symm⟩
-  -- the numeric hypotheses
-  have hεK' : (1 / 4 : ℝ) ^ (2 * ℓ + 2) ≤
-      (A'.card : ℝ) / (bohr Γ (σ' + σ)).card / 2 ^ (2 * ℓ + 2) := by
-    rw [le_div_iff₀ (by positivity), ← mul_pow, show (1 / 4 : ℝ) * 2 = 1 / 2 by norm_num]
-    exact hεK
-  have hL24 := km_L_bound ℓ hαℓ
-  set L := α ^ kmP ℓ * ((1 + (1 / 4 : ℝ) / 4) ^ kmP ℓ - (1 + (1 / 4 : ℝ) / 8) ^ kmP ℓ)
-    with hLdef
-  have hL0 : 0 < L := mul_pos (pow_pos hα0 _) (by linarith [km_R_ge ℓ])
-  have hL8 : 8 / L ≤ 2 ^ kmQ ℓ :=
-    le_trans (div_le_div_of_nonneg_right (by norm_num) hL0.le) hL24
-  have hM := km_hM ℓ hL0 hL8
-  rw [hn] at hM
-  have hE := km_E ℓ hL0 hL24
-  have hsmall : CSSampleBound n (kmEps1 ℓ) (kmQ ℓ) := by
-    have h := km_hsample ℓ
-    rw [hn] at h
-    exact Or.inr h
-  have hp := km_hp ℓ
-  have hwd : 0 ≤ 2 * kmKappa0 ℓ / kmEta ℓ := by unfold kmKappa0 kmEta; positivity
-  have hηκ : 2 * κ * (bohr Γ ρ).card / A.card ≤ (1 / 4 : ℝ) / 8 := by
-    rw [show 2 * κ * (bohr Γ ρ).card / A.card = 2 * κ / α by rw [hα]; field_simp]
-    rw [div_le_iff₀ hα0]; linarith
-  have hε₁ : 0 < kmEps1 ℓ := by
-    have : (1 : ℝ) ≤ kmKK ℓ := by exact_mod_cast kmKK_pos ℓ
-    unfold kmEps1; exact div_pos one_pos (by linarith)
-  obtain ⟨Γ', hΓ', hB⟩ := localized_increment_step (G := G) hinj Γ hρ hσ hσ' (ε := 1 / 4)
-    (by norm_num) A A' hA hAB hA'A hA'σ hA' hreg (by linarith) hdense hηκ ℓ hεK'
-    (k := kmK ℓ) (p := kmP ℓ) (kmK_ge ℓ) (kmK_odd ℓ) (kmK_pow_le ℓ) (km_hkp ℓ) hp
-    (ηs := 1 / 400)
-    (by norm_num) (km_hpar' ℓ) (ρ₀ := ρ₀) (t := t) (ε₁ := kmEps1 ℓ)
-    (q := kmQ ℓ) (ε' := 1 / 2) (wd := 2 * kmKappa0 ℓ / kmEta ℓ) (r := kmR ℓ) hρ₀ ht hR0 hwd
-    (kmKK ℓ) (kmKK_pos ℓ) hregD n hε₁ hQ2 hsmall (by norm_num) (kmM ℓ) hM hchang
-  refine ⟨Γ', hΓ', fun B hB' hBne => ?_⟩
-  obtain ⟨A₂, hA₂B, hA₂, hden⟩ := hB B hB' hBne
-  refine ⟨A₂, hA₂B, hA₂, le_trans ?_ hden⟩
-  have hBc' : (0 : ℝ) ≤ B.card := Nat.cast_nonneg _
-  have hαB : 0 ≤ α * B.card := by positivity
-  rw [← hLdef]
-  set E := 4 * (kmKK ℓ : ℝ) * kmEps1 ℓ * (24 / L) ^ (1 / (kmQ ℓ : ℝ)) +
-      (((2 * kmKappa0 ℓ / kmEta ℓ + kmM ℓ * kmR ℓ) ^ 2 + 4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ)) *
-        (8 / L)) ^ (1 / (kmQ ℓ : ℝ)) with hEdef
-  clear_value E
-  have h1 : (1 + 1 / 100 : ℝ) ≤ (1 + 1 / 4 / 8) * (1 - 4 * (1 / 400) - E) := by linarith
-  calc (1 + 1 / 100 : ℝ) * α * B.card = (1 + 1 / 100) * (α * B.card) := by ring
-    _ ≤ (1 + 1 / 4 / 8) * (1 - 4 * (1 / 400) - E) * (α * B.card) :=
-        mul_le_mul_of_nonneg_right h1 hαB
-    _ = _ := by ring
+        (1 + 1 / 100) * ((A.card : ℝ) / (bohr Γ ρ).card) * B.card ≤ A₂.card :=
+  km_core_step_gen ℓ hinj Γ hρ hσ hσ' A A' hA hAB hA'A hA'σ hA' hαℓ hreg hκ hdense hεK hρ₀ ht
+    (by unfold kmKappa0 kmEta; positivity) (by unfold kmR; positivity) (km_width_le ℓ) hchang
+    hregD
 
 omit [DecidableEq G] in
 /-- **The localised step with explicit parameters** (exponential-width local Chang). For

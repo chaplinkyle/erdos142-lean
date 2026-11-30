@@ -365,10 +365,13 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
 
 40. **Explicit parameters** (`KelleyMeka/Params.lean`). With `2^(-(ℓ+1)) ≤ α`, `ε = 1/4`,
    `ε' = 1/2`, `ηₛ = 1/400`: `m = ℓ`, `k = 2ℓ + 5`, `p = 25((ℓ + 4)k + 2)`, `Q = (ℓ + 1)p + 5`,
-   `kk = 5Q + 2`, `ε₁ = 1/(1600kk)`, `n + 1 = 2(1600kk)²(2 + 800kkQ)`, `M = 8(3 + (n + 1)Q)`,
+   `kk = ℓ + 10`, `ε₁ = 1/(1600kk)`, `n + 1 = (1600kk)²Q`, `M = 8(3 + (n + 1)Q)`,
    `η = e^(-M/2)`, `κ₀ = η400^(-Q)/8`, `r = 400^(-Q)/(4M)`. Lemmas `km_hp`, `km_hpar'`,
-   `km_hsmall`, `km_hM` check the step's hypotheses, and `km_E` shows the error of item 38 is
-   `≤ 1/100`. All are polynomial in `ℓ` (`M = O(ℓ¹⁵)`), as Kelley–Meka needs.
+   `km_hsample`, `km_hM` check the step's hypotheses, and `km_E_bs` shows that the step of
+   `localized_increment_step_bs` gains the factor `1 + 1/100` whenever the Bohr widths satisfy
+   `wd + M r ≤ 2^(-(ℓ+1))/400` (`km_core_step_gen`). All are polynomial in `ℓ`
+   (`M = O(ℓ⁶)`, `kmM_le_u6`), as Kelley–Meka needs. (Before the Bloom–Sisask bootstrapping
+   below, `kk = 5Q + 2` and `M = O(ℓ⁸)`.)
 
 41. **The step with explicit parameters** (`KelleyMeka/FullStep.lean`). `km_core_step`:
    with the parameters of item 40, for `A ⊆ B(Γ, ρ)` of density `α ≥ 2^(-(ℓ+1))`, the step of
@@ -404,6 +407,15 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `|G| < exp((4096(ℓ + 1))^12)` (`KelleyMeka/Polylog12.lean`). On `ZMod (2N + 1)` this gives
    `rothNumberNat_le_km_12`: `r₃(N) ≤ 12 N exp(-(log N)^(1/12)/6000)` for every `N`, the exponent
    of Kelley–Meka, hence `r₃(N) = O(N/(log N)²)` and `r₃(N) = o(N/log N)`.
+   **Bloom–Sisask bootstrapping** (`KelleyMeka/Bootstrap.lean`, arXiv:2309.02353, Lemma 8).
+   Instead of the `L^q` Bohr invariance of `(μ_T ∗)^k(μ_{A₁} ∗ 1_S)`, whose error is weighted by
+   the inverse density `|Y|/|A₁| ≈ 2^Q` of the sifted set, the correlation with `1_S` is bounded by
+   the correlation with `g/θ`, `g = D₀|A|⁻² 1_A ∘ 1_A`, and Bohr invariance is applied to
+   `(μ_T ∗)^k(μ_{A₁} ∗ 1_A)` (`L²` mass `≤ |A|`) and paired with `1_A` by Cauchy–Schwarz
+   (`relative_dense_translate_of_sift_bs`, `localized_increment_step_bs`). The error becomes
+   `√((wd + Mr)² + 4ε'^(2kk))/α`, so `kk = ℓ + 10` suffices. Then `n = O(u⁴)`, `M = O(u⁶)`
+   (`kmN_le_u4`, `kmM_le_u6`) and `log |G| ≲ u · u⁶ · u · u² = u¹⁰`: `km_card_lt_exp_10`,
+   `rothNumberNat_le_km_10`, `r₃(N) ≤ 12 N exp(-(log N)^(1/10)/6000)` (`KelleyMeka/Polylog10.lean`).
    This is an independent formalization; an earlier Lean proof of the Kelley–Meka bound is in
    [plby/lean-proofs](https://github.com/plby/lean-proofs) (see the README's prior-art section).
 

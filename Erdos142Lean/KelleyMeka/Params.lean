@@ -8,18 +8,18 @@ import Mathlib
 /-!
 # Explicit parameters for the localised Kelley–Meka step
 
-All parameters of `Erdos142Lean.KelleyMeka.localized_increment_step` as explicit functions of
+All parameters of `Erdos142Lean.KelleyMeka.localized_increment_step_bs` as explicit functions of
 a natural number `ℓ` with `2^(-ℓ) ≤ α` (so `ℓ ≈ log₂(1/α)`), with `ε = 1/4`, `ε' = 1/2`,
 `ηₛ = 1/400`:
 
 * `m = ℓ`, `k = 2ℓ + 5`, `p = 25((ℓ + 4)k + 2)` (unbalancing and sifting),
-* `Q = (ℓ + 1)p + 5` (the Hölder exponent `q`), `kk = 5Q + 2` (smoothing iterations),
-* `ε₁ = 1/(1600 kk)`, `n + 1 = 2(1600 kk)²(2 + 800 kk Q)` (Croot–Sisask samples),
+* `Q = (ℓ + 1)p + 5` (the Hölder exponent `q`), `kk = ℓ + 10` (smoothing iterations),
+* `ε₁ = 1/(1600 kk)`, `n + 1 = (1600 kk)² Q` (Croot–Sisask samples),
 * `M = 8(3 + (n + 1)Q)` (rank growth), `η = e^(-M/2)`, `κ₀ = η 400^(-Q)/8`,
   `r = 400^(-Q)/(4M)`.
 
-The lemmas check every numeric hypothesis of the step, and that the total error is
-`4ηₛ + E ≤ 1/50`.
+The lemmas check every numeric hypothesis of the step, and `km_E_bs` that the density factor of
+`localized_increment_step_bs` is at least `1 + 1/100`.
 -/
 
 namespace Erdos142Lean.KelleyMeka
@@ -35,8 +35,9 @@ def kmP (ℓ : ℕ) : ℕ := 25 * (8 * kmK ℓ + 7)
 /-- `Q = (ℓ + 1)p + 5`. -/
 def kmQ (ℓ : ℕ) : ℕ := (ℓ + 1) * kmP ℓ + 5
 
-/-- `kk = 5Q + 2`. -/
-def kmKK (ℓ : ℕ) : ℕ := 5 * kmQ ℓ + 2
+/-- The number of smoothing iterations, `kk = ℓ + 10`: with Bloom–Sisask bootstrapping
+(`localized_increment_step_bs`) the factor `2^(-kk)` only has to beat the density `α`. -/
+def kmKK (ℓ : ℕ) : ℕ := ℓ + 10
 
 /-- `b = 25 + 2 log₂(ℓ + 1)`, a logarithmic proxy with `800 kk ≤ 2^b` (`kmKK_le_two_pow`). -/
 @[irreducible] def kmB (ℓ : ℕ) : ℕ := 25 + 2 * Nat.log 2 (ℓ + 1)
@@ -81,7 +82,10 @@ lemma kmM_pos (ℓ : ℕ) : 0 < kmM ℓ := by unfold kmM; omega
 
 /-- `kk ≤ 5902(ℓ + 1)²`. -/
 lemma kmKK_le_nat (ℓ : ℕ) : kmKK ℓ ≤ 5902 * (ℓ + 1) ^ 2 := by
-  unfold kmKK kmQ kmP kmK; nlinarith
+  unfold kmKK; nlinarith
+
+/-- `kk ≤ 10(ℓ + 1)`. -/
+lemma kmKK_le_lin (ℓ : ℕ) : kmKK ℓ ≤ 10 * (ℓ + 1) := by unfold kmKK; omega
 
 /-- `800 kk ≤ 2^b`. -/
 lemma kmKK_le_two_pow (ℓ : ℕ) : 800 * kmKK ℓ ≤ 2 ^ kmB ℓ := by
@@ -237,54 +241,35 @@ lemma pow_rpow_one_div {c : ℝ} (hc : 0 ≤ c) {Q : ℕ} (hQ : 0 < Q) :
   have : (Q : ℝ) * (1 / Q) = 1 := by field_simp
   rw [this, rpow_one]
 
-/-- **The error is small.** If `0 < L` and `24/L ≤ 2^Q`, then
-`4 kk ε₁ (24/L)^(1/Q) + (((2κ₀/η + M r)² + 4 ε'^(2kk)) (8/L))^(1/Q) ≤ 1/100`. -/
-lemma km_E (ℓ : ℕ) {L : ℝ} (hL : 0 < L) (h24 : 24 / L ≤ 2 ^ kmQ ℓ) :
-    4 * (kmKK ℓ : ℝ) * kmEps1 ℓ * (24 / L) ^ (1 / (kmQ ℓ : ℝ)) +
-      (((2 * kmKappa0 ℓ / kmEta ℓ + kmM ℓ * kmR ℓ) ^ 2 + 4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ)) *
-        (8 / L)) ^ (1 / (kmQ ℓ : ℝ)) ≤ 1 / 100 := by
+/-- **The error is small.** If `2^(-(ℓ+1)) ≤ α`, `0 < L`, `24/L ≤ 2^Q` and the Bohr width
+satisfies `0 ≤ w ≤ 2^(-(ℓ+1))/400`, then the density factor of `localized_increment_step_bs`
+is at least `1 + 1/100`. -/
+lemma km_E_bs (ℓ : ℕ) {α L w : ℝ} (hα : (1 / 2 : ℝ) ^ (ℓ + 1) ≤ α) (hL : 0 < L)
+    (h24 : 24 / L ≤ 2 ^ kmQ ℓ) (hw0 : 0 ≤ w) (hw : w ≤ (1 / 2 : ℝ) ^ (ℓ + 1) / 400) :
+    1 + 1 / 100 ≤ (1 + 1 / 4 / 8) * (1 - 4 * (1 / 400) -
+      2 * (kmKK ℓ : ℝ) * kmEps1 ℓ * (24 / L) ^ (1 / (kmQ ℓ : ℝ))) -
+      √(w ^ 2 + 4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ)) / α := by
   set Q := kmQ ℓ with hQdef
   have hQ : 0 < Q := kmQ_pos ℓ
   have hq0 : (0 : ℝ) < 1 / (Q : ℝ) := by positivity
   have hkk : (1 : ℝ) ≤ kmKK ℓ := by exact_mod_cast kmKK_pos ℓ
-  have hM0 : (0 : ℝ) < kmM ℓ := by exact_mod_cast kmM_pos ℓ
-  -- first term
   have hT1 : (24 / L) ^ (1 / (Q : ℝ)) ≤ 2 := by
     calc (24 / L) ^ (1 / (Q : ℝ)) ≤ ((2 : ℝ) ^ Q) ^ (1 / (Q : ℝ)) :=
           rpow_le_rpow (by positivity) h24 hq0.le
       _ = 2 := pow_rpow_one_div (by norm_num) hQ
-  have hc1 : 4 * (kmKK ℓ : ℝ) * kmEps1 ℓ = 1 / 400 := by
+  have hc1 : 2 * (kmKK ℓ : ℝ) * kmEps1 ℓ = 1 / 800 := by
     unfold kmEps1; field_simp; ring
-  -- second term
-  have hη : 2 * kmKappa0 ℓ / kmEta ℓ = (1 / 400 : ℝ) ^ Q / 4 := by
-    unfold kmKappa0; have := exp_pos (-((kmM ℓ : ℝ) / 2)); unfold kmEta; field_simp; ring
-  have hr : (kmM ℓ : ℝ) * kmR ℓ = (1 / 400 : ℝ) ^ Q / 4 := by unfold kmR; field_simp; rfl
-  set u : ℝ := (1 / 400 : ℝ) ^ Q with hu
-  have hu0 : 0 ≤ u := by positivity
-  have hu1 : u ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-  have hpow : 4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ) ≤ u / 4 := by
-    have e1 : 4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ) = (1 / 4) * (1 / 1024) ^ Q := by
-      rw [show 2 * kmKK ℓ = 10 * Q + 4 by unfold kmKK; omega, pow_add, pow_mul]
-      norm_num; ring
-    rw [e1, hu]
-    have : (1 / 1024 : ℝ) ^ Q ≤ (1 / 400) ^ Q := pow_le_pow_left₀ (by norm_num) (by norm_num) _
-    linarith
-  have hX : (2 * kmKappa0 ℓ / kmEta ℓ + kmM ℓ * kmR ℓ) ^ 2 + 4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ) ≤
-      u / 2 := by
-    rw [hη, hr]; nlinarith
-  have h8 : 8 / L ≤ 2 ^ Q := le_trans (div_le_div_of_nonneg_right (by norm_num) hL.le) h24
-  have hX0 : 0 ≤ (2 * kmKappa0 ℓ / kmEta ℓ + kmM ℓ * kmR ℓ) ^ 2 +
-      4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ) := by positivity
-  have hT2 : (((2 * kmKappa0 ℓ / kmEta ℓ + kmM ℓ * kmR ℓ) ^ 2 + 4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ)) *
-      (8 / L)) ^ (1 / (Q : ℝ)) ≤ 1 / 200 := by
-    have hle : ((2 * kmKappa0 ℓ / kmEta ℓ + kmM ℓ * kmR ℓ) ^ 2 + 4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ)) *
-        (8 / L) ≤ (1 / 200 : ℝ) ^ Q := by
-      calc _ ≤ u / 2 * 2 ^ Q := mul_le_mul hX h8 (by positivity) (by positivity)
-        _ ≤ u * 2 ^ Q := by nlinarith [pow_pos (show (0 : ℝ) < 2 by norm_num) Q]
-        _ = (1 / 200 : ℝ) ^ Q := by rw [hu, ← mul_pow]; norm_num
-    calc _ ≤ ((1 / 200 : ℝ) ^ Q) ^ (1 / (Q : ℝ)) :=
-          rpow_le_rpow (by positivity) hle hq0.le
-      _ = 1 / 200 := pow_rpow_one_div (by norm_num) hQ
+  set a : ℝ := (1 / 2 : ℝ) ^ (ℓ + 1) with ha
+  have ha0 : 0 < a := by positivity
+  have hα0 : 0 < α := ha0.trans_le hα
+  have hpow : 2 * (1 / 2 : ℝ) ^ kmKK ℓ = a / 256 := by
+    rw [ha, show kmKK ℓ = (ℓ + 1) + 9 by unfold kmKK; omega, pow_add]; norm_num; ring
+  have hsq : √(w ^ 2 + 4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ)) ≤ w + a / 256 := by
+    rw [← hpow, Real.sqrt_le_left (by positivity)]
+    have : 4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ) = (2 * (1 / 2 : ℝ) ^ kmKK ℓ) ^ 2 := by ring
+    rw [this]; nlinarith [pow_nonneg (show (0 : ℝ) ≤ 1 / 2 by norm_num) (kmKK ℓ)]
+  have hdiv : √(w ^ 2 + 4 * (1 / 2 : ℝ) ^ (2 * kmKK ℓ)) / α ≤ 1 / 400 + 1 / 256 := by
+    rw [div_le_iff₀ hα0]; nlinarith
   rw [hc1]
   nlinarith
 

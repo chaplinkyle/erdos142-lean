@@ -217,7 +217,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.localized_increment_step_bs
 #print axioms Erdos142Lean.KelleyMeka.recenter_or_increment
 #print axioms Erdos142Lean.KelleyMeka.km_hp
-#print axioms Erdos142Lean.KelleyMeka.km_E
+#print axioms Erdos142Lean.KelleyMeka.km_E_bs
+#print axioms Erdos142Lean.KelleyMeka.km_core_step_gen
 #print axioms Erdos142Lean.KelleyMeka.km_core_step_of
 #print axioms Erdos142Lean.KelleyMeka.km_core_step
 #print axioms Erdos142Lean.KelleyMeka.changSupply_of_regular
@@ -279,3 +280,7 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_12
 #print axioms Erdos142Lean.kelley_meka_explicit_12
 #print axioms Erdos142Lean.kelley_meka_group_12
+#print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_10
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_10
+#print axioms Erdos142Lean.kelley_meka_explicit_10
+#print axioms Erdos142Lean.kelley_meka_group_10
