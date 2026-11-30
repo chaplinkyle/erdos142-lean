@@ -55,7 +55,9 @@ Erdos142Lean/
   KelleyMeka/FullStep.lean                      the step with those parameters
   KelleyMeka/GroupBound.lean                    iterating it: the Kelley–Meka group bound
   KelleyMeka/Polylog.lean                       `|G| < exp((4096(ℓ+1))^48)`
-  KelleyMeka/Roth.lean                          `r₃(N) ≤ 12 N exp(-(log N)^(1/13)/6000)`
+  KelleyMeka/PolylogPoly.lean                   `|G| < exp((4096(ℓ+1))^13)` (polynomial-width Chang)
+  KelleyMeka/Polylog12.lean                     `|G| < exp((4096(ℓ+1))^12)` (moment Croot–Sisask)
+  KelleyMeka/Roth.lean                          `r₃(N) ≤ 12 N exp(-(log N)^(1/12)/6000)`
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -394,9 +396,14 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    With the polynomial-width local Chang lemma (`Bohr/LocalChangPoly.lean`,
    `km_group_bound_poly`) the radius ratio satisfies `log(1/λ) = O(Q + log D) = O(u²)` instead of
    `O(M)`, so `log |G| ≲ D·K·log(1/λ) ≲ u¹³` and `km_card_lt_exp_13`: `|G| < exp((4096(ℓ + 1))^13)`
-   (`KelleyMeka/PolylogPoly.lean`). On `ZMod (2N + 1)`
-   this gives `rothNumberNat_le_km_13`: `r₃(N) ≤ 12 N exp(-(log N)^(1/13)/6000)` for every `N`,
-   hence `r₃(N) = O(N/(log N)²)` and `r₃(N) = o(N/log N)`.
+   (`KelleyMeka/PolylogPoly.lean`).
+   Finally the local Croot–Sisask lemma is proved in `L^p` directly from the exponential moment
+   bound (`Sampling.sum_rpow_abs_sum_le`, `croot_sisask_rel_moment`), which needs only
+   `p ≤ (n + 1)ε²` samples instead of `n ≳ ε⁻² p log(1/ε)`. Then `n = Q ε₁⁻² ≲ u⁶` and `M ≲ u⁸`
+   (`kmN_le_u6`, `kmM_le_u8`), so `log |G| ≲ u · u⁸ · u · u² = u¹²` and `km_card_lt_exp_12`:
+   `|G| < exp((4096(ℓ + 1))^12)` (`KelleyMeka/Polylog12.lean`). On `ZMod (2N + 1)` this gives
+   `rothNumberNat_le_km_12`: `r₃(N) ≤ 12 N exp(-(log N)^(1/12)/6000)` for every `N`, the exponent
+   of Kelley–Meka, hence `r₃(N) = O(N/(log N)²)` and `r₃(N) = o(N/log N)`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

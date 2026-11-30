@@ -11,8 +11,8 @@ three-term arithmetic progression, connected to
 Pick as many numbers as you can from `1, …, N` without ever picking three evenly spaced ones
 (like 5, 9, 13). Call the largest possible count `r₃(N)`. Mathematicians have proved on paper
 that `r₃(N)` is much smaller than `N`; the strongest known bound is due to Kelley and Meka (2023).
-This repository proves a bound of the Kelley–Meka type in Lean, a proof checker that verifies
-every step. As a consequence it proves the `k = 3` case of the "lower" variant of Erdős problem
+This repository proves the Kelley–Meka bound, with their exponent `1/12`, in Lean, a proof
+checker that verifies every step. As a consequence it proves the `k = 3` case of the "lower" variant of Erdős problem
 142, as stated in formal-conjectures. It does **not** solve Erdős problem 142: the asymptotic
 formula for `r₃(N)` is open, and the cases `k ≥ 4` are not proved here.
 
@@ -21,9 +21,9 @@ formula for `r₃(N)` is open, and the cases `k ≥ 4` are not proved here.
 `r₃ = rothNumberNat` (Mathlib). Statements in [`Main.lean`](Main.lean) use only Mathlib notions.
 
 ```lean
-/-- Kelley–Meka-type bound (exponent 1/13; Kelley–Meka get 1/12, Bloom–Sisask 1/9). -/
-theorem Erdos142Lean.kelley_meka_explicit_13 (N : ℕ) :
-    (rothNumberNat N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 13 : ℝ) / 6000))
+/-- Kelley–Meka bound (2023) with their exponent 1/12 (Bloom–Sisask later reached 1/9). -/
+theorem Erdos142Lean.kelley_meka_explicit_12 (N : ℕ) :
+    (rothNumberNat N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 12 : ℝ) / 6000))
 
 /-- Bourgain's bound (1999). -/
 theorem Erdos142Lean.bourgain_explicit (N : ℕ) (hN : 1024 ≤ N) :
@@ -45,8 +45,8 @@ The [`board/`](board) package restates these for `Erdos142.r` from
 [`board/Erdos142Board/KelleyMekaBound.lean`](board/Erdos142Board/KelleyMekaBound.lean):
 
 ```lean
-theorem Erdos142Board.r_three_le_km_13 (N : ℕ) :
-    (Erdos142.r 3 N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 13 : ℝ) / 6000))
+theorem Erdos142Board.r_three_le_km_12 (N : ℕ) :
+    (Erdos142.r 3 N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 12 : ℝ) / 6000))
 
 /-- The `k = 3` case of `Erdos142.erdos_142.variants.lower`, in the board's exact form. -/
 theorem Erdos142Board.erdos_142_lower_three :
@@ -57,8 +57,8 @@ The board statement quantifies over all `k > 1`; only `k = 3` is proved here.
 
 Also proved: `r₃(N) = O(N / log log N)`, `O(N √(log log N / log N))`, `O(N / (log N)²)` and
 `o(N / log N)`; `r₃(N) ≤ 9754 N / (log N)^(1/3)` and `≤ 335 N / (log N)^(1/5)`; finite-group forms
-of the Bourgain and Kelley–Meka-type bounds (`bourgain_group`, `kelley_meka_group_13`) for abelian
-groups of odd order. Proof sketches and the source layout are in
+of the Bourgain and Kelley–Meka bounds (`bourgain_group`, `kelley_meka_group_12`) for abelian
+groups of odd order. The earlier exponents `1/13`, `1/19`, `1/22`, `1/32` and `1/48` are kept. Proof sketches and the source layout are in
 [`docs/DETAILS.md`](docs/DETAILS.md).
 
 ## Build and check
@@ -129,8 +129,9 @@ Positioning:
 * **Integers.** Apart from this repository, we found no complete, sorry-free quantitative upper
   bound for `rothNumberNat` in Lean: Mathlib has only `o(N)`, LeanAPAP's integer theorem `int` is
   `sorry`, and LeanGenius and others state the bounds as axioms. To our knowledge,
-  `kelley_meka_explicit_13` is the first complete Kelley–Meka-type bound for `rothNumberNat` in Lean
-  (exponent `1/13`, improved from an initial `1/48`; weaker than the published `1/12` of Kelley–Meka and `1/9` of Bloom–Sisask),
+  `kelley_meka_explicit_12` is the first complete Kelley–Meka bound for `rothNumberNat` in Lean
+  (exponent `1/12`, matching Kelley–Meka and improved from an initial `1/48`; weaker than the
+  later `1/9` of Bloom–Sisask; the constants are not optimized),
   and `erdos_142_lower_three` is the first proof of that case of the formal-conjectures statement.
   `roth_explicit` and `bourgain_explicit` are weaker intermediate results.
 * Corrections are welcome.
