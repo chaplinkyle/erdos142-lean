@@ -55,7 +55,7 @@ Erdos142Lean/
   KelleyMeka/FullStep.lean                      the step with those parameters
   KelleyMeka/GroupBound.lean                    iterating it: the Kelley–Meka group bound
   KelleyMeka/Polylog.lean                       `|G| < exp((4096(ℓ+1))^48)`
-  KelleyMeka/Roth.lean                          `r₃(N) ≤ 12 N exp(-(log N)^(1/19)/6000)`
+  KelleyMeka/Roth.lean                          `r₃(N) ≤ 12 N exp(-(log N)^(1/13)/6000)`
 scripts/AxiomCheck.lean                         axiom audit of every declaration
 board/                                          bridge to formal-conjectures (separate package)
 ```
@@ -390,8 +390,12 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    Croot–Sisask sample count needs only `bQ`, not `kk·Q`), so `M² ≲ u¹⁷` as `b² ≤ 625u`;
    `D ≲ uM`, `λ ≥ e^(-17M)` over `K = 2000u` steps, so `log |G| ≲ u²M² ≲ u¹⁹` and
    `km_card_lt_exp_19`: `|G| < exp((4096(ℓ + 1))^19)` (`km_card_lt_exp_22`, `km_card_lt_exp_32`,
-   `km_card_lt_exp`: the earlier `22`, `32`, `48`). On `ZMod (2N + 1)`
-   this gives `rothNumberNat_le_km_19`: `r₃(N) ≤ 12 N exp(-(log N)^(1/19)/6000)` for every `N`,
+   `km_card_lt_exp`: the earlier `22`, `32`, `48`).
+   With the polynomial-width local Chang lemma (`Bohr/LocalChangPoly.lean`,
+   `km_group_bound_poly`) the radius ratio satisfies `log(1/λ) = O(Q + log D) = O(u²)` instead of
+   `O(M)`, so `log |G| ≲ D·K·log(1/λ) ≲ u¹³` and `km_card_lt_exp_13`: `|G| < exp((4096(ℓ + 1))^13)`
+   (`KelleyMeka/PolylogPoly.lean`). On `ZMod (2N + 1)`
+   this gives `rothNumberNat_le_km_13`: `r₃(N) ≤ 12 N exp(-(log N)^(1/13)/6000)` for every `N`,
    hence `r₃(N) = O(N/(log N)²)` and `r₃(N) = o(N/log N)`.
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the

@@ -27,13 +27,13 @@ can check the statements without reading any project-specific definition.
 * `Erdos142Lean.rothNumberNat_isBigO_bourgain`: `r₃(N) = O(N √(log log N / log N))`.
 * `Erdos142Lean.bourgain_group`: the finite-group form. A 3AP-free set of density `α` in a finite
   abelian group `G` of odd order satisfies `α² log |G| < 2³⁵ (1 + log (1/α))`.
-* `Erdos142Lean.kelley_meka_explicit`: a **Kelley–Meka-type bound**,
+* `Erdos142Lean.kelley_meka_explicit_13`: a **Kelley–Meka-type bound**,
   `r₃(N) ≤ 12 N exp(-(log N)^(1/13) / 6000)` for every `N` (`kelley_meka_explicit_13`;
   the earlier exponents `1/19`, `1/22` and `1/48` are `kelley_meka_explicit_19`,
   `kelley_meka_explicit_22`, `kelley_meka_explicit`).
 * `Erdos142Lean.rothNumberNat_isLittleO_div_log`: `r₃(N) = o(N / log N)`.
-* `Erdos142Lean.kelley_meka_group`: the finite-group form. A 3AP-free set of density `≥ 2^(-ℓ)`
-  in a finite abelian group `G` of odd order forces `|G| < exp((4096 (ℓ + 1))^48)`.
+* `Erdos142Lean.kelley_meka_group_13`: the finite-group form. A 3AP-free set of density
+  `≥ 2^(-ℓ)` in a finite abelian group `G` of odd order forces `|G| < exp((4096 (ℓ + 1))^13)`.
 
 ## References
 
