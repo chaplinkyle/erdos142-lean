@@ -272,3 +272,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.croot_sisask_rel_Lp_nsmul_of_bound
 #print axioms Erdos142Lean.KelleyMeka.km_hsample
 #print axioms Erdos142Lean.KelleyMeka.kmN_le_u6
+#print axioms Erdos142Lean.KelleyMeka.kmM_le_u8
+#print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_12
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_12
+#print axioms Erdos142Lean.kelley_meka_explicit_12
+#print axioms Erdos142Lean.kelley_meka_group_12

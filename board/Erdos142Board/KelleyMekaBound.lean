@@ -9,15 +9,20 @@ import Erdos142Board.Target
 /-!
 # Erdős 142, `k = 3`: the Kelley–Meka bound for the board's `r 3`
 
-From `Erdos142Lean.KelleyMeka.rothNumberNat_le_km_13` (a Kelley–Meka-type bound
-`r₃(N) ≤ 12 N exp(-(log N)^(1/13)/6000)`, proved from scratch with Bohr sets).
+From `Erdos142Lean.KelleyMeka.rothNumberNat_le_km_12` (the Kelley–Meka bound with their
+exponent, `r₃(N) ≤ 12 N exp(-(log N)^(1/12)/6000)`, proved from scratch with Bohr sets).
 -/
 
 namespace Erdos142Board
 
 open Asymptotics Filter
 
-/-- `Erdos142.r 3 N ≤ 12 N exp(-(log N)^(1/13)/6000)` for every `N`. -/
+/-- `Erdos142.r 3 N ≤ 12 N exp(-(log N)^(1/12)/6000)` for every `N`. -/
+theorem r_three_le_km_12 (N : ℕ) :
+    (Erdos142.r 3 N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 12 : ℝ) / 6000)) := by
+  rw [erdos_142_r_three]; exact Erdos142Lean.KelleyMeka.rothNumberNat_le_km_12 N
+
+/-- The earlier exponent `1/13`: `Erdos142.r 3 N ≤ 12 N exp(-(log N)^(1/13)/6000)`. -/
 theorem r_three_le_km_13 (N : ℕ) :
     (Erdos142.r 3 N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 13 : ℝ) / 6000)) := by
   rw [erdos_142_r_three]; exact Erdos142Lean.KelleyMeka.rothNumberNat_le_km_13 N

@@ -27,13 +27,14 @@ can check the statements without reading any project-specific definition.
 * `Erdos142Lean.rothNumberNat_isBigO_bourgain`: `r₃(N) = O(N √(log log N / log N))`.
 * `Erdos142Lean.bourgain_group`: the finite-group form. A 3AP-free set of density `α` in a finite
   abelian group `G` of odd order satisfies `α² log |G| < 2³⁵ (1 + log (1/α))`.
-* `Erdos142Lean.kelley_meka_explicit_13`: a **Kelley–Meka-type bound**,
-  `r₃(N) ≤ 12 N exp(-(log N)^(1/13) / 6000)` for every `N` (`kelley_meka_explicit_13`;
-  the earlier exponents `1/19`, `1/22` and `1/48` are `kelley_meka_explicit_19`,
+* `Erdos142Lean.kelley_meka_explicit_12`: the **Kelley–Meka bound** with their exponent,
+  `r₃(N) ≤ 12 N exp(-(log N)^(1/12) / 6000)` for every `N` (the earlier exponents `1/13`,
+  `1/19`, `1/22` and `1/48` are `kelley_meka_explicit_13`, `kelley_meka_explicit_19`,
   `kelley_meka_explicit_22`, `kelley_meka_explicit`).
 * `Erdos142Lean.rothNumberNat_isLittleO_div_log`: `r₃(N) = o(N / log N)`.
-* `Erdos142Lean.kelley_meka_group_13`: the finite-group form. A 3AP-free set of density
-  `≥ 2^(-ℓ)` in a finite abelian group `G` of odd order forces `|G| < exp((4096 (ℓ + 1))^13)`.
+* `Erdos142Lean.kelley_meka_group_12`: the finite-group form. A 3AP-free set of density
+  `≥ 2^(-ℓ)` in a finite abelian group `G` of odd order forces `|G| < exp((4096 (ℓ + 1))^12)`
+  (`kelley_meka_group_13` is the earlier exponent).
 
 ## References
 
@@ -107,6 +108,12 @@ theorem bourgain_group {G : Type*} [AddCommGroup G] [Fintype G] (hodd : Odd (Fin
     α ^ 2 * Real.log (Fintype.card G) < 2 ^ 35 * (1 + Real.log (1 / α)) :=
   Bourgain.sq_mul_log_card_lt hodd hα hα1 A hA hdens
 
+/-- **The Kelley–Meka bound, exponent `1/12`.** For every `N`,
+`rothNumberNat N ≤ 12 · N · exp(-(log N)^(1/12) / 6000)`. -/
+theorem kelley_meka_explicit_12 (N : ℕ) :
+    (rothNumberNat N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 12 : ℝ) / 6000)) :=
+  KelleyMeka.rothNumberNat_le_km_12 N
+
 /-- **A Kelley–Meka-type bound, exponent `1/13`.** For every `N`,
 `rothNumberNat N ≤ 12 · N · exp(-(log N)^(1/13) / 6000)`. -/
 theorem kelley_meka_explicit_13 (N : ℕ) :
@@ -143,6 +150,14 @@ theorem kelley_meka_group {G : Type*} [AddCommGroup G] [Fintype G]
     (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
     (Fintype.card G : ℝ) < Real.exp (((4096 * (ℓ + 1) : ℕ) : ℝ) ^ 48) :=
   KelleyMeka.km_card_lt_exp ℓ (KelleyMeka.double_injective_of_odd_card hodd) A hA hdens
+
+/-- **The Kelley–Meka bound in a finite abelian group of odd order, exponent `12`.** If
+`A ⊆ G` is 3AP-free with `2^(-ℓ) |G| ≤ |A|`, then `|G| < exp((4096 (ℓ + 1))^12)`. -/
+theorem kelley_meka_group_12 {G : Type*} [AddCommGroup G] [Fintype G]
+    (hodd : Odd (Fintype.card G)) (ℓ : ℕ) (A : Finset G) (hA : ThreeAPFree (A : Set G))
+    (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
+    (Fintype.card G : ℝ) < Real.exp ((4096 * ((ℓ : ℝ) + 1)) ^ 12) :=
+  KelleyMeka.km_card_lt_exp_12 ℓ (KelleyMeka.double_injective_of_odd_card hodd) A hA hdens
 
 /-- **The Kelley–Meka-type bound in a finite abelian group of odd order, exponent `13`.** If
 `A ⊆ G` is 3AP-free with `2^(-ℓ) |G| ≤ |A|`, then `|G| < exp((4096 (ℓ + 1))^13)`. -/
