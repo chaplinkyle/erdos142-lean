@@ -423,6 +423,18 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `km_group_bound_of` takes any `ChangSupply ℓ D J₀ r w`), `log(1/λ) = O(u)` (`kmLam9_ge_exp`) and
    `log |G| ≲ u · u⁶ · u · u = u⁹`: `km_card_lt_exp_9`, `rothNumberNat_le_km_9`,
    `r₃(N) ≤ 12 N exp(-(log N)^(1/9)/6000)` (`KelleyMeka/Polylog9.lean`), Bloom–Sisask's exponent.
+   **Exponent `1/7` (iterated sifting, after Raghavan, arXiv:2603.27045).** A global
+   Cauchy–Schwarz in the bootstrapping step (`relative_dense_translate_of_sift_rg`,
+   `KelleyMeka/BootstrapRg.lean`) bounds the error by `√V · Σφ²`, and `|A₁|² Σφ²` is the sum of
+   the autocorrelation over differences of `A₁` (`sum_sq_avgConv_indR`). Iterated sifting
+   (`exists_iterated_sift`, `KelleyMeka/IteratedSift.lean`: `ℓ + 2` rounds, each costing a
+   density factor `α⁹/4`) makes that average at most `4θ`, so the error is relative to the level
+   and `kk = 12` suffices (`localized_increment_step_rg`, `KelleyMeka/LocalizedStepRg.lean`).
+   Then `n, Q = O(u²)`, `M = O(u⁴)` (`kmQ7_le_nat`, `kmM7_le_u4`, `KelleyMeka/Params7.lean`,
+   `Polylog7.lean`) and `log |G| ≲ u · u⁴ · u · u = u⁷`: `km_card_lt_exp_7`
+   (`|G| < exp((8192(ℓ+1))^7)`), `rothNumberNat_le_km_7`,
+   `r₃(N) ≤ 12 N exp(-(log N)^(1/7)/12000)` (`KelleyMeka/Roth7.lean`). Raghavan's additional
+   control of the Bohr radius (which gives `1/6` up to a `log log` factor) is not formalized.
    This is an independent formalization; an earlier Lean proof of the Kelley–Meka bound is in
    [plby/lean-proofs](https://github.com/plby/lean-proofs) (see the README's prior-art section).
 

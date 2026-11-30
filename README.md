@@ -10,10 +10,12 @@ three-term arithmetic progression, connected to
 
 Pick as many numbers as you can from `1, …, N` without ever picking three evenly spaced ones
 (like 5, 9, 13). Call the largest possible count `r₃(N)`. Mathematicians have proved on paper
-that `r₃(N)` is much smaller than `N`; the strongest known bound is due to Kelley and Meka (2023).
+that `r₃(N)` is much smaller than `N`; the breakthrough is due to Kelley and Meka (2023), with
+later refinements by Bloom and Sisask (exponent `1/9`) and Raghavan (2026, exponent `1/6` up to a
+`log log` factor, [arXiv:2603.27045](https://arxiv.org/abs/2603.27045)).
 This repository proves the Kelley–Meka bound in Lean, a proof checker that verifies every step,
-with their exponent `1/12` and, using the later improvement of Bloom and Sisask, with their
-exponent `1/9`. It is an independent formalization with explicit constants;
+with their exponent `1/12`, with Bloom and Sisask's exponent `1/9`, and, adding Raghavan's
+iterated sifting (without his Bohr-radius control), with exponent `1/7`. It is an independent formalization with explicit constants;
 an earlier Lean proof of the Kelley–Meka `1/12` bound exists (see [Prior art](#prior-art-searched-2026-11-28-updated-2026-11-29-not-exhaustive)). As a consequence it proves the `k = 3` case of the "lower" variant of Erdős problem
 142, as stated in formal-conjectures. It does **not** solve Erdős problem 142: the asymptotic
 formula for `r₃(N)` is open, and the cases `k ≥ 4` are not proved here.
@@ -23,6 +25,11 @@ formula for `r₃(N)` is open, and the cases `k ≥ 4` are not proved here.
 `r₃ = rothNumberNat` (Mathlib). Statements in [`Main.lean`](Main.lean) use only Mathlib notions.
 
 ```lean
+/-- Kelley–Meka (2023) with Bloom–Sisask bootstrapping (2023) and Raghavan's iterated sifting
+(2026, arXiv:2603.27045, without his radius control); exponent 1/7. -/
+theorem Erdos142Lean.kelley_meka_explicit_7 (N : ℕ) :
+    (rothNumberNat N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 7 : ℝ) / 12000))
+
 /-- Kelley–Meka (2023) with the Bloom–Sisask improvement (2023); exponent 1/9
 (Kelley–Meka's 1/12 is `kelley_meka_explicit_12`). -/
 theorem Erdos142Lean.kelley_meka_explicit_9 (N : ℕ) :
@@ -142,8 +149,12 @@ Positioning:
   repository, in plby/lean-proofs (see above). The formalization here is independent, with a
   different route (regular Bohr sets in `ZMod (2N + 1)`, a localised Croot–Sisask lemma and a
   polynomial-width local Chang lemma) and fully explicit constants:
-  `kelley_meka_explicit_9` gives `12 N exp(-(log N)^(1/9)/6000)` for every `N` (Bloom–Sisask's
-  exponent `1/9`; `kelley_meka_explicit_12` has Kelley–Meka's `1/12`; constants not optimized).
+  `kelley_meka_explicit_7` gives `12 N exp(-(log N)^(1/7)/12000)` for every `N` (iterated
+  sifting after Raghavan, arXiv:2603.27045, without his radius control, which on paper gives
+  `1/6` up to `log log`); `kelley_meka_explicit_9` gives `12 N exp(-(log N)^(1/9)/6000)`
+  (Bloom–Sisask's exponent `1/9`; `kelley_meka_explicit_12` has Kelley–Meka's `1/12`; constants
+  not optimized). In our search of 2026-11-30 we found no Lean formalization of Raghavan's
+  argument (plby/lean-proofs has `1/12`; LeanAPAP targets `1/9`); the search was not exhaustive.
   In our search of 2026-11-29 we found no other complete Lean formalization of the `1/9` bound
   for `rothNumberNat`; the search was not exhaustive. LeanAPAP's integer theorem `int` is still `sorry` at the audited commit, and
   LeanGenius states the bounds as axioms.
