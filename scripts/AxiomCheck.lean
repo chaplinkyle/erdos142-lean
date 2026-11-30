@@ -302,6 +302,7 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.km_group_bound_of_supply
 #print axioms Erdos142Lean.KelleyMeka.kmStepSupply_six
 #print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_5_of_supply
+#print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_pow_of_supply
 #print axioms Erdos142Lean.Bohr.card_univ_le_bohrW
 #print axioms Erdos142Lean.Bohr.card_bohrW_ge
 #print axioms Erdos142Lean.Bohr.norm_pow_sub_one_le

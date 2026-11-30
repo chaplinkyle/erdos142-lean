@@ -57,6 +57,7 @@ import Erdos142Lean.KelleyMeka.GroupBound6
 import Erdos142Lean.KelleyMeka.Polylog6
 import Erdos142Lean.KelleyMeka.Exp3
 import Erdos142Lean.KelleyMeka.StepSupply
+import Erdos142Lean.KelleyMeka.StepSupplyPow
 import Erdos142Lean.Bohr.Weighted
 import Erdos142Lean.Bohr.Multiples
 import Erdos142Lean.Barrier.Sphere

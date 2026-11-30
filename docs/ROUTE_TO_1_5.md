@@ -296,6 +296,88 @@ rank. No integer bound was improved. Formalized here:
 `norm_pow_sub_one_le`, `norm_pow_char_sub_one_le`, `bohr_div_subset_bohrW_pow`,
 `int_sphere_threeAP`.
 
+## Reducing the rank growth `M` (investigated 2026-11-30, no reduction found)
+
+**Target.** If each step adds `M ≲ u^{4−θ}` frequencies (or codimension in `𝔽_qⁿ`), the iteration
+gives exponent `1/(6−θ)` over the integers and `1/(5−θ)` in `𝔽_qⁿ`. This is now a Lean
+statement for integer powers `a`: `km_card_lt_exp_pow_of_supply` (a `KmStepSupply` with
+`M ≤ 10¹⁶ u^a` gives `|G| < exp(T^{a+2} log T)`, `T = 10³⁰ u`). The `1/6` step has `a = 4`.
+
+Context for `𝔽_qⁿ`: the polynomial method (Ellenberg–Gijswijt after Croot–Lev–Pach) already
+gives `|A| ≤ q^{(1−c)n}`, far beyond any density-increment exponent. So `𝔽_qⁿ` past `1/5` would
+only be a statement about the Kelley–Meka method, not a new cap-set bound. Raghavan
+(arXiv:2603.27045) and Bloom–Sisask (arXiv:2309.02353) say the same.
+
+**Where `M ~ u⁴` comes from.** These are Raghavan's Prop 3.1 (`𝔽_qⁿ`) and Prop 4.2 (Bohr). Our
+parameters are in `Params.lean` / `Params7.lean`.
+
+| source | size | in our Lean |
+|---|---|---|
+| Hölder lifting / unbalancing moment `p` | `O(L)` | `kmP ~ 200·kmK`, `kmK = 2ℓ+5` |
+| sifting: `L(αᵢ)` for `A₁, A₂ ⊆` (intersections of `p` translates) | `O(pL) = O(L²)` | `kmQ7 = (ℓ+1)·kmP + …` |
+| Croot–Sisask samples: `ε⁻² k² L(α₂)` (`k`, `ε` constant after Bloom–Sisask bootstrapping) | `O(L²)` | `kmN7 = (1600·12)²·kmQ7` |
+| each sample costs density `α₁`: `log(1/μ(X)) ≈ n·L(α₁)` | `O(L⁴)` | |
+| Chang at level `1/2` (lossless): rank `O(log(1/μ(X)))` | `O(L⁴)` | `kmM7 = 8(3 + kmN7·kmQ7)` |
+
+So `M ≈ ε⁻²k² · L(α₁) · L(α₂)`, with both factors `≈ pL`.
+
+**Experiment: `p = Θ(L)` is needed.** `docs/experiments/threshold_moment_p.py` computes the
+following exactly for the threshold sets `A = {#zeros ≤ θ} ⊆ 𝔽₃^k`, `k = C₀u³` (constant 3AP
+deficiency): the least `p` with `‖μ_A∘μ_A‖_p ≥ 1 + 2⁻³` and with `‖μ_A∘μ_A − 1‖_p ≥ 1/2`.
+
+| C₀ | u = 3 | 4 | 5 | 6 |
+|---|---|---|---|---|
+| 4: `p_min/L` (unbalanced, centred) | 2.9, 4.6 | 3.5, 5.2 | 3.0, 4.4 | 2.8, 4.2 |
+| 16: `p_min/L` | | 11.8, 19.5 | 11.8, 19.0 | |
+
+The ratio is stable in `u`, so the lifting exponent cannot be `o(L)` on these sets. The
+symmetric sifting identity (Raghavan Lemma 4.6) then forces `L(αᵢ) ≈ pL ≈ L²`.
+
+**Angles (≥10):**
+1. *Smaller moment `p`.* Blocked: the experiment above.
+2. *Kelley–Meka "spread" dichotomy instead of lifting.* This uses the same moment `p ~ L` (spreadness
+   at level `p`), so it is not cheaper.
+3. *Shallower sifting.* `A₁(s) = C₁ ∩ ⋂(A + sᵢ)` has density `≈ α^{p}‖f‖_p^p` by the identity.
+   Fewer translates mean a smaller `p`, which is item 1.
+4. *Asymmetric sifting (`L(α₂) ~ L`) to get `M ~ L³`.* This is Route B, obstructed above: on threshold
+   sets every pair with `⟨μ_{A₁}∘μ_{A₂}, 1_S⟩ ≥ 1−δ` has `L₁L₂ ≳ u⁴`.
+5. *Any pair-plus-Croot–Sisask step.* Croot–Sisask costs `≥ L(α₁)L(α₂)` (samples × density), and by 4
+   that is `≳ u⁴` on threshold sets. So **no step of the form "sifted pair → CS → Chang" can have
+   `M = o(u⁴)`**. This is a barrier for the pipeline, not for the problem.
+6. *Bloom–Sisask bootstrapping / "Chang with dropping".* These already make `k` and `ε` constant.
+   The product `L(α₁)L(α₂)` is untouched.
+7. *Sanders' local Chang via Bohr-set almost periodicity.* Chang at level `1/2` is already
+   `O(log 1/μ(X))`, so there is nothing to gain in that step.
+8. *Croot–Sisask with smaller `L^q`.* The exponent `q ~ L(α₂)` is what lets the
+   `L^q` estimate be tested against `μ_{A₂}` (Hölder). The Bloom–Sisask trick (replacing
+   `1_S` by `μ_A∘μ_A`) already exploits the structure of `S`. A smaller `q` would need `μ_{A₂}`
+   to be flat relative to a larger set, which a sifted set is not.
+9. *Croot–Sisask with relative doubling instead of density.* The cost is `n · log K` with
+   `K = |A₁ + Y|/|A₁|` for a source `Y`. Using `K ≤ 1/α₁` is wasteful when `A₁` has structure:
+   for threshold sets (juntas on `k` coordinates) `Y = V₀` (codim `k ~ u³`) has `K = 1`. But the
+   overcomplete variant `A = {x : #{i ≤ k : ⟨rᵢ, x⟩ = 0} ≤ θ}` with `k ≫ n` random forms is not a
+   junta, and its sifted sets have no small-doubling source known. **Open; the most promising
+   lever.**
+10. *Energy-increment formulation.* Find `V` with `⟨μ_A∘μ_A, μ_V⟩ ≥ 1 + c` directly. On
+    threshold sets a heuristic Gaussian computation gives `codim V ~ u²` (fix `~u²` coordinates),
+    and an `L^∞` increment needs only `~u`. But no method finds such `V` without going through 5.
+11. *Schoen–Sisask higher-energy methods.* The deviation sits at moment `p ~ L`, i.e. energies of
+    order `L`. The available bounds then cost at least as much as 5.
+12. *Dependent random choice to cut the sample count.* DRC is the sifting itself, and the sample
+    count comes from `q ~ L(α₂)` in 8.
+13. *Literature (searched 2026-11-30).* Nothing after Raghavan (2026) lowers the per-step rank `L⁴`:
+    * Bloom–Sisask's Theorem 3 (`(A+A) ∩ V`, codim `O(L⁵L(γ)²)`) and Sanders (`O(L⁴γ⁻²)`) are for
+      `A+A`.
+    * Kelley–Meka for binary systems (arXiv:2311.12248) has codim `O(p² log⁴(1/α))`.
+    * The quasipolynomial corners theorem (arXiv:2504.07006) has larger powers.
+
+**Verdict.** No reduction of `M` was found. Two of the factors are forced on threshold sets:
+`p = Θ(L)` by the new experiment, and `L(α₁)L(α₂) ≳ u⁴` for any valid pair by the Route B bounds.
+So the sifted-pair → Croot–Sisask → Chang pipeline cannot give `M = o(u⁴)`. The same sets have
+cheap increments (heuristically codim `~u` in `L^∞`, `~u²` in energy). The gap is therefore in the method, and a
+better step would need a structure-sensitive almost-periodicity (angle 9) or a direct energy
+step (angle 10). Proved in Lean: `km_card_lt_exp_pow_of_supply` (conditional on such a step).
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction
@@ -306,3 +388,6 @@ rank. No integer bound was improved. Formalized here:
    iterations are capped at exponent `1/(2 + log_u M)`. Remaining levers: a smaller rank
    increment `M` per step, a global argument, or removing Raghavan's `log log` (constant
    per-step radius loss).
+4. Rank growth `M`: the sifted-pair → Croot–Sisask pipeline is capped at `M ~ u⁴` on threshold
+   sets (section above). Candidates: Croot–Sisask with relative doubling, or a direct energy
+   step. Any such step plugs into `km_card_lt_exp_pow_of_supply`.
