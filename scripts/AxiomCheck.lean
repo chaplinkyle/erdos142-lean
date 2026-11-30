@@ -292,6 +292,15 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_7
 #print axioms Erdos142Lean.kelley_meka_explicit_7
 #print axioms Erdos142Lean.kelley_meka_group_7
+#print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_6
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_6
+#print axioms Erdos142Lean.kelley_meka_explicit_6
+#print axioms Erdos142Lean.kelley_meka_group_6
+#print axioms Erdos142Lean.KelleyMeka.deficit_of_linf
+#print axioms Erdos142Lean.KelleyMeka.exists_isRegularRadius2
+#print axioms Erdos142Lean.KelleyMeka.km_core_step_gen6
+#print axioms Erdos142Lean.KelleyMeka.km_full_step_of6
+#print axioms Erdos142Lean.KelleyMeka.localized_increment_step_rg_d
 #print axioms Erdos142Lean.KelleyMeka.localized_increment_step_rg
 #print axioms Erdos142Lean.KelleyMeka.exists_iterated_sift
 #print axioms Erdos142Lean.KelleyMeka.relative_dense_translate_of_sift_rg

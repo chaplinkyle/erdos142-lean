@@ -8,6 +8,7 @@ import Erdos142Lean.Roth.Iter
 import Erdos142Lean.Bourgain.Sharp
 import Erdos142Lean.KelleyMeka.Roth
 import Erdos142Lean.KelleyMeka.Roth7
+import Erdos142Lean.KelleyMeka.Roth6
 
 /-!
 # Headline theorems
@@ -28,6 +29,9 @@ can check the statements without reading any project-specific definition.
 * `Erdos142Lean.rothNumberNat_isBigO_bourgain`: `r₃(N) = O(N √(log log N / log N))`.
 * `Erdos142Lean.bourgain_group`: the finite-group form. A 3AP-free set of density `α` in a finite
   abelian group `G` of odd order satisfies `α² log |G| < 2³⁵ (1 + log (1/α))`.
+* `Erdos142Lean.kelley_meka_explicit_6`: a **Kelley–Meka-type bound with exponent `1/6`**,
+  `r₃(N) ≤ 12 N exp(-(log N / log log N)^(1/6) / 24000)` for `N ≥ 16`, the shape of Raghavan's
+  bound (arXiv:2603.27045): iterated sifting plus radius control.
 * `Erdos142Lean.kelley_meka_explicit_7`: a **Kelley–Meka-type bound with exponent `1/7`**,
   `r₃(N) ≤ 12 N exp(-(log N)^(1/7) / 12000)` for every `N`, using the iterated sifting of
   Raghavan (arXiv:2603.27045) on top of Bloom–Sisask bootstrapping.
@@ -39,6 +43,8 @@ can check the statements without reading any project-specific definition.
   `kelley_meka_explicit`. This formalization is independent; an earlier Lean proof of the
   Kelley–Meka bound is in `plby/lean-proofs` (see the README).
 * `Erdos142Lean.rothNumberNat_isLittleO_div_log`: `r₃(N) = o(N / log N)`.
+* `Erdos142Lean.kelley_meka_group_6`: `|G| < exp(T⁶ log T)`, `T = 16384 (ℓ + 1)`, under the
+  same hypotheses as `kelley_meka_group_9`.
 * `Erdos142Lean.kelley_meka_group_7`: `|G| < exp((8192 (ℓ + 1))^7)` under the same hypotheses
   as `kelley_meka_group_9`.
 * `Erdos142Lean.kelley_meka_group_9`: the finite-group form. A 3AP-free set of density
@@ -118,6 +124,15 @@ theorem bourgain_group {G : Type*} [AddCommGroup G] [Fintype G] (hodd : Odd (Fin
     α ^ 2 * Real.log (Fintype.card G) < 2 ^ 35 * (1 + Real.log (1 / α)) :=
   Bourgain.sq_mul_log_card_lt hodd hα hα1 A hA hdens
 
+/-- **A Kelley–Meka-type bound with iterated sifting and radius control, exponent `1/6`**
+(Kelley–Meka with Bloom–Sisask bootstrapping and the iterated sifting and radius control of
+Raghavan, arXiv:2603.27045). For every `N ≥ 16`,
+`rothNumberNat N ≤ 12 · N · exp(-(log N / log log N)^(1/6) / 24000)`. -/
+theorem kelley_meka_explicit_6 (N : ℕ) (hN : 16 ≤ N) :
+    (rothNumberNat N : ℝ) ≤
+      12 * N * Real.exp (-((Real.log N / Real.log (Real.log N)) ^ (1 / 6 : ℝ) / 24000)) :=
+  KelleyMeka.rothNumberNat_le_km_6 N hN
+
 /-- **A Kelley–Meka-type bound with iterated sifting, exponent `1/7`** (Kelley–Meka with the
 iterated sifting of Raghavan, arXiv:2603.27045, without his radius control). For every `N`,
 `rothNumberNat N ≤ 12 · N · exp(-(log N)^(1/7) / 12000)`. -/
@@ -179,6 +194,16 @@ theorem kelley_meka_group {G : Type*} [AddCommGroup G] [Fintype G]
     (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
     (Fintype.card G : ℝ) < Real.exp (((4096 * (ℓ + 1) : ℕ) : ℝ) ^ 48) :=
   KelleyMeka.km_card_lt_exp ℓ (KelleyMeka.double_injective_of_odd_card hodd) A hA hdens
+
+/-- **The Kelley–Meka bound with iterated sifting and radius control in a finite abelian group
+of odd order.** If `A ⊆ G` is 3AP-free with `2^(-ℓ) |G| ≤ |A|`, then `|G| < exp(T⁶ log T)` with
+`T = 16384 (ℓ + 1)`. -/
+theorem kelley_meka_group_6 {G : Type*} [AddCommGroup G] [Fintype G]
+    (hodd : Odd (Fintype.card G)) (ℓ : ℕ) (A : Finset G) (hA : ThreeAPFree (A : Set G))
+    (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
+    (Fintype.card G : ℝ) <
+      Real.exp ((16384 * ((ℓ : ℝ) + 1)) ^ 6 * Real.log (16384 * ((ℓ : ℝ) + 1))) :=
+  KelleyMeka.km_card_lt_exp_6 ℓ (KelleyMeka.double_injective_of_odd_card hodd) A hA hdens
 
 /-- **The Kelley–Meka bound with iterated sifting in a finite abelian group of odd order,
 exponent `7`.** If `A ⊆ G` is 3AP-free with `2^(-ℓ) |G| ≤ |A|`, then

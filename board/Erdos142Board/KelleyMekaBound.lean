@@ -5,6 +5,7 @@ Authors: Kyle Chaplin
 -/
 import Erdos142Lean.KelleyMeka.Roth
 import Erdos142Lean.KelleyMeka.Roth7
+import Erdos142Lean.KelleyMeka.Roth6
 import Erdos142Board.Target
 
 /-!
@@ -17,6 +18,13 @@ exponent, `r₃(N) ≤ 12 N exp(-(log N)^(1/12)/6000)`, proved from scratch with
 namespace Erdos142Board
 
 open Asymptotics Filter
+
+/-- `Erdos142.r 3 N ≤ 12 N exp(-(log N / log log N)^(1/6)/24000)` for `N ≥ 16`
+(iterated sifting and radius control). -/
+theorem r_three_le_km_6 (N : ℕ) (hN : 16 ≤ N) :
+    (Erdos142.r 3 N : ℝ) ≤
+      12 * N * Real.exp (-((Real.log N / Real.log (Real.log N)) ^ (1 / 6 : ℝ) / 24000)) := by
+  rw [erdos_142_r_three]; exact Erdos142Lean.KelleyMeka.rothNumberNat_le_km_6 N hN
 
 /-- `Erdos142.r 3 N ≤ 12 N exp(-(log N)^(1/7)/12000)` for every `N` (iterated sifting). -/
 theorem r_three_le_km_7 (N : ℕ) :
