@@ -12,7 +12,8 @@ Pick as many numbers as you can from `1, …, N` without ever picking three even
 (like 5, 9, 13). Call the largest possible count `r₃(N)`. Mathematicians have proved on paper
 that `r₃(N)` is much smaller than `N`; the strongest known bound is due to Kelley and Meka (2023).
 This repository proves the Kelley–Meka bound, with their exponent `1/12`, in Lean, a proof
-checker that verifies every step. As a consequence it proves the `k = 3` case of the "lower" variant of Erdős problem
+checker that verifies every step. It is an independent formalization with explicit constants;
+an earlier Lean proof of the same bound exists (see [Prior art](#prior-art-searched-2026-11-28-updated-2026-11-29-not-exhaustive)). As a consequence it proves the `k = 3` case of the "lower" variant of Erdős problem
 142, as stated in formal-conjectures. It does **not** solve Erdős problem 142: the asymptotic
 formula for `r₃(N)` is open, and the cases `k ≥ 4` are not proved here.
 
@@ -86,7 +87,7 @@ lake env lean AxiomCheck.lean           # axiom audit of every board declaration
   use kernel `decide` for a few small finite checks.
 * The build is warning-free under Mathlib's standard linter set.
 
-## Prior art (searched 2026-11-28; not exhaustive)
+## Prior art (searched 2026-11-28, updated 2026-11-29; not exhaustive)
 
 * **Mathlib** (pinned rev) has `ThreeAPFree`, `rothNumberNat`, Behrend's construction, and the
   qualitative Roth theorem `roth_3ap_theorem` / `roth_3ap_theorem_nat` via the corners theorem
@@ -109,6 +110,15 @@ lake env lean AxiomCheck.lean           # axiom audit of every board declaration
   of `O(1/n)`), and in `𝔽₃ⁿ` it already implies a cap-set bound of Meshulam type.
   The integer theorem `int` (`APAP/Integer.lean`) is still `:= sorry`, and `#print axioms int`
   includes `sorryAx`.
+* **plby/lean-proofs** ([plby/lean-proofs](https://github.com/plby/lean-proofs),
+  `src/latest/ErdosProblems/Erdos140`, e.g. commit
+  [`8822f7dd`](https://github.com/plby/lean-proofs/commit/8822f7ddef30fadbd92e1c6ab4ed897af356af5e),
+  2026-09-15) contains a sorry-free-looking Lean 4 proof of the Kelley–Meka bound
+  `r₃(N) ≤ N exp(-c (log N)^(1/12))`, written with AI assistance (Codex). It predates this
+  repository. Left to Solve merged a port of it on 2026-11-27
+  ([open-math-agents#3227](https://github.com/lefttosolve2/open-math-agents/pull/3227),
+  [`Erdos3.erdos_3.variants.kelley_meka`](https://lefttosolve.com/p/Erdos3.erdos_3.variants.kelley_meka)).
+  We have not audited its axioms ourselves.
 * **atlas-lean** ([facebookresearch/atlas-lean](https://github.com/facebookresearch/atlas-lean))
   has exact cap-set sizes in dimensions 3 and 4.
 * **LeanGenius** ([erdos-185](https://leangenius.org/proof/erdos-185),
@@ -126,14 +136,18 @@ Positioning:
   density-increment argument with explicit constants (`|A|(n + 1) ≤ 3^(n+1)`). It uses no
   almost-periodicity, about 500 lines and no dependencies beyond Mathlib. It is not the first
   cap-set bound in Lean 4.
-* **Integers.** Apart from this repository, we found no complete, sorry-free quantitative upper
-  bound for `rothNumberNat` in Lean: Mathlib has only `o(N)`, LeanAPAP's integer theorem `int` is
-  `sorry`, and LeanGenius and others state the bounds as axioms. To our knowledge,
-  `kelley_meka_explicit_12` is the first complete Kelley–Meka bound for `rothNumberNat` in Lean
-  (exponent `1/12`, matching Kelley–Meka and improved from an initial `1/48`; weaker than the
-  later `1/9` of Bloom–Sisask; the constants are not optimized),
-  and `erdos_142_lower_three` is the first proof of that case of the formal-conjectures statement.
-  `roth_explicit` and `bourgain_explicit` are weaker intermediate results.
+* **Integers.** The Kelley–Meka bound for `rothNumberNat` was formalized in Lean before this
+  repository, in plby/lean-proofs (see above). The formalization here is independent, with a
+  different route (regular Bohr sets in `ZMod (2N + 1)`, a localised Croot–Sisask lemma and a
+  polynomial-width local Chang lemma) and fully explicit constants:
+  `kelley_meka_explicit_12` gives `12 N exp(-(log N)^(1/12)/6000)` for every `N` (exponent `1/12`,
+  matching Kelley–Meka; the later `1/9` of Bloom–Sisask is not reached; constants not
+  optimized). LeanAPAP's integer theorem `int` is still `sorry` at the audited commit, and
+  LeanGenius states the bounds as axioms.
+* **Bourgain and Roth.** The prior-art search found no other Lean formalization of Bourgain's
+  bound (`bourgain_explicit`) or of Roth's `N / log log N` bound with explicit constants.
+* **Erdős 142.** `erdos_142_lower_three` proves the `k = 3` case of
+  `Erdos142.erdos_142.variants.lower` exactly as stated in formal-conjectures (pinned `7efc6d1`).
 * Corrections are welcome.
 
 ## References

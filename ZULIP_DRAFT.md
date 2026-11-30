@@ -1,4 +1,14 @@
-<!-- DRAFT ONLY. Not posted. Suggested stream: #mathlib4 (or #Is there code for X?) -->
+<!-- Archived draft (posted to Lean Zulip on 2026-11-29 in an earlier version). -->
+> **Update (2026-11-29).** Answering question 1 below: yes, there is prior art. An earlier
+> Lean 4 proof of the Kelley–Meka bound `r₃(N) ≤ N exp(-c (log N)^(1/12))` is in
+> [plby/lean-proofs](https://github.com/plby/lean-proofs) (`src/latest/ErdosProblems/Erdos140`,
+> since September 2026), and Left to Solve merged a port on 2026-11-27
+> ([open-math-agents#3227](https://github.com/lefttosolve2/open-math-agents/pull/3227)).
+> This repository is an independent formalization with explicit constants (now exponent `1/12`,
+> `kelley_meka_explicit_12`), plus Bourgain's and Roth's bounds and the formal-conjectures
+> `k = 3` case `erdos_142_lower_three`. It does not claim to be the first Lean proof of
+> Kelley–Meka.
+
 **Topic:** A sorry-free Kelley–Meka-type bound for `rothNumberNat` (plus Bourgain, Roth, Meshulam)
 
 Hi all! I've formalized quantitative upper bounds for 3AP-free sets of integers in Lean 4 + Mathlib

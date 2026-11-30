@@ -404,6 +404,8 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `|G| < exp((4096(ℓ + 1))^12)` (`KelleyMeka/Polylog12.lean`). On `ZMod (2N + 1)` this gives
    `rothNumberNat_le_km_12`: `r₃(N) ≤ 12 N exp(-(log N)^(1/12)/6000)` for every `N`, the exponent
    of Kelley–Meka, hence `r₃(N) = O(N/(log N)²)` and `r₃(N) = o(N/log N)`.
+   This is an independent formalization; an earlier Lean proof of the Kelley–Meka bound is in
+   [plby/lean-proofs](https://github.com/plby/lean-proofs) (see the README's prior-art section).
 
 Items 18–19 close one Kelley–Meka step over the whole group: the quantitative gap of the
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative

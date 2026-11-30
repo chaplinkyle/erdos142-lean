@@ -30,7 +30,8 @@ can check the statements without reading any project-specific definition.
 * `Erdos142Lean.kelley_meka_explicit_12`: the **Kelley–Meka bound** with their exponent,
   `r₃(N) ≤ 12 N exp(-(log N)^(1/12) / 6000)` for every `N` (the earlier exponents `1/13`,
   `1/19`, `1/22` and `1/48` are `kelley_meka_explicit_13`, `kelley_meka_explicit_19`,
-  `kelley_meka_explicit_22`, `kelley_meka_explicit`).
+  `kelley_meka_explicit_22`, `kelley_meka_explicit`). This formalization is independent; an
+  earlier Lean proof of the Kelley–Meka bound is in `plby/lean-proofs` (see the README).
 * `Erdos142Lean.rothNumberNat_isLittleO_div_log`: `r₃(N) = o(N / log N)`.
 * `Erdos142Lean.kelley_meka_group_12`: the finite-group form. A 3AP-free set of density
   `≥ 2^(-ℓ)` in a finite abelian group `G` of odd order forces `|G| < exp((4096 (ℓ + 1))^12)`
