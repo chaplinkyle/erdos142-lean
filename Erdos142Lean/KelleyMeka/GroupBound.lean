@@ -74,25 +74,25 @@ lemma km_growth (ℓ : ℕ) : (2 : ℝ) ^ (ℓ + 1) ≤ (1 + 1 / 2000) ^ kmIt �
     _ ≤ _ := this
 
 omit [DecidableEq G] in
-/-- **The Kelley–Meka group bound.** If `G` has odd order and contains a 3-AP-free set of
+/-- **The Kelley–Meka group bound** for any supply of local Chang radii
+(`ChangSupply ℓ D J₀`). If `G` has odd order and contains a 3-AP-free set of
 density at least `2^(-ℓ)`, then
 `|G| < 16 · 4^ℓ / ((λ^K/(4J))/11)^(2D)` with `K = kmIt ℓ`, `D = kmD ℓ`, `J = kmJ ℓ` and
-`λ = kmLam ℓ J (kmJ0 ℓ)`; all of `K`, `D`, `log J`, `log(1/λ)` are polynomial in `ℓ`. -/
-theorem km_group_bound (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
+`λ = kmLam ℓ J J₀`; all of `K`, `D`, `log J`, `log(1/λ)` are polynomial in `ℓ`. -/
+theorem km_group_bound_of (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
+    {J₀ : ℕ} (hJ₀ : 0 < J₀) (hsup : ChangSupply (G := G) ℓ (kmD ℓ) J₀)
     (A : Finset G) (hA : ThreeAPFree (A : Set G))
     (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
     (Fintype.card G : ℝ) < 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 /
-      ((kmLam ℓ (kmJ ℓ) (kmJ0 ℓ) ^ kmIt ℓ / (4 * kmJ ℓ)) / 11) ^ (2 * kmD ℓ) := by
+      ((kmLam ℓ (kmJ ℓ) J₀ ^ kmIt ℓ / (4 * kmJ ℓ)) / 11) ^ (2 * kmD ℓ) := by
   classical
   set a : ℝ := (1 / 2 : ℝ) ^ ℓ with ha
   have ha0 : 0 < a := by positivity
   set J := kmJ ℓ with hJdef
-  set J₀ := kmJ0 ℓ with hJ₀def
   set D := kmD ℓ with hDdef
   set M := kmM ℓ with hMdef
   set K := kmIt ℓ with hKdef
   have hJ : 0 < J := by rw [hJdef]; unfold kmJ; omega
-  have hJ₀ : 0 < J₀ := by rw [hJ₀def]; unfold kmJ0; omega
   set lam := kmLam ℓ J J₀ with hlam
   have hlam0 : 0 < lam := kmLam_pos ℓ J J₀ hJ hJ₀
   have hlam1 : lam ≤ 1 := kmLam_le ℓ J J₀ hJ hJ₀
@@ -121,8 +121,8 @@ theorem km_group_bound (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x
       (1 + 1 / 2000) * dens x ≤ dens y := by
     rintro k ⟨Γ, ρ, B⟩ ⟨hΓ, hρ, hρ1, hreg, hB, hBf, hd⟩ ⟨hΓD, hsize⟩
     have hρ0 : 0 < ρ := (pow_pos hlam0 k).trans_le hρ
-    obtain ⟨Γ', ρ', A', hΓ', hρ', hρ'ρ, hreg', hA'B, hA', hd'⟩ := km_full_step ℓ hinj Γ hJ
-      (kmJ_spec ℓ) hJ₀ (kmJ0_spec ℓ) hΓD hρ0 hρ1 hreg B hBf hB hd hsize
+    obtain ⟨Γ', ρ', A', hΓ', hρ', hρ'ρ, hreg', hA'B, hA', hd'⟩ := km_full_step_of ℓ hinj Γ hJ
+      (kmJ_spec ℓ) hJ₀ hsup hΓD hρ0 hρ1 hreg B hBf hB hd hsize
     refine ⟨(Γ', ρ', A'), ⟨?_, ?_, hρ'ρ.trans hρ1, hreg', hA'B, hA', ?_⟩, hd'⟩
     · change Γ'.card ≤ (k + 1) * M
       have hΓ0 : Γ.card ≤ k * M := hΓ
@@ -181,5 +181,52 @@ theorem km_group_bound (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x
   have := mul_le_mul_of_nonneg_left hpow hG0.le
   rw [mul_comm] at hcb
   linarith only [this, hcb, hsmall]
+
+omit [DecidableEq G] in
+/-- **The Kelley–Meka group bound.** If `G` has odd order and contains a 3-AP-free set of
+density at least `2^(-ℓ)`, then
+`|G| < 16 · 4^ℓ / ((λ^K/(4J))/11)^(2D)` with `K = kmIt ℓ`, `D = kmD ℓ`, `J = kmJ ℓ` and
+`λ = kmLam ℓ J (kmJ0 ℓ)`; all of `K`, `D`, `log J`, `log(1/λ)` are polynomial in `ℓ`. -/
+theorem km_group_bound (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
+    (A : Finset G) (hA : ThreeAPFree (A : Set G))
+    (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
+    (Fintype.card G : ℝ) < 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 /
+      ((kmLam ℓ (kmJ ℓ) (kmJ0 ℓ) ^ kmIt ℓ / (4 * kmJ ℓ)) / 11) ^ (2 * kmD ℓ) :=
+  km_group_bound_of ℓ hinj (Nat.succ_pos _) (changSupply_of_regular ℓ (Nat.succ_pos _)
+    (kmJ0_spec ℓ)) A hA hdens
+
+/-- `J₁ = 36D + 1`: regularity at the large scale `ρ₀` with constant `1/4`. -/
+def kmJ1 (ℓ : ℕ) : ℕ := 36 * kmD ℓ + 1
+
+/-- `J₂ = ⌈9D/κ₂⌉ + 1`: regularity at the small scale `ρ₂` with constant `κ₂ = 400^(-Q)/16`. -/
+noncomputable def kmJ2 (ℓ : ℕ) : ℕ := ⌈9 * (kmD ℓ : ℝ) / kmKappa2 ℓ⌉₊ + 1
+
+/-- `J₀ = 4 J₁ M J₂` for the polynomial-width local Chang lemma. -/
+noncomputable def kmJ0P (ℓ : ℕ) : ℕ := 4 * kmJ1 ℓ * kmM ℓ * kmJ2 ℓ
+
+lemma kmJ1_spec (ℓ : ℕ) : 9 * (kmD ℓ : ℝ) ≤ 1 / 4 * kmJ1 ℓ := by
+  unfold kmJ1; push_cast; linarith
+
+lemma kmKappa2_pos (ℓ : ℕ) : 0 < kmKappa2 ℓ := by unfold kmKappa2; positivity
+
+lemma kmJ2_spec (ℓ : ℕ) : 9 * (kmD ℓ : ℝ) ≤ kmKappa2 ℓ * kmJ2 ℓ := by
+  have hk := kmKappa2_pos ℓ
+  have h1 := Nat.le_ceil (9 * (kmD ℓ : ℝ) / kmKappa2 ℓ)
+  rw [div_le_iff₀ hk] at h1
+  unfold kmJ2; push_cast; nlinarith
+
+lemma kmJ0P_pos (ℓ : ℕ) : 0 < kmJ0P ℓ := by
+  unfold kmJ0P kmJ1 kmJ2; have := kmM_pos ℓ; positivity
+
+omit [DecidableEq G] in
+/-- **The Kelley–Meka group bound with polynomial-width local Chang.** As `km_group_bound`,
+with `λ = kmLam ℓ J (kmJ0P ℓ)`, where `log (kmJ0P ℓ) = O(Q + log D)` instead of `O(M)`. -/
+theorem km_group_bound_poly (ℓ : ℕ) (hinj : Function.Injective fun x : G => x + x)
+    (A : Finset G) (hA : ThreeAPFree (A : Set G))
+    (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :
+    (Fintype.card G : ℝ) < 16 / ((1 / 2 : ℝ) ^ ℓ) ^ 2 /
+      ((kmLam ℓ (kmJ ℓ) (kmJ0P ℓ) ^ kmIt ℓ / (4 * kmJ ℓ)) / 11) ^ (2 * kmD ℓ) :=
+  km_group_bound_of ℓ hinj (kmJ0P_pos ℓ) (changSupply_poly ℓ (Nat.succ_pos _) (kmJ1_spec ℓ)
+    (Nat.succ_pos _) (kmJ2_spec ℓ) le_rfl) A hA hdens
 
 end Erdos142Lean.KelleyMeka

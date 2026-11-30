@@ -52,6 +52,13 @@ def LocalChangAt [DecidableEq (AddChar G ℂ)] (Γ₀ : Finset (AddChar G ℂ)) 
     ∀ Γ : Finset (AddChar G ℂ), (∀ γ ∈ Γ, ε * X.card ≤ ‖∑ x ∈ X, γ x‖) →
       ∃ Λ ⊆ Γ, Λ.card < M ∧ bohr (Γ₀ ∪ Λ) (min s r) ⊆ bohr Γ (w + Λ.card * r)
 
+/-- The local Chang property is monotone in the slack `s`. -/
+lemma LocalChangAt.mono_slack [DecidableEq (AddChar G ℂ)] {Γ₀ : Finset (AddChar G ℂ)}
+    {ρ s s' r ε w : ℝ} {M : ℕ} (h : LocalChangAt Γ₀ ρ s r ε w M) (hs : s' ≤ s) :
+    LocalChangAt Γ₀ ρ s' r ε w M := fun X hX hXS hM Γ hΓ => by
+  obtain ⟨Λ, hΛ, hc, hsub⟩ := h X hX hXS hM Γ hΓ
+  exact ⟨Λ, hΛ, hc, (bohr_mono (min_le_min_right r hs)).trans hsub⟩
+
 /-- The local Chang property with exponentially small width `2κ/η`. -/
 lemma localChangAt_of_regular [DecidableEq (AddChar G ℂ)]
     (Γ₀ : Finset (AddChar G ℂ)) {ρ s κ ε η r : ℝ} (hs : 0 ≤ s) (hr : 0 ≤ r)

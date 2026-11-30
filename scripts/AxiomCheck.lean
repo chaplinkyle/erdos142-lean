@@ -127,6 +127,7 @@ run_cmd do
 #print axioms Erdos142Lean.Bohr.convSpace_dominates
 #print axioms Erdos142Lean.Bohr.local_chang_bohr_poly
 #print axioms Erdos142Lean.Bohr.local_chang_bohr_subset_poly
+#print axioms Erdos142Lean.Bohr.LocalChangAt.mono_slack
 #print axioms Erdos142Lean.Bohr.localChangAt_of_regular
 #print axioms Erdos142Lean.Bohr.localChangAt_poly
 #print axioms Erdos142Lean.Bohr.local_bohr_invariance_of
@@ -216,11 +217,14 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.km_core_step_of
 #print axioms Erdos142Lean.KelleyMeka.km_core_step
 #print axioms Erdos142Lean.KelleyMeka.changSupply_of_regular
+#print axioms Erdos142Lean.KelleyMeka.changSupply_poly
 #print axioms Erdos142Lean.KelleyMeka.km_after_recenter_of
 #print axioms Erdos142Lean.KelleyMeka.km_after_recenter
 #print axioms Erdos142Lean.KelleyMeka.km_full_step_of
 #print axioms Erdos142Lean.KelleyMeka.km_full_step
+#print axioms Erdos142Lean.KelleyMeka.km_group_bound_of
 #print axioms Erdos142Lean.KelleyMeka.km_group_bound
+#print axioms Erdos142Lean.KelleyMeka.km_group_bound_poly
 #print axioms Erdos142Lean.KelleyMeka.unbalance_weighted_moment
 #print axioms Erdos142Lean.KelleyMeka.kmKK_le_two_pow
 #print axioms Erdos142Lean.KelleyMeka.kmB_sq_le

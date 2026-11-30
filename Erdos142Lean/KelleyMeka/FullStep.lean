@@ -222,6 +222,66 @@ lemma changSupply_of_regular (ℓ : ℕ) {D J₀ : ℕ} (hJ₀ : 0 < J₀)
     (kmEta_pos ℓ) (kmEta_lt_one ℓ) _ (kmEta_mul_exp ℓ)⟩
   rw [hcard, hcard]; exact hreg
 
+/-- `κ₂ = 400^(-Q)/16`, the regularity constant at the small scale of the polynomial-width
+local Chang lemma. It is chosen so that `4κ₂ = 2κ₀/η` (`four_kmKappa2`). -/
+noncomputable def kmKappa2 (ℓ : ℕ) : ℝ := (1 / 400 : ℝ) ^ kmQ ℓ / 16
+
+lemma four_kmKappa2 (ℓ : ℕ) : 4 * kmKappa2 ℓ = 2 * kmKappa0 ℓ / kmEta ℓ := by
+  have := (kmEta_pos ℓ).ne'
+  unfold kmKappa2 kmKappa0; field_simp; ring
+
+lemma kmKappa2_le (ℓ : ℕ) : kmKappa2 ℓ ≤ 1 := by
+  have : (1 / 400 : ℝ) ^ kmQ ℓ ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+  unfold kmKappa2; linarith
+
+/-- `2^(-M) ≤ η = e^(-M/2)`: `L = M` convolution factors suffice. -/
+lemma half_pow_kmM_le (ℓ : ℕ) : (1 / 2 : ℝ) ^ kmM ℓ ≤ kmEta ℓ := by
+  have h2 : (1 / 2 : ℝ) = exp (-log 2) := by rw [exp_neg, exp_log (by norm_num)]; norm_num
+  rw [h2, ← exp_nat_mul]
+  unfold kmEta
+  apply exp_le_exp.2
+  have := Real.log_two_gt_d9
+  have hM : (0 : ℝ) ≤ kmM ℓ := Nat.cast_nonneg _
+  nlinarith
+
+omit [DecidableEq G] in
+/-- Two regular radii, with constants `1/4` (at `ρ₀`) and `κ₂ = kmKappa2 ℓ` (at a scale
+`ρ₂ ≈ ρ₀/(4 J₁ M)`), supply the **polynomial-width** local Chang lemma
+(`Erdos142Lean.Bohr.localChangAt_poly`) for every `J₀ ≥ 4 J₁ M J₂`. -/
+lemma changSupply_poly (ℓ : ℕ) {D J₀ J₁ J₂ : ℕ} (hJ₁ : 0 < J₁)
+    (hJ₁D : 9 * (D : ℝ) ≤ 1 / 4 * J₁) (hJ₂ : 0 < J₂) (hJ₂D : 9 * (D : ℝ) ≤ kmKappa2 ℓ * J₂)
+    (hJ₀ : 4 * J₁ * kmM ℓ * J₂ ≤ J₀) : ChangSupply (G := G) ℓ D J₀ := by
+  intro Γ hΓD x hx
+  have hD : (Γ.card : ℝ) ≤ D := by exact_mod_cast (Nat.le_add_right _ _).trans hΓD
+  have hJ₁r : (0 : ℝ) < J₁ := by exact_mod_cast hJ₁
+  have hJ₂r : (0 : ℝ) < J₂ := by exact_mod_cast hJ₂
+  have hMr : (1 : ℝ) ≤ kmM ℓ := by exact_mod_cast kmM_pos ℓ
+  have hJ0r : (4 * J₁ * kmM ℓ * J₂ : ℝ) ≤ J₀ := by exact_mod_cast hJ₀
+  have hJ0 : (0 : ℝ) < J₀ := lt_of_lt_of_le (by positivity) hJ0r
+  obtain ⟨ρ₀, h1, h2, hreg₀⟩ := exists_isRegularRadius Γ (κ := 1 / 4) hx (by norm_num) hJ₁
+    (by linarith)
+  have hρ₀ : 0 < ρ₀ := hx.trans_le h1
+  obtain ⟨ρ₂, h3, h4, hreg₂⟩ := exists_isRegularRadius Γ (κ := kmKappa2 ℓ)
+    (ρ := ρ₀ / (4 * J₁ * kmM ℓ)) (by positivity) (kmKappa2_le ℓ) hJ₂ (by linarith)
+  have hρ₂ : 0 < ρ₂ := lt_of_lt_of_le (by positivity) h3
+  refine ⟨ρ₀, h1, h2, fun Γ₀ hcard => ?_⟩
+  have hLρ : (kmM ℓ : ℝ) * ρ₂ ≤ ρ₀ / (2 * J₁) := by
+    have h4' : ρ₂ * (4 * J₁ * kmM ℓ) < 2 * ρ₀ := by
+      rw [mul_div_assoc', lt_div_iff₀ (by positivity)] at h4; linarith
+    rw [le_div_iff₀ (by positivity)]; nlinarith
+  have hc := localChangAt_poly Γ₀ (ρ := ρ₀) hρ₂.le (s := ρ₂ / (2 * J₂)) (by positivity)
+    (kmR_pos ℓ).le (kmM ℓ) (by rw [hcard, hcard]; have := reg_le hreg₀ hLρ; linarith)
+    (by rw [hcard, hcard]; exact hreg₂) (ε := 1 / 2) (by norm_num) (kmEta_pos ℓ)
+    (kmEta_lt_one ℓ) (half_pow_kmM_le ℓ) (kmM ℓ) (kmEta_mul_exp ℓ)
+  rw [four_kmKappa2] at hc
+  refine hc.mono_slack ?_
+  have h3' : ρ₀ ≤ ρ₂ * (4 * J₁ * kmM ℓ) := (div_le_iff₀ (by positivity)).1 h3
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  calc ρ₀ * (2 * J₂) ≤ ρ₂ * (4 * J₁ * kmM ℓ) * (2 * J₂) :=
+        mul_le_mul_of_nonneg_right h3' (by positivity)
+    _ = ρ₂ * (2 * (4 * J₁ * kmM ℓ * J₂)) := by ring
+    _ ≤ ρ₂ * (2 * J₀) := by gcongr
+
 set_option maxHeartbeats 1000000 in
 -- Many elementary inequalities between the chosen radii.
 omit [DecidableEq G] in
