@@ -27,16 +27,18 @@ can check the statements without reading any project-specific definition.
 * `Erdos142Lean.rothNumberNat_isBigO_bourgain`: `r₃(N) = O(N √(log log N / log N))`.
 * `Erdos142Lean.bourgain_group`: the finite-group form. A 3AP-free set of density `α` in a finite
   abelian group `G` of odd order satisfies `α² log |G| < 2³⁵ (1 + log (1/α))`.
-* `Erdos142Lean.kelley_meka_explicit_10`: a **Kelley–Meka-type bound** with the
-  bootstrapping of Bloom–Sisask, `r₃(N) ≤ 12 N exp(-(log N)^(1/10) / 6000)` for every `N`.
+* `Erdos142Lean.kelley_meka_explicit_9`: the **Kelley–Meka bound with the improvement of
+  Bloom–Sisask**, `r₃(N) ≤ 12 N exp(-(log N)^(1/9) / 6000)` for every `N`.
   `kelley_meka_explicit_12` is the same with Kelley–Meka's exponent `1/12`; the earlier exponents
-  `1/13`, `1/19`, `1/22` and `1/48` are `kelley_meka_explicit_13`, `kelley_meka_explicit_19`,
-  `kelley_meka_explicit_22`, `kelley_meka_explicit`. This formalization is independent; an
-  earlier Lean proof of the Kelley–Meka bound is in `plby/lean-proofs` (see the README).
+  `1/10`, `1/13`, `1/19`, `1/22` and `1/48` are `kelley_meka_explicit_10`,
+  `kelley_meka_explicit_13`, `kelley_meka_explicit_19`, `kelley_meka_explicit_22`,
+  `kelley_meka_explicit`. This formalization is independent; an earlier Lean proof of the
+  Kelley–Meka bound is in `plby/lean-proofs` (see the README).
 * `Erdos142Lean.rothNumberNat_isLittleO_div_log`: `r₃(N) = o(N / log N)`.
-* `Erdos142Lean.kelley_meka_group_10`: the finite-group form. A 3AP-free set of density
-  `≥ 2^(-ℓ)` in a finite abelian group `G` of odd order forces `|G| < exp((4096 (ℓ + 1))^10)`
-  (`kelley_meka_group_12`, `kelley_meka_group_13` are the earlier exponents).
+* `Erdos142Lean.kelley_meka_group_9`: the finite-group form. A 3AP-free set of density
+  `≥ 2^(-ℓ)` in a finite abelian group `G` of odd order forces `|G| < exp((4096 (ℓ + 1))^9)`
+  (`kelley_meka_group_10`, `kelley_meka_group_12`, `kelley_meka_group_13` are the earlier
+  exponents).
 
 ## References
 

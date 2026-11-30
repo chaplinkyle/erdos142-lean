@@ -416,6 +416,13 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    `√((wd + Mr)² + 4ε'^(2kk))/α`, so `kk = ℓ + 10` suffices. Then `n = O(u⁴)`, `M = O(u⁶)`
    (`kmN_le_u4`, `kmM_le_u6`) and `log |G| ≲ u · u⁶ · u · u² = u¹⁰`: `km_card_lt_exp_10`,
    `rothNumberNat_le_km_10`, `r₃(N) ≤ 12 N exp(-(log N)^(1/10)/6000)` (`KelleyMeka/Polylog10.lean`).
+   Since the error is now relative to `α`, the Bohr widths need only satisfy
+   `wd + Mr ≤ 2^(-(ℓ+1))/400` (`km_core_step_gen`) instead of `400^(-Q)`: with the small-scale
+   regularity constant `κ₂ = 2^(-(ℓ+1))/6400` and Chang radius `r = 2^(-(ℓ+1))/(1600M)`
+   (`kmKappa9`, `kmR9`; the step chain `km_after_recenter_of`, `km_full_step_of`,
+   `km_group_bound_of` takes any `ChangSupply ℓ D J₀ r w`), `log(1/λ) = O(u)` (`kmLam9_ge_exp`) and
+   `log |G| ≲ u · u⁶ · u · u = u⁹`: `km_card_lt_exp_9`, `rothNumberNat_le_km_9`,
+   `r₃(N) ≤ 12 N exp(-(log N)^(1/9)/6000)` (`KelleyMeka/Polylog9.lean`), Bloom–Sisask's exponent.
    This is an independent formalization; an earlier Lean proof of the Kelley–Meka bound is in
    [plby/lean-proofs](https://github.com/plby/lean-proofs) (see the README's prior-art section).
 
