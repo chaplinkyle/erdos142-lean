@@ -304,6 +304,9 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_5_of_supply
 #print axioms Erdos142Lean.Bohr.card_univ_le_bohrW
 #print axioms Erdos142Lean.Bohr.card_bohrW_ge
+#print axioms Erdos142Lean.Bohr.norm_pow_sub_one_le
+#print axioms Erdos142Lean.Bohr.bohr_div_subset_bohrW_pow
+#print axioms Erdos142Lean.Barrier.int_sphere_threeAP
 #print axioms Erdos142Lean.KelleyMeka.deficit_of_linf
 #print axioms Erdos142Lean.KelleyMeka.exists_isRegularRadius2
 #print axioms Erdos142Lean.KelleyMeka.km_core_step_gen6

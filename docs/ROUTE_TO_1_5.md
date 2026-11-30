@@ -206,12 +206,103 @@ cost (3–6). Formalized: the per-frequency Bohr size bound `card_bohrW_ge`. The
 `KmStepSupply`/`km_card_lt_exp_5_of_supply` reduction would consume lemma A unchanged once it
 is proved with `M ≲ u³`, or with `M ≲ u⁴` and the radius kept.
 
+## Idea 10 (dichotomy): investigated 2026-11-30, a local-step barrier
+
+**Correction to the earlier estimate.** In Raghavan's iteration (arXiv:2603.27045, Prop 4.2,
+Lemma 4.5) the radius loss of a step is already `(c/2dL)^{O(log σ)}`. Large-gain steps pay in
+proportion to their gain, and `Σ log σ_i ≤ u`. So certifying a large gain (option (b)) helps
+only if the narrowing it pays for is **sublinear in `log σ`**. Write `R = Σ_i log(1/λ_i)` for
+the total old-radius loss. Then `log|G| ≳ d_final · R`, and beating `u⁶` needs `R ≤ u^{1−θ}`
+while `d_final ~ u⁵`.
+
+**Sphere states (the barrier).** Take a box `B = [−h, h]^d` (a rank-`d` Bohr set, coordinates
+as old frequencies) and `A = {x ∈ B : Σ x_i² = r}`, with `r` at the mode.
+* `A` is 3AP-free: Lean `Erdos142Lean.Barrier.int_sphere_threeAP`.
+* Its relative density is `α ≈ (√(2π) sd_Q)^{-1}` with `sd_Q² = d·Var(x²) ≈ d h⁴·4/45`, so
+  `u = log(1/α) ≈ 2 log h + ½ log d`.
+* Increments come only from making `Q = Σ x_i²` more concentrated. The heuristics below are
+  checked exactly (by convolution) in `docs/experiments/sphere_barrier.py`:
+
+  | modification of `B` | predicted gain | exact gain (d=40,h=10 / d=80,h=6 / d=160,h=4) | cost in `log(1/μ)` |
+  |---|---|---|---|
+  | shrink all sides by `t` | `t^{-2}` | t=.8: 1.53 / t=.67: 2.12 / t=.5: 3.50 (pred 1.56, 2.25, 4) | `d log(1/t)` |
+  | pin `M` coordinates | `(1−M/d)^{-1/2}` | M=d/4: 1.153 / 1.154 / 1.154 (pred 1.155) | `M log h` |
+  | shift off-centre | `< 1` | 0.26 / 0.27 / 0.27 | — |
+
+  The arithmetic constraints behave the same way. `Q ≡ Σ x_i (mod 2)` gives a one-time
+  factor 2 from a single character. Mod an odd `p`, `Q` is a nondegenerate quadratic form, so
+  it becomes constant only on isotropic subspaces of codimension `~d/2`. That costs
+  `(d/2) log p` for gain `p`: the same ratio `d/2`.
+* So in a sphere state, **every increment found so far costs about `d/2` in `log(1/μ)` per unit
+  of `log σ`**. Fine multiples (option (a)) and `M ≪ d` new frequencies give gain only
+  `1 + O(M/d)`. Fine multiples `mγ_i` restrict `x_i` to `m` windows, and `Q` stays
+  equidistributed across them (Riemann sums).
+
+**Consequence for iterated local steps.** Each `(1+c)`-step adds rank `M`. After gaining `t`
+(in `log`-density) the rank is `d(t) ≈ M t/c`. A state with rank `d(t)` and `u − t` still to
+gain can be a sphere state: it is a valid input to the step lemma, being 3AP-free relative to a
+rank-`d(t)` Bohr set. A worst-case analysis must then budget `≈ d(t)(u − t)/2`. Maximising over
+`t` gives `≈ M u²/(8c)`. With `M ~ u⁴` this is `u⁶`. **So any argument that iterates a step lemma
+seeing only `(B, A ∩ (x + B))` and is analysed state by state cannot beat
+`log|G| ~ M u²`, i.e. exponent `1/(2 + log_u M)`.** At `M ~ u⁴` that is `1/6`, Raghavan's exponent
+up to his `log log`. This matches Raghavan's remark that a loss of one logarithm between
+`𝔽_qⁿ` and `ℤ/Nℤ` seems forced for Bohr-set density increments. The barrier is heuristic in one
+place: it assumes no Bohr-set increment of a sphere state beats ratio `≈ d/2`. The variance
+heuristics and the numerics support this; it is not proved.
+
+**Angles tried (all hit the barrier or are not yet proved):**
+1. *Regularity over dilates to detect fine multiples.* Regularity is a property of `B`, not of
+   `A`, so it cannot locate the multiples relevant to `A`. Sphere states have none.
+2. *Chang on the narrow period set restricted to multiples `mγ`, `m ≤ d/κ`.* There are
+   `≤ d²/κ` candidates, but `X` has relative size `(κ/d)^d` in the wide set, so the restricted
+   Chang rank is still `d log(d/κ)`. For spheres the relevant spectrum is spread evenly over all
+   `d` coordinates.
+3. *Multiples-closure `B(Γ ∪ mΓ, ρ)`.* Formalized:
+   `bohr_div_subset_bohrW_pow : bohr Γ (ρ/m) ⊆ bohrW (Γ.image (·^m)) (fun _ => ρ)`. The closure
+   costs `O(1)` per frequency instead of `log m`, but it is a union of `~m^d` narrow translates.
+   An increment on one translate does not transfer, and on spheres the closure gives no gain.
+4. *Bourgain slicing along fine multiples.* On sphere states every slice has the same density
+   (equidistribution of `Q`), so slicing yields nothing.
+5. *Spectral boosting on `F` restricted to the period set.* This improves the rank side (`M`)
+   and leaves the radius side unchanged.
+6. *Potential/energy accounting across steps.* The energy budget is `u`, and sphere states
+   charge `d/2` per unit, so the total is again `∫ d(t)/2 dt`.
+7. *Iterating only on "fine" steps / batching narrowing.* Batching changes nothing because
+   the cost is proportional to gain (shrink by `t`: cost `d log(1/t)`, gain `2 log(1/t)`).
+8. *Option (b), large gain with σ-independent narrowing.* Sphere states have large gains
+   (shrink by `t` gives `t^{-2}`), but only at proportional cost (see the table).
+9. *Narrow early while `d` is small.* This helps only if the adversary cooperates; worst-case
+   inputs place the sphere structure late.
+10. *Widen by dropping old frequencies / averaging over a larger set.* The density on a larger
+    set is an average over translates, so the increment is lost.
+11. *Arithmetic increments (`Q` mod `q`).* Mod 2 gives a one-time factor 2. Mod odd `p` needs
+    isotropic subspaces of codimension `~d/2`: same ratio `d/2`.
+12. *Reduce `M`.* With rank `M ~ u^{4−θ}` per step the barrier is `u^{6−θ}`, i.e. exponent
+    `1/(6−θ)`. This is the remaining lever. It is the same improvement that would move `𝔽_qⁿ`
+    beyond `1/5`, since there the cost is `M u`.
+
+**Smaller open target.** The barrier is `u⁶` *without* the `log u`. Raghavan's `log log` comes
+from the regularity scale `c/(2dL)`: a constant per-step radius loss would give
+`r₃(N) ≤ N exp(−c (log N)^{1/6})`. That is blocked by the same doubling issue as Route A
+ideas 1–2 (narrowing by a constant factor doubles by `e^{Θ(d)}`), but it is not ruled out by
+the sphere barrier.
+
+**Verdict.** Neither (a) nor (b) holds in the form needed. Sphere states defeat (a): increments
+need narrowing in all `d` directions. They also defeat σ-independent (b): narrowing cost is
+proportional to gain. A local, state-by-state iteration is capped at exponent
+`1/(2 + log_u M)`. Beating `1/6` for the integers needs either a smaller rank increment `M`
+(which would also improve `𝔽_qⁿ`) or a global argument that rules out sphere states at large
+rank. No integer bound was improved. Formalized here:
+`norm_pow_sub_one_le`, `norm_pow_char_sub_one_le`, `bohr_div_subset_bohrW_pow`,
+`int_sphere_threeAP`.
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction
    still applies to any step with `M ≲ u³`, whatever its proof.
 2. Most promising: the spectral dichotomy above. First check in `𝔽₃ⁿ` whether "no cheap
    spectral increment" forces a non-Gaussian `g` with a cheaper sifted pair.
-3. Route A (telescoping radii) attacks the radius loss, not M. It is blocked at lemma A
-   (see its section). The next concrete target is a KM step that reports the relevant fine
-   multiples `mγ` as explicit new frequencies (idea 10).
+3. Route A and idea 10 are blocked by the sphere-state barrier (section above): local
+   iterations are capped at exponent `1/(2 + log_u M)`. Remaining levers: a smaller rank
+   increment `M` per step, a global argument, or removing Raghavan's `log log` (constant
+   per-step radius loss).
