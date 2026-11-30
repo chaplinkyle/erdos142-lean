@@ -55,6 +55,7 @@ import Erdos142Lean.KelleyMeka.RadiusControl
 import Erdos142Lean.KelleyMeka.FullStep6
 import Erdos142Lean.KelleyMeka.GroupBound6
 import Erdos142Lean.KelleyMeka.Polylog6
+import Erdos142Lean.KelleyMeka.Exp3
 import Erdos142Lean.KelleyMeka.Roth6
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params

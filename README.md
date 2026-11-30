@@ -53,7 +53,19 @@ theorem Erdos142Lean.roth_explicit (N : ℕ) :
 theorem Erdos142Lean.meshulam_capset (V : Type*) [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
     (A : Finset V) (hA : ThreeAPFree (A : Set V)) :
     A.card * (finrank (ZMod 3) V + 1) ≤ 3 ^ (finrank (ZMod 3) V + 1)
+
+/-- The Kelley–Meka iteration above, run in a `ZMod 3`-vector space, where Bohr sets contain
+subgroups and there is no radius loss: exponent 1/5 (the 𝔽_qⁿ shape of Raghavan's argument,
+arXiv:2603.27045, Thm 1.5; the polynomial method gives much stronger cap-set bounds). -/
+theorem Erdos142Lean.kelley_meka_zmod3_5 (V : Type*) [AddCommGroup V] [Module (ZMod 3) V]
+    [Fintype V] (ℓ : ℕ) (A : Finset V) (hA : ThreeAPFree (A : Set V))
+    (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card V ≤ A.card) :
+    (Fintype.card V : ℝ) < Real.exp (5 * 10 ^ 19 * ((ℓ : ℝ) + 1) ^ 5)
 ```
+
+The exponent `1/5` in `kelley_meka_zmod3_5` is for `ZMod 3`-vector spaces only. For the integers
+the bound here is still `1/6` up to `log log`; the extra power comes from shrinking the Bohr
+radius at every step, which has no analogue over `ZMod 3`.
 
 The [`board/`](board) package restates these for `Erdos142.r` from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)

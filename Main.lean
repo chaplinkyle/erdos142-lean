@@ -9,6 +9,7 @@ import Erdos142Lean.Bourgain.Sharp
 import Erdos142Lean.KelleyMeka.Roth
 import Erdos142Lean.KelleyMeka.Roth7
 import Erdos142Lean.KelleyMeka.Roth6
+import Erdos142Lean.KelleyMeka.Exp3
 
 /-!
 # Headline theorems
@@ -204,6 +205,19 @@ theorem kelley_meka_group_6 {G : Type*} [AddCommGroup G] [Fintype G]
     (Fintype.card G : ℝ) <
       Real.exp ((16384 * ((ℓ : ℝ) + 1)) ^ 6 * Real.log (16384 * ((ℓ : ℝ) + 1))) :=
   KelleyMeka.km_card_lt_exp_6 ℓ (KelleyMeka.double_injective_of_odd_card hodd) A hA hdens
+
+/-- **Kelley–Meka over `ZMod 3`-vector spaces, exponent `5`** (the `𝔽_qⁿ` shape of Raghavan's
+argument, arXiv:2603.27045, Theorem 1.5; much stronger cap-set bounds are known from the
+polynomial method). If `A ⊆ V` is 3AP-free with `2^(-ℓ) |V| ≤ |A|`, then
+`|V| < exp(5·10¹⁹ (ℓ + 1)⁵)`. -/
+theorem kelley_meka_zmod3_5 (V : Type*) [AddCommGroup V] [Module (ZMod 3) V] [Fintype V]
+    (ℓ : ℕ) (A : Finset V) (hA : ThreeAPFree (A : Set V))
+    (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card V ≤ A.card) :
+    (Fintype.card V : ℝ) < Real.exp (5 * 10 ^ 19 * ((ℓ : ℝ) + 1) ^ 5) := by
+  refine KelleyMeka.km_card_lt_exp_5_exp3 ℓ (fun x => ?_) A hA hdens
+  have h : ((3 : ℕ) : ZMod 3) • x = 0 := by rw [ZMod.natCast_self, zero_smul]
+  rw [Nat.cast_smul_eq_nsmul] at h
+  rw [← h, succ_nsmul, succ_nsmul, one_nsmul]
 
 /-- **The Kelley–Meka bound with iterated sifting in a finite abelian group of odd order,
 exponent `7`.** If `A ⊆ G` is 3AP-free with `2^(-ℓ) |G| ≤ |A|`, then
