@@ -366,3 +366,6 @@ run_cmd do
 #print axioms Erdos142Lean.Captured.sum_cosetCount
 #print axioms Erdos142Lean.Captured.tripleSum_cosetCount
 #print axioms Erdos142Lean.Captured.exists_coset_increment_of_captured
+#print axioms Erdos142Lean.Captured.cosetTriple_le
+#print axioms Erdos142Lean.Captured.sum_cosetTriple
+#print axioms Erdos142Lean.Captured.exists_cosetTriple_deficient

@@ -225,6 +225,147 @@ theorem exists_coset_increment_of_captured (K : Submodule (ZMod 3) W) (A : Finse
     mul_lt_mul_of_pos_left h (by positivity)
   nlinarith [h2, h3]
 
+open Classical in
+/-- The number of solutions of `a + b + c = 0` in the coset triple `(x + K, y + K, -(x+y) + K)`. -/
+noncomputable def cosetTriple (K : Submodule (ZMod 3) W) (A : Finset W) (x y : W) : ℝ :=
+  ∑ a ∈ A, ∑ b ∈ A, ∑ c ∈ A,
+    (if a - x ∈ K then (1 : ℝ) else 0) * (if b - y ∈ K then 1 else 0) *
+      (if c - -(x + y) ∈ K then 1 else 0) * (if a + b + c = 0 then 1 else 0)
+
+omit [Fintype W] in
+open Classical in
+lemma cosetTriple_le (K : Submodule (ZMod 3) W) (A : Finset W) (x y : W) :
+    cosetTriple K A x y ≤
+      (cosetCount K A x : ℝ) * cosetCount K A y * cosetCount K A (-(x + y)) := by
+  have hc : ∀ (z : W), (cosetCount K A z : ℝ) = ∑ a ∈ A, if a - z ∈ K then (1 : ℝ) else 0 :=
+    fun z => by unfold cosetCount; rw [Finset.card_filter]; push_cast; rfl
+  rw [hc, hc, hc, Finset.sum_mul_sum, Finset.sum_mul]
+  unfold cosetTriple
+  refine Finset.sum_le_sum fun a _ => ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun b _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun c _ => ?_
+  split_ifs <;> norm_num
+
+open Classical in
+/-- `∑_{x,y} (solutions in the coset triple) = |K|² · #{(a,b,c) ∈ A³ : a + b + c = 0}`. -/
+lemma sum_cosetTriple (K : Submodule (ZMod 3) W) (A : Finset W) :
+    ∑ x, ∑ y, cosetTriple K A x y =
+      (Nat.card K : ℝ) ^ 2 * ∑ a ∈ A, ∑ b ∈ A, ∑ c ∈ A, if a + b + c = 0 then (1 : ℝ) else 0 := by
+  set u : W → W → ℝ := fun a x => if a - x ∈ K then 1 else 0 with hu
+  have hK : ∀ a, ∑ x, u a x = Nat.card K := fun a => by
+    have := card_filter_sub_mem_K K a
+    rw [Finset.card_filter] at this
+    simp only [hu]; exact_mod_cast this
+  have key : ∀ a b c x y : W, u a x * u b y * u c (-(x + y)) *
+      (if a + b + c = 0 then (1 : ℝ) else 0) =
+      u a x * u b y * (if a + b + c = 0 then 1 else 0) := by
+    intro a b c x y
+    simp only [hu]
+    by_cases h0 : a + b + c = 0
+    · by_cases h1 : a - x ∈ K
+      · by_cases h2 : b - y ∈ K
+        · have e : c - -(x + y) = -((a - x) + (b - y)) + (a + b + c) := by abel
+          have : c - -(x + y) ∈ K := by
+            rw [e, h0, add_zero]; exact K.neg_mem (K.add_mem h1 h2)
+          rw [if_pos this]; ring
+        · simp [h2]
+      · simp [h1]
+    · simp [h0]
+  have hsum : ∀ x y : W, cosetTriple K A x y =
+      ∑ a ∈ A, ∑ b ∈ A, ∑ c ∈ A, u a x * u b y * (if a + b + c = 0 then (1 : ℝ) else 0) := by
+    intro x y; simp only [cosetTriple]
+    exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
+      Finset.sum_congr rfl fun c _ => key a b c x y
+  simp only [hsum]
+  -- move the sums over `x, y` inside
+  have swap : ∀ (F : W → W → W → W → W → ℝ),
+      ∑ x, ∑ y, ∑ a ∈ A, ∑ b ∈ A, ∑ c ∈ A, F x y a b c =
+        ∑ a ∈ A, ∑ b ∈ A, ∑ c ∈ A, ∑ x, ∑ y, F x y a b c := by
+    intro F
+    rw [Finset.sum_congr rfl (fun x _ => Finset.sum_comm), Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [Finset.sum_congr rfl (fun x _ => Finset.sum_comm), Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [Finset.sum_congr rfl (fun x _ => Finset.sum_comm), Finset.sum_comm]
+  rw [swap, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun b _ => ?_
+  rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun c _ => ?_
+  have : ∑ x, ∑ y, u a x * u b y * (if a + b + c = 0 then (1 : ℝ) else 0) =
+      (∑ x, u a x) * (∑ y, u b y) * (if a + b + c = 0 then 1 else 0) := by
+    rw [Finset.sum_mul_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [Finset.sum_mul]
+  rw [this, hK, hK]; ring
+
+omit [Fintype W] in
+open Classical in
+/-- **Persistence of deficiency in a coset triple.** With `S₀ = #{a + b + c = 0}` and
+`T_K = #{a + b + c ∈ K}` (both over `A³`), if `T_K > 0` there is a coset triple
+`(x + K, y + K, -(x+y) + K)`, all three meeting `A`, whose solution count `t` satisfies
+`T_K · t ≤ S₀ · g(x) g(y) g(-(x+y))`. In normalised form: its relative 3AP density is at most
+`(1 - D)/(1 - D_K)`, so if `K` captures little deficiency (`D_K` small) the deficiency `≈ D`
+survives inside one coset triple. Together with `exists_coset_increment_of_captured` this is a
+dichotomy: a coset increment `√D_K`, or a deficient (asymmetric) triple at codimension `codim K`. -/
+theorem exists_cosetTriple_deficient [Finite W] (K : Submodule (ZMod 3) W) (A : Finset W)
+    (hT : 0 < ∑ a ∈ A, ∑ b ∈ A, ∑ c ∈ A, if a + b + c ∈ K then (1 : ℝ) else 0) :
+    ∃ x y, 0 < (cosetCount K A x : ℝ) * cosetCount K A y * cosetCount K A (-(x + y)) ∧
+      (∑ a ∈ A, ∑ b ∈ A, ∑ c ∈ A, if a + b + c ∈ K then (1 : ℝ) else 0) * cosetTriple K A x y ≤
+        (∑ a ∈ A, ∑ b ∈ A, ∑ c ∈ A, if a + b + c = 0 then (1 : ℝ) else 0) *
+          ((cosetCount K A x : ℝ) * cosetCount K A y * cosetCount K A (-(x + y))) := by
+  let := Fintype.ofFinite W
+  set T := ∑ a ∈ A, ∑ b ∈ A, ∑ c ∈ A, if a + b + c ∈ K then (1 : ℝ) else 0
+  set S := ∑ a ∈ A, ∑ b ∈ A, ∑ c ∈ A, if a + b + c = 0 then (1 : ℝ) else 0
+  set g : W → W → ℝ := fun x y =>
+    (cosetCount K A x : ℝ) * cosetCount K A y * cosetCount K A (-(x + y))
+  by_contra hno
+  push Not at hno
+  have hS0 : 0 ≤ S := by positivity
+  -- every term `S g - T t` is `≤ 0`, and some is `< 0`
+  have hle : ∀ x y, S * g x y - T * cosetTriple K A x y ≤ 0 := by
+    intro x y
+    rcases (show (0 : ℝ) ≤ g x y by positivity).lt_or_eq with hp | hz
+    · linarith [hno x y hp]
+    · have h1 := cosetTriple_le K A x y
+      have h2 : 0 ≤ cosetTriple K A x y := by unfold cosetTriple; positivity
+      have : cosetTriple K A x y = 0 := le_antisymm (h1.trans_eq hz.symm) h2
+      rw [this, ← hz]; simp
+  -- a coset triple meeting `A` in all three cosets
+  obtain ⟨a, ha, b, hb, c, hc, habc⟩ : ∃ a ∈ A, ∃ b ∈ A, ∃ c ∈ A, a + b + c ∈ K := by
+    by_contra hn; push Not at hn
+    have : T = 0 := by
+      simp only [T]
+      refine Finset.sum_eq_zero fun a ha => Finset.sum_eq_zero fun b hb =>
+        Finset.sum_eq_zero fun c hc => ?_
+      simp [hn a ha b hb c hc]
+    linarith
+  have hpos : 0 < g a b := by
+    have p1 : 0 < cosetCount K A a := Finset.card_pos.2 ⟨a, by simp [ha]⟩
+    have p2 : 0 < cosetCount K A b := Finset.card_pos.2 ⟨b, by simp [hb]⟩
+    have p3 : 0 < cosetCount K A (-(a + b)) := Finset.card_pos.2 ⟨c, by
+      simp only [Finset.mem_filter]; refine ⟨hc, ?_⟩
+      have : c - -(a + b) = a + b + c := by abel
+      rw [this]; exact habc⟩
+    simp only [g]; positivity
+  have hlt : ∑ x, ∑ y, (S * g x y - T * cosetTriple K A x y) < 0 := by
+    have inner : ∀ x, ∑ y, (S * g x y - T * cosetTriple K A x y) ≤ 0 := fun x =>
+      Finset.sum_nonpos fun y _ => hle x y
+    calc ∑ x, ∑ y, (S * g x y - T * cosetTriple K A x y)
+        < ∑ x : W, (0 : ℝ) := by
+          refine Finset.sum_lt_sum (fun x _ => inner x) ⟨a, Finset.mem_univ _, ?_⟩
+          calc ∑ y, (S * g a y - T * cosetTriple K A a y)
+              < ∑ y : W, (0 : ℝ) :=
+                Finset.sum_lt_sum (fun y _ => hle a y) ⟨b, Finset.mem_univ _, by
+                  linarith [hno a b hpos]⟩
+            _ = 0 := by simp
+      _ = 0 := by simp
+  have hzero : ∑ x, ∑ y, (S * g x y - T * cosetTriple K A x y) = 0 := by
+    simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, g]
+    rw [tripleSum_cosetCount, sum_cosetTriple]; ring
+  linarith
+
 end Coset
 
 end Erdos142Lean.Captured

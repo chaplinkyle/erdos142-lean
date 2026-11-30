@@ -1266,6 +1266,51 @@ one, consistent with the sphere-state barrier.
 11. *Integer side*: unchanged, exponent **1/6** (Raghavan). General E‴ and the open half stay
     **open**.
 
+## E‴, eighth round: a derivative detector that reaches high rank; persistence lemma in Lean (2026-11-30)
+
+### (1) Derivative (U³-style) detector (`docs/experiments/e11_derivative_detector.py`)
+
+For a shift `h`, `g_h(x) = 1_A(x) 1_A(x+h)` carries the linear phase `ω^{±b(x,h)}` of the polar form
+of any quadric that `A` correlates with, so its top Fourier frequency is `±Gh` (`G` the Gram
+matrix). We read `ξ(h)` for a basis `h_1..h_n` and for `h_1 + h_i` (to fix signs), solve for `G`,
+set `Q(x) = 2xᵀGx`, take `λ` from the top frequency of `1_A ω^{Q}`, and score `η(Q + λ)` exactly
+on all of `𝔽₃ⁿ`. Cost: about `2n` FFTs of size `3ⁿ`, whatever the rank, so rank up to `n − 1` is
+reachable (at `n ≤ 16` that means rank ≤ 15, not 20).
+
+**Validation** (25% inside the level set, outliers replacing 25% / 40% of the points; found / planted):
+
+| n | rank 4 | rank 8 | rank n−1 | random set |
+|---|---|---|---|---|
+| 11 | 1.492/1.492, **0.016**/1.169 | 1.487/1.487, 1.189/1.189 | (10) 1.494/1.494, 1.176/1.176 | 0.008 |
+| 12 | 1.499/1.499, 1.182/1.182 | 1.489/1.489, 1.185/1.185 | (11) 1.488/1.488, 1.182/1.182 | 0.012 |
+| 14 | 1.491/1.491, … | | | |
+
+The one failure (n = 11, rank 4, 40%) was a bad anchor shift; the script now retries with new
+shifts (up to 3 times). **Sparser sets** (n = 14, planted rank 12, 25% outliers): exact recovery
+with 10% and 3% density inside the level set (median peak/rms 41 and 12).
+
+**Power limit.** The peak of `g_h` is about `α²3ⁿ` times a constant, against noise about
+`(α²3ⁿ)^{1/2}`, so the detector needs `α²3ⁿ` large. For greedy caps at `n = 14..16`, `α²3ⁿ ≈ 18–20`.
+For the 3AP-killed 2% sets it is `≈ 40`. Single shifts there carry little signal, so a null result
+on caps from this detector is weak evidence. (Runs on caps are in section (3).)
+
+### (2) Persistence of deficiency in a coset triple (Lean, `CapSet/CapturedDeficiency.lean`)
+
+* `sum_cosetTriple`: summing, over all `x, y`, the number of solutions of `a + b + c = 0` with
+  `a ∈ x + K`, `b ∈ y + K`, `c ∈ −(x+y) + K` gives `|K|² · #{(a,b,c) ∈ A³ : a + b + c = 0}`.
+* `cosetTriple_le`: that count is at most the product of the three coset counts.
+* `exists_cosetTriple_deficient`: if `T_K = #{a+b+c ∈ K} > 0`, some coset triple with all three
+  cosets meeting `A` has `T_K · t ≤ S₀ · g(x) g(y) g(−x−y)`, i.e. relative 3AP density
+  `≤ (1 − D)/(1 − D_K)`.
+
+Combined with round 7's `exists_coset_increment_of_captured`, this is a **dichotomy for every
+subspace `K`**: either a coset has density `≥ α(1 + √D_K)`, or some coset triple at codimension
+`codim K` carries relative deficiency `≥ (D − D_K)/(1 − D_K)`. Both halves are elementary
+averaging arguments of the kind used in density-increment proofs. Their point here is to make the
+iteration for the linear form of E‴ precise. The catch: the second branch gives three possibly
+different sets (an asymmetric triple), so an iteration has to track three densities. Audit: 329
+theorems, only the three standard axioms.
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction
