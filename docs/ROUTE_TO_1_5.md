@@ -1036,6 +1036,124 @@ All clean: `lake build --wfail` passes; `scripts/AxiomCheck.lean` (313 theorems)
 11. *Integer side.* Nothing here is an integer statement. The integer exponent stays **1/6**
     (Raghavan), and general E‴ stays **open**.
 
+## E‴, sixth round: a search that recovers planted quadrics; Gauss-sum identity in Lean (2026-11-30)
+
+### (1) Quadric level-set search with guaranteed recovery (`docs/experiments/e8_quadric_search.py`)
+
+For `A ⊆ 𝔽₃ⁿ` and `P = Q + λ + c`, `η(P)` is the best relative gain `dens(A | {P = t})/α - 1` over
+levels of size `≥ 3ⁿ/27`, with the bias constraint of round 5 on `Q`. Three searches:
+
+* **Exact null space.** The coefficient vectors of all `P` vanishing on `A` are the null space of
+  the `|A| × M` monomial matrix (`M = n(n+1)/2 + n + 1`). If `A` lies in a level set of some
+  quadratic polynomial, every such `P` is found. This is plain linear algebra, so recovery of an
+  exactly planted level set is guaranteed, not heuristic.
+* **RANSAC.** Null spaces of random `(M-3)`-subsets of `A`; all kernel elements are scored. It
+  finds `P` when the sample avoids the outliers (or hits fewer of them than the dimension of the
+  planted kernel). The success rate per trial falls like `(1 - outliers)^{M}`.
+* **Rank-constrained annealing.** `Q = Σ_{i<R} c_i ℓ_i²`, simulated annealing from random starts.
+
+**Validation** (true answer `η = 2` for Lev lifts and graphs):
+
+| planted set | exact null space | RANSAC | annealing |
+|---|---|---|---|
+| Lev lift, `n = 8, 9, 10, 11, 12` | 2.000 (kernel dim 2, rank 4) | 2.000 | 0.26, 0.22, 0.11, 0.11, 0.07 |
+| Lev lift + 10% flips, `n = 8..12` | — | 1.84, 1.82, 1.82, 1.81, 1.81 | ≤ 0.34 |
+| Lev lift `n = 10` + 5 / 10 / 15 / 20 / 30% added points | — | 1.90 / 1.80 / 1.70 / **0.05** / **0.05** | 0.12 / 0.15 / 0.19 / 0.26 / 0.08 |
+| deficient graph `m = 4`, `n = 10` | 2.000 | 2.000 | 0.10 |
+| same + 25% noise (≈ 18% outliers; true `η ≈ 1.6`) | — | **0.05** | 0.09 |
+
+So recovery is certain for exact planted level sets and reliable up to 15% outliers, at every
+`n` tried up to 12. It **fails from about 20% outliers**, where the planted gain is still
+`η ≈ 1.6`. Annealing never recovers planted structure.
+
+**Open-half test** (best quadric `η`; two independent search runs where available):
+
+| set | D/L | linear `η` | best quadric `η` | random set, same size |
+|---|---|---|---|---|
+| greedy cap `n = 10` | 0.152 | 0.164 | 0.346 / 0.285 | 0.289 / 0.299 |
+| greedy cap `n = 11` | 0.137 | 0.136 | 0.205 / 0.191 | 0.190 / 0.235 |
+| greedy cap `n = 12` | 0.124 | 0.102 | 0.140 / 0.147 | 0.156 / 0.141 |
+| greedy cap `n = 13` | 0.114 | 0.085 | 0.093 | 0.105 |
+| random 4% set, 3APs killed, `n = 9` (two sets) | 0.10 | 0.23 / 0.24 | 0.403 / 0.378 | 0.408 / 0.420 |
+| random 4% set, 3APs killed, `n = 10` (two sets) | 0.10 | 0.17 / 0.15 | 0.265 / 0.244 | 0.275 / 0.266 |
+| product of three 20-caps, `n = 12` | 0.164 | 0.350 | **2.857** (exact, kernel dim 3, rank 4) | 0.073 |
+
+Reading, plainly:
+
+* Greedy caps and 3AP-killed random sets: **nothing above the random baseline** at any `n`. The
+  exact null space is trivial for all of them, so none lies in a quadric level set.
+* The baseline (overfitting floor) falls with `n`: about `1.9 · D/L` at `n = 10`, `0.9 · D/L` at
+  `n = 13`. At `n = 13` the floor is below `D/L`, and the best quadric found for the greedy cap
+  (0.093) is below both `D/L` (0.114) and the random baseline (0.105).
+* That is **not** evidence against the open half: the search provably misses planted structure
+  with `η ≈ 1.6` once outliers pass about 20%, so it has no power for weak correlations of size
+  `D/L ≈ 0.1`.
+* The product of three 20-caps is a real (unplanted) cap with exact quadric structure: each
+  20-cap in `𝔽₃⁴` that our greedy search produced (2 of 4000 runs; both checked) lies in a level
+  set of a rank-4 quadratic polynomial (20 points, 15 monomials, one-dimensional null space).
+  So `η = 2.857 ≫ D/L`, consistent with the open half.
+* Verdict: **the open half survives again; in the regime it is about (`η ~ D/L`) it is still
+  untested.** What we can say is narrower: greedy caps and 3AP-killed random sets with
+  `D ≈ 0.93` / `0.56` are not within ~15% outliers of any quadric level set (RANSAC, not
+  exhaustive), and are not inside one at all (exact null space).
+
+### (2) OpenAI's release (family 159): what it claims for `k = 3`
+
+See README, Prior art. In short: the preprint claims
+`r_k(N) ≤ C_k N exp(-c_k (log N)^{ε_k})` for every fixed `k ≥ 3`, explicitly claims no
+improvement of the three-term exponent, and its Lean library proves (in its own definitions) a
+weaker `exp(-c (log log N)^{1+η})` bound for all `k ≥ 3` plus the reciprocal-sum theorem. We did
+not finish building it. Nothing changes for `k = 3` here.
+
+### (3) Lean: Gauss-sum identity, equidistribution, level-bias increment (`CapSet/GaussCount.lean`)
+
+* `sum_sq_levels`: `∑_t (3 #{Q = t} - |W|)² = 6 |W| |rad Q|`, proved by counting pairs
+  `(x, x + h)` with `Q(x + h) = Q(x)`, without characters. So for rank `r`, the level bias is
+  exactly `6 |W|² 3^{-r}`: **low rank ⇔ biased levels**.
+* `sq_card_le_sum_sq_levels`, `exists_level_bias`: if `Q` vanishes on `U`, some level has
+  `|3 z_t - |W|| ≥ √2 |U|`. This is the converse of the bias lemma for level sets. For the
+  zero level alone the converse is false (`Q = x₁²`).
+* `three_mul_sum_sq_levels_poly`, `three_mul_card_level_poly`: for `P = Q + λ`, if `λ` is non-zero
+  on `rad Q`, all three level sets of `P` have exactly `|W|/3` points. (This covers
+  `{β(y) = Q_β(x)}`, the set containing a quadratic graph.)
+* `levelBias_increment`: density on any level set of `Q + λ` passes to an affine subspace inside
+  it of codimension `≤ rank Q + 1`, i.e. `≤ log₃(18/ε²)` when some level of `Q` is biased by
+  `ε |W|`.
+
+### (3') Angles on the open half, this round
+
+1. *Exact recovery is linear algebra.* Containment in a quadric level set is decided exactly by
+   a null space. It is the robust version (a fraction of outliers) that is hard; it resembles
+   learning a quadratic with noise.
+2. *Noise threshold.* RANSAC needs an outlier-free sample of size about `n²/2`. Its cost grows
+   like `(1-p)^{-n²/2}`, so at fixed outlier rate `p` it fails for large `n`. Our 20% failure at
+   `n = 10` matches this.
+3. *Low rank ⇔ bias, exactly* (Lean). The constraint "bias `≥ 3^{-(L+2)}`" is the same as
+   "rank `≤ 2L + O(1)`". So the open half can be stated with rank in place of bias, with no loss.
+4. *Dichotomy by the radical* (Lean in part). If `λ` vanishes on `R = rad Q`, then `P` is constant
+   on cosets of `R`. A level-set increment is then a coset increment of codimension `rank Q`:
+   linear, Meshulam-type. If `λ` is non-zero on `R`, the level sets are exactly equidistributed
+   (Lean), and `{P = t}` meets each coset `x + R` in a hyperplane of it. Choosing coordinates
+   `V = V/R ⊕ R`, it is `{β(y) = q(x) + c}` with `dim x = rank Q`: a quadratic-graph level set.
+   So **every genuinely quadratic case of the open half is correlation with a quadratic-graph
+   level set over a quotient of dimension `≤ 2L + O(1)`**, the situation of
+   `noisyGraph_increment`.
+5. *Codimension bookkeeping.* Via the radical (`levelBias_increment`) the codimension is
+   `rank + 1 ≤ 2c + 1`; via a maximal totally singular subspace it is `c + 1`. These agree up to
+   the factor 2, so the quadric step costs `O(L)` codimension either way.
+6. *Overfitting floor versus `D/L`.* The random-set floor falls roughly like `M/|A|`. For greedy
+   caps it crosses `D/L` near `n = 13`. Tests at `n ≥ 14` (running when this was written, not
+   reported) are the first where a gain of size `D/L` could stand out, given a search with power.
+7. *Unplanted caps with exact quadric structure exist* (product of 20-caps). Deficient sets are
+   not all quadric-free, but the greedy ones show no detectable quadric structure.
+8. *Linear vs quadratic.* For greedy caps the best linear gain `η_lin` (exact, from the Fourier
+   transform) is comparable to the best quadric gain found (e.g. 0.085 vs 0.093 at `n = 13`). The
+   search finds no quadratic advantage over linear structure at these sizes.
+9. *Seeding from Fourier slices.* The round-5 coset test detects affine-slice phase structure
+   even with 25% noise (fit 1.00), where RANSAC fails. A slice gives `β` and a dual quadratic form
+   `q*`, i.e. a candidate `P`. This is the natural next detector, not built yet.
+10. *Integer side.* Unchanged: exponent **1/6** (Raghavan), and general E‴ remains **open**.
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction

@@ -20,6 +20,9 @@ his Bohr-radius control as well). It is an independent formalization with explic
 an earlier Lean proof of the Kelley–Meka `1/12` bound exists (see [Prior art](#prior-art-searched-2026-11-28-updated-2026-11-29-not-exhaustive)). As a consequence it proves the `k = 3` case of the "lower" variant of Erdős problem
 142, as stated in formal-conjectures. It does **not** solve Erdős problem 142: the asymptotic
 formula for `r₃(N)` is open, and the cases `k ≥ 4` are not proved here.
+For all `k`, see OpenAI's October 2026 release ([Prior art](#prior-art-searched-2026-11-28-updated-2026-11-29-not-exhaustive)):
+its paper claims `r_k(N) ≤ C_k N exp(-c_k (log N)^{ε_k})` for every fixed `k ≥ 3` and states that
+no improvement of the three-term exponent is claimed.
 
 ## Headline theorems
 
@@ -107,6 +110,16 @@ version for any set (noisy or partial graphs). Numerical tests of the missing st
 and the search used is too weak to recover planted structure at `n ≥ 8`, so they neither support
 nor refute it (details in the route document).
 
+`Isotropic.sum_sq_levels` proves the exact identity `∑_t (3 #{Q = t} - |W|)² = 6 |W| |rad Q|`
+(the character-free Gauss-sum modulus), so "biased levels" and "low rank" are the same condition;
+`Isotropic.levelBias_increment` passes density on any level set of `Q + λ` to an affine subspace
+of codimension `≤ rank Q + 1`, and `Isotropic.three_mul_card_level_poly` shows the level sets of
+`Q + λ` are exactly equidistributed when `λ` is non-zero on the radical. A stronger search
+(`docs/experiments/e8_quadric_search.py`: exact null space of the monomial matrix, RANSAC,
+annealing) recovers planted quadric level sets exactly (Lev lifts, `n = 8..12`) and with up to
+15% added points, but not at 20%; on greedy caps (`n = 10..13`) and 3AP-killed random sets it
+finds nothing above random-set baselines.
+
 The [`board/`](board) package restates these for `Erdos142.r` from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
 (pinned at `7efc6d1`), in
@@ -186,6 +199,30 @@ lake env lean AxiomCheck.lean           # axiom audit of every board declaration
   ([open-math-agents#3227](https://github.com/lefttosolve2/open-math-agents/pull/3227),
   [`Erdos3.erdos_3.variants.kelley_meka`](https://lefttosolve.com/p/Erdos3.erdos_3.variants.kelley_meka)).
   We have not audited its axioms ourselves.
+* **OpenAI, `openai/math`, family 159** ([repo](https://github.com/openai/math); initial release
+  6 Oct 2026 per erdosproblemaday.com, the repo's `history.md` starts at 7 Oct; family 159 is not
+  mentioned in `history.md`; checked here at commit
+  [`3344da5`](https://github.com/openai/math/commit/3344da59991ed94f9ba711217b29c1d760badfa6)).
+  The preprint *Quasipolynomial Bounds for Arithmetic Progressions* (dated 23 Sep 2026, in
+  `preprints/`) claims `r_k(N) ≤ C_k N exp(-c_k (log N)^{ε_k})` for every fixed `k ≥ 3`, and with it
+  Erdős's reciprocal-sum conjecture. It **claims no improvement of the `k = 3` exponent**: it cites
+  Kelley–Meka (`1/12`), Bloom–Sisask (`1/9`) and Raghavan (`1/6 - o(1)`) as the three-term state of
+  the art ("no improvement of the three-term exponent is claimed", §1.2). Lean
+  (`lean/docs/159.md`): the comparator-checked statement is the reciprocal-sum theorem only, and
+  the doc says the paper's quantitative bound is outside that statement. The library also states
+  and proves `OAI.Erdos3.QuantitativeDensityTheorem`, a weaker bound
+  `r_k(N) ≤ C N exp(-c (log log N)^{1+η})` for all `k ≥ 3`, in its own definitions
+  (`Model.lean`, `Results/Conclusions.lean`). That weaker bound already gives
+  `r_k(N) = o(N / log N)` for every `k`, the shape of formal-conjectures' `variants.lower`. We have not
+  connected it to the formal-conjectures statement and found no one who has (search not
+  exhaustive). We read
+  the statements and the top-level proof terms but did **not** finish building the library
+  (Lean `v4.34.1`; we stopped after 376 modules of its import cone) and have not run
+  `#print axioms` on it; the checking claims are OpenAI's.
+  [erdosproblemaday.com](https://erdosproblemaday.com/day/142-white-whale) matched this release to
+  #142 (its own reading; it notes the release is not on Bloom's 8 Oct list). For `k = 3` none of
+  this changes anything here: the exponent formalized here stays Raghavan's `1/6` (up to `log log`),
+  and the asymptotic formula for `r₃(N)` stays open.
 * **atlas-lean** ([facebookresearch/atlas-lean](https://github.com/facebookresearch/atlas-lean))
   has exact cap-set sizes in dimensions 3 and 4.
 * **LeanGenius** ([erdos-185](https://leangenius.org/proof/erdos-185),
@@ -221,6 +258,8 @@ Positioning:
   bound (`bourgain_explicit`) or of Roth's `N / log log N` bound with explicit constants.
 * **Erdős 142.** `erdos_142_lower_three` proves the `k = 3` case of
   `Erdos142.erdos_142.variants.lower` exactly as stated in formal-conjectures (pinned `7efc6d1`).
+  For `k ≥ 4` the OpenAI library above contains, in its own definitions, a bound strong enough
+  for that variant (not built or audited by us, and not bridged to formal-conjectures).
 * Corrections are welcome.
 
 ## References

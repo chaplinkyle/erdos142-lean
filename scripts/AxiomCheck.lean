@@ -353,3 +353,12 @@ run_cmd do
 #print axioms Erdos142Lean.Isotropic.finrank_common_radical
 #print axioms Erdos142Lean.Isotropic.exists_common_totallySingular_of_bias
 #print axioms Erdos142Lean.NormGraph.jointBias_increment
+#print axioms Erdos142Lean.Isotropic.three_mul_card_pairs
+#print axioms Erdos142Lean.Isotropic.three_mul_sum_sq_levels
+#print axioms Erdos142Lean.Isotropic.sum_sq_levels
+#print axioms Erdos142Lean.Isotropic.sq_card_le_sum_sq_levels
+#print axioms Erdos142Lean.Isotropic.exists_level_bias
+#print axioms Erdos142Lean.Isotropic.three_mul_card_pairs_poly
+#print axioms Erdos142Lean.Isotropic.three_mul_sum_sq_levels_poly
+#print axioms Erdos142Lean.Isotropic.three_mul_card_level_poly
+#print axioms Erdos142Lean.Isotropic.levelBias_increment
