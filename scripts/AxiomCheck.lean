@@ -369,3 +369,5 @@ run_cmd do
 #print axioms Erdos142Lean.Captured.cosetTriple_le
 #print axioms Erdos142Lean.Captured.sum_cosetTriple
 #print axioms Erdos142Lean.Captured.exists_cosetTriple_deficient
+#print axioms Erdos142Lean.Captured.le_tripleSum₃
+#print axioms Erdos142Lean.Captured.exists_large_of_tripleSum₃_lt

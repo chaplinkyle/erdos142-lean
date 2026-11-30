@@ -1283,7 +1283,7 @@ reachable (at `n ≤ 16` that means rank ≤ 15, not 20).
 |---|---|---|---|---|
 | 11 | 1.492/1.492, **0.016**/1.169 | 1.487/1.487, 1.189/1.189 | (10) 1.494/1.494, 1.176/1.176 | 0.008 |
 | 12 | 1.499/1.499, 1.182/1.182 | 1.489/1.489, 1.185/1.185 | (11) 1.488/1.488, 1.182/1.182 | 0.012 |
-| 14 | 1.491/1.491, … | | | |
+| 14 | 1.491/1.491, 1.183/1.183 | 1.495/1.495, 1.186/1.186 | (13) 1.491/1.491, 1.185/1.185 | — |
 
 The one failure (n = 11, rank 4, 40%) was a bad anchor shift; the script now retries with new
 shifts (up to 3 times). **Sparser sets** (n = 14, planted rank 12, 25% outliers): exact recovery
@@ -1308,8 +1308,76 @@ subspace `K`**: either a coset has density `≥ α(1 + √D_K)`, or some coset t
 `codim K` carries relative deficiency `≥ (D − D_K)/(1 − D_K)`. Both halves are elementary
 averaging arguments of the kind used in density-increment proofs. Their point here is to make the
 iteration for the linear form of E‴ precise. The catch: the second branch gives three possibly
-different sets (an asymmetric triple), so an iteration has to track three densities. Audit: 329
-theorems, only the three standard axioms.
+different sets (an asymmetric triple), so an iteration has to track three densities. Audit: 331
+theorems (with section 5), only the three standard axioms.
+
+**More validation (n = 14, same planted model):** ranks 4 / 8 / 12 / 13 with 25% outliers give
+1.491 / 1.495 / 1.493 / 1.491, and with 40% outliers 1.183 / 1.186 / 1.184 / 1.185. Every one
+equals the planted gain (median peak/rms 100 and 63). **Density threshold** (n = 14, rank 12,
+25% outliers): recovered at `α²3ⁿ = 5248` and `477`. Failed at `53` (found 0.060 vs 1.485) and
+`5` (0.034 vs 1.501). So the detector needs `α²3ⁿ` in the hundreds.
+
+### (3) Open-half test with the derivative detector
+
+| set (n = 14) | α²3ⁿ | derivative η | random set, same size |
+|---|---|---|---|
+| greedy cap | 18 | 0.018 | 0.021 |
+| 3AP-killed 2% set | 40 | 0.014 | — |
+
+As predicted by the threshold, these are noise (no shift resolves). This is **no evidence either
+way**: caps are far below the detector's density threshold. The `n = 15, 16` runs (where
+`α²3ⁿ ≈ 19–20`) were stopped for the same reason.
+
+### (4) Weak-signal power of the slice detector (n = 14, cap density, planted rank 4 / 6)
+
+Planted: density `α(1+η₀)` on a level set, `α(1−η₀/2)` elsewhere, `α` = greedy-cap density.
+
+| planted η₀ (true gain) | slice η, levels ≥ 3ⁿ/27 | slice η, levels ≥ 0.3·3ⁿ | recovered? |
+|---|---|---|---|
+| 0.1 (0.092), rank 4 | 0.205 (rank 2) | 0.115 (rank 2) | no |
+| 0.2 (0.183), rank 4 | 0.205 (rank 2) | 0.114 (rank 2) | no |
+| 0.3 (0.289), rank 4 | 0.211 (rank 2) | 0.124 (rank 2) | no |
+| 0.5 (0.524), rank 4 | **0.524** (rank 4) | **0.524** (rank 4) | yes |
+| 0.1 (0.101), rank 6 | 0.198 (rank 2) | 0.122 (rank 4) | no |
+
+So at cap density and `n = 14` the slice detector's power threshold lies **between gains 0.3 and
+0.5**, while the open half predicts gains near `D/L ≈ 0.1`. The round-7 and round-8 null results
+on greedy caps and 3AP-killed sets therefore rule out only quadrics of rank `≤ 6` with gain
+`≳ 0.5`. Below that they are **uninformative**. Neither detector can test the open half at the
+scale it is about for `n ≤ 16`. That would need far larger `n` (more points per level set) or a
+detector that averages over many shifts (a U³-norm estimate), not single shifts.
+
+### (5) Lean: asymmetric versions (`le_tripleSum₃`, `exists_large_of_tripleSum₃_lt`)
+
+For three functions `0 ≤ gᵢ` with means `mᵢ`: if `∑ g₁(x) g₂(y) g₃(−x−y) < (1−δ²) N² m₁m₂m₃`, some `gᵢ`
+exceeds `(1+δ) mᵢ` somewhere. Applied to coset counts of three sets, this is the captured-deficiency
+increment for **triples**. That is what the second branch of the dichotomy produces, so the class
+"triples of sets with relative deficiency" is closed under both branches.
+
+### (6) Angles toward the linear form of E‴ (subspace capturing `≳ (rD/L)²`)
+
+1. *Dichotomy* (Lean, both halves): for each `K`, either an increment `√D_K` (now also for
+   triples), or a coset triple at codimension `codim K` with relative deficiency
+   `≥ (D − D_K)/(1 − D_K)`.
+2. *Iteration bookkeeping*: branch 2 keeps deficiency `≥ D − D_K` but does not increase density,
+   so each "captured-little" step costs codimension with no gain. A rate statement needs the
+   number of such steps bounded, e.g. by showing that `D_K` must become large after
+   `O(L)` codimensions on average.
+3. *Energy increment*: in branch 2 the three restricted densities may differ. The usual fix is an
+   energy increment `∑ g(x)²` (it never decreases under refinement and is at most `α`). The number
+   of refinements with energy gain `≥ ε α²` is at most `1/(εα)`, which is too many (polynomial in `1/α`).
+4. *Parseval/Chang* (paper, round 7): codim `O(L/(αD)²)` already captures `D/2`. The gap to
+   E‴ is the factor `α^{-2}`; any improvement of Chang's lemma for *cubic* mass would narrow it.
+5. *Cubic vs quadratic mass*: `D_K` counts signed cubic mass `−Re μ̂³`. Positive terms cancel, so
+   greedy spans can lose. The numerics (round 7) show caps gaining ×2.5–3 per codimension, so
+   cancellation is not dominant there.
+6. *Lev / threshold sets*: both meet the target (Lev: `D_K = D·3^{e−6}`, full at codim 6 ≈ 2L;
+   threshold sets: rate `≈ D/L` from coordinate fixing).
+7. *Detector power* (sections 3–4): single-shift and slice detectors cannot see gains `≈ D/L` at
+   `n ≤ 16`, so numerics cannot currently decide the open half.
+8. *Averaged detector*: estimating `∑_h |ĝ_h(Gh)|²` (a U³-type statistic) over many shifts gains a
+   factor about √(number of shifts) in signal-to-noise. This is the natural next detector.
+9. *Integer side*: unchanged, exponent **1/6**. The linear form of E‴ is **open**.
 
 ## Concrete next steps
 

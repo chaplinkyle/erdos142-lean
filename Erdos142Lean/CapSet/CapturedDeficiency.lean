@@ -106,6 +106,98 @@ theorem le_tripleSum (g : G → ℝ) (c : ℝ) (h0 : ∀ x, 0 ≤ g x) (hc : ∀
   rw [expand, e1, e2, e3, e4, e5, e6, e7, hS]
   nlinarith [hcub]
 
+/-- **Asymmetric large-value bound.** For `0 ≤ gᵢ ≤ cᵢ` with sums `Sᵢ`, writing `Hᵢ = cᵢ N - Sᵢ`,
+`c₁c₂c₃N² - N(c₂c₃H₁ + c₁c₃H₂ + c₁c₂H₃) + c₂H₁H₃ + c₁H₂H₃ ≤ ∑_{x,y} g₁(x) g₂(y) g₃(-(x+y))`. -/
+theorem le_tripleSum₃ (g₁ g₂ g₃ : G → ℝ) (c₁ c₂ c₃ : ℝ)
+    (h₁ : ∀ x, 0 ≤ g₁ x ∧ g₁ x ≤ c₁) (h₂ : ∀ x, 0 ≤ g₂ x ∧ g₂ x ≤ c₂)
+    (h₃ : ∀ x, 0 ≤ g₃ x ∧ g₃ x ≤ c₃) :
+    let N : ℝ := Fintype.card G
+    let H₁ := c₁ * N - ∑ x, g₁ x
+    let H₂ := c₂ * N - ∑ x, g₂ x
+    let H₃ := c₃ * N - ∑ x, g₃ x
+    c₁ * c₂ * c₃ * N ^ 2 - N * (c₂ * c₃ * H₁ + c₁ * c₃ * H₂ + c₁ * c₂ * H₃)
+        + c₂ * H₁ * H₃ + c₁ * H₂ * H₃ ≤
+      ∑ x, ∑ y, g₁ x * g₂ y * g₃ (-(x + y)) := by
+  intro N H₁ H₂ H₃
+  set k₁ : G → ℝ := fun x => c₁ - g₁ x
+  set k₂ : G → ℝ := fun x => c₂ - g₂ x
+  set k₃ : G → ℝ := fun x => c₃ - g₃ x
+  have e₁ : H₁ = ∑ x, k₁ x := by
+    simp only [H₁, k₁, N, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+      nsmul_eq_mul]; ring
+  have e₂ : H₂ = ∑ x, k₂ x := by
+    simp only [H₂, k₂, N, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+      nsmul_eq_mul]; ring
+  have e₃ : H₃ = ∑ x, k₃ x := by
+    simp only [H₃, k₃, N, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+      nsmul_eq_mul]; ring
+  have hcub : ∑ x, ∑ y, k₁ x * k₂ y * k₃ (-(x + y)) ≤ c₃ * (H₁ * H₂) := by
+    calc ∑ x, ∑ y, k₁ x * k₂ y * k₃ (-(x + y)) ≤ ∑ x, ∑ y, k₁ x * k₂ y * c₃ := by
+          gcongr with x _ y _
+          · exact mul_nonneg (by simp [k₁, (h₁ x).2]) (by simp [k₂, (h₂ y).2])
+          · simp [k₃, (h₃ _).1]
+      _ = c₃ * (H₁ * H₂) := by
+          rw [e₁, e₂, Finset.sum_mul_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun x _ => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun y _ => ?_
+          ring
+  have f1 : ∑ x : G, ∑ y : G, (1 : ℝ) = N ^ 2 := by
+    simp [Finset.sum_const, Finset.card_univ, N, sq]
+  have f2 : ∑ x : G, ∑ y : G, k₁ x = N * H₁ := by
+    rw [e₁]; simp [Finset.sum_const, Finset.card_univ, N, Finset.mul_sum]
+  have f3 : ∑ x : G, ∑ y : G, k₂ y = N * H₂ := by
+    rw [e₂]; simp [Finset.sum_const, Finset.card_univ, N]
+  have f4 : ∑ x, ∑ y, k₃ (-(x + y)) = N * H₃ := by rw [e₃]; exact sum_sum_neg_add k₃
+  have f5 : ∑ x, ∑ y, k₁ x * k₂ y = H₁ * H₂ := by rw [e₁, e₂, Finset.sum_mul_sum]
+  have f6 : ∑ x, ∑ y, k₁ x * k₃ (-(x + y)) = H₁ * H₃ := by
+    rw [e₁, e₃]; exact sum_sum_mul_neg_add k₁ k₃
+  have f7 : ∑ x, ∑ y, k₂ y * k₃ (-(x + y)) = H₂ * H₃ := by
+    rw [e₂, e₃]; exact sum_sum_mul_neg_add' k₂ k₃
+  have expand : ∑ x, ∑ y, g₁ x * g₂ y * g₃ (-(x + y)) =
+      c₁ * c₂ * c₃ * (∑ x : G, ∑ y : G, (1 : ℝ))
+        - c₂ * c₃ * (∑ x : G, ∑ y : G, k₁ x) - c₁ * c₃ * (∑ x : G, ∑ y : G, k₂ y)
+        - c₁ * c₂ * (∑ x, ∑ y, k₃ (-(x + y)))
+        + c₃ * (∑ x, ∑ y, k₁ x * k₂ y) + c₂ * (∑ x, ∑ y, k₁ x * k₃ (-(x + y)))
+        + c₁ * (∑ x, ∑ y, k₂ y * k₃ (-(x + y)))
+        - ∑ x, ∑ y, k₁ x * k₂ y * k₃ (-(x + y)) := by
+    simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+    simp only [k₁, k₂, k₃]; ring
+  rw [expand, f1, f2, f3, f4, f5, f6, f7]
+  nlinarith [hcub]
+
+/-- **Asymmetric increment.** If `0 ≤ gᵢ` with means `mᵢ = Sᵢ/N` and
+`∑_{x,y} g₁(x) g₂(y) g₃(-(x+y)) < (1 - δ²) N² m₁ m₂ m₃`, then some `gᵢ` exceeds
+`(1 + δ) mᵢ` somewhere. This is the form an iteration over coset triples needs. -/
+theorem exists_large_of_tripleSum₃_lt (g₁ g₂ g₃ : G → ℝ) (h0 : ∀ x, 0 ≤ g₁ x ∧ 0 ≤ g₂ x ∧ 0 ≤ g₃ x)
+    (δ : ℝ)
+    (h : ∑ x, ∑ y, g₁ x * g₂ y * g₃ (-(x + y)) <
+      (1 - δ ^ 2) * (Fintype.card G : ℝ) ^ 2 *
+        ((∑ x, g₁ x) / Fintype.card G) * ((∑ x, g₂ x) / Fintype.card G) *
+          ((∑ x, g₃ x) / Fintype.card G)) :
+    ∃ x, (1 + δ) * ((∑ x, g₁ x) / Fintype.card G) < g₁ x ∨
+      (1 + δ) * ((∑ x, g₂ x) / Fintype.card G) < g₂ x ∨
+      (1 + δ) * ((∑ x, g₃ x) / Fintype.card G) < g₃ x := by
+  by_contra hno
+  push Not at hno
+  set N : ℝ := (Fintype.card G : ℝ)
+  have hN : 0 < N := by simp only [N]; exact_mod_cast Fintype.card_pos
+  set m₁ := (∑ x, g₁ x) / N
+  set m₂ := (∑ x, g₂ x) / N
+  set m₃ := (∑ x, g₃ x) / N
+  have hle := le_tripleSum₃ g₁ g₂ g₃ ((1 + δ) * m₁) ((1 + δ) * m₂) ((1 + δ) * m₃)
+    (fun x => ⟨(h0 x).1, (hno x).1⟩) (fun x => ⟨(h0 x).2.1, (hno x).2.1⟩)
+    (fun x => ⟨(h0 x).2.2, (hno x).2.2⟩)
+  simp only at hle
+  have s₁ : ∑ x, g₁ x = m₁ * N := by simp only [m₁]; field_simp
+  have s₂ : ∑ x, g₂ x = m₂ * N := by simp only [m₂]; field_simp
+  have s₃ : ∑ x, g₃ x = m₃ * N := by simp only [m₃]; field_simp
+  rw [s₁, s₂, s₃] at hle
+  have : (1 - δ ^ 2) * N ^ 2 * m₁ * m₂ * m₃ ≤ ∑ x, ∑ y, g₁ x * g₂ y * g₃ (-(x + y)) := by
+    convert hle using 1; ring
+  linarith
+
 end Group
 
 section Coset

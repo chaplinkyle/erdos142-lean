@@ -126,6 +126,13 @@ finds nothing above random-set baselines.
 detector seeded by the large Fourier coefficients (`docs/experiments/e9_slice_detector.py`)
 recovers planted quadrics of rank `≤ 6` with 40% outliers, and finds nothing above random-set
 baselines on greedy caps and 3AP-killed sets at `n = 14..16`. The integer exponent is unchanged.
+Round 8 adds `Captured.exists_cosetTriple_deficient` (if `K` captures little deficiency, some
+coset triple keeps relative deficiency `≥ (D − D_K)/(1 − D_K)`) and asymmetric versions of the
+increment, giving a dichotomy closed under iteration on triples of sets. A derivative-based
+detector (`docs/experiments/e11_derivative_detector.py`) recovers planted quadrics up to rank
+`n − 1` with 40% outliers when `α²3ⁿ` is in the hundreds. Power tests show that neither detector
+can see gains near `D/L` at cap density for `n ≤ 16`, so the null results on caps are uninformative
+at that scale.
 
 The [`board/`](board) package restates these for `Erdos142.r` from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
