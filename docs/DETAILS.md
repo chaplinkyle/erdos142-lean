@@ -409,15 +409,6 @@ Items 18–19 close one Kelley–Meka step over the whole group: the quantitativ
 unnormalised `ℓ^q(G)` norms is absorbed by Hölder with `q ≳ log(N/|A_s|)`, so no relative
 (`L^p(μ_{A_s})`) Croot–Sisask is needed for a single step.
 
-Still missing for `o(N / log N)`: the iteration. After one step, `A` is denser on a translate
-of a Bohr set `B`, not on a group, so the next step must run relative to `μ_B` with `B` regular
-(sifting, Hölder, almost periodicity and Chang all relative to a Bohr set, as in Kelley–Meka and
-Bloom–Sisask), and the whole step must be repeated `O(log(1/α))` times (each step multiplies
-the density by `1 + 1/40`).
-`Bohr/Basic.lean` provides regular radii and `card_bohr_ge`. Passing instead to a long
-arithmetic progression inside `B` after each step is far too lossy with polylog rank: it gives
-only `α ≳ (log N)^(-1/(C log log log N))`, weaker than what the board already has.
-
 The board file `board/Erdos142Board/Reductions.lean` records what the target needs:
 `O(N / (log N)^(1+c))` for any `c > 0` already gives `o(N / log N)`
 (`isLittleO_div_log_of_isBigO_rpow`). `variants.lower` at `k` also implies it at every
