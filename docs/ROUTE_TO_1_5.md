@@ -378,6 +378,94 @@ cheap increments (heuristically codim `~u` in `L^∞`, `~u²` in energy). The ga
 better step would need a structure-sensitive almost-periodicity (angle 9) or a direct energy
 step (angle 10). Proved in Lean: `km_card_lt_exp_pow_of_supply` (conditional on such a step).
 
+## The two open leads for smaller `M` (investigated 2026-11-30)
+
+### Lead 1: Croot–Sisask relative to a structured reference
+
+Croot–Sisask with source `Y` costs `n · log K` with `K = |A₁ + Y|/|A₁|`, plus `codim Y`.
+`K ≤ 1/α₁` gives today's `M ≈ L(α₁)L(α₂)`.
+* *Juntas* (thresholds of `k ~ u³` independent forms): `Y = V₀ = ⋂ ker rᵢ` gives `K = 1` and
+  `M ≤ k ~ u³`.
+* *Overcomplete thresholds* (`k > n` random forms in `𝔽₃ⁿ`): `V₀ = 0`, but then
+  `n < k ~ u³`, so the whole group has dimension `< u³` and any method is cheap.
+  `docs/experiments/overcomplete_threshold.py` (`n ≤ 12`) finds `W = span Spec_{1/2L}` equal to
+  all of `𝔽₃ⁿ` and `log K_V = 0`. That is **uninformative at this size**.
+* *Generic `A₁`.* A small `K` relative to a large `Y` means `A₁` is close to a union of
+  `Y`-cosets. That is the structure we are looking for, so the lemma is circular.
+  Polynomial Freiman–Ruzsa (Gowers–Green–Manners–Tao) gives `Y` with `|Y| ≤ |A₁|` and
+  `K = (doubling of A₁)^{O(1)} = e^{O(L²)}`, which again gives `M ~ L(α₂) · L² ~ u⁴`.
+
+**Status: no gain without new structural input.** Threshold-type examples are cheap for
+trivial reasons (they are juntas or low-dimensional), so they cannot test the lead.
+
+### Lead 2: a direct spectral/energy step
+
+In `𝔽₃ⁿ` we have `−2 = 1`, so the normalized 3AP count is `Σ_γ μ̂(γ)³` (`μ̂(0) = 1`). The
+deficiency is `D = −Σ_{γ≠0} μ̂(γ)³`. A step "few 3APs ⇒ a coefficient `|μ̂(γ)| ≥ cD/L`"
+(**E″**) gives gain `1 + c/L` on codimension 1, i.e. `M ~ u` per constant gain (`a = 1`).
+Chang at level `1/L` gives the energy version (**E′**: `span Spec_{c/L}` has dimension `≲ L³`
+and captures energy `≥ c`), with `M ~ u³`.
+
+Experiments (exact FFT, `𝔽₃^{7..12}`):
+* `small_coeff_deficiency.py`, overcomplete thresholds `n = 12`, `k = 12…768`:
+
+  | k | 48 | 96 | 192 | 384 | 768 |
+  |---|---|---|---|---|---|
+  | D | 0.80 | 0.60 | 0.49 | 0.37 | 0.27 |
+  | L·max\|μ̂\| | 0.97 | 0.60 | 0.47 | 0.50 | 0.38 |
+  | share of D from \|μ̂\| < 1/(2L) | −0.61 | −0.26 | 1.00 | 0.98 | 1.00 |
+
+  For `k ≥ 16n`, **all** of the deficiency comes from coefficients below `1/(2L)`, and the
+  spectrum at level `1/(2L)` is empty or nearly so. So E′ at level `1/(2L)` fails on these
+  sets. Still, `D ≈ L·max|μ̂|`, consistent with E″.
+* `hillclimb_deficient.py` (greedy 3AP-reducing swaps, `n = 7, 8`): at `D = 0.5–0.84`,
+  `D/(L·max|μ̂|) = 0.77–0.98`, and the spectrum at level `1/(2L)` carries energy `≈ 1.2–1.3`.
+  Consistent with E′ and E″.
+* **Caveat:** `L ≤ 5` here. Random sets of the same density already have `L·max|μ̂| ≈ 0.35–0.39`
+  (noise), so these sizes cannot separate `1/L` from `α^{c}` scaling. This is evidence about
+  the shape of the problem, not about the asymptotics.
+
+On paper:
+* **E″ in `𝔽₃ⁿ` is a strong open Fourier statement.** For 3AP-free sets it says every cap set
+  has a nontrivial coefficient `≳ 1/L ≈ 1/n`. Meshulam gives only `≥ α/2`. Bateman–Katz needed
+  substantial work for a slightly better bound near density `1/n`. If E″ held, the
+  density-increment iteration would give total codimension `~L²`, i.e. exponent `1/2` in `𝔽₃ⁿ`.
+  That is still weaker than the polynomial method (`n ≲ L`), so there is no contradiction, but
+  it would be a large step beyond the Kelley–Meka method.
+* **The Bohr/integer analogue of E″ fails.** In sphere states (section "Idea 10"), relative
+  coefficients are `O(1/√d)` while `D = 1`. With `d ≫ L²` that is far below `1/L`. Their
+  increments come from narrowing, not new frequencies. So an integer version must be
+  "coefficient `≥ c/L`, or a narrowing increment". The second branch is exactly where the radius
+  accounting (sphere barrier) applies. With rank only `~L²` after `L²` codimension-1 steps, that
+  accounting would give `~L⁴ log L`, i.e. exponent `1/4`. That is far past the literature, so the
+  dichotomy should be expected to be very hard or false. No proof was found.
+* **Energy/higher moments of `1_A` without sifting.** `E_V(μ_A∘μ_A) − 1 = Σ_{γ∈V^⊥∖0}|μ̂|²`
+  needs the energy concentrated on `V^⊥`. The off-`W` cubic sum is bounded only by
+  `η · Σ|μ̂|² ≤ η/α`: the logarithmic barrier of energy-increment methods. Higher moments of
+  `1_A` (grid/`U(k,k)` norms) bring back the sifting of Kelley–Meka.
+
+### Angles (both leads)
+1. Relative doubling w.r.t. junta subspace `V₀`: works, trivially (juntas).
+2. Overcomplete thresholds: low-dimensional, so cheap for any method. Not a test case.
+3. PFR to produce the reference `Y`: doubling `e^{L²}` keeps `M ~ u⁴`.
+4. Reference `Y = (Spec_η A)^⊥`: at `n ≤ 12` it equals `{0}` (`log K_V = 0`). Uninformative.
+5. Bohr-set reference in `ℤ`: sphere states have no frequency structure, so `Y` must be a
+   narrowing (radius cost).
+6. E′ (Chang energy at level `c/L`, `M ~ u³`): fails at level `1/(2L)` for overcomplete
+   thresholds (deficiency entirely below that level).
+7. E″ (one coefficient `≥ cD/L`, `M ~ u`): consistent with all small experiments. Open, and
+   equivalent in strength to a strong cap-set Fourier statement.
+8. Integer E″: false (sphere states). Only the dichotomy with narrowing remains.
+9. Off-spectrum cubic-sum control by `L²`: blocked (`η/α`, the log barrier).
+10. Higher moments of `1_A` instead of `μ_A∘μ_A`: this reduces to sifting (Kelley–Meka).
+11. Aggregating `L` codimension-1 steps into one `KmStepSupply` step with `M ~ u`
+    (`a = 1` in `km_card_lt_exp_pow_of_supply`): formally fine, but it rests on E″.
+
+**Verdict.** No step with `a < 4` was proved. Lead 1 is circular on generic sets. Lead 2
+narrows to E″ in `𝔽₃ⁿ`. E″ is consistent with experiments at small `L`, but it is a strong open
+Fourier statement, and its integer analogue fails on sphere states. No Lean theorem was added
+this round: nothing new holds rigorously beyond the experiments.
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction
@@ -391,3 +479,6 @@ step (angle 10). Proved in Lean: `km_card_lt_exp_pow_of_supply` (conditional on 
 4. Rank growth `M`: the sifted-pair → Croot–Sisask pipeline is capped at `M ~ u⁴` on threshold
    sets (section above). Candidates: Croot–Sisask with relative doubling, or a direct energy
    step. Any such step plugs into `km_card_lt_exp_pow_of_supply`.
+5. Leads 1–2 (section above): the concrete open question is E″ in `𝔽₃ⁿ`, i.e. whether a set
+   with 3AP deficiency `D` has a nontrivial coefficient `≳ D/log(1/α)`. Test it at larger `L`,
+   e.g. on structured high-dimensional families that are not juntas.
