@@ -112,6 +112,12 @@ theorem bourgain_group {G : Type*} [AddCommGroup G] [Fintype G] (hodd : Odd (Fin
     α ^ 2 * Real.log (Fintype.card G) < 2 ^ 35 * (1 + Real.log (1 / α)) :=
   Bourgain.sq_mul_log_card_lt hodd hα hα1 A hA hdens
 
+/-- **The Kelley–Meka bound with the Bloom–Sisask improvement, exponent `1/9`.** For every `N`,
+`rothNumberNat N ≤ 12 · N · exp(-(log N)^(1/9) / 6000)`. -/
+theorem kelley_meka_explicit_9 (N : ℕ) :
+    (rothNumberNat N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 9 : ℝ) / 6000)) :=
+  KelleyMeka.rothNumberNat_le_km_9 N
+
 /-- **A Kelley–Meka-type bound, exponent `1/10`** (Kelley–Meka with Bloom–Sisask
 bootstrapping). For every `N`, `rothNumberNat N ≤ 12 · N · exp(-(log N)^(1/10) / 6000)`. -/
 theorem kelley_meka_explicit_10 (N : ℕ) :
