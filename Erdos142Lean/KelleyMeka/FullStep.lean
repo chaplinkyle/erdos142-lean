@@ -59,15 +59,6 @@ theorem km_core_step (ℓ : ℕ)
     exact_mod_cast this
   obtain ⟨n, hn⟩ : ∃ n, kmN ℓ = n + 1 := ⟨kmN ℓ - 1, (Nat.sub_add_cancel (kmN_pos ℓ)).symm⟩
   -- the numeric hypotheses
-  have hp := km_hp ℓ (x := (bohr Γ ρ).card / A.card) (by positivity) (by
-    rw [div_le_iff₀ hAc]
-    have h1 : (1 / 2 : ℝ) ^ (ℓ + 1) * (bohr Γ ρ).card ≤ A.card := by
-      rw [← le_div_iff₀ hBc]; exact hαℓ
-    have h2 : (2 : ℝ) ^ (ℓ + 1) * (1 / 2 : ℝ) ^ (ℓ + 1) = 1 := by
-      rw [← mul_pow]; norm_num
-    calc ((bohr Γ ρ).card : ℝ) = 2 ^ (ℓ + 1) * ((1 / 2 : ℝ) ^ (ℓ + 1) * (bohr Γ ρ).card) := by
-          rw [← mul_assoc, h2, one_mul]
-      _ ≤ 2 ^ (ℓ + 1) * A.card := mul_le_mul_of_nonneg_left h1 (by positivity))
   have hεK' : (1 / 4 : ℝ) ^ (2 * ℓ + 2) ≤
       (A'.card : ℝ) / (bohr Γ (σ' + σ)).card / 2 ^ (2 * ℓ + 2) := by
     rw [le_div_iff₀ (by positivity), ← mul_pow, show (1 / 4 : ℝ) * 2 = 1 / 2 by norm_num]
@@ -75,8 +66,7 @@ theorem km_core_step (ℓ : ℕ)
   have hL24 := km_L_bound ℓ hαℓ
   set L := α ^ kmP ℓ * ((1 + (1 / 4 : ℝ) / 4) ^ kmP ℓ - (1 + (1 / 4 : ℝ) / 8) ^ kmP ℓ)
     with hLdef
-  have hL0 : 0 < L := by
-    have := km_R_ge ℓ; positivity
+  have hL0 : 0 < L := mul_pos (pow_pos hα0 _) (by linarith [km_R_ge ℓ])
   have hL8 : 8 / L ≤ 2 ^ kmQ ℓ :=
     le_trans (div_le_div_of_nonneg_right (by norm_num) hL0.le) hL24
   have hM := km_hM ℓ hL0 hL8
@@ -84,6 +74,7 @@ theorem km_core_step (ℓ : ℕ)
   have hE := km_E ℓ hL0 hL24
   have hsmall := km_hsmall ℓ
   rw [hn] at hsmall
+  have hp := km_hp ℓ
   have hη0 : 0 < kmEta ℓ := exp_pos _
   have hη1 : kmEta ℓ < 1 := by
     unfold kmEta; rw [← exp_zero]; exact exp_lt_exp.2 (by linarith)
@@ -97,7 +88,8 @@ theorem km_core_step (ℓ : ℕ)
     unfold kmEps1; exact div_pos one_pos (by linarith)
   obtain ⟨Γ', hΓ', hB⟩ := localized_increment_step (G := G) hinj Γ hρ hσ hσ' (ε := 1 / 4)
     (by norm_num) A A' hA hAB hA'A hA'σ hA' hreg (by linarith) hdense hηκ ℓ hεK'
-    (k := kmK ℓ) (p := kmP ℓ) (kmK_ge ℓ) (kmK_odd ℓ) (kmK_pow_le ℓ) hp (ηs := 1 / 400)
+    (k := kmK ℓ) (p := kmP ℓ) (kmK_ge ℓ) (kmK_odd ℓ) (kmK_pow_le ℓ) (km_hkp ℓ) hp
+    (ηs := 1 / 400)
     (by norm_num) (km_hpar' ℓ) (ρ₀ := ρ₀) (t := t) (κ₀ := kmKappa0 ℓ) (ε₁ := kmEps1 ℓ)
     (q := kmQ ℓ) (ε' := 1 / 2) (η := kmEta ℓ) (r := kmR ℓ) hρ₀ ht hR0 hκ0 hreg₀ (kmKK ℓ)
     (kmKK_pos ℓ) hregD n hε₁ hQ2 hsmall (by norm_num) hη0 hη1 (kmM ℓ) hM hηM

@@ -47,8 +47,8 @@ theorem relative_sift_of_moment (Γ : Finset (AddChar G ℂ)) {ρ τ s₀ κ ε 
     (hk4 : (3 / 4 : ℝ) ^ k ≤ 1 / 4)
     (hmom : (D.card : ℝ) ^ 2 * ε ^ K ≤ ∑ x, autocorrR (indR D) x *
       (c * autocorrR (fun y => indR A y - α * indR (bohr Γ ρ) y) x) ^ K)
-    (hp : 4 * (((bohr Γ ρ).card : ℝ) / A.card) ^ k * (1 + ε / 4) ^ p ≤
-      (ε / 2) ^ k * (1 + 3 * ε / 8) ^ p)
+    (hkp : 2 * k ≤ p) (hp : 64 * ((1 + ε / 4) ^ (2 * k) + 1) * (1 + ε / 4) ^ p ≤
+      (ε / 2) ^ (2 * k) * (1 + 3 * ε / 8) ^ p)
     {ηs : ℝ} (hηs : 0 < ηs) (hpar : (1 + ε / 8) ^ p ≤ ηs * ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p)) :
     ∃ s : Fin p → G,
       (D.card : ℝ) * (α ^ p * ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p)) / 4 <
@@ -64,7 +64,8 @@ theorem relative_sift_of_moment (Γ : Finset (AddChar G ℂ)) {ρ τ s₀ κ ε 
       |c * autocorrR (fun y => indR A y - α * indR (bohr Γ ρ) y) x| ^ K := by
     rw [sum_autocorrR_indR]; simp_rw [hKe.pow_abs]; exact hmom
   obtain ⟨h1, h2⟩ := relative_unbalance_sift Γ hτ hε A hA hAB hα hc hreg hη (indR D)
-    (fun x => by unfold indR; split_ifs <;> norm_num) hsupp hK hKk hk hk4 hW hmom' hp hηs.le hpar
+    (fun x => by unfold indR; split_ifs <;> norm_num) hsupp hK hKk hk hk4 hW hmom' hkp hp hηs.le
+    hpar
   obtain ⟨s, hs1, hs2⟩ := exists_relSift A D _ p hηs hA hDne h2
   refine ⟨s, lt_of_le_of_lt ?_ hs1, hs2⟩
   have hB0 : (0 : ℝ) < (bohr Γ ρ).card := by
@@ -108,8 +109,8 @@ theorem relative_sift_step (hinj : Function.Injective fun x : G => x + x)
     (hη : 2 * κ * (bohr Γ ρ).card / A.card ≤ ε / 8) (m : ℕ)
     (hεK : ε ^ (2 * m + 2) ≤ (A'.card : ℝ) / (bohr Γ (σ' + σ)).card / 2 ^ (2 * m + 2))
     {k p : ℕ} (hKk : 2 * m + 2 ≤ k) (hk : Odd k) (hk4 : (3 / 4 : ℝ) ^ k ≤ 1 / 4)
-    (hp : 4 * (((bohr Γ ρ).card : ℝ) / A.card) ^ k * (1 + ε / 4) ^ p ≤
-      (ε / 2) ^ k * (1 + 3 * ε / 8) ^ p)
+    (hkp : 2 * k ≤ p) (hp : 64 * ((1 + ε / 4) ^ (2 * k) + 1) * (1 + ε / 4) ^ p ≤
+      (ε / 2) ^ (2 * k) * (1 + 3 * ε / 8) ^ p)
     {ηs : ℝ} (hηs : 0 < ηs) (hpar : (1 + ε / 8) ^ p ≤ ηs * ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p)) :
     ∃ ρ', (ρ' = σ' ∨ ρ' = σ' + σ) ∧ ∃ s : Fin p → G,
       ((bohr (halveChars hinj Γ) ρ').card : ℝ) * (((A.card : ℝ) / (bohr Γ ρ).card) ^ p *
@@ -153,7 +154,7 @@ theorem relative_sift_step (hinj : Function.Injective fun x : G => x + x)
     have hsub : bohr Γh r ⊆ bohr Γ (σ' + σ + (σ' + σ)) :=
       (bohr_halve_subset hinj Γ r).trans (bohr_mono (by linarith))
     exact relative_sift_of_moment Γ hτ hε A hAne hAB rfl rfl hreg hη (bohr Γh r) hsub
-      (by linarith) (bohr_nonempty _ hr) (by omega) ⟨m + 1, by ring⟩ hKk hk hk4 hm hp hηs hpar
+      (by linarith) (bohr_nonempty _ hr) (by omega) ⟨m + 1, by ring⟩ hKk hk hk4 hm hkp hp hηs hpar
   rcases h with h | h
   · refine ⟨σ' + σ, Or.inr rfl, key _ hsum le_rfl (le_trans ?_ h)⟩
     rw [c₁]

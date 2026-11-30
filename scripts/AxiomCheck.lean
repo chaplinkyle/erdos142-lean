@@ -45,8 +45,10 @@ run_cmd do
 #print axioms Erdos142Lean.roth_explicit
 #print axioms Erdos142Lean.rothNumberNat_isBigO
 #print axioms Erdos142Lean.bourgain_explicit
+#print axioms Erdos142Lean.kelley_meka_explicit_22
 #print axioms Erdos142Lean.kelley_meka_explicit
 #print axioms Erdos142Lean.rothNumberNat_isLittleO_div_log
+#print axioms Erdos142Lean.kelley_meka_group_22
 #print axioms Erdos142Lean.kelley_meka_group
 #print axioms Erdos142Lean.rothNumberNat_isBigO_bourgain
 #print axioms Erdos142Lean.bourgain_group
@@ -205,6 +207,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.km_after_recenter
 #print axioms Erdos142Lean.KelleyMeka.km_full_step
 #print axioms Erdos142Lean.KelleyMeka.km_group_bound
+#print axioms Erdos142Lean.KelleyMeka.unbalance_weighted_moment
+#print axioms Erdos142Lean.KelleyMeka.km_hkp
 #print axioms Erdos142Lean.KelleyMeka.kmQ_le_u
 #print axioms Erdos142Lean.KelleyMeka.kmKK_le_u
 #print axioms Erdos142Lean.KelleyMeka.kmN_le_u
@@ -213,10 +217,12 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.kmJ_le_exp
 #print axioms Erdos142Lean.KelleyMeka.kmJ0_le_exp
 #print axioms Erdos142Lean.KelleyMeka.kmLam_ge_exp
+#print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_22
 #print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_32
 #print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_lt_km_pow
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_pow
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_22
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_32
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_isBigO_div_log_sq

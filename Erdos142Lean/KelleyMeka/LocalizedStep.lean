@@ -215,8 +215,8 @@ theorem localized_increment_step
     (hη : 2 * κ * (bohr Γ ρ).card / A.card ≤ ε / 8) (m : ℕ)
     (hεK : ε ^ (2 * m + 2) ≤ (A'.card : ℝ) / (bohr Γ (σ' + σ)).card / 2 ^ (2 * m + 2))
     {k p : ℕ} (hKk : 2 * m + 2 ≤ k) (hk : Odd k) (hk4 : (3 / 4 : ℝ) ^ k ≤ 1 / 4)
-    (hp : 4 * (((bohr Γ ρ).card : ℝ) / A.card) ^ k * (1 + ε / 4) ^ p ≤
-      (ε / 2) ^ k * (1 + 3 * ε / 8) ^ p)
+    (hkp : 2 * k ≤ p) (hp : 64 * ((1 + ε / 4) ^ (2 * k) + 1) * (1 + ε / 4) ^ p ≤
+      (ε / 2) ^ (2 * k) * (1 + 3 * ε / 8) ^ p)
     {ηs : ℝ} (hηs : 0 < ηs) (hpar : (1 + ε / 8) ^ p ≤ ηs * ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p))
     {ρ₀ t κ₀ ε₁ q ε' η r : ℝ} (hρ₀ : 0 ≤ ρ₀) (ht : 0 ≤ t) (hr : 0 ≤ r) (hκ₀ : 0 ≤ κ₀)
     (hreg₀ : ((bohr Γ (ρ₀ + t)).card : ℝ) ≤ (1 + κ₀) * (bohr Γ ρ₀).card)
@@ -245,7 +245,7 @@ theorem localized_increment_step
   have hcard : ∀ x, ((bohr Γh x).card : ℝ) = (bohr Γ x).card := fun x => by
     rw [hΓh, card_bohr_halve]
   obtain ⟨ρ', hρ', s, hs1, hs2⟩ := relative_sift_step hinj Γ hρ hσ hσ' hε A A' hA hAB hA'A hA'σ
-    hA' hreg hκ hdense hη m hεK hKk hk hk4 hp hηs hpar
+    hA' hreg hκ hdense hη m hεK hKk hk hk4 hkp hp hηs hpar
   have hρ'0 : 0 ≤ ρ' := by rcases hρ' with rfl | rfl <;> linarith
   set D := bohr Γh ρ' with hD
   set A₁ := relSift A D s with hA₁

@@ -29,8 +29,8 @@ open Real
 /-- `k = 2ℓ + 5`. -/
 def kmK (ℓ : ℕ) : ℕ := 2 * ℓ + 5
 
-/-- `p = 25((ℓ + 4)k + 2)`. -/
-def kmP (ℓ : ℕ) : ℕ := 25 * ((ℓ + 4) * kmK ℓ + 2)
+/-- `p = 25(8k + 7)`. -/
+def kmP (ℓ : ℕ) : ℕ := 25 * (8 * kmK ℓ + 7)
 
 /-- `Q = (ℓ + 1)p + 5`. -/
 def kmQ (ℓ : ℕ) : ℕ := (ℓ + 1) * kmP ℓ + 5
@@ -84,39 +84,40 @@ lemma two_pow_le_35_34 (j : ℕ) : (2 : ℝ) ^ j ≤ (35 / 34) ^ (25 * j) := by
 lemma two_pow_le_34_33 (j : ℕ) : (2 : ℝ) ^ j ≤ (34 / 33) ^ (25 * j) := by
   rw [pow_mul]; exact pow_le_pow_left₀ (by norm_num) (by norm_num) j
 
-/-- **Unbalancing condition.** If `0 < x ≤ 2^(ℓ+1)` (`x = |B|/|A|`), then
-`4 x^k (1 + ε/4)^p ≤ (ε/2)^k (1 + 3ε/8)^p` for `ε = 1/4`. -/
-lemma km_hp (ℓ : ℕ) {x : ℝ} (hx : 0 ≤ x) (hxl : x ≤ 2 ^ (ℓ + 1)) :
-    4 * x ^ kmK ℓ * (1 + (1 / 4 : ℝ) / 4) ^ kmP ℓ ≤
-      ((1 / 4 : ℝ) / 2) ^ kmK ℓ * (1 + 3 * (1 / 4 : ℝ) / 8) ^ kmP ℓ := by
+/-- `2k ≤ p`. -/
+lemma km_hkp (ℓ : ℕ) : 2 * kmK ℓ ≤ kmP ℓ := by unfold kmP; omega
+
+/-- **Unbalancing condition** (for `unbalance_weighted_moment`, with `ε = 1/4`):
+`64((1 + ε/4)^(2k) + 1)(1 + ε/4)^p ≤ (ε/2)^(2k)(1 + 3ε/8)^p`. -/
+lemma km_hp (ℓ : ℕ) :
+    64 * ((1 + (1 / 4 : ℝ) / 4) ^ (2 * kmK ℓ) + 1) * (1 + (1 / 4 : ℝ) / 4) ^ kmP ℓ ≤
+      ((1 / 4 : ℝ) / 2) ^ (2 * kmK ℓ) * (1 + 3 * (1 / 4 : ℝ) / 8) ^ kmP ℓ := by
   set k := kmK ℓ
   set p := kmP ℓ
   have h1 : (1 + 3 * (1 / 4 : ℝ) / 8) ^ p = (35 / 34) ^ p * (1 + (1 / 4 : ℝ) / 4) ^ p := by
     rw [← mul_pow]; norm_num
   rw [h1]
   have hpos : 0 < (1 + (1 / 4 : ℝ) / 4) ^ p := by positivity
-  suffices h : 4 * x ^ k ≤ ((1 / 4 : ℝ) / 2) ^ k * (35 / 34) ^ p by nlinarith
-  have h2 : (8 * x) ^ k ≤ (2 ^ (ℓ + 4)) ^ k := by
-    refine pow_le_pow_left₀ (by positivity) ?_ k
-    calc 8 * x ≤ 8 * 2 ^ (ℓ + 1) := by linarith
-      _ = 2 ^ (ℓ + 4) := by ring
-  have h3 : (4 : ℝ) * (2 ^ (ℓ + 4)) ^ k ≤ (35 / 34) ^ p := by
-    have := two_pow_le_35_34 ((ℓ + 4) * k + 2)
-    calc (4 : ℝ) * (2 ^ (ℓ + 4)) ^ k = 2 ^ ((ℓ + 4) * k + 2) := by
-          rw [← pow_mul, pow_add]; ring
-      _ ≤ _ := this
-  have h4 : ((1 / 4 : ℝ) / 2) ^ k * 8 ^ k = 1 := by rw [← mul_pow]; norm_num
-  have h5 : 4 * x ^ k = ((1 / 4 : ℝ) / 2) ^ k * (4 * (8 * x) ^ k) := by
-    rw [mul_pow]; linear_combination (-(4 * x ^ k)) * h4
-  rw [h5]
-  exact mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
+  suffices h : 64 * ((1 + (1 / 4 : ℝ) / 4) ^ (2 * k) + 1) ≤
+      ((1 / 4 : ℝ) / 2) ^ (2 * k) * (35 / 34) ^ p by nlinarith
+  have h2 : (1 + (1 / 4 : ℝ) / 4) ^ (2 * k) ≤ 2 ^ (2 * k) :=
+    pow_le_pow_left₀ (by norm_num) (by norm_num) _
+  have h3 : (2 : ℝ) ^ (8 * k + 7) ≤ (35 / 34) ^ p := two_pow_le_35_34 (8 * k + 7)
+  have h4 : ((1 / 4 : ℝ) / 2) ^ (2 * k) * 2 ^ (8 * k + 7) = 128 * 2 ^ (2 * k) := by
+    have e : ((1 / 4 : ℝ) / 2) ^ (2 * k) * 2 ^ (3 * (2 * k)) = 1 := by
+      rw [pow_mul 2 3, ← mul_pow]; norm_num
+    rw [show 8 * k + 7 = 3 * (2 * k) + 2 * k + 7 by ring, pow_add, pow_add]
+    linear_combination (2 ^ (2 * k) * 2 ^ 7 : ℝ) * e
+  have h5 : (1 : ℝ) ≤ 2 ^ (2 * k) := one_le_pow₀ (by norm_num)
+  have h6 := mul_le_mul_of_nonneg_left h3 (by positivity : (0 : ℝ) ≤ ((1 / 4 : ℝ) / 2) ^ (2 * k))
+  nlinarith
 
 /-- `(34/33)^p ≥ 401`. -/
 lemma km_ratio_pow (ℓ : ℕ) : (401 : ℝ) ≤ (34 / 33) ^ kmP ℓ := by
-  have h := two_pow_le_34_33 ((ℓ + 4) * kmK ℓ + 2)
-  have hk : 9 ≤ (ℓ + 4) * kmK ℓ + 2 := by unfold kmK; nlinarith
+  have h := two_pow_le_34_33 (8 * kmK ℓ + 7)
+  have hk : 9 ≤ 8 * kmK ℓ + 7 := by unfold kmK; omega
   calc (401 : ℝ) ≤ 2 ^ 9 := by norm_num
-    _ ≤ 2 ^ ((ℓ + 4) * kmK ℓ + 2) := pow_le_pow_right₀ (by norm_num) hk
+    _ ≤ 2 ^ (8 * kmK ℓ + 7) := pow_le_pow_right₀ (by norm_num) hk
     _ ≤ _ := h
 
 /-- **Sifting condition** with `ηₛ = 1/400`:

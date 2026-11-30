@@ -86,8 +86,8 @@ theorem relative_unbalance_sift (Γ : Finset (AddChar G ℂ)) {ρ τ κ ε α c 
     (hW : 0 < ∑ x, autocorrR l x)
     (hmom : (∑ x, autocorrR l x) * ε ^ K ≤ ∑ x, autocorrR l x *
       |c * autocorrR (fun y => indR A y - α * indR (bohr Γ ρ) y) x| ^ K)
-    (hp : 4 * (((bohr Γ ρ).card : ℝ) / A.card) ^ k * (1 + ε / 4) ^ p ≤
-      (ε / 2) ^ k * (1 + 3 * ε / 8) ^ p)
+    (hkp : 2 * k ≤ p) (hp : 64 * ((1 + ε / 4) ^ (2 * k) + 1) * (1 + ε / 4) ^ p ≤
+      (ε / 2) ^ (2 * k) * (1 + 3 * ε / 8) ^ p)
     {ηs : ℝ} (hηs : 0 ≤ ηs) (hpar : (1 + ε / 8) ^ p ≤ ηs * ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p)) :
     (∑ x, autocorrR l x) * ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p) ≤
         ∑ x, autocorrR l x * (c * autocorrR (indR A) x) ^ p ∧
@@ -121,11 +121,6 @@ theorem relative_unbalance_sift (Γ : Finset (AddChar G ℂ)) {ρ τ κ ε α c 
   have hBB := fun x => sum_indR_mul_indR_add_mem B B x
   have hAB1 := fun x => sum_indR_mul_indR_add_mem A B x
   have hZ0 : ∀ x, 0 ≤ Z x := fun x => mul_nonneg hc0.le (hAA x).1
-  have hZle : ∀ x, Z x ≤ B.card / A.card := by
-    intro x
-    have := mul_le_mul_of_nonneg_left (hAA x).2 hc0.le
-    calc Z x ≤ c * A.card := this
-      _ = B.card / A.card := by rw [hc]; field_simp
   have hflow : ∀ x, -2 ≤ c * autocorrR F x := by
     intro x
     rw [hid]
@@ -133,15 +128,6 @@ theorem relative_unbalance_sift (Γ : Finset (AddChar G ℂ)) {ρ τ κ ε α c 
       by rw [div_le_iff₀ hA0]; linarith [(hAB1 x).2, (hAB1 (-x)).2]
     have h2 : 0 ≤ autocorrR (indR B) x / B.card := div_nonneg (hBB x).1 hB0.le
     linarith [hZ0 x]
-  have hfup : ∀ x, c * autocorrR F x ≤ 2 * (B.card / A.card) := by
-    intro x
-    rw [hid]
-    have h1 : 0 ≤ (∑ y, indR A y * indR B (y + x) + ∑ y, indR A y * indR B (y + -x)) / A.card :=
-      div_nonneg (add_nonneg (hAB1 x).1 (hAB1 (-x)).1) hA0.le
-    have h2 : autocorrR (indR B) x / B.card ≤ 1 := by
-      rw [div_le_one hB0]; exact (hBB x).2
-    have h3 : 1 ≤ (B.card : ℝ) / A.card := by rw [le_div_iff₀ hA0]; linarith
-    linarith [hZle x]
   set η := 2 * κ * B.card / A.card with hηdef
   have hfsupp : ∀ x, ν x ≠ 0 → c * autocorrR F x ≤ Z x - 1 + η := by
     intro x hx
@@ -165,12 +151,12 @@ theorem relative_unbalance_sift (Γ : Finset (AddChar G ℂ)) {ρ τ κ ε α c 
     simp_rw [e, ← Finset.sum_div, div_pow]
     rw [← mul_div_assoc, div_le_div_iff_of_pos_right (by positivity)]
     exact hmom
-  have hp' : 4 * (B.card / (A.card : ℝ)) ^ k * (1 + ε / 2 / 2) ^ p ≤
-      (ε / 2) ^ k * (1 + 3 * (ε / 2) / 4) ^ p := by
+  have hp' : 64 * ((1 + ε / 2 / 2) ^ (2 * k) + 1) * (1 + ε / 2 / 2) ^ p ≤
+      (ε / 2) ^ (2 * k) * (1 + 3 * (ε / 2) / 4) ^ p := by
     rw [show ε / 2 / 2 = ε / 4 by ring, show 3 * (ε / 2) / 4 = 3 * ε / 8 by ring]; exact hp
-  have hunb := relative_unbalancing l F hl (c := c / 2) (L := B.card / A.card) (ε := ε / 2)
+  have hunb := relative_unbalancing l F hl (c := c / 2) (ε := ε / 2)
     (by positivity) (by positivity) hK hKk hk hk4 hW
-    (fun x => by linarith [hflow x]) (fun x => by linarith [hfup x]) hmom' hp'
+    (fun x => by linarith [hflow x]) hmom' hkp hp'
   rw [show ε / 2 / 2 = ε / 4 by ring] at hunb
   set θ := 1 + ε / 8 with hθ
   set T := univ.filter (fun x => c * autocorrR (indR A) x ≤ θ) with hT
