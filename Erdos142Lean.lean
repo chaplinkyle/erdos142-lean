@@ -22,6 +22,7 @@ import Erdos142Lean.KelleyMeka.BohrIncrement
 import Erdos142Lean.KelleyMeka.OneStep
 import Erdos142Lean.KelleyMeka.OneStepParams
 import Erdos142Lean.KelleyMeka.RelativeAlmostPeriodic
+import Erdos142Lean.KelleyMeka.RelativeAlmostPeriodicMoment
 import Erdos142Lean.KelleyMeka.LocalSmoothing
 import Erdos142Lean.KelleyMeka.LocalBohrAlmostPeriods
 import Erdos142Lean.KelleyMeka.LocalStep
@@ -49,6 +50,7 @@ import Erdos142Lean.KelleyMeka.Roth
 import Erdos142Lean.KelleyMeka.BohrPeriods
 import Erdos142Lean.KelleyMeka.Increment
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding
+import Erdos142Lean.ForMathlib.Combinatorics.SamplingMoment
 import Erdos142Lean.CapSet.Meshulam
 import Erdos142Lean.Roth.Int
 import Erdos142Lean.Roth.Incr

@@ -119,34 +119,37 @@ lemma kmKK_le_u (ℓ : ℕ) : (kmKK ℓ : ℝ) ≤ 5902 * ((ℓ : ℝ) + 1) ^ 2 
 lemma kmB_ge (ℓ : ℕ) : (25 : ℝ) ≤ kmB ℓ := by
   exact_mod_cast (show 25 ≤ kmB ℓ by unfold kmB; omega)
 
-/-- The number of Croot–Sisask samples: `n ≤ 10¹⁸u⁶b`. -/
-lemma kmN_le_u (ℓ : ℕ) : (kmN ℓ : ℝ) ≤ 10 ^ 18 * ((ℓ : ℝ) + 1) ^ 6 * kmB ℓ := by
+/-- The number of Croot–Sisask samples: `n ≤ 2·10¹⁷u⁶`. -/
+lemma kmN_le_u6 (ℓ : ℕ) : (kmN ℓ : ℝ) ≤ 2 * 10 ^ 17 * ((ℓ : ℝ) + 1) ^ 6 := by
   set v : ℝ := ((ℓ : ℝ) + 1) ^ 2 with hv
   have hv1 : 1 ≤ v := one_le_pow₀ (one_le_u ℓ)
   have hk := kmKK_le_u ℓ
   have hq := kmQ_le_u ℓ
-  have hb := kmB_ge ℓ
   rw [← hv] at hk hq
   have e : ((ℓ : ℝ) + 1) ^ 6 = v ^ 3 := by rw [hv, ← pow_mul]
   rw [e]
   have hk0 : (0 : ℝ) ≤ kmKK ℓ := Nat.cast_nonneg _
   have h1 : (1600 * (kmKK ℓ : ℝ)) ^ 2 ≤ (1600 * 5902 * v) ^ 2 :=
     pow_le_pow_left₀ (by positivity) (by nlinarith) 2
-  have h2 : 2 + (kmB ℓ : ℝ) * kmQ ℓ ≤ 1181 * kmB ℓ * v := by nlinarith
-  have h3 := mul_le_mul h1 h2 (by positivity) (by positivity)
-  have e2 : (1600 * 5902 * v) ^ 2 * (1181 * kmB ℓ * v) =
-      (1600 * 5902) ^ 2 * 1181 * (v ^ 3 * kmB ℓ) := by
-    ring
-  have hvb : (0 : ℝ) ≤ v ^ 3 * kmB ℓ := by positivity
+  have h3 := mul_le_mul h1 hq (Nat.cast_nonneg _) (by positivity)
+  have e2 : (1600 * 5902 * v) ^ 2 * (1180 * v) = (1600 * 5902) ^ 2 * 1180 * v ^ 3 := by ring
+  have hv3 : (0 : ℝ) ≤ v ^ 3 := by positivity
   unfold kmN; push_cast
+  nlinarith
+
+/-- The number of Croot–Sisask samples: `n ≤ 10¹⁸u⁶b` (a weaker form of `kmN_le_u6`). -/
+lemma kmN_le_u (ℓ : ℕ) : (kmN ℓ : ℝ) ≤ 10 ^ 18 * ((ℓ : ℝ) + 1) ^ 6 * kmB ℓ := by
+  have h := kmN_le_u6 ℓ
+  have hb := kmB_ge ℓ
+  have hu6 : (0 : ℝ) ≤ ((ℓ : ℝ) + 1) ^ 6 := by positivity
   nlinarith
 
 /-- `n ≥ 10⁷`. -/
 lemma kmN_ge (ℓ : ℕ) : (10 ^ 7 : ℝ) ≤ kmN ℓ := by
   have hk : (1 : ℝ) ≤ kmKK ℓ := by exact_mod_cast kmKK_pos ℓ
-  have hq : (0 : ℝ) ≤ kmQ ℓ := Nat.cast_nonneg _
+  have hq := kmQ_ge_u ℓ
+  have hu := one_le_u ℓ
   have h1 : (1600 : ℝ) ^ 2 ≤ (1600 * kmKK ℓ) ^ 2 := pow_le_pow_left₀ (by norm_num) (by linarith) 2
-  have h2 : (0 : ℝ) ≤ kmB ℓ * kmQ ℓ := by positivity
   unfold kmN; push_cast; nlinarith
 
 /-- `M = 8(3 + nQ)`. -/

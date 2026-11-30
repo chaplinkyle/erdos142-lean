@@ -73,8 +73,10 @@ theorem km_core_step_of (ℓ : ℕ)
   have hM := km_hM ℓ hL0 hL8
   rw [hn] at hM
   have hE := km_E ℓ hL0 hL24
-  have hsmall := km_hsmall ℓ
-  rw [hn] at hsmall
+  have hsmall : CSSampleBound n (kmEps1 ℓ) (kmQ ℓ) := by
+    have h := km_hsample ℓ
+    rw [hn] at h
+    exact Or.inr h
   have hp := km_hp ℓ
   have hwd : 0 ≤ 2 * kmKappa0 ℓ / kmEta ℓ := by unfold kmKappa0 kmEta; positivity
   have hηκ : 2 * κ * (bohr Γ ρ).card / A.card ≤ (1 / 4 : ℝ) / 8 := by

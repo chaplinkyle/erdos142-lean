@@ -36,7 +36,7 @@ theorem local_dense_translate_of_correlation_loc [DecidableEq (AddChar G ℂ)]
     (A₁ A₂ S Z Y : Finset G) (hA₁ : A₁.Nonempty) (hA₂ : A₂.Nonempty) (hA₂Z : A₂ ⊆ Z)
     (hY : Y.Nonempty) (Γ₀ : Finset (AddChar G ℂ)) {ρ s ε q ε' wd r δ : ℝ} (hρ : 0 ≤ ρ)
     (n : ℕ) (hε : 0 < ε)
-    (hq : 2 ≤ q) (hsmall : 4 * exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) ≤ (2 * ε) ^ q)
+    (hq : 2 ≤ q) (hsmall : CSSampleBound n ε q)
     (hε' : 0 < ε') (M : ℕ)
     (hM : 2 * log (4 * (((A₁ + bohr Γ₀ ρ).card : ℝ) / A₁.card) ^ (n + 1)) < ε' ^ 2 * M)
     (hchang : LocalChangAt Γ₀ ρ s r ε' wd M) (k : ℕ)
@@ -96,7 +96,7 @@ theorem relative_dense_translate_of_sift_loc [DecidableEq (AddChar G ℂ)]
         4 * ηs * (A₁.card : ℝ) ^ 2)
     (Γ₀ : Finset (AddChar G ℂ)) {ρ s ε q ε' wd r : ℝ} (hρ : 0 ≤ ρ)
     (n : ℕ) (hε : 0 < ε)
-    (hq : 2 ≤ q) (hsmall : 4 * Real.exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) ≤ (2 * ε) ^ q)
+    (hq : 2 ≤ q) (hsmall : CSSampleBound n ε q)
     (hε' : 0 < ε') (M : ℕ)
     (hM : 2 * Real.log (4 * (((A₁ + bohr Γ₀ ρ).card : ℝ) / A₁.card) ^ (n + 1)) < ε' ^ 2 * M)
     (hchang : LocalChangAt Γ₀ ρ s r ε' wd M) (k : ℕ)
@@ -223,7 +223,7 @@ theorem localized_increment_step
     (hregD : ∀ ρ', (ρ' = σ' ∨ ρ' = σ' + σ) →
       ((bohr Γ (ρ' + t + kk * (ρ₀ + ρ₀))).card : ℝ) ≤ 2 * (bohr Γ ρ').card)
     (n : ℕ) (hε₁ : 0 < ε₁) (hq : 2 ≤ q)
-    (hsmall : 4 * exp (-((n + 1 : ℕ) * ε₁ ^ 2 / 2)) ≤ (2 * ε₁) ^ q)
+    (hsmall : CSSampleBound n ε₁ q)
     (hε' : 0 < ε') (M : ℕ)
     (hM : 2 * log (4 * (8 / (((A.card : ℝ) / (bohr Γ ρ).card) ^ p *
       ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p))) ^ (n + 1)) < ε' ^ 2 * M)

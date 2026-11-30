@@ -73,7 +73,7 @@ theorem local_bohr_almostPeriods_Lp_loc [DecidableEq (AddChar G ℂ)] (A : Finse
     (Γ₀ : Finset (AddChar G ℂ)) {ρ s ε p ε' w r : ℝ} (hρ : 0 ≤ ρ)
     (Y : Finset G) (hY : Y.Nonempty) (n : ℕ)
     (hε : 0 < ε) (hp : 2 ≤ p)
-    (hsmall : 4 * exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) ≤ (2 * ε) ^ p)
+    (hsmall : CSSampleBound n ε p)
     (hε' : 0 < ε') (M : ℕ)
     (hM : 2 * log (4 * (((A + bohr Γ₀ ρ).card : ℝ) / A.card) ^ (n + 1)) < ε' ^ 2 * M)
     (hchang : LocalChangAt Γ₀ ρ s r ε' w M) (k : ℕ) :

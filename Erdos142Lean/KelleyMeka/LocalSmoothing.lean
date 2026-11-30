@@ -3,7 +3,7 @@ Copyright (c) 2026 Kyle Chaplin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Chaplin
 -/
-import Erdos142Lean.KelleyMeka.RelativeAlmostPeriodic
+import Erdos142Lean.KelleyMeka.RelativeAlmostPeriodicMoment
 import Erdos142Lean.KelleyMeka.Smoothing
 
 /-!
@@ -143,20 +143,21 @@ theorem sum_region_sub_iterate_le [Finite G] (T : Finset G) (hT : T.Nonempty) (g
 
 omit [Fintype G] in
 /-- **Local Croot–Sisask smoothing.** Let `A`, `S`, `Y` be nonempty, `0 ≤ f ≤ 1`, `ε > 0`,
-`p ≥ 1` and `4 exp(-(n+1) ε²/2) ≤ (2ε)^p`. There are a nonempty `X ⊆ S` with
+`p ≥ 1` and a sample bound `CSSampleBound n ε p`. There are a nonempty `X ⊆ S` with
 `|A|^(n+1) |S| ≤ 2 |A + S|^(n+1) |X|` and a shift `u` such that, for `T = X + u`, every `k` and
 every region `Z` with `Z - j • (S - S) ⊆ Y` for `j ≤ k`,
 `(∑_{z ∈ Z} |μ_A ∗ f (z) - (μ_T ∗)^k (μ_A ∗ f) (z)|^p)^(1/p) ≤ k (3|Y|)^(1/p) 2ε`. -/
 theorem local_croot_sisask_smoothing [Finite G] (A S Y : Finset G) (hA : A.Nonempty)
     (hS : S.Nonempty)
     (hY : Y.Nonempty) (f : G → ℝ) (hf : ∀ y, 0 ≤ f y ∧ f y ≤ 1) (n : ℕ) {ε p : ℝ}
-    (hε : 0 < ε) (hp : 1 ≤ p) (hsmall : 4 * exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) ≤ (2 * ε) ^ p) :
+    (hε : 0 < ε) (hp : 1 ≤ p) (hsmall : CSSampleBound n ε p) :
     ∃ X ⊆ S, ∃ u : G, X.Nonempty ∧
       (A.card : ℝ) ^ (n + 1) * S.card ≤ 2 * ((A + S).card : ℝ) ^ (n + 1) * X.card ∧
       ∀ k : ℕ, ∀ Z : Finset G, (∀ z ∈ Z, ∀ j ≤ k, ∀ v ∈ j • (S - S), z - v ∈ Y) →
         (∑ z ∈ Z, |avgConv A f z - (avgTR (X.image (· + u)))^[k] (avgConv A f) z| ^ p) ^
           (1 / p) ≤ k * ((3 * Y.card) ^ (1 / p) * (2 * ε)) := by
-  obtain ⟨X, hXS, hcount, hX⟩ := croot_sisask_rel_Lp_nsmul A S Y hA hS hY f hf n hε hp hsmall
+  obtain ⟨X, hXS, hcount, hX⟩ :=
+    croot_sisask_rel_Lp_nsmul_of_bound A S Y hA hS hY f hf n hε hp hsmall
   have hp0 : 0 < p := by linarith
   have hXne : X.Nonempty := by
     rw [Finset.nonempty_iff_ne_empty]

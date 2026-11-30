@@ -71,7 +71,7 @@ theorem local_bohr_almostPeriods_Lp [DecidableEq (AddChar G ℂ)] (A : Finset G)
   set S := bohr Γ₀ ρ with hSdef
   have hSne : S.Nonempty := bohr_nonempty Γ₀ hρ
   obtain ⟨X, hXS, u, hXne, hcount, hsm⟩ :=
-    local_croot_sisask_smoothing A S Y hA hSne hY f hf n hε hp1 hsmall
+    local_croot_sisask_smoothing A S Y hA hSne hY f hf n hε hp1 (Or.inl hsmall)
   have hX0 : (0 : ℝ) < X.card := Nat.cast_pos.2 hXne.card_pos
   have hA0 : (0 : ℝ) < A.card := Nat.cast_pos.2 hA.card_pos
   have hS0 : (0 : ℝ) < S.card := Nat.cast_pos.2 hSne.card_pos

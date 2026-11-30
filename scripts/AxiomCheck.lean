@@ -263,3 +263,12 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_isBigO_div_log_sq
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_isLittleO_div_log
+#print axioms Erdos142Lean.Sampling.sum_rpow_abs_sum_le
+#print axioms Erdos142Lean.KelleyMeka.exists_shift_set_of_good
+#print axioms Erdos142Lean.KelleyMeka.lp_nsmul_of_base
+#print axioms Erdos142Lean.KelleyMeka.sum_rpow_sampleErr_le
+#print axioms Erdos142Lean.KelleyMeka.card_good_samples_moment
+#print axioms Erdos142Lean.KelleyMeka.croot_sisask_rel_moment
+#print axioms Erdos142Lean.KelleyMeka.croot_sisask_rel_Lp_nsmul_of_bound
+#print axioms Erdos142Lean.KelleyMeka.km_hsample
+#print axioms Erdos142Lean.KelleyMeka.kmN_le_u6

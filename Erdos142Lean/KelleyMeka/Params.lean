@@ -41,8 +41,8 @@ def kmKK (ℓ : ℕ) : ℕ := 5 * kmQ ℓ + 2
 /-- `b = 25 + 2 log₂(ℓ + 1)`, a logarithmic proxy with `800 kk ≤ 2^b` (`kmKK_le_two_pow`). -/
 @[irreducible] def kmB (ℓ : ℕ) : ℕ := 25 + 2 * Nat.log 2 (ℓ + 1)
 
-/-- The number of Croot–Sisask samples plus one, `2(1600 kk)²(2 + bQ)`. -/
-def kmN (ℓ : ℕ) : ℕ := 2 * (1600 * kmKK ℓ) ^ 2 * (2 + kmB ℓ * kmQ ℓ)
+/-- The number of Croot–Sisask samples plus one, `(1600 kk)² Q = Q ε₁⁻²`. -/
+@[irreducible] def kmN (ℓ : ℕ) : ℕ := (1600 * kmKK ℓ) ^ 2 * kmQ ℓ
 
 /-- The rank growth `M = 8(3 + (n + 1)Q)`. -/
 def kmM (ℓ : ℕ) : ℕ := 8 * (3 + kmN ℓ * kmQ ℓ)
@@ -75,7 +75,7 @@ lemma kmKK_pos (ℓ : ℕ) : 1 ≤ kmKK ℓ := by unfold kmKK; omega
 lemma kmN_pos (ℓ : ℕ) : 1 ≤ kmN ℓ := by
   unfold kmN
   have h1 : 0 < (1600 * kmKK ℓ) ^ 2 := pow_pos (by have := kmKK_pos ℓ; omega) _
-  exact Nat.mul_pos (Nat.mul_pos two_pos h1) (by omega)
+  exact Nat.mul_pos h1 (kmQ_pos ℓ)
 
 lemma kmM_pos (ℓ : ℕ) : 0 < kmM ℓ := by unfold kmM; omega
 
@@ -207,37 +207,10 @@ lemma km_L_bound (ℓ : ℕ) {α : ℝ} (hα : (1 / 2 : ℝ) ^ (ℓ + 1) ≤ α)
 lemma kmEps1_pos (ℓ : ℕ) : 0 < kmEps1 ℓ := by
   unfold kmEps1; have := kmKK_pos ℓ; positivity
 
-/-- **Croot–Sisask sample condition.** `4 e^(-(n+1)ε₁²/2) ≤ (2ε₁)^Q`. -/
-lemma km_hsmall (ℓ : ℕ) :
-    4 * exp (-((kmN ℓ : ℝ) * kmEps1 ℓ ^ 2 / 2)) ≤ (2 * kmEps1 ℓ) ^ (kmQ ℓ : ℝ) := by
+/-- **Croot–Sisask sample condition** (moment form): `Q ≤ (n + 1) ε₁²`. -/
+lemma km_hsample (ℓ : ℕ) : (kmQ ℓ : ℝ) ≤ kmN ℓ * kmEps1 ℓ ^ 2 := by
   have hkk : (1 : ℝ) ≤ kmKK ℓ := by exact_mod_cast kmKK_pos ℓ
-  set c : ℝ := 800 * kmKK ℓ with hc
-  set b : ℝ := (kmB ℓ : ℝ) with hb
-  have hc0 : 0 < c := by positivity
-  have hcb : c ≤ exp b := by
-    have h : c ≤ 2 ^ kmB ℓ := by rw [hc]; exact_mod_cast kmKK_le_two_pow ℓ
-    refine h.trans ?_
-    rw [hb, ← mul_one (kmB ℓ : ℝ), exp_nat_mul]
-    exact pow_le_pow_left₀ (by norm_num) (by linarith [add_one_le_exp (1 : ℝ)]) _
-  have he : (kmN ℓ : ℝ) * kmEps1 ℓ ^ 2 / 2 = 2 + b * kmQ ℓ := by
-    unfold kmN kmEps1; push_cast; rw [hb]; field_simp
-  have h2 : 2 * kmEps1 ℓ = 1 / c := by unfold kmEps1; rw [hc]; field_simp; norm_num
-  rw [he, h2, rpow_natCast, one_div_pow, le_div_iff₀ (by positivity)]
-  rw [neg_add, exp_add]
-  have h3 : c ^ kmQ ℓ ≤ exp (b * kmQ ℓ) := by
-    rw [mul_comm, exp_nat_mul]
-    exact pow_le_pow_left₀ hc0.le hcb _
-  have h4 : (4 : ℝ) ≤ exp 2 := by
-    have := add_one_le_exp (1 : ℝ)
-    rw [show (2 : ℝ) = 1 + 1 by norm_num, exp_add]; nlinarith
-  have h5 : exp (-2) * exp 2 = 1 := by rw [← exp_add]; simp
-  have h6 : exp (-(b * kmQ ℓ)) * exp (b * kmQ ℓ) = 1 := by rw [← exp_add]; simp
-  have hp1 : 0 < exp (-2) := exp_pos _
-  have hp2 : 0 < exp (-(b * kmQ ℓ)) := exp_pos _
-  calc 4 * (exp (-2) * exp (-(b * kmQ ℓ))) * c ^ kmQ ℓ
-      ≤ exp 2 * (exp (-2) * exp (-(b * kmQ ℓ))) * exp (b * kmQ ℓ) := by gcongr
-    _ = (exp (-2) * exp 2) * (exp (-(b * kmQ ℓ)) * exp (b * kmQ ℓ)) := by ring
-    _ = 1 := by rw [h5, h6, one_mul]
+  unfold kmN kmEps1; push_cast; field_simp; rfl
 
 /-- **Rank condition.** If `0 < L` and `8/L ≤ 2^Q`, then `2 log(4(8/L)^(n+1)) < ε'² M`. -/
 lemma km_hM (ℓ : ℕ) {L : ℝ} (hL : 0 < L) (h8 : 8 / L ≤ 2 ^ kmQ ℓ) :

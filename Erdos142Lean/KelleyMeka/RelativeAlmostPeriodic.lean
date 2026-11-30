@@ -103,54 +103,42 @@ theorem card_good_samples_ge_rel (A : Finset G) (hA : A.Nonempty) (f : G → ℝ
   linarith
 
 omit [Fintype G] in
-/-- **Local Croot–Sisask almost periodicity.** Let `A`, `S`, `Y` be nonempty, `0 ≤ f ≤ 1`,
-`ε ≥ 0`, `η > 0` with `4 exp(-(n+1) ε²/2) ≤ η`. There is `X ⊆ S` with
-`|A|^(n+1) |S| ≤ 2 |A + S|^(n+1) |X|` such that for every `t ∈ X - X` and every region `Z`
-with `Z ⊆ Y` and `Z - t ⊆ Y`, at most `2η|Y|` points `z ∈ Z` have
-`|μ_A ∗ f (z) - μ_A ∗ f (z - t)| ≥ 2ε`. -/
-theorem croot_sisask_rel [Finite G] (A S Y : Finset G) (hA : A.Nonempty) (hS : S.Nonempty)
-    (hY : Y.Nonempty) (f : G → ℝ) (hf : ∀ y, 0 ≤ f y ∧ f y ≤ 1) (n : ℕ) {ε η : ℝ}
-    (hε : 0 ≤ ε) (hη : 0 < η) (hsmall : 4 * exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) ≤ η) :
-    ∃ X ⊆ S, (A.card : ℝ) ^ (n + 1) * S.card ≤ 2 * ((A + S).card : ℝ) ^ (n + 1) * X.card ∧
-      ∀ t ∈ X - X, ∀ Z : Finset G, (∀ z ∈ Z, z ∈ Y ∧ z - t ∈ Y) →
-        ((Z.filter fun z => 2 * ε ≤ |avgConv A f z - avgConv A f (z - t)|).card : ℝ) ≤
-          2 * η * Y.card := by
+/-- **Shift sets from many good samples.** If `Good ⊆ A^m` contains at least half of all
+samples, then for nonempty `S` there are `c` and `X ⊆ S` with
+`|A|^m |S| ≤ 2 |A + S|^m |X|` such that `c - s ∈ Good` for every `s ∈ X`. This is the counting
+half of the local Croot–Sisask lemma. -/
+lemma exists_shift_set_of_good [Finite G] (A S : Finset G) (hA : A.Nonempty) (hS : S.Nonempty)
+    {m : ℕ} (Good : Finset (Fin m → G)) (hGood : Good ⊆ samples A m)
+    (hG2 : (A.card : ℝ) ^ m / 2 ≤ Good.card) :
+    ∃ c : Fin m → G, ∃ X ⊆ S,
+      (A.card : ℝ) ^ m * S.card ≤ 2 * ((A + S).card : ℝ) ^ m * X.card ∧
+        ∀ s ∈ X, (fun j => c j - s) ∈ Good := by
   classical
   have : Fintype G := Fintype.ofFinite G
-  set Good := (samples A (n + 1)).filter fun a =>
-    ((badSet A f a ε ∩ Y).card : ℝ) ≤ η * Y.card with hGood
-  have hGsize := card_good_samples_ge_rel A hA f hf Y hY (m := n + 1) (by omega) hε hη
-  rw [← hGood] at hGsize
-  have hE : 2 * (A.card : ℝ) ^ (n + 1) * exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) / η ≤
-      (A.card : ℝ) ^ (n + 1) / 2 := by
-    rw [div_le_iff₀ hη]
-    have hAm : (0 : ℝ) ≤ (A.card : ℝ) ^ (n + 1) := by positivity
-    nlinarith [exp_pos (-((n + 1 : ℕ) * ε ^ 2 / 2))]
-  have hG2 : (A.card : ℝ) ^ (n + 1) / 2 ≤ Good.card := by push_cast at hGsize hE; linarith
-  have hA0 : (0 : ℝ) < (A.card : ℝ) ^ (n + 1) := by
+  have hA0 : (0 : ℝ) < (A.card : ℝ) ^ m := by
     have : (0 : ℝ) < A.card := by exact_mod_cast hA.card_pos
     positivity
   have hGne : Good.Nonempty := by
     rw [← Finset.card_pos]; have : (0 : ℝ) < Good.card := by linarith
     exact_mod_cast this
   set P := Good ×ˢ S with hP
-  set φ : (Fin (n + 1) → G) × G → (Fin (n + 1) → G) := fun q j => q.1 j + q.2 with hφ
+  set φ : (Fin m → G) × G → (Fin m → G) := fun q j => q.1 j + q.2 with hφ
   set img := P.image φ with himg
   have hPne : P.Nonempty := hGne.product hS
   have himgne : img.Nonempty := hPne.image φ
-  have himg_card : (img.card : ℝ) ≤ ((A + S).card : ℝ) ^ (n + 1) := by
-    have hsub : img ⊆ samples (A + S) (n + 1) := by
+  have himg_card : (img.card : ℝ) ≤ ((A + S).card : ℝ) ^ m := by
+    have hsub : img ⊆ samples (A + S) m := by
       intro y hy
       obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hy
       obtain ⟨hq1, hq2⟩ := Finset.mem_product.1 hq
-      have ha' := (Finset.mem_filter.1 hq1).1
+      have ha' := hGood hq1
       rw [Fintype.mem_piFinset] at ha' ⊢
       intro j
       exact Finset.add_mem_add (ha' _) hq2
     have := Finset.card_le_card hsub
     rw [Fintype.card_piFinset, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at this
     exact_mod_cast this
-  set fib : (Fin (n + 1) → G) → ℕ := fun c => (P.filter fun q => φ q = c).card with hfib
+  set fib : (Fin m → G) → ℕ := fun c => (P.filter fun q => φ q = c).card with hfib
   have hsum1 : (P.card : ℝ) = ∑ c ∈ img, (fib c : ℝ) := by
     rw [Finset.card_eq_sum_card_image φ P]; push_cast; rfl
   have himg0 : (0 : ℝ) < img.card := by exact_mod_cast himgne.card_pos
@@ -181,7 +169,7 @@ theorem croot_sisask_rel [Finite G] (A S Y : Finset G) (hA : A.Nonempty) (hS : S
         have := a1.trans a2.symm
         simpa using this
       exact Prod.ext h1 h
-  refine ⟨X, Finset.filter_subset _ _, ?_, ?_⟩
+  refine ⟨c, X, Finset.filter_subset _ _, ?_, fun s hs => (Finset.mem_filter.1 hs).2⟩
   · have hPc : (P.card : ℝ) = Good.card * S.card := by
       rw [hP, Finset.card_product]; push_cast; ring
     have hS0 : (0 : ℝ) < S.card := by exact_mod_cast hS.card_pos
@@ -189,14 +177,43 @@ theorem croot_sisask_rel [Finite G] (A S Y : Finset G) (hA : A.Nonempty) (hS : S
     have h1 : (P.card : ℝ) ≤ img.card * X.card := by
       have h' : (P.card : ℝ) / img.card ≤ X.card := hc.trans (by exact_mod_cast hfibX)
       rw [div_le_iff₀ himg0] at h'; linarith
-    have h4 : (A.card : ℝ) ^ (n + 1) * S.card ≤ 2 * P.card := by
+    have h4 : (A.card : ℝ) ^ m * S.card ≤ 2 * P.card := by
       rw [hPc]; nlinarith
     nlinarith [mul_le_mul_of_nonneg_right himg_card hX0]
+
+omit [Fintype G] in
+/-- **Local Croot–Sisask almost periodicity.** Let `A`, `S`, `Y` be nonempty, `0 ≤ f ≤ 1`,
+`ε ≥ 0`, `η > 0` with `4 exp(-(n+1) ε²/2) ≤ η`. There is `X ⊆ S` with
+`|A|^(n+1) |S| ≤ 2 |A + S|^(n+1) |X|` such that for every `t ∈ X - X` and every region `Z`
+with `Z ⊆ Y` and `Z - t ⊆ Y`, at most `2η|Y|` points `z ∈ Z` have
+`|μ_A ∗ f (z) - μ_A ∗ f (z - t)| ≥ 2ε`. -/
+theorem croot_sisask_rel [Finite G] (A S Y : Finset G) (hA : A.Nonempty) (hS : S.Nonempty)
+    (hY : Y.Nonempty) (f : G → ℝ) (hf : ∀ y, 0 ≤ f y ∧ f y ≤ 1) (n : ℕ) {ε η : ℝ}
+    (hε : 0 ≤ ε) (hη : 0 < η) (hsmall : 4 * exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) ≤ η) :
+    ∃ X ⊆ S, (A.card : ℝ) ^ (n + 1) * S.card ≤ 2 * ((A + S).card : ℝ) ^ (n + 1) * X.card ∧
+      ∀ t ∈ X - X, ∀ Z : Finset G, (∀ z ∈ Z, z ∈ Y ∧ z - t ∈ Y) →
+        ((Z.filter fun z => 2 * ε ≤ |avgConv A f z - avgConv A f (z - t)|).card : ℝ) ≤
+          2 * η * Y.card := by
+  classical
+  have : Fintype G := Fintype.ofFinite G
+  set Good := (samples A (n + 1)).filter fun a =>
+    ((badSet A f a ε ∩ Y).card : ℝ) ≤ η * Y.card with hGood
+  have hGsize := card_good_samples_ge_rel A hA f hf Y hY (m := n + 1) (by omega) hε hη
+  rw [← hGood] at hGsize
+  have hE : 2 * (A.card : ℝ) ^ (n + 1) * exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) / η ≤
+      (A.card : ℝ) ^ (n + 1) / 2 := by
+    rw [div_le_iff₀ hη]
+    have hAm : (0 : ℝ) ≤ (A.card : ℝ) ^ (n + 1) := by positivity
+    nlinarith [exp_pos (-((n + 1 : ℕ) * ε ^ 2 / 2))]
+  have hG2 : (A.card : ℝ) ^ (n + 1) / 2 ≤ Good.card := by push_cast at hGsize hE; linarith
+  obtain ⟨c, X, hXS, hcount, hXgood⟩ :=
+    exists_shift_set_of_good A S hA hS Good (Finset.filter_subset _ _) hG2
+  refine ⟨X, hXS, hcount, ?_⟩
   · -- almost periods
     intro t ht Z hZ
     obtain ⟨s, hs, s', hs', rfl⟩ := Finset.mem_sub.1 ht
-    have ha := (Finset.mem_filter.1 hs).2
-    have ha' := (Finset.mem_filter.1 hs').2
+    have ha := hXgood s hs
+    have ha' := hXgood s' hs'
     set a : Fin (n + 1) → G := fun j => c j - s
     set a' : Fin (n + 1) → G := fun j => c j - s'
     set u := s - s' with hu
@@ -237,6 +254,52 @@ lemma nsmul_subset_nsmul_of_subset {T U : Finset G} (h : T ⊆ U) (k : ℕ) : k 
   induction k with
   | zero => simp
   | succ k ih => rw [succ_nsmul, succ_nsmul]; exact Finset.add_subset_add ih h
+
+omit [Fintype G] in
+/-- **Iterating an `L^p` almost period bound.** If every `v ∈ T ⊆ S - S` moves `g` by at most `C`
+in `L^p` on every region `Z` with `Z, Z - v ⊆ Y`, then every `t ∈ k • T` moves `g` by at most
+`k C` on every region `Z` with `Z - j • (S - S) ⊆ Y` for all `j ≤ k` (Minkowski). -/
+lemma lp_nsmul_of_base (g : G → ℝ) (S T Y : Finset G) (hTS : T ⊆ S - S) {p C : ℝ}
+    (hp : 1 ≤ p)
+    (hbase : ∀ v ∈ T, ∀ Z : Finset G, (∀ z ∈ Z, z ∈ Y ∧ z - v ∈ Y) →
+      (∑ z ∈ Z, |g z - g (z - v)| ^ p) ^ (1 / p) ≤ C) :
+    ∀ k : ℕ, ∀ t ∈ k • T, ∀ Z : Finset G,
+      (∀ z ∈ Z, ∀ j ≤ k, ∀ v ∈ j • (S - S), z - v ∈ Y) →
+      (∑ z ∈ Z, |g z - g (z - t)| ^ p) ^ (1 / p) ≤ k * C := by
+  have hp0 : 0 < p := by linarith
+  intro k
+  induction k with
+  | zero =>
+    intro t ht Z _
+    rw [zero_nsmul, Finset.mem_zero] at ht
+    subst ht
+    simp only [sub_zero, sub_self, abs_zero, CharP.cast_eq_zero, zero_mul]
+    rw [Real.zero_rpow hp0.ne', Finset.sum_const_zero, Real.zero_rpow (by positivity)]
+  | succ k ih =>
+    intro t ht Z hZ
+    rw [succ_nsmul, Finset.mem_add] at ht
+    obtain ⟨u, hu, v, hv, rfl⟩ := ht
+    have h1 := ih u hu Z fun z hz j hj w hw => hZ z hz j (by omega) w hw
+    have huS : u ∈ k • (S - S) := nsmul_subset_nsmul_of_subset hTS k hu
+    have hvS : v ∈ S - S := hTS hv
+    have h2 := hbase v hv (Z.image (· - u)) (by
+      intro y hy
+      obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 hy
+      refine ⟨hZ z hz k (by omega) u huS, ?_⟩
+      have := hZ z hz (k + 1) le_rfl (u + v) (by
+        rw [succ_nsmul]; exact Finset.add_mem_add huS hvS)
+      rwa [sub_sub])
+    rw [Finset.sum_image (fun a _ b _ h => sub_left_injective h)] at h2
+    have hmink := Real.Lp_add_le Z (fun z => g z - g (z - u))
+      (fun z => g (z - u) - g (z - u - v)) hp
+    calc (∑ z ∈ Z, |g z - g (z - (u + v))| ^ p) ^ (1 / p)
+        = (∑ z ∈ Z, |g z - g (z - u) + (g (z - u) - g (z - u - v))| ^ p) ^ (1 / p) := by
+          congr 1; refine Finset.sum_congr rfl fun z _ => ?_
+          rw [sub_add_sub_cancel, sub_sub]
+      _ ≤ _ := hmink
+      _ ≤ k * C + C :=
+          add_le_add h1 h2
+      _ = ((k + 1 : ℕ) : ℝ) * C := by push_cast; ring
 
 omit [Fintype G] in
 /-- **Local Croot–Sisask in `L^p` for iterated sumsets.** Let `A`, `S`, `Y` be nonempty,
@@ -293,38 +356,6 @@ theorem croot_sisask_rel_Lp_nsmul [Finite G] (A S Y : Finset G) (hA : A.Nonempty
       _ = (3 * Y.card) ^ (1 / p) * (2 * ε) := by
           rw [mul_rpow (by positivity) (rpow_nonneg h2ε p), ← rpow_mul h2ε,
             mul_one_div_cancel hp0.ne', rpow_one]
-  intro k
-  induction k with
-  | zero =>
-    intro t ht Z _
-    rw [zero_nsmul, Finset.mem_zero] at ht
-    subst ht
-    simp only [sub_zero, sub_self, abs_zero, CharP.cast_eq_zero, zero_mul]
-    rw [Real.zero_rpow hp0.ne', Finset.sum_const_zero, Real.zero_rpow (by positivity)]
-  | succ k ih =>
-    intro t ht Z hZ
-    rw [succ_nsmul, Finset.mem_add] at ht
-    obtain ⟨u, hu, v, hv, rfl⟩ := ht
-    have h1 := ih u hu Z fun z hz j hj w hw => hZ z hz j (by omega) w hw
-    have huS : u ∈ k • (S - S) := nsmul_subset_nsmul_of_subset hTS k hu
-    have hvS : v ∈ S - S := hTS hv
-    have h2 := hbase v hv (Z.image (· - u)) (by
-      intro y hy
-      obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 hy
-      refine ⟨hZ z hz k (by omega) u huS, ?_⟩
-      have := hZ z hz (k + 1) le_rfl (u + v) (by
-        rw [succ_nsmul]; exact Finset.add_mem_add huS hvS)
-      rwa [sub_sub])
-    rw [Finset.sum_image (fun a _ b _ h => sub_left_injective h)] at h2
-    have hmink := Real.Lp_add_le Z (fun z => g z - g (z - u))
-      (fun z => g (z - u) - g (z - u - v)) hp
-    calc (∑ z ∈ Z, |g z - g (z - (u + v))| ^ p) ^ (1 / p)
-        = (∑ z ∈ Z, |g z - g (z - u) + (g (z - u) - g (z - u - v))| ^ p) ^ (1 / p) := by
-          congr 1; refine Finset.sum_congr rfl fun z _ => ?_
-          rw [sub_add_sub_cancel, sub_sub]
-      _ ≤ _ := hmink
-      _ ≤ k * ((3 * Y.card) ^ (1 / p) * (2 * ε)) + (3 * Y.card) ^ (1 / p) * (2 * ε) :=
-          add_le_add h1 h2
-      _ = ((k + 1 : ℕ) : ℝ) * ((3 * Y.card) ^ (1 / p) * (2 * ε)) := by push_cast; ring
+  exact lp_nsmul_of_base g S T Y hTS hp hbase
 
 end Erdos142Lean.KelleyMeka
