@@ -65,22 +65,23 @@ lemma avgTR_iterate_congr (T : Finset G) (g g' : G → ℝ) (k : ℕ) (x : G)
     rwa [sub_sub, add_comm t w]
 
 /-- **Localised `L^p` almost periods.** As `local_bohr_almostPeriods_Lp`, with the invariance
-error measured against `|Y|` instead of `∑ₓ f(x)`:
+error measured against `|Y|` instead of `∑ₓ f(x)` and the local Chang lemma as a hypothesis
+(`LocalChangAt Γ₀ ρ s r ε' w M`): with `ρ' = w + |Λ| r`,
 `‖μ_A ∗ f - μ_A ∗ f (· - y)‖_{L^p(Z)} ≤ 4kε (3|Y|)^(1/p) + ((ρ'² + 4ε'^(2k)) |Y|)^(1/p)`. -/
 theorem local_bohr_almostPeriods_Lp_loc [DecidableEq (AddChar G ℂ)] (A : Finset G)
     (hA : A.Nonempty) (f : G → ℝ) (hf : ∀ y, 0 ≤ f y ∧ f y ≤ 1)
-    (Γ₀ : Finset (AddChar G ℂ)) {ρ s κ ε p ε' η r : ℝ} (hρ : 0 ≤ ρ) (hs : 0 ≤ s) (hr : 0 ≤ r)
-    (hreg : ((bohr Γ₀ (ρ + s)).card : ℝ) ≤ (1 + κ) * (bohr Γ₀ ρ).card)
-    (Y : Finset G) (hY : Y.Nonempty) (n : ℕ) (hε : 0 < ε) (hp : 2 ≤ p)
+    (Γ₀ : Finset (AddChar G ℂ)) {ρ s ε p ε' w r : ℝ} (hρ : 0 ≤ ρ)
+    (Y : Finset G) (hY : Y.Nonempty) (n : ℕ)
+    (hε : 0 < ε) (hp : 2 ≤ p)
     (hsmall : 4 * exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) ≤ (2 * ε) ^ p)
-    (hε' : 0 < ε') (hη0 : 0 < η) (hη1 : η < 1) (M : ℕ)
+    (hε' : 0 < ε') (M : ℕ)
     (hM : 2 * log (4 * (((A + bohr Γ₀ ρ).card : ℝ) / A.card) ^ (n + 1)) < ε' ^ 2 * M)
-    (hηM : η * exp (ε' * M) ≤ 1) (k : ℕ) :
+    (hchang : LocalChangAt Γ₀ ρ s r ε' w M) (k : ℕ) :
     ∃ Λ : Finset (AddChar G ℂ), Λ.card < M ∧ ∀ y ∈ bohr (Γ₀ ∪ Λ) (min s r), ∀ Z : Finset G,
       (∀ z ∈ Z, ∀ j ≤ k, ∀ v ∈ j • (bohr Γ₀ ρ - bohr Γ₀ ρ), z - v ∈ Y ∧ z - y - v ∈ Y) →
         (∑ z ∈ Z, |avgConv A f z - avgConv A f (z - y)| ^ p) ^ (1 / p) ≤
           2 * (k * ((3 * Y.card) ^ (1 / p) * (2 * ε))) +
-            (((2 * κ / η + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * Y.card) ^ (1 / p) := by
+            (((w + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * Y.card) ^ (1 / p) := by
   classical
   have hp1 : (1 : ℝ) ≤ p := by linarith
   have hp0 : (0 : ℝ) < p := by linarith
@@ -103,7 +104,7 @@ theorem local_bohr_almostPeriods_Lp_loc [DecidableEq (AddChar G ℂ)] (A : Finse
   set g := avgConv A f with hg
   set R := Y.image (· - k • u) with hR
   set g' : G → ℝ := fun x => if x ∈ R then g x else 0 with hg'
-  obtain ⟨Λ, hΛM, hinv⟩ := local_bohr_invariance X Γ₀ hs hr hXne hXS hreg hε' hη0 hη1 M hM' hηM
+  obtain ⟨Λ, hΛM, hinv⟩ := local_bohr_invariance_of X Γ₀ hXne hXS hε' M hM' hchang
     u (fun x => (g' x : ℂ)) k
   refine ⟨Λ, hΛM, fun y hy Z hZ => ?_⟩
   set T := X.image (· + u) with hT
@@ -137,7 +138,7 @@ theorem local_bohr_almostPeriods_Lp_loc [DecidableEq (AddChar G ℂ)] (A : Finse
     have hmem : z - (v + k • u) ∈ R :=
       Finset.mem_image.2 ⟨z - v, hzY v hvS, by abel⟩
     simp [hg', hmem]
-  set ρ' := 2 * κ / η + Λ.card * r with hρ'
+  set ρ' := w + Λ.card * r with hρ'
   have hD2 : (∑ z ∈ Z, |H z - H (z - y)| ^ p) ^ (1 / p) ≤
       ((ρ' ^ 2 + 4 * ε' ^ (2 * k)) * Y.card) ^ (1 / p) := by
     refine rpow_le_rpow (Finset.sum_nonneg fun _ _ => by positivity) ?_ (by positivity)

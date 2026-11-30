@@ -127,6 +127,9 @@ run_cmd do
 #print axioms Erdos142Lean.Bohr.convSpace_dominates
 #print axioms Erdos142Lean.Bohr.local_chang_bohr_poly
 #print axioms Erdos142Lean.Bohr.local_chang_bohr_subset_poly
+#print axioms Erdos142Lean.Bohr.localChangAt_of_regular
+#print axioms Erdos142Lean.Bohr.localChangAt_poly
+#print axioms Erdos142Lean.Bohr.local_bohr_invariance_of
 #print axioms Erdos142Lean.Bohr.norm_sum_image_add
 #print axioms Erdos142Lean.Bohr.local_bohr_invariance
 #print axioms Erdos142Lean.KelleyMeka.wIter_succ
@@ -210,6 +213,7 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.recenter_or_increment
 #print axioms Erdos142Lean.KelleyMeka.km_hp
 #print axioms Erdos142Lean.KelleyMeka.km_E
+#print axioms Erdos142Lean.KelleyMeka.km_core_step_of
 #print axioms Erdos142Lean.KelleyMeka.km_core_step
 #print axioms Erdos142Lean.KelleyMeka.km_after_recenter
 #print axioms Erdos142Lean.KelleyMeka.km_full_step

@@ -29,35 +29,35 @@ open scoped Pointwise
 variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
 
 /-- **Localised dense translate from correlation.** As
-`local_dense_translate_of_correlation`, with `|S|` replaced by `|Y|` in the error:
-`E = 4kε(3|Y|)^(1/q) + (((2κ/η + |Λ|r)² + 4ε'^(2k)) |Y|)^(1/q)`. -/
+`local_dense_translate_of_correlation`, with `|S|` replaced by `|Y|` in the error and the local
+Chang lemma as a hypothesis (`LocalChangAt Γ₀ ρ s r ε' wd M`):
+`E = 4kε(3|Y|)^(1/q) + (((wd + |Λ|r)² + 4ε'^(2k)) |Y|)^(1/q)`. -/
 theorem local_dense_translate_of_correlation_loc [DecidableEq (AddChar G ℂ)]
     (A₁ A₂ S Z Y : Finset G) (hA₁ : A₁.Nonempty) (hA₂ : A₂.Nonempty) (hA₂Z : A₂ ⊆ Z)
-    (hY : Y.Nonempty) (Γ₀ : Finset (AddChar G ℂ)) {ρ s κ ε q ε' η r δ : ℝ} (hρ : 0 ≤ ρ)
-    (hs : 0 ≤ s) (hr : 0 ≤ r)
-    (hreg : ((bohr Γ₀ (ρ + s)).card : ℝ) ≤ (1 + κ) * (bohr Γ₀ ρ).card) (n : ℕ) (hε : 0 < ε)
+    (hY : Y.Nonempty) (Γ₀ : Finset (AddChar G ℂ)) {ρ s ε q ε' wd r δ : ℝ} (hρ : 0 ≤ ρ)
+    (n : ℕ) (hε : 0 < ε)
     (hq : 2 ≤ q) (hsmall : 4 * exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) ≤ (2 * ε) ^ q)
-    (hε' : 0 < ε') (hη0 : 0 < η) (hη1 : η < 1) (M : ℕ)
+    (hε' : 0 < ε') (M : ℕ)
     (hM : 2 * log (4 * (((A₁ + bohr Γ₀ ρ).card : ℝ) / A₁.card) ^ (n + 1)) < ε' ^ 2 * M)
-    (hηM : η * exp (ε' * M) ≤ 1) (k : ℕ)
+    (hchang : LocalChangAt Γ₀ ρ s r ε' wd M) (k : ℕ)
     (hZ : ∀ z ∈ Z, ∀ y ∈ bohr Γ₀ s, ∀ j ≤ k, ∀ v ∈ j • (bohr Γ₀ ρ - bohr Γ₀ ρ),
       z - v ∈ Y ∧ z - y - v ∈ Y)
     (hcorr : (1 - δ) * A₂.card ≤ ∑ x ∈ A₂, avgConv A₁ (indR S) x) :
     ∃ Λ : Finset (AddChar G ℂ), Λ.card < M ∧ ∀ B ⊆ bohr (Γ₀ ∪ Λ) (min s r), B.Nonempty →
       ∃ w : G, (1 - δ - (2 * (k * ((3 * Y.card) ^ (1 / q) * (2 * ε))) +
-          (((2 * κ / η + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * Y.card) ^ (1 / q)) *
+          (((wd + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * Y.card) ^ (1 / q)) *
           (A₂.card : ℝ) ^ (-(1 / q))) * B.card ≤ (B.filter fun b => w - b ∈ S).card := by
   have hq1 : (1 : ℝ) < q := by linarith
   have hq0 : (0 : ℝ) < q := by linarith
   have hf : ∀ y, 0 ≤ indR S y ∧ indR S y ≤ 1 := fun y => by
     by_cases hy : y ∈ S <;> simp [indR, hy]
-  obtain ⟨Λ, hΛM, hper⟩ := local_bohr_almostPeriods_Lp_loc A₁ hA₁ (indR S) hf Γ₀ hρ hs hr hreg
-    Y hY n hε hq hsmall hε' hη0 hη1 M hM hηM k
+  obtain ⟨Λ, hΛM, hper⟩ := local_bohr_almostPeriods_Lp_loc A₁ hA₁ (indR S) hf Γ₀ hρ
+    Y hY n hε hq hsmall hε' M hM hchang k
   refine ⟨Λ, hΛM, fun B hBsub hBne => ?_⟩
   have hB0 : (0 : ℝ) < B.card := Nat.cast_pos.2 hBne.card_pos
   have hA₂0 : (0 : ℝ) < A₂.card := Nat.cast_pos.2 hA₂.card_pos
   set E := 2 * (k * ((3 * Y.card) ^ (1 / q) * (2 * ε))) +
-    (((2 * κ / η + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * Y.card) ^ (1 / q) with hE
+    (((wd + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * Y.card) ^ (1 / q) with hE
   have hE0 : 0 ≤ E := by positivity
   have hper' : ∀ y ∈ B, ∑ z ∈ Z,
       |avgConv A₁ (indR S) z - avgConv A₁ (indR S) (z - y)| ^ q ≤ E ^ q := by
@@ -94,30 +94,29 @@ theorem relative_dense_translate_of_sift_loc [DecidableEq (AddChar G ℂ)]
     (hpairs : ∑ a ∈ A₁, ∑ b ∈ A₁, (if b - a ∈ univ.filter (fun x =>
       D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) x ≤ θ) then (1 : ℝ) else 0) <
         4 * ηs * (A₁.card : ℝ) ^ 2)
-    (Γ₀ : Finset (AddChar G ℂ)) {ρ s κ ε q ε' η r : ℝ} (hρ : 0 ≤ ρ)
-    (hs : 0 ≤ s) (hr : 0 ≤ r)
-    (hreg : ((bohr Γ₀ (ρ + s)).card : ℝ) ≤ (1 + κ) * (bohr Γ₀ ρ).card) (n : ℕ) (hε : 0 < ε)
+    (Γ₀ : Finset (AddChar G ℂ)) {ρ s ε q ε' wd r : ℝ} (hρ : 0 ≤ ρ)
+    (n : ℕ) (hε : 0 < ε)
     (hq : 2 ≤ q) (hsmall : 4 * Real.exp (-((n + 1 : ℕ) * ε ^ 2 / 2)) ≤ (2 * ε) ^ q)
-    (hε' : 0 < ε') (hη0 : 0 < η) (hη1 : η < 1) (M : ℕ)
+    (hε' : 0 < ε') (M : ℕ)
     (hM : 2 * Real.log (4 * (((A₁ + bohr Γ₀ ρ).card : ℝ) / A₁.card) ^ (n + 1)) < ε' ^ 2 * M)
-    (hηM : η * Real.exp (ε' * M) ≤ 1) (k : ℕ)
+    (hchang : LocalChangAt Γ₀ ρ s r ε' wd M) (k : ℕ)
     (hZ : ∀ z ∈ Z, ∀ y ∈ bohr Γ₀ s, ∀ j ≤ k, ∀ v ∈ j • (bohr Γ₀ ρ - bohr Γ₀ ρ),
       z - v ∈ Y ∧ z - y - v ∈ Y) :
     ∃ Λ : Finset (AddChar G ℂ), Λ.card < M ∧ ∀ B ⊆ bohr (Γ₀ ∪ Λ) (min s r), B.Nonempty →
       ∃ w : G, ∃ y ∈ A,
       θ * (1 - 4 * ηs - (2 * (k * ((3 * Y.card) ^ (1 / q) * (2 * ε))) +
-          (((2 * κ / η + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * Y.card) ^ (1 / q)) *
+          (((wd + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * Y.card) ^ (1 / q)) *
             (A₁.card : ℝ) ^ (-(1 / q))) * ((A.card : ℝ) / D₀) * B.card ≤
       ((B.image fun b => w - b).filter fun z => y + z ∈ A).card := by
   set T := univ.filter (fun x => D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) x ≤ θ) with hT
   have hcorr := sum_avgConv_compl_ge A₁ T hA₁ hpairs
   obtain ⟨Λ, hΛ, hB⟩ := local_dense_translate_of_correlation_loc A₁ A₁ Tᶜ Z Y hA₁ hA₁ hA₁Z
-    hY Γ₀ hρ hs hr hreg n hε hq hsmall hε' hη0 hη1 M hM hηM k hZ hcorr
+    hY Γ₀ hρ n hε hq hsmall hε' M hM hchang k hZ hcorr
   refine ⟨Λ, hΛ, fun B hBsub hBne => ?_⟩
   obtain ⟨w, hw⟩ := hB B hBsub hBne
   refine ⟨w, ?_⟩
   set E' := (2 * (k * ((3 * Y.card) ^ (1 / q) * (2 * ε))) +
-    (((2 * κ / η + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * (Y.card : ℝ)) ^ (1 / q)) *
+    (((wd + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * k)) * (Y.card : ℝ)) ^ (1 / q)) *
       (A₁.card : ℝ) ^ (-(1 / q)) with hE'
   have hTc : Tᶜ ⊆ univ.filter (fun z => θ < D₀ / (A.card : ℝ) ^ 2 * autocorrR (indR A) z) := by
     intro z hz; simpa [hT] using hz
@@ -196,14 +195,15 @@ set_option maxHeartbeats 1000000 in
 -- The statement carries many parameters; elaboration exceeds the default budget.
 omit [DecidableEq G] in
 /-- **One localised Kelley–Meka step, in iteration form.** Let `A ⊆ B(Γ, ρ)` be 3-AP-free with
-density `α`, and let the hypotheses of `relative_sift_step` hold. Let `B(Γ, ρ₀)` be regular
-to slack `t` (constant `κ₀ ≥ 0`), and for both candidate radii `ρ' ∈ {σ', σ' + σ}` let
+density `α`, and let the hypotheses of `relative_sift_step` hold. Assume the local Chang
+property `LocalChangAt Γ₀ ρ₀ t r ε' wd M` for every `Γ₀` with the Bohr-set sizes of `Γ` (this
+covers the halved frequencies), and for both candidate radii `ρ' ∈ {σ', σ' + σ}` let
 `|B(Γ, ρ' + t + 2kρ₀)| ≤ 2|B(Γ, ρ')|` (`k ≥ 1`). Put `L = α^p((1 + ε/4)^p - (1 + ε/8)^p)`. If
-`2 log (4 (8/L)^(n+1)) < ε'² M` and `η exp (ε' M) ≤ 1` (with the Croot–Sisask condition
+`2 log (4 (8/L)^(n+1)) < ε'² M` (with the Croot–Sisask condition
 `hsmall`), then there are frequencies `Γ'` with `|Γ'| ≤ |Γ| + M` such that every nonempty
 `B ⊆ B(Γ', min t r)` (e.g. a regular Bohr set of smaller radius) contains a 3-AP-free `A₂`
 of density at least `(1 + ε/8)(1 - 4ηₛ - E) α`, where
-`E = 4kε₁(24/L)^(1/q) + (((2κ₀/η + M r)² + 4ε'^(2k)) 8/L)^(1/q)` does not depend on `|Γ|`. -/
+`E = 4kε₁(24/L)^(1/q) + (((wd + M r)² + 4ε'^(2k)) 8/L)^(1/q)` does not depend on `|Γ|`. -/
 theorem localized_increment_step
     (hinj : Function.Injective fun x : G => x + x)
     (Γ : Finset (AddChar G ℂ)) {ρ σ σ' κ ε : ℝ} (hρ : 0 ≤ ρ) (hσ : 0 ≤ σ) (hσ' : 0 ≤ σ')
@@ -218,23 +218,23 @@ theorem localized_increment_step
     (hkp : 2 * k ≤ p) (hp : 64 * ((1 + ε / 4) ^ (2 * k) + 1) * (1 + ε / 4) ^ p ≤
       (ε / 2) ^ (2 * k) * (1 + 3 * ε / 8) ^ p)
     {ηs : ℝ} (hηs : 0 < ηs) (hpar : (1 + ε / 8) ^ p ≤ ηs * ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p))
-    {ρ₀ t κ₀ ε₁ q ε' η r : ℝ} (hρ₀ : 0 ≤ ρ₀) (ht : 0 ≤ t) (hr : 0 ≤ r) (hκ₀ : 0 ≤ κ₀)
-    (hreg₀ : ((bohr Γ (ρ₀ + t)).card : ℝ) ≤ (1 + κ₀) * (bohr Γ ρ₀).card)
+    {ρ₀ t ε₁ q ε' wd r : ℝ} (hρ₀ : 0 ≤ ρ₀) (ht : 0 ≤ t) (hr : 0 ≤ r) (hwd : 0 ≤ wd)
     (kk : ℕ) (hkk : 1 ≤ kk)
     (hregD : ∀ ρ', (ρ' = σ' ∨ ρ' = σ' + σ) →
       ((bohr Γ (ρ' + t + kk * (ρ₀ + ρ₀))).card : ℝ) ≤ 2 * (bohr Γ ρ').card)
     (n : ℕ) (hε₁ : 0 < ε₁) (hq : 2 ≤ q)
     (hsmall : 4 * exp (-((n + 1 : ℕ) * ε₁ ^ 2 / 2)) ≤ (2 * ε₁) ^ q)
-    (hε' : 0 < ε') (hη0 : 0 < η) (hη1 : η < 1) (M : ℕ)
+    (hε' : 0 < ε') (M : ℕ)
     (hM : 2 * log (4 * (8 / (((A.card : ℝ) / (bohr Γ ρ).card) ^ p *
       ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p))) ^ (n + 1)) < ε' ^ 2 * M)
-    (hηM : η * exp (ε' * M) ≤ 1) :
+    (hchang : ∀ Γ₀ : Finset (AddChar G ℂ), (∀ x, ((bohr Γ₀ x).card : ℝ) = (bohr Γ x).card) →
+      LocalChangAt Γ₀ ρ₀ t r ε' wd M) :
     ∃ Γ' : Finset (AddChar G ℂ), Γ'.card ≤ Γ.card + M ∧
       ∀ B ⊆ bohr Γ' (min t r), B.Nonempty → ∃ A₂ ⊆ B, ThreeAPFree (A₂ : Set G) ∧
         (1 + ε / 8) * (1 - 4 * ηs -
           (4 * kk * ε₁ * (24 / (((A.card : ℝ) / (bohr Γ ρ).card) ^ p *
               ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p))) ^ (1 / q) +
-            (((2 * κ₀ / η + M * r) ^ 2 + 4 * ε' ^ (2 * kk)) *
+            (((wd + M * r) ^ 2 + 4 * ε' ^ (2 * kk)) *
               (8 / (((A.card : ℝ) / (bohr Γ ρ).card) ^ p *
                 ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p)))) ^ (1 / q))) *
           ((A.card : ℝ) / (bohr Γ ρ).card) * B.card ≤ A₂.card := by
@@ -301,11 +301,9 @@ theorem localized_increment_step
       bohr_mono (by gcongr) (nsmul_sub_bohr_subset Γh ρ₀ j hv)
     exact ⟨bohr_mono (by linarith) (sub_mem_bohr hz hv'),
       sub_mem_bohr (sub_mem_bohr hz hy) hv'⟩
-  have hreg₀' : ((bohr Γh (ρ₀ + t)).card : ℝ) ≤ (1 + κ₀) * (bohr Γh ρ₀).card := by
-    rw [hcard, hcard]; exact hreg₀
   obtain ⟨Λ, hΛ, hBall⟩ := relative_dense_translate_of_sift_loc A A₁ D Y hAne hA₁ne hA₁D
     hYne (θ := 1 + ε / 8) (D₀ := (bohr Γ ρ).card) (by positivity) hB0 hs2
-    Γh hρ₀ ht hr hreg₀' n hε₁ hq hsmall hε' hη0 hη1 M hM' hηM kk hZ
+    Γh hρ₀ n hε₁ hq hsmall hε' M hM' (hchang Γh hcard) kk hZ
   refine ⟨Γh ∪ Λ, ?_, fun Bs hBsub hBne => ?_⟩
   · calc (Γh ∪ Λ).card ≤ Γh.card + Λ.card := card_union_le _ _
       _ ≤ Γ.card + M := by
@@ -323,13 +321,13 @@ theorem localized_increment_step
       ((Bs.filter fun b => y + w - b ∈ A).card : ℝ) := congrArg _ hcnt
   refine le_trans ?_ (h.trans_eq hcntR)
   -- compare the error terms
-  have hXle := sq_add_mul_le hΛ (c := 4 * ε' ^ (2 * kk)) (by positivity : 0 ≤ 2 * κ₀ / η) hr
+  have hXle := sq_add_mul_le hΛ (c := 4 * ε' ^ (2 * kk)) hwd hr
   have hEle := error_compare (kk := (kk : ℝ)) (Nat.cast_nonneg _) hε₁ hq (Nat.cast_nonneg Y.card)
     hYD hA₁L hL0 (by positivity) hXle
   have hpos : 0 ≤ (1 + ε / 8) * α * (Bs.card : ℝ) := by positivity
   have := mul_le_mul_of_nonneg_left (sub_le_sub_left hEle (1 - 4 * ηs)) hpos
   calc _ = (1 + ε / 8) * α * (Bs.card : ℝ) * (1 - 4 * ηs - (4 * kk * ε₁ * (24 / L) ^ (1 / q) +
-        (((2 * κ₀ / η + M * r) ^ 2 + 4 * ε' ^ (2 * kk)) * (8 / L)) ^ (1 / q))) := by ring
+        (((wd + M * r) ^ 2 + 4 * ε' ^ (2 * kk)) * (8 / L)) ^ (1 / q))) := by ring
     _ ≤ _ := this
     _ = _ := by ring
 

@@ -24,10 +24,11 @@ variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
 omit [DecidableEq G] in
 /-- **The localised step with explicit parameters.** For `A ⊆ B(Γ, ρ)` 3-AP-free of density
 `α ≥ 2^(-(ℓ+1))`, a centred dense `A' ⊆ A ∩ B(Γ, σ)` and the regularity hypotheses of
-`localized_increment_step` (with `κ ≤ α/64`, `κ₀ = kmKappa0 ℓ`, `kk = kmKK ℓ`), there is
-`Γ'` with `|Γ'| ≤ |Γ| + kmM ℓ` such that every nonempty `B ⊆ B(Γ', min t (kmR ℓ))` contains a
-3-AP-free set of density `≥ (1 + 1/100)α`. -/
-theorem km_core_step (ℓ : ℕ)
+`localized_increment_step` (with `κ ≤ α/64`, `kk = kmKK ℓ`, and the local Chang property at
+`(ρ₀, t)` of width `2κ₀/η = 400^(-Q)/4`), there is `Γ'` with `|Γ'| ≤ |Γ| + kmM ℓ` such that
+every nonempty `B ⊆ B(Γ', min t (kmR ℓ))` contains a 3-AP-free set of density
+`≥ (1 + 1/100)α`. -/
+theorem km_core_step_of (ℓ : ℕ)
     (hinj : Function.Injective fun x : G => x + x)
     (Γ : Finset (AddChar G ℂ)) {ρ σ σ' κ : ℝ} (hρ : 0 ≤ ρ) (hσ : 0 ≤ σ) (hσ' : 0 ≤ σ')
     (A A' : Finset G) (hA : ThreeAPFree (A : Set G)) (hAB : A ⊆ bohr Γ ρ)
@@ -38,7 +39,8 @@ theorem km_core_step (ℓ : ℕ)
     (hdense : 4 ≤ (A.card : ℝ) / (bohr Γ ρ).card * A.card)
     (hεK : (1 / 2 : ℝ) ^ (2 * ℓ + 2) ≤ (A'.card : ℝ) / (bohr Γ (σ' + σ)).card)
     {ρ₀ t : ℝ} (hρ₀ : 0 ≤ ρ₀) (ht : 0 ≤ t)
-    (hreg₀ : ((bohr Γ (ρ₀ + t)).card : ℝ) ≤ (1 + kmKappa0 ℓ) * (bohr Γ ρ₀).card)
+    (hchang : ∀ Γ₀ : Finset (AddChar G ℂ), (∀ x, ((bohr Γ₀ x).card : ℝ) = (bohr Γ x).card) →
+      LocalChangAt Γ₀ ρ₀ t (kmR ℓ) (1 / 2) (2 * kmKappa0 ℓ / kmEta ℓ) (kmM ℓ))
     (hregD : ∀ ρ', (ρ' = σ' ∨ ρ' = σ' + σ) →
       ((bohr Γ (ρ' + t + kmKK ℓ * (ρ₀ + ρ₀))).card : ℝ) ≤ 2 * (bohr Γ ρ').card) :
     ∃ Γ' : Finset (AddChar G ℂ), Γ'.card ≤ Γ.card + kmM ℓ ∧
@@ -51,7 +53,6 @@ theorem km_core_step (ℓ : ℕ)
     exact_mod_cast (hA'.mono hA'A).card_pos
   have hBc : (0 : ℝ) < (bohr Γ ρ).card := by
     exact_mod_cast (bohr_nonempty Γ hρ).card_pos
-  have hκ0 : 0 ≤ kmKappa0 ℓ := by unfold kmKappa0 kmEta; positivity
   have hR0 : 0 ≤ kmR ℓ := by unfold kmR; positivity
   have hM0 : (0 : ℝ) < kmM ℓ := by exact_mod_cast kmM_pos ℓ
   have hQ2 : (2 : ℝ) ≤ (kmQ ℓ : ℝ) := by
@@ -75,11 +76,7 @@ theorem km_core_step (ℓ : ℕ)
   have hsmall := km_hsmall ℓ
   rw [hn] at hsmall
   have hp := km_hp ℓ
-  have hη0 : 0 < kmEta ℓ := exp_pos _
-  have hη1 : kmEta ℓ < 1 := by
-    unfold kmEta; rw [← exp_zero]; exact exp_lt_exp.2 (by linarith)
-  have hηM : kmEta ℓ * exp (1 / 2 * kmM ℓ) ≤ 1 := by
-    unfold kmEta; rw [← exp_add]; apply le_of_eq; rw [exp_eq_one_iff]; ring
+  have hwd : 0 ≤ 2 * kmKappa0 ℓ / kmEta ℓ := by unfold kmKappa0 kmEta; positivity
   have hηκ : 2 * κ * (bohr Γ ρ).card / A.card ≤ (1 / 4 : ℝ) / 8 := by
     rw [show 2 * κ * (bohr Γ ρ).card / A.card = 2 * κ / α by rw [hα]; field_simp]
     rw [div_le_iff₀ hα0]; linarith
@@ -90,9 +87,9 @@ theorem km_core_step (ℓ : ℕ)
     (by norm_num) A A' hA hAB hA'A hA'σ hA' hreg (by linarith) hdense hηκ ℓ hεK'
     (k := kmK ℓ) (p := kmP ℓ) (kmK_ge ℓ) (kmK_odd ℓ) (kmK_pow_le ℓ) (km_hkp ℓ) hp
     (ηs := 1 / 400)
-    (by norm_num) (km_hpar' ℓ) (ρ₀ := ρ₀) (t := t) (κ₀ := kmKappa0 ℓ) (ε₁ := kmEps1 ℓ)
-    (q := kmQ ℓ) (ε' := 1 / 2) (η := kmEta ℓ) (r := kmR ℓ) hρ₀ ht hR0 hκ0 hreg₀ (kmKK ℓ)
-    (kmKK_pos ℓ) hregD n hε₁ hQ2 hsmall (by norm_num) hη0 hη1 (kmM ℓ) hM hηM
+    (by norm_num) (km_hpar' ℓ) (ρ₀ := ρ₀) (t := t) (ε₁ := kmEps1 ℓ)
+    (q := kmQ ℓ) (ε' := 1 / 2) (wd := 2 * kmKappa0 ℓ / kmEta ℓ) (r := kmR ℓ) hρ₀ ht hR0 hwd
+    (kmKK ℓ) (kmKK_pos ℓ) hregD n hε₁ hQ2 hsmall (by norm_num) (kmM ℓ) hM hchang
   refine ⟨Γ', hΓ', fun B hB' hBne => ?_⟩
   obtain ⟨A₂, hA₂B, hA₂, hden⟩ := hB B hB' hBne
   refine ⟨A₂, hA₂B, hA₂, le_trans ?_ hden⟩
@@ -108,6 +105,39 @@ theorem km_core_step (ℓ : ℕ)
     _ ≤ (1 + 1 / 4 / 8) * (1 - 4 * (1 / 400) - E) * (α * B.card) :=
         mul_le_mul_of_nonneg_right h1 hαB
     _ = _ := by ring
+
+omit [DecidableEq G] in
+/-- **The localised step with explicit parameters** (exponential-width local Chang). For
+`A ⊆ B(Γ, ρ)` 3-AP-free of density `α ≥ 2^(-(ℓ+1))`, a centred dense `A' ⊆ A ∩ B(Γ, σ)` and
+the regularity hypotheses of `localized_increment_step` (with `κ ≤ α/64`, `κ₀ = kmKappa0 ℓ`,
+`kk = kmKK ℓ`), there is `Γ'` with `|Γ'| ≤ |Γ| + kmM ℓ` such that every nonempty
+`B ⊆ B(Γ', min t (kmR ℓ))` contains a 3-AP-free set of density `≥ (1 + 1/100)α`. -/
+theorem km_core_step (ℓ : ℕ)
+    (hinj : Function.Injective fun x : G => x + x)
+    (Γ : Finset (AddChar G ℂ)) {ρ σ σ' κ : ℝ} (hρ : 0 ≤ ρ) (hσ : 0 ≤ σ) (hσ' : 0 ≤ σ')
+    (A A' : Finset G) (hA : ThreeAPFree (A : Set G)) (hAB : A ⊆ bohr Γ ρ)
+    (hA'A : A' ⊆ A) (hA'σ : A' ⊆ bohr Γ σ) (hA' : A'.Nonempty)
+    (hαℓ : (1 / 2 : ℝ) ^ (ℓ + 1) ≤ (A.card : ℝ) / (bohr Γ ρ).card)
+    (hreg : ((bohr Γ (ρ + 4 * (σ' + σ))).card : ℝ) ≤ (1 + κ) * (bohr Γ ρ).card)
+    (hκ : κ ≤ (A.card : ℝ) / (bohr Γ ρ).card / 64)
+    (hdense : 4 ≤ (A.card : ℝ) / (bohr Γ ρ).card * A.card)
+    (hεK : (1 / 2 : ℝ) ^ (2 * ℓ + 2) ≤ (A'.card : ℝ) / (bohr Γ (σ' + σ)).card)
+    {ρ₀ t : ℝ} (hρ₀ : 0 ≤ ρ₀) (ht : 0 ≤ t)
+    (hreg₀ : ((bohr Γ (ρ₀ + t)).card : ℝ) ≤ (1 + kmKappa0 ℓ) * (bohr Γ ρ₀).card)
+    (hregD : ∀ ρ', (ρ' = σ' ∨ ρ' = σ' + σ) →
+      ((bohr Γ (ρ' + t + kmKK ℓ * (ρ₀ + ρ₀))).card : ℝ) ≤ 2 * (bohr Γ ρ').card) :
+    ∃ Γ' : Finset (AddChar G ℂ), Γ'.card ≤ Γ.card + kmM ℓ ∧
+      ∀ B ⊆ bohr Γ' (min t (kmR ℓ)), B.Nonempty → ∃ A₂ ⊆ B, ThreeAPFree (A₂ : Set G) ∧
+        (1 + 1 / 100) * ((A.card : ℝ) / (bohr Γ ρ).card) * B.card ≤ A₂.card := by
+  have hM0 : (0 : ℝ) < kmM ℓ := by exact_mod_cast kmM_pos ℓ
+  have hη0 : 0 < kmEta ℓ := exp_pos _
+  have hη1 : kmEta ℓ < 1 := by
+    unfold kmEta; rw [← exp_zero]; exact exp_lt_exp.2 (by linarith)
+  have hηM : kmEta ℓ * exp (1 / 2 * kmM ℓ) ≤ 1 := by
+    unfold kmEta; rw [← exp_add]; apply le_of_eq; rw [exp_eq_one_iff]; ring
+  exact km_core_step_of ℓ hinj Γ hρ hσ hσ' A A' hA hAB hA'A hA'σ hA' hαℓ hreg hκ hdense hεK hρ₀
+    ht (fun Γ₀ hcard => localChangAt_of_regular Γ₀ ht (by unfold kmR; positivity)
+      (by rw [hcard, hcard]; exact hreg₀) (by norm_num) hη0 hη1 _ hηM) hregD
 
 /-- The regularity constant `κ = 2^(-ℓ)/4000` used for all ambient Bohr sets. -/
 noncomputable def kmKap (ℓ : ℕ) : ℝ := (1 / 2 : ℝ) ^ ℓ / 4000
