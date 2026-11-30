@@ -44,6 +44,8 @@ import Erdos142Lean.KelleyMeka.Bootstrap
 import Erdos142Lean.KelleyMeka.BootstrapRg
 import Erdos142Lean.KelleyMeka.IteratedSift
 import Erdos142Lean.KelleyMeka.LocalizedStepRg
+import Erdos142Lean.KelleyMeka.Params7
+import Erdos142Lean.KelleyMeka.FullStep7
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
