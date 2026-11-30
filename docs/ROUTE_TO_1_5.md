@@ -137,12 +137,74 @@ step, for example a **dichotomy**: either A has a cheap increment detected spect
 threshold sets do: Chang/Meshulam-type, codimension O(u) for a constant-factor gain), or g is
 far from the "Gaussian" profile above and a cheaper sifted pair exists. Neither half is proved.
 
-## Route A (alternative): telescoping radii
+## Route A: telescoping radii (investigated 2026-11-30, no proof found)
 
-Keep old frequencies at radius ≥ ρ₀/2 over all steps and give only new frequencies radius
-c/M; then log|G| ~ D log M ~ u⁵ log u. Missing: transferring the increment found at the narrow
-scale `κ/d` (needed for `B + B' ≈ B`) to a Bohr set that is not narrowed in the old
-frequencies.
+**Goal.** Keep old frequencies at radius ≥ ρ₀/2 over all steps and give only new frequencies
+radius c/M. Then log|G| ~ D log M ~ u⁵ log u. Raghavan (arXiv:2603.27045, remark after
+Thm 1.5) already brings the per-step loss down to `(c/2dL)^{O(log σ)}` and expects the
+remaining logarithm to be hard to remove with Bohr-set increments. Our accounting agrees:
+constant `λ` per step still gives `d_final · log(1/ρ_final) ~ u⁵ · u = u⁶`. So to reach `u⁵`,
+old radii have to telescope, e.g. by the factor `(1 − 1/2K)` per step.
+
+**Missing lemma (A).** Let `B = B(Γ, ρ)` be regular of rank `d`, and let `A ⊆ B` have density α and
+fewer than `α³/2` of the expected 3APs. Then there is a translate `x`, a set `Λ` of
+`M ≲ u⁴` new frequencies, and `B⁺ = B(Γ, ρ(1 − 1/2K)) ∩ Bohr(Λ, c/M)` such that `A` has density
+`≥ (1 + c)α` on `x + B⁺`.
+
+**Proved (Lean, `Erdos142Lean/Bohr/Weighted.lean`).** Route A needs Bohr sets with a radius per
+frequency. Their size bound holds, with no loss:
+* `bohrW Γ ρ = {x | ∀ γ ∈ Γ, ‖γ x − 1‖ ≤ ρ γ}` (and `bohrW_const : bohrW Γ (fun _ => r) = bohr Γ r`);
+* `card_univ_le_bohrW : (hρ : ∀ γ ∈ Γ, 0 < ρ γ) →
+   card G ≤ (∏ γ ∈ Γ, (2⌈4/ρ γ⌉ + 1)²) · |bohrW Γ ρ|`;
+* `card_bohrW_ge : (∀ γ ∈ Γ, 0 < ρ γ ≤ 1) → (∏ γ ∈ Γ, (ρ γ/11)²) · card G ≤ |bohrW Γ ρ|`.
+So the counting side of Route A is fine. Old frequencies at radius ≥ ρ₀/2 contribute
+`O(d)` to `log(1/μ)`, and new ones contribute `O(M log M)` each step.
+
+**Where the transfer breaks.** The KM step finds the increment on `x + B''`, where `B''` is
+narrowed in the old frequencies to `κρ/d`. Ten ways to widen it, and why each fails or remains
+open:
+1. *Wide Croot–Sisask period set.* We need `A₁ + S ≈ A₁`. A wide `S = B_{ρ₁}` has doubling up to
+   `81^d`, so `log(1/μ(T)) ~ n·d` and the Chang rank becomes `~Q·d`. Hopeless.
+2. *Medium width `ρ/2K`.* Regularity at relative width `1/2K` gives doubling `e^{d/2K} = e^{M/2}`.
+   That makes the Chang rank `~Q·M ~ u⁶` per step, which is worse.
+3. *Bourgain dilate/slice averaging.* Write `B(Γ, ρ₁) ∩ Bohr(Λ)` as a union of narrow slices and
+   average the increment over them. This works only when the increment is *Λ-captured*. Local
+   Chang covers the spectrum by `span(Λ)` **plus the fine dual of `B''`**, i.e. fine multiples
+   `mγ` with `m ≲ d/κ`, and the fine part is absorbed only by narrowing `γ`.
+   Example: `A = B ∩ {‖mγ₁x‖ ≤ 1/4}` has its whole increment on `mγ₁`. That increment is invisible
+   to Λ-slices of wide sets.
+4. *Add the relevant fine multiples to Λ.* This is cheap per frequency, since `mγ₁` at radius `c`
+   costs `O(1)`. But to *find* them we must locate the `|F̂|`-mass among fine multiples.
+5. *Chang directly on `F = μ_A ∘ μ_A`.* The level `η ~ √α` gives rank `~α^{-1}`, which is exponential.
+6. *Global Chang for the narrow period set.* `X ⊆ B''` has relative size `(κ/d)^d` inside the wide
+   set. Its global Chang rank is `≈ d log(d/κ) = d log(1/λ)`, which is exactly the radius-loss term
+   we wanted to remove. This is circular.
+7. *Sanders multi-scale / product Bohr sets* with per-frequency widths. The size bound is fine
+   (above), but the period set still has to sit at scale `κ/d` in *every* old direction. The
+   same fine-dual problem appears coordinatewise.
+8. *Bloom-type spectral boosting / Schoen–Sisask.* These improve the rank (`M`) side but leave
+   the scale of the period set unchanged. The issue is the same as in 3.
+9. *Averaging translates of the narrow increment.* Bootstrapping gives `E_{y∼ν'} ψ(y) ≥ σ'`, with
+   `ψ = μ_{B''} ∗ μ_A` and `ν' = δ_{z₀} ∗ μ_A ∗ μ_{A₁} ∗ μ_{−A₂} ∗ μ_X^{(k)}`. `ν'` is spread at the
+   wide scale but weighted by `A` itself. So this is an energy-type (`L²`) statement at the narrow
+   scale. It does not give an `L^∞` increment on a wide set, because `ν' ≤ α^{-1} u_B` is all we
+   know. A clumpy `A` (narrow clumps at random centres) has this energy with no wide increment.
+   Such an `A` is, however, not 3AP-deficient (cross-clump 3APs are ≈ random), which leads to 10.
+10. *Dichotomy (open, most promising variant).* Either the deficiency comes from wide-scale
+    structure (then lemma A should hold with Λ-captured increments), or the increment is
+    narrow-only and then the gain `σ` is large. If narrowing is paid only on steps with
+    `log σ ≥ u^θ`, the cost is `D · u^{1−θ} · log u = u^{6−θ} log u`, i.e. exponent `1/(6−θ)`.
+    Even `θ = 1/2` would improve 1/6. The fine-direction Gaussian threshold set
+    (`k ~ u³` fine multiples `mγ_i`) shows that "narrow-only, small gain" does occur. Its increment
+    is cheap (≈ u fine multiples fixed), but the present pipeline cannot find it without
+    narrowing (see 4–6). So the dichotomy needs a step that reports fine multiples explicitly.
+    No such step is known.
+
+**Verdict.** No paper proof of lemma A was found. The obstruction is precise: the period set
+must be narrow (1–2), and the narrow scale's fine dual can be identified only at the radius-loss
+cost (3–6). Formalized: the per-frequency Bohr size bound `card_bohrW_ge`. The
+`KmStepSupply`/`km_card_lt_exp_5_of_supply` reduction would consume lemma A unchanged once it
+is proved with `M ≲ u³`, or with `M ≲ u⁴` and the radius kept.
 
 ## Concrete next steps
 
@@ -150,6 +212,6 @@ frequencies.
    still applies to any step with `M ≲ u³`, whatever its proof.
 2. Most promising: the spectral dichotomy above. First check in `𝔽₃ⁿ` whether "no cheap
    spectral increment" forces a non-Gaussian `g` with a cheaper sifted pair.
-3. Route A (telescoping radii) is independent of this obstruction. It attacks the radius loss,
-   not M, and on its own would give `1/5` up to `log log` for the integers, since the `𝔽₃ⁿ`
-   analogue already has `1/5` (`kelley_meka_zmod3_5`).
+3. Route A (telescoping radii) attacks the radius loss, not M. It is blocked at lemma A
+   (see its section). The next concrete target is a KM step that reports the relevant fine
+   multiples `mγ` as explicit new frequencies (idea 10).
