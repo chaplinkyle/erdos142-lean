@@ -433,8 +433,19 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    Then `n, Q = O(u²)`, `M = O(u⁴)` (`kmQ7_le_nat`, `kmM7_le_u4`, `KelleyMeka/Params7.lean`,
    `Polylog7.lean`) and `log |G| ≲ u · u⁴ · u · u = u⁷`: `km_card_lt_exp_7`
    (`|G| < exp((8192(ℓ+1))^7)`), `rothNumberNat_le_km_7`,
-   `r₃(N) ≤ 12 N exp(-(log N)^(1/7)/12000)` (`KelleyMeka/Roth7.lean`). Raghavan's additional
-   control of the Bohr radius (which gives `1/6` up to a `log log` factor) is not formalized.
+   `r₃(N) ≤ 12 N exp(-(log N)^(1/7)/12000)` (`KelleyMeka/Roth7.lean`).
+   **Exponent `1/6` up to `log log` (radius control, after Raghavan, arXiv:2603.27045,
+   Lemma 4.4).** The relative steps use regularity only through a deficit bound
+   `|A ∩ (B − x)| ≥ |A| − δ` (`KelleyMeka/DeficitSteps.lean`, `localized_increment_step_rg_d`,
+   `km_core_step_gen6`). Either some translate of the small Bohr set carries density `≥ 2α`
+   (an increment), or the counts are bounded in `L∞`, and then two-sided regularity at a
+   constant `κ = 1/4000` (`exists_isRegularRadius2`) bounds the boundary mass relative to
+   `α|B|` (`deficit_of_linf`, `KelleyMeka/RadiusControl.lean`). So all widths and the Chang
+   radius are `1/poly(u)` instead of `2^(-O(u))` (`km_full_step_of6`, `FullStep6.lean`;
+   `km_group_bound_of6`, `GroupBound6.lean`), `log(1/λ) = O(log u)` (`kmLam6_ge`) and
+   `log |G| ≲ u · u⁴ · u · log u`: `km_card_lt_exp_6` (`|G| < exp(T⁶ log T)`,
+   `T = 16384(ℓ+1)`, `Polylog6.lean`), `rothNumberNat_le_km_6`,
+   `r₃(N) ≤ 12 N exp(-(log N / log log N)^(1/6)/24000)` for `N ≥ 16` (`Roth6.lean`).
    This is an independent formalization; an earlier Lean proof of the Kelley–Meka bound is in
    [plby/lean-proofs](https://github.com/plby/lean-proofs) (see the README's prior-art section).
 
