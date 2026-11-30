@@ -299,4 +299,153 @@ theorem relative_dense_translate_of_sift_bs [DecidableEq (AddChar G ℂ)]
     div_le_iff₀ hK0]
   nlinarith
 
+set_option maxHeartbeats 1000000 in
+-- The statement carries many parameters; elaboration exceeds the default budget.
+omit [DecidableEq G] in
+/-- **One localised Kelley–Meka step with Bloom–Sisask bootstrapping.** The hypotheses are those
+of `localized_increment_step`; in the conclusion the Bohr-invariance error is
+`√((wd + M r)² + 4ε'^(2kk)) / α`, so `ε'^kk` and the width `wd + M r` need only be small
+compared with the density `α` of `A`, not with that of the sifted set. -/
+theorem localized_increment_step_bs
+    (hinj : Function.Injective fun x : G => x + x)
+    (Γ : Finset (AddChar G ℂ)) {ρ σ σ' κ ε : ℝ} (hρ : 0 ≤ ρ) (hσ : 0 ≤ σ) (hσ' : 0 ≤ σ')
+    (hε : 0 < ε) (A A' : Finset G) (hA : ThreeAPFree (A : Set G)) (hAB : A ⊆ bohr Γ ρ)
+    (hA'A : A' ⊆ A) (hA'σ : A' ⊆ bohr Γ σ) (hA' : A'.Nonempty)
+    (hreg : ((bohr Γ (ρ + 4 * (σ' + σ))).card : ℝ) ≤ (1 + κ) * (bohr Γ ρ).card)
+    (hκ : κ ≤ (A.card : ℝ) / (bohr Γ ρ).card / 8)
+    (hdense : 4 ≤ (A.card : ℝ) / (bohr Γ ρ).card * A.card)
+    (hη : 2 * κ * (bohr Γ ρ).card / A.card ≤ ε / 8) (m : ℕ)
+    (hεK : ε ^ (2 * m + 2) ≤ (A'.card : ℝ) / (bohr Γ (σ' + σ)).card / 2 ^ (2 * m + 2))
+    {k p : ℕ} (hKk : 2 * m + 2 ≤ k) (hk : Odd k) (hk4 : (3 / 4 : ℝ) ^ k ≤ 1 / 4)
+    (hkp : 2 * k ≤ p) (hp : 64 * ((1 + ε / 4) ^ (2 * k) + 1) * (1 + ε / 4) ^ p ≤
+      (ε / 2) ^ (2 * k) * (1 + 3 * ε / 8) ^ p)
+    {ηs : ℝ} (hηs : 0 < ηs) (hpar : (1 + ε / 8) ^ p ≤ ηs * ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p))
+    {ρ₀ t ε₁ q ε' wd r : ℝ} (hρ₀ : 0 ≤ ρ₀) (ht : 0 ≤ t) (hr : 0 ≤ r) (hwd : 0 ≤ wd)
+    (kk : ℕ) (hkk : 1 ≤ kk)
+    (hregD : ∀ ρ', (ρ' = σ' ∨ ρ' = σ' + σ) →
+      ((bohr Γ (ρ' + t + kk * (ρ₀ + ρ₀))).card : ℝ) ≤ 2 * (bohr Γ ρ').card)
+    (n : ℕ) (hε₁ : 0 < ε₁) (hq : 2 ≤ q)
+    (hsmall : CSSampleBound n ε₁ q)
+    (hε' : 0 < ε') (M : ℕ)
+    (hM : 2 * log (4 * (8 / (((A.card : ℝ) / (bohr Γ ρ).card) ^ p *
+      ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p))) ^ (n + 1)) < ε' ^ 2 * M)
+    (hchang : ∀ Γ₀ : Finset (AddChar G ℂ), (∀ x, ((bohr Γ₀ x).card : ℝ) = (bohr Γ x).card) →
+      LocalChangAt Γ₀ ρ₀ t r ε' wd M) :
+    ∃ Γ' : Finset (AddChar G ℂ), Γ'.card ≤ Γ.card + M ∧
+      ∀ B ⊆ bohr Γ' (min t r), B.Nonempty → ∃ A₂ ⊆ B, ThreeAPFree (A₂ : Set G) ∧
+        ((1 + ε / 8) * (1 - 4 * ηs - 2 * kk * ε₁ * (24 / (((A.card : ℝ) / (bohr Γ ρ).card) ^ p *
+              ((1 + ε / 4) ^ p - (1 + ε / 8) ^ p))) ^ (1 / q)) -
+          √((wd + M * r) ^ 2 + 4 * ε' ^ (2 * kk)) / ((A.card : ℝ) / (bohr Γ ρ).card)) *
+          ((A.card : ℝ) / (bohr Γ ρ).card) * B.card ≤ A₂.card := by
+  classical
+  set Γh := halveChars hinj Γ with hΓh
+  set α : ℝ := (A.card : ℝ) / (bohr Γ ρ).card with hα
+  set Rp : ℝ := (1 + ε / 4) ^ p - (1 + ε / 8) ^ p with hRp
+  have hcard : ∀ x, ((bohr Γh x).card : ℝ) = (bohr Γ x).card := fun x => by
+    rw [hΓh, card_bohr_halve]
+  obtain ⟨ρ', hρ', s, hs1, hs2⟩ := relative_sift_step hinj Γ hρ hσ hσ' hε A A' hA hAB hA'A hA'σ
+    hA' hreg hκ hdense hη m hεK hKk hk hk4 hkp hp hηs hpar
+  have hρ'0 : 0 ≤ ρ' := by rcases hρ' with rfl | rfl <;> linarith
+  set D := bohr Γh ρ' with hD
+  set A₁ := relSift A D s with hA₁
+  have hA₁D : A₁ ⊆ D := relSift_subset A D s
+  have hAne : A.Nonempty := hA'.mono hA'A
+  have hA0 : (0 : ℝ) < A.card := Nat.cast_pos.2 hAne.card_pos
+  have hB0 : (0 : ℝ) < (bohr Γ ρ).card := by
+    obtain ⟨a, ha⟩ := hAne; exact Nat.cast_pos.2 (Finset.card_pos.2 ⟨a, hAB ha⟩)
+  have hα0 : 0 < α := div_pos hA0 hB0
+  have hθp : 0 < (1 + ε / 8) ^ p := by positivity
+  have hR : 0 < Rp := by
+    by_contra h; push Not at h; nlinarith [mul_nonpos_iff.2 (Or.inl ⟨hηs.le, h⟩)]
+  set L := α ^ p * Rp with hL
+  have hL0 : 0 < L := by positivity
+  have hD0 : (0 : ℝ) < D.card := Nat.cast_pos.2 (bohr_nonempty _ hρ'0).card_pos
+  have hA₁L : (D.card : ℝ) * L / 4 < A₁.card := hs1
+  have hA₁ne : A₁.Nonempty := by
+    rw [← Finset.card_pos]; exact_mod_cast (by positivity : (0 : ℝ) < D.card * L / 4).trans hA₁L
+  have hA₁0 : (0 : ℝ) < A₁.card := Nat.cast_pos.2 hA₁ne.card_pos
+  set Y := bohr Γh (ρ' + t + kk * (ρ₀ + ρ₀)) with hY
+  have hYD : (Y.card : ℝ) ≤ 2 * D.card := by
+    rw [hY, hD, hcard, hcard]; exact hregD ρ' hρ'
+  have hYne : Y.Nonempty := bohr_nonempty _ (by positivity)
+  set S₀ := bohr Γh ρ₀
+  have hkkR : (1 : ℝ) ≤ kk := by exact_mod_cast hkk
+  have hsum : A₁ + S₀ ⊆ Y := by
+    intro x hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.1 hx
+    refine bohr_mono ?_ (add_mem_bohr (hA₁D ha) hb)
+    have : ρ₀ ≤ (kk : ℝ) * (ρ₀ + ρ₀) := by
+      have := mul_le_mul_of_nonneg_right hkkR (by linarith : (0 : ℝ) ≤ ρ₀ + ρ₀)
+      linarith
+    linarith
+  have hM' : 2 * log (4 * (((A₁ + S₀).card : ℝ) / A₁.card) ^ (n + 1)) < ε' ^ 2 * M := by
+    refine lt_of_le_of_lt ?_ hM
+    have hpos : (0 : ℝ) < ((A₁ + S₀).card : ℝ) / A₁.card := by
+      have : (A₁ + S₀).Nonempty := hA₁ne.add (bohr_nonempty _ hρ₀)
+      exact div_pos (Nat.cast_pos.2 this.card_pos) hA₁0
+    have hle : ((A₁ + S₀).card : ℝ) / A₁.card ≤ 8 / L := by
+      rw [div_le_div_iff₀ hA₁0 hL0]
+      have h1 : ((A₁ + S₀).card : ℝ) ≤ Y.card := by exact_mod_cast card_le_card hsum
+      have h2 : ((A₁ + S₀).card : ℝ) * L ≤ 2 * D.card * L :=
+        mul_le_mul_of_nonneg_right (h1.trans hYD) hL0.le
+      have h3 : (D.card : ℝ) * L < 4 * A₁.card := by linarith
+      linarith
+    have := log_le_log (by positivity) (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ hpos.le hle (n + 1)) (by norm_num : (0 : ℝ) ≤ 4))
+    exact mul_le_mul_of_nonneg_left this (by norm_num)
+  have hZ : ∀ z ∈ D, ∀ j ≤ kk, ∀ v ∈ j • (S₀ - S₀), z - v ∈ Y := by
+    intro z hz j hj v hv
+    have hv' : v ∈ bohr Γh (kk * (ρ₀ + ρ₀)) :=
+      bohr_mono (by gcongr) (nsmul_sub_bohr_subset Γh ρ₀ j hv)
+    exact bohr_mono (by linarith) (sub_mem_bohr hz hv')
+  obtain ⟨Λ, hΛ, hBall⟩ := relative_dense_translate_of_sift_bs A A₁ D Y hAne hA₁ne hA₁D
+    hYne (θ := 1 + ε / 8) (D₀ := (bohr Γ ρ).card) (by positivity) hB0 hs2
+    Γh hρ₀ n hε₁ hq hsmall hε' M hM' (hchang Γh hcard) kk hZ
+  refine ⟨Γh ∪ Λ, ?_, fun Bs hBsub hBne => ?_⟩
+  · calc (Γh ∪ Λ).card ≤ Γh.card + Λ.card := card_union_le _ _
+      _ ≤ Γ.card + M := by
+        have : Γh.card ≤ Γ.card := card_halveChars_le hinj Γ
+        omega
+  obtain ⟨w, y, hy, h⟩ := hBall Bs hBsub hBne
+  refine ⟨Bs.filter fun b => y + w - b ∈ A, Finset.filter_subset _ _,
+    threeAPFree_filter_sub hA Bs (y + w), ?_⟩
+  have hcnt : ((Bs.image fun b => w - b).filter fun z => y + z ∈ A).card =
+      (Bs.filter fun b => y + w - b ∈ A).card := by
+    rw [Finset.filter_image, card_image_of_injective _ sub_right_injective]
+    congr 1; ext b; simp [add_sub_assoc]
+  have hcntR : (((Bs.image fun b => w - b).filter fun z => y + z ∈ A).card : ℝ) =
+      ((Bs.filter fun b => y + w - b ∈ A).card : ℝ) := congrArg _ hcnt
+  refine le_trans ?_ (h.trans_eq hcntR)
+  -- compare the error terms
+  have hq0 : 0 < 1 / q := one_div_pos.2 (by linarith)
+  have hE1 : (3 * (Y.card : ℝ)) ^ (1 / q) * (A₁.card : ℝ) ^ (-(1 / q)) ≤ (24 / L) ^ (1 / q) := by
+    refine rpow_mul_rpow_neg_le (by positivity) hA₁0 hq0 ?_
+    rw [div_le_div_iff₀ hA₁0 hL0]
+    have : (Y.card : ℝ) * L ≤ 2 * D.card * L := mul_le_mul_of_nonneg_right hYD hL0.le
+    linarith
+  have hCS : (kk : ℝ) * ((3 * Y.card) ^ (1 / q) * (2 * ε₁)) * (A₁.card : ℝ) ^ (-(1 / q)) ≤
+      2 * kk * ε₁ * (24 / L) ^ (1 / q) := by
+    have := mul_le_mul_of_nonneg_left hE1 (by positivity : (0 : ℝ) ≤ 2 * kk * ε₁)
+    calc _ = 2 * kk * ε₁ * ((3 * (Y.card : ℝ)) ^ (1 / q) * (A₁.card : ℝ) ^ (-(1 / q))) := by
+          ring
+      _ ≤ _ := this
+  have hV : √((wd + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * kk)) ≤
+      √((wd + M * r) ^ 2 + 4 * ε' ^ (2 * kk)) :=
+    Real.sqrt_le_sqrt (sq_add_mul_le hΛ hwd hr)
+  have hD0' : ((bohr Γ ρ).card : ℝ) / A.card = 1 / α := by rw [hα]; field_simp
+  rw [hD0', ← hα]
+  have hBs : (0 : ℝ) ≤ Bs.card := Nat.cast_nonneg _
+  have hθ : (0 : ℝ) ≤ 1 + ε / 8 := by positivity
+  have hαinv : 1 / α * √((wd + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * kk)) ≤
+      √((wd + M * r) ^ 2 + 4 * ε' ^ (2 * kk)) / α := by
+    rw [one_div_mul_eq_div]; exact div_le_div_of_nonneg_right hV hα0.le
+  have hmain : (1 + ε / 8) * (1 - 4 * ηs - 2 * kk * ε₁ * (24 / L) ^ (1 / q)) -
+        √((wd + M * r) ^ 2 + 4 * ε' ^ (2 * kk)) / α ≤
+      (1 + ε / 8) * (1 - 4 * ηs - (kk : ℝ) * ((3 * Y.card) ^ (1 / q) * (2 * ε₁)) *
+        (A₁.card : ℝ) ^ (-(1 / q))) -
+        1 / α * √((wd + Λ.card * r) ^ 2 + 4 * ε' ^ (2 * kk)) := by
+    have := mul_le_mul_of_nonneg_left hCS hθ
+    nlinarith
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hmain hα0.le) hBs
+
 end Erdos142Lean.KelleyMeka
