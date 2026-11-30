@@ -964,8 +964,8 @@ of size `≥ 3ⁿ/27`; reports the best relative gain `η` on a level set, again
 | greedy cap n=9 | 0.171 | 0.265 | 0.234 |
 | greedy cap n=10 | 0.152 | 0.185 | 0.202 |
 | Lev lift n=6 / 8 / 10 | 0.280 | 0.640 / 0.215 / 0.058 | 0.625 / 0.238 / 0.050 |
-| deficient graph n=10 | 0.070 | 0.070 | (run not finished this round) |
-| graph + 25% noise | 0.039 | 0.050 | (run not finished this round) |
+| deficient graph n=10 | 0.070 | 0.070 | 0.067 |
+| graph + 25% noise | 0.039 | 0.050 | 0.054 |
 
 Reading, plainly:
 
