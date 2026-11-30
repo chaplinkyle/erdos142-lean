@@ -288,3 +288,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_9
 #print axioms Erdos142Lean.kelley_meka_explicit_9
 #print axioms Erdos142Lean.kelley_meka_group_9
+#print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_7
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_7
+#print axioms Erdos142Lean.kelley_meka_explicit_7
+#print axioms Erdos142Lean.kelley_meka_group_7
+#print axioms Erdos142Lean.KelleyMeka.localized_increment_step_rg
+#print axioms Erdos142Lean.KelleyMeka.exists_iterated_sift
+#print axioms Erdos142Lean.KelleyMeka.relative_dense_translate_of_sift_rg
