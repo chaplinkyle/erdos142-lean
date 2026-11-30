@@ -98,7 +98,8 @@ lemma sq_le_pow_two (m : ℕ) : (25 + 2 * m) ^ 2 ≤ 625 * 2 ^ m := by
   induction m with
   | zero => norm_num
   | succ m ih =>
-    calc (25 + 2 * (m + 1)) ^ 2 ≤ 2 * (25 + 2 * m) ^ 2 := by ring_nf; nlinarith [Nat.zero_le (m ^ 2)]
+    calc (25 + 2 * (m + 1)) ^ 2 ≤ 2 * (25 + 2 * m) ^ 2 := by
+          ring_nf; nlinarith [Nat.zero_le (m ^ 2)]
       _ ≤ 2 * (625 * 2 ^ m) := by omega
       _ = 625 * 2 ^ (m + 1) := by ring
 

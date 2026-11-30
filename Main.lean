@@ -145,8 +145,8 @@ theorem kelley_meka_group_19 {G : Type*} [AddCommGroup G] [Fintype G]
     (Fintype.card G : ℝ) < Real.exp ((4096 * ((ℓ : ℝ) + 1)) ^ 19) :=
   KelleyMeka.km_card_lt_exp_19 ℓ (KelleyMeka.double_injective_of_odd_card hodd) A hA hdens
 
-/-- **The Kelley–Meka-type bound in a finite abelian group of odd order** (earlier exponent `22`). If
-`A ⊆ G` is 3AP-free with `2^(-ℓ) |G| ≤ |A|`, then `|G| < exp((4096 (ℓ + 1))^22)`. -/
+/-- **The Kelley–Meka-type bound in a finite abelian group of odd order** (earlier exponent
+`22`). If `A ⊆ G` is 3AP-free with `2^(-ℓ) |G| ≤ |A|`, then `|G| < exp((4096 (ℓ + 1))^22)`. -/
 theorem kelley_meka_group_22 {G : Type*} [AddCommGroup G] [Fintype G]
     (hodd : Odd (Fintype.card G)) (ℓ : ℕ) (A : Finset G) (hA : ThreeAPFree (A : Set G))
     (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card G ≤ A.card) :

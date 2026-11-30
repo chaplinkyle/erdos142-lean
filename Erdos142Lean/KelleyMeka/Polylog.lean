@@ -134,7 +134,8 @@ lemma kmN_le_u (ℓ : ℕ) : (kmN ℓ : ℝ) ≤ 10 ^ 18 * ((ℓ : ℝ) + 1) ^ 6
     pow_le_pow_left₀ (by positivity) (by nlinarith) 2
   have h2 : 2 + (kmB ℓ : ℝ) * kmQ ℓ ≤ 1181 * kmB ℓ * v := by nlinarith
   have h3 := mul_le_mul h1 h2 (by positivity) (by positivity)
-  have e2 : (1600 * 5902 * v) ^ 2 * (1181 * kmB ℓ * v) = (1600 * 5902) ^ 2 * 1181 * (v ^ 3 * kmB ℓ) := by
+  have e2 : (1600 * 5902 * v) ^ 2 * (1181 * kmB ℓ * v) =
+      (1600 * 5902) ^ 2 * 1181 * (v ^ 3 * kmB ℓ) := by
     ring
   have hvb : (0 : ℝ) ≤ v ^ 3 * kmB ℓ := by positivity
   unfold kmN; push_cast
