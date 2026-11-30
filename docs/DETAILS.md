@@ -435,7 +435,7 @@ target `Erdos142.r 3 N = o(N / log N)`. That bound is **not** proved here. What 
    (`|G| < exp((8192(ℓ+1))^7)`), `rothNumberNat_le_km_7`,
    `r₃(N) ≤ 12 N exp(-(log N)^(1/7)/12000)` (`KelleyMeka/Roth7.lean`).
    **Exponent `1/6` up to `log log` (radius control, after Raghavan, arXiv:2603.27045,
-   Lemma 4.4).** The relative steps use regularity only through a deficit bound
+   Lemma 4.4).** The relative steps need regularity just for a deficit bound
    `|A ∩ (B − x)| ≥ |A| − δ` (`KelleyMeka/DeficitSteps.lean`, `localized_increment_step_rg_d`,
    `km_core_step_gen6`). Either some translate of the small Bohr set carries density `≥ 2α`
    (an increment), or the counts are bounded in `L∞`, and then two-sided regularity at a
