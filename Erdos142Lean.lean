@@ -40,6 +40,7 @@ import Erdos142Lean.KelleyMeka.RelativeStep4
 import Erdos142Lean.KelleyMeka.RelativeIncrement
 import Erdos142Lean.KelleyMeka.LocalizedPeriods
 import Erdos142Lean.KelleyMeka.LocalizedStep
+import Erdos142Lean.KelleyMeka.Bootstrap
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
