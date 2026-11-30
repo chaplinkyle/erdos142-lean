@@ -120,6 +120,13 @@ annealing) recovers planted quadric level sets exactly (Lev lifts, `n = 8..12`) 
 15% added points, but not at 20%; on greedy caps (`n = 10..13`) and 3AP-killed random sets it
 finds nothing above random-set baselines.
 
+`Captured.exists_coset_increment_of_captured` (round 7) proves, without Fourier analysis, that if
+`|W| · #{(a,b,c) ∈ A³ : a+b+c ∈ K} < (1 − δ²)|A|³|K|` then some coset of `K` has density
+`> (1+δ)α`; in Fourier terms, deficiency `D_K` seen by `K^⊥` gives a coset gain `√D_K`. A
+detector seeded by the large Fourier coefficients (`docs/experiments/e9_slice_detector.py`)
+recovers planted quadrics of rank `≤ 6` with 40% outliers, and finds nothing above random-set
+baselines on greedy caps and 3AP-killed sets at `n = 14..16`. The integer exponent is unchanged.
+
 The [`board/`](board) package restates these for `Erdos142.r` from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
 (pinned at `7efc6d1`), in

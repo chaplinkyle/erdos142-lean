@@ -78,6 +78,7 @@ import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingMoment
 import Erdos142Lean.CapSet.BiasIsotropic
 import Erdos142Lean.CapSet.ChevalleyQuad
+import Erdos142Lean.CapSet.CapturedDeficiency
 import Erdos142Lean.CapSet.CosetBound
 import Erdos142Lean.CapSet.Deficiency
 import Erdos142Lean.CapSet.DeficientGraph

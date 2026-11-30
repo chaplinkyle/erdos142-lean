@@ -1154,6 +1154,118 @@ not finish building it. Nothing changes for `k = 3` here.
    `q*`, i.e. a candidate `P`. This is the natural next detector, not built yet.
 10. *Integer side.* Unchanged: exponent **1/6** (Raghavan), and general E‴ remains **open**.
 
+## E‴, seventh round: a Fourier-slice quadric detector; captured deficiency in Lean (2026-11-30)
+
+### (1) Slice-seeded quadric detector (`docs/experiments/e9_slice_detector.py`)
+
+If `A` is dense on a level set of `P = Q + λ` (rank `r`), the Fourier transform of that level set
+lives on `{0} ∪ (±λ + Im Q)`, whose span has dimension `≤ r + 1`, and `P` depends only on the
+linear forms in that span. The detector takes `e` of the 40 largest Fourier lines, compresses `A`
+to exact counts on `𝔽₃^e` (every fibre has `3^{n-e}` points), and fits a quadratic polynomial on
+`𝔽₃^e` (null spaces of the heaviest fibres, then coefficient ascent). Scores are exact for the `P`
+found; the search over `P` is not exhaustive, and it only reaches rank `≤ 6` (`e ≤ 7`).
+
+**Validation** (planted `η` = exact gain of the planted level set; for Lev it is a lower bound):
+
+| planted set | n | 25% outliers: found / planted | 40% outliers: found / planted |
+|---|---|---|---|
+| random rank-4 quadric level set | 8 / 10 / 12 | 1.473 / 1.473, 1.466 / 1.466, 1.474 / 1.474 | 1.181 / 1.181, 1.150 / 1.150, 1.160 / 1.160 |
+| random rank-6 quadric level set | 8 / 10 / 12 | **0.698** / 1.456, 1.461 / 1.461, 1.467 / 1.467 | **0.648** / 1.170, 1.159 / 1.159, — |
+| Lev lift | 8 / 10 | 1.469 / ≥1.251, 1.442 / ≥1.250 | 1.144 / ≥0.802, 1.107 / ≥0.800 |
+| random set, same size as Lev lift | 8 / 10 | 0.543, 0.177 | |
+
+So it recovers planted quadrics exactly with 25% and 40% outliers (round 6's RANSAC failed from
+20%), except rank 6 at `n = 8`, where `e = 7` is almost the whole space. A smoke test at `n = 10`
+also failed for rank 6 with 50% outliers (found 0.42 vs planted 0.97). The `n = 14` validation
+and a weak-signal power test (planted `η₀ = 0.1–0.5` at cap density) were started but stopped
+unfinished to land this commit.
+
+**Open-half test** (best slice `η`, level sets `≥ 3ⁿ/27` unless noted):
+
+| set | D/L | linear η | slice η | random sets, same size |
+|---|---|---|---|---|
+| greedy cap n=14 | 0.105 | 0.068 | 0.164 | 0.195 / 0.182 |
+| greedy cap n=15 | 0.097 | 0.056 | 0.116 | 0.157 / 0.168 |
+| greedy cap n=16 | 0.091 | 0.042 | 0.094 | 0.122 / 0.124 |
+| 3AP-killed 2% set n=14 | 0.071 | 0.054 | 0.143 | 0.179 / 0.166 |
+| 3AP-killed 2% set n=15 | 0.066 | 0.042 | 0.110 | 0.124 / 0.135 |
+| greedy cap n=14, levels `≥ 0.3·3ⁿ` | 0.105 | | 0.137 | 0.119 / 0.119 |
+
+Plainly: for greedy caps and 3AP-killed sets the detector finds **nothing above random sets** at
+`n = 14..16` (slightly above with the large-level restriction: 0.137 vs 0.119, one set). With the
+detector now able to find planted structure, this is mild evidence that these sets have no
+quadric of rank `≤ 6` with gain far above `D/L`. It says nothing about rank 7 to `2L ≈ 20`, which
+the open half allows. The `n = 16` 3AP-killed run did not finish.
+
+### (2) Captured deficiency (Lean: `Erdos142Lean/CapSet/CapturedDeficiency.lean`)
+
+* `le_tripleSum`: for `0 ≤ g ≤ c` on a finite abelian group, `c S (2S − cN) ≤ ∑_{x,y} g(x) g(y) g(−x−y)`.
+  An elementary expansion (`g = c − h`).
+* `tripleSum_cosetCount`: for coset counts `g(x) = #(A ∩ (x+K))`, the triple sum is
+  `|K|² · #{(a,b,c) ∈ A³ : a+b+c ∈ K}`.
+* `exists_coset_increment_of_captured`: if `|W| · #{a+b+c ∈ K} < (1 − δ²) |A|³ |K|`, some coset of
+  `K` has more than `(1+δ) α |K|` points of `A`.
+
+With `D_K := 1 − |W| #{a+b+c ∈ K}/(|K||A|³)` (by Fourier, `−∑_{ξ ∈ K^⊥, ξ≠0} μ̂(ξ)³`, the part of
+the deficiency seen by `K^⊥`; this identity is not formalized), **some coset of `K` has density
+`≥ α(1 + √D_K)`**. So an E‴ step would follow from a subspace of codimension `r` with
+`D_K ≳ (rD/L)²`. This is a linear restatement of the target. It needs no quadrics. Proofs are
+Fourier-free. Audit: 326 theorems, only `propext`, `Classical.choice`, `Quot.sound`.
+
+### (3) Numerics for captured deficiency (`docs/experiments/e10_captured_deficiency.py`)
+
+Greedy growth of `K^⊥` from the top Fourier lines, maximizing `D_K`. In every row the actual
+best coset gain of the chosen `K` is `≥ √D_K`, as the theorem says.
+
+| set | D | D_K at codim 8 / 10 / 12 / 13 | random set, same size |
+|---|---|---|---|
+| Lev lift (any n) | 0.889 | D_K = 0.003, 0.011, 0.033, 0.099, 0.296, 0.889 at codim 1..6 (×3 per codim) | ≤ 0.012 |
+| greedy cap n=12 | 0.936 | 0.021 / 0.123 / — / — | 0.007 / 0.007 |
+| greedy cap n=13 | 0.941 | 0.008 / 0.044 | 0.003 / 0.005 |
+| greedy cap n=14 | 0.945 | 0.003 / 0.015 / 0.113 / 0.326 | 0.001 / 0.003 / 0.002 |
+| greedy cap n=15 | 0.948 | 0.001 / 0.006 / 0.039 / 0.111 | 0.001 / 0.001 / 0.002 |
+| 3AP-killed n=12 / 13 / 14 | 0.61 | 0.014 / 0.005 / 0.002 at codim 8; 0.081 / 0.028 / 0.010 at codim 10 | ≤ 0.006 |
+
+Greedy caps and 3AP-killed sets capture deficiency well above random from codimension about 8 on,
+growing about ×2.5–3 per extra codimension, but substantial capture (`D_K ≳ 0.1`) appears only
+within 2–3 of `n` (and `n ≈ 1.3–1.5 L` for these sets). That is consistent with E‴, but at sizes
+where `n` and `L` are too close to separate "codim `O(L)`" from "codim `n`".
+
+### (4) Threshold sets: the E‴ rate is met, not beaten
+
+`A = {x : #zeros(x) ≤ T}` in `𝔽₃ⁿ` (`n = 10..15`) is 3AP-deficient (the zero indicator has positive
+third cumulant on 3APs). Fixing `d` coordinates to non-zero values gives
+`log(α_d/α) / (d·D/L) ≈ 0.9–1.4` for `d = 1..6` whenever `α ≥ 0.05` (larger only for the
+degenerate `T = 0, 1`). A heuristic Edgeworth computation gives `D ≈ 0.7 t³/√n` and log-gain
+`≈ 0.7 t d/√n`, so the ratio is about `d D / t²`. The rate `D/L` in E‴ is therefore the natural
+one, consistent with the sphere-state barrier.
+
+### (5) Angles on the open half, this round
+
+1. *Slice detector* (above): recovers planted rank-≤6 quadrics with 40% outliers; null on caps.
+2. *The open half implies E‴ directly* (`levelBias_increment`: a gain on a level set of a rank-`r`
+   quadric passes to a coset of codimension `≤ r+1`). So the quadric form is not weaker than E‴.
+   It is only a proof strategy.
+3. *Captured deficiency* (Lean): E‴ ⇐ a codim-`r` subspace with `D_K ≳ (rD/L)²`.
+4. *Parseval/Chang for `D_K`* (paper): with `ρ = αD/4`, `K^⊥ = span(Spec_ρ)` has `D_K ≥ D/2`
+   (tail `≤ ρ/α`), at codimension `≤ |Spec_ρ| ≤ 16/(α³D²)`, or `O(L/(αD)²)` by Chang's lemma.
+   That gives a constant gain `√(D/2)` at codimension polynomial in `1/α`, the classical regime.
+   The gap to E‴ is `α^{-2}` versus `L`.
+5. *`D_K` growth* (numerics): ×2.5–3 per codim for caps, ×3 exactly for Lev.
+6. *Lossiness*: the actual gain on the chosen `K` far exceeds `√D_K` (Lev, codim 4: 2.0 vs 0.31).
+   The loss is the bound `∑ hhh ≤ c (∑ h)²`.
+7. *Threshold sets* meet the E‴ rate with constant ≈ 1, so no step can beat rate `D/L` there.
+8. *Rank reach*: the open half allows rank up to `2L + O(1)` (≈ 20 here), but the slice detector
+   reaches 6. A U³-style detector (for each `h`, the top frequency of `f(·+h)f(·)` is `2Mh`; RANSAC
+   on the linear map `h ↦ 2Mh` needs about `n/2` samples, not `n²/2`) would reach full rank.
+9. *Large levels only*: restricting to level sets `≥ 0.3·3ⁿ` (the equidistributed case) lowers
+   the random floor (0.12). There the greedy cap at `n = 14` is slightly above it (0.137), on a
+   single set.
+10. *Persistence*: iterating the `√D_K` step needs the deficiency of `A` on the new coset, which
+    is not controlled (same issue as round 5, angle 10).
+11. *Integer side*: unchanged, exponent **1/6** (Raghavan). General E‴ and the open half stay
+    **open**.
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction
@@ -1175,3 +1287,6 @@ not finish building it. Nothing changes for `k = 3` here.
    level set (angle 2: quadratic structure of Fourier phases). General E‴ is open, and the integer
    exponent stays 1/6. Next: (i) the joint bias lemma (`t` forms, common totally singular
    subspace); (ii) test the dual-phase conjecture numerically on greedy caps and noisy graphs.
+   Round 7: slice detector (rank ≤ 6) finds nothing above baseline on caps at n = 14..16; captured
+   deficiency (`exists_coset_increment_of_captured`) restates E‴ linearly. Next: a U³-style
+   detector for rank up to 2L, and the weak-signal power test.

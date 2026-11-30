@@ -362,3 +362,7 @@ run_cmd do
 #print axioms Erdos142Lean.Isotropic.three_mul_sum_sq_levels_poly
 #print axioms Erdos142Lean.Isotropic.three_mul_card_level_poly
 #print axioms Erdos142Lean.Isotropic.levelBias_increment
+#print axioms Erdos142Lean.Captured.le_tripleSum
+#print axioms Erdos142Lean.Captured.sum_cosetCount
+#print axioms Erdos142Lean.Captured.tripleSum_cosetCount
+#print axioms Erdos142Lean.Captured.exists_coset_increment_of_captured
