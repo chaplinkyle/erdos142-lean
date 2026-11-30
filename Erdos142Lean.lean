@@ -41,6 +41,8 @@ import Erdos142Lean.KelleyMeka.RelativeIncrement
 import Erdos142Lean.KelleyMeka.LocalizedPeriods
 import Erdos142Lean.KelleyMeka.LocalizedStep
 import Erdos142Lean.KelleyMeka.Bootstrap
+import Erdos142Lean.KelleyMeka.BootstrapRg
+import Erdos142Lean.KelleyMeka.IteratedSift
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
