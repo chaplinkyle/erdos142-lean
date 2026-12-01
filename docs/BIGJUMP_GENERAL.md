@@ -2458,12 +2458,12 @@ With `KL(N(0,W+Σ) ‖ N(0,W)) = ½ Σ(λᵢ − log(1+λᵢ))`, `λᵢ = sᵢ²
    are degenerate.
 3. **Radial structure is paid** (e30 B). `g·x → ≈ 0.71` with no `d` dependence. A radial
    obstruction met at shrink `d^{−1/4}` is a big jump.
-4. **Scale mixtures** `ν = ∫ N(0, t²ρ²I) dπ(t)`. Convolving with `ν_{sρ}` maps
-   `t ↦ √(t²+s²)`. The TV is `d`-free (e30 D), so the counting has radial room. But
-   per-element translates move weight at `ℓ²` cost `d^{−1/2}`. Making it uniform costs either `τ(X)^{−1/p} = e^{Θ(kL/p)}` (weight
+4. **Scale mixtures** `ν = ∫ N(0, t²ρ²I) dπ(t)`. Convolving with `ν_{sρ}` maps `t ↦ √(t²+s²)`. The
+   TV is `d`-free (e30 D), so the counting has radial room. But per-element translates move weight
+   at `ℓ²` cost `d^{−1/2}`. Making it uniform costs either `τ(X)^{−1/p} = e^{Θ(kL/p)}` (weight
    averaging) or Hölder `e^{Θ(dτ/p)}`. The trade-off: Gaussian (Hölder `d/p²`, regularity
-   `d^{−1/4}`); mixture of thickness `τ` (needs `p ≳ dτ`, births `∝ p`); box (Hölder 1,
-   regularity `1/d`).
+   `d^{−1/4}`); mixture of thickness `τ` (needs `p ≳ dτ`, births `∝ p`); box (Hölder 1, regularity
+   `1/d`).
 5. **GLC's spectral ball** (radius `O(√log 1/η)`). The `d^{−1/4}` arises from regularity and
    counting (angles 1, 2) before Chang is applied, so the ball does not shrink the `ℓ⁴` budget.
 6. **Translates in `O(1)` cheap directions.** With zero spread elsewhere, the increment lives on
