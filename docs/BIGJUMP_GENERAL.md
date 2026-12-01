@@ -1042,12 +1042,16 @@ contains the diagonal `D`, at `poly(L)` rank, without localising to a coset of a
      §8 shared-frequency lemma applies.
 9. **Energy increments over both coordinates: a theorem for the potential `β`** (rigorous,
    modulo the standard Kelley–Meka theorem applied to `P`).
-   * From angle 2, `E_{U×V'}(P) ≥ 1+ε/2`. By angle 4 and Cauchy–Schwarz,
-     `Σ_{a ∈ G/U} count_{V'}(A_a)² ≥ (1+ε/2)·(baseline)`.
-   * Since `Σ_a count(A_a)² ≤ max_a count(A_a)·Σ_a count(A_a)`, some `U`-coset `a` satisfies
-     `β(A_a; a+U, V'∩U) ≥ (1+ε/2)·β(A; G, V)`.
+   * From angle 2, `E_{U×V'}(P) ≥ 1+ε/2`. The count on the `W`-coset indexed by
+     `(a, b) ∈ G/U × V/V'` is `cross_{V'}(A_a, A+b)`.
+   * Cauchy–Schwarz over `V'`-cosets (angle 4) gives
+     `Σ_b cross(…)² ≤ count_{V'}(A_a)·count_{V'}(A_{a+U+V})`, hence
+     `Σ_a count_{V'}(A_a)·count_{V'}(A_{a+U+V}) ≥ (1+ε/2)·(baseline)`.
+   * If `V ⊆ U`, this is `Σ_a count(A_a)² ≤ max_a count(A_a)·Σ_a count(A_a)`, so some `U`-coset
+     `a` satisfies `β(A_a; a+U, V') ≥ (1+ε/2)·β(A; G, V)`. In general the same holds for the
+     pair `(A_a, A_{a+U+V})`, at the cost of the index factor in angle 10.
    * So **the pair density `α²E` gains `(1+c)` per step at `poly(L)` rank, localised to one
-     `U`-coset.** If `U = G`, that is exactly the relative step.
+     coset.** If `U = G`, that is exactly the relative step.
 10. **Localising only to `U ⊇ V`** (partial).
     * In the Bohr accounting, restricting to a translate of a *coarser* set `U ⊇ V` costs no
       new narrowing.
