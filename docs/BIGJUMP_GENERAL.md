@@ -2171,6 +2171,159 @@ and `ε` (the realised off-zero relation mass).
   * With the interface, §17 plus §12 gives a step with `C₀ = 0`, `λ₀ = c·c₁`, which by §12
     removes the `log log`.
 
+## 18. Round 22: covariant almost periodicity at the level of measures (2026-12-01)
+
+*Owner: general-set track (second worker). Lean: `Erdos142Lean/CapSet/CovariantPeriods.lean`.
+Numerics: `docs/experiments/e29_covariant_pieces.py`. §17 belongs to another worker; only its
+interface (§17.4) is checked here.*
+
+**Question.** §16 gap (a): a covariant (Mehler-type) almost-periodicity lemma on `ℤ/N` at
+constant width with `poly(L)` new frequencies. Suggested route: move the Mehler operator from
+points to measures, using `ν_ρ = ν_{sρ} ∗ ν_{xρ}` (`s² + x² = 1`), so that no contraction of `ℤ/N`
+is needed.
+
+**Short answer.**
+* **The measure-level reduction is exact and contraction-free** (Lean).
+  * Couple the ambient with itself by a *shared centre* `t ~ ν_{xρ}` and independent offsets
+    `a, a' ~ ν_{sρ}`. For Gaussians this is the Mehler coupling with correlation `x²`.
+  * The ambient pairing then splits as between-piece plus within-piece covariance.
+  * If the within-piece covariance of `(1_A/α, ψ)` is at most `ε` of the baseline, `A` gains on a
+    single piece `t + ν_{sρ}`. That is a constant shrink `s`, so `C₀ = 0`.
+* **It does avoid the radial drift.** Pieces resolve a radial (`|z|²`) structure up to the
+  within-piece share `1 − x⁴`, and a linear one up to `s²`, with no `d` (e29 A). So radial
+  structure needs only constant `s`, not `d^{−1/4}`.
+* **It does not fix the counting, and Croot–Sisask does not supply it.**
+  * The 3AP barrier is a parallelogram identity valid about *any* centre (Lean), so midpoint shells
+    do not line up under re-centring (e29 C). The count must still be local (`|e| ≲ d^{1/4}ρ`).
+  * Each piece is again a `d`-dimensional Gaussian, so the Hölder factor `exp(d/4p²)` is
+    unchanged.
+  * Sampling yields translation invariance, not within-piece constancy. The Mehler move commutes
+    with `ψ = μ_{A₂} ∗ 1_F` only when `μ_{A₂}` is itself Mehler-stable.
+* **The §17.4 interface, as a translation statement, fails on thin shells** (angle 8). I propose
+  the measure-level interface `PieceSupply` instead; `exists_piece_increment` consumes it directly.
+
+### 18.1 New Lean: `Erdos142Lean/CapSet/CovariantPeriods.lean` (7 results, axiom-clean)
+
+| Result | Content |
+|---|---|
+| `sum_conv_mul_eq` | `Σ_z (τ∗σ)(z) f(z) = Σ_t τ(t) Σ_a σ(a) f(t+a)`: the ambient pairing is the average of piece pairings (no error term). |
+| `piece_mean_mul_add_cov` | On a piece with `Σσ = 1`: `⟨φψ⟩_t = ⟨φ⟩_t⟨ψ⟩_t + Cov_t(φ,ψ)`. |
+| `exists_piece_mean_ge` | `Σ τ mφ mψ ≥ c Σ τ mψ`, `mψ ≥ 0` ⟹ some `t` with `τ t > 0` has `mφ t ≥ c`. |
+| `exists_piece_increment` | **Reduction.** An ambient gain `(1+2ε)M` against `ψ ≥ 0`, plus averaged within-piece covariance `≤ εM·baseline`, gives `⟨φ⟩_{t+σ} ≥ (1+ε)M` on one piece. |
+| `PieceSupply`, `PieceSupply.exists_increment` | The covariance hypothesis as an interface structure, and its consumer. |
+| `mehler_exponent_symm` | `s²+x² = 1` ⟹ `x²‖v‖² + ‖v'−sv‖² = ‖v‖² + ‖v'‖² − 2s⟨v,v'⟩`, symmetric: the discrete Mehler kernel is reversible up to its theta normaliser. |
+| `sq_sub_le_of_shell` | `x+z = 2y`, `‖x−c‖²,‖z−c‖² ≤ R+δ`, `‖y−c‖² ≥ R−δ` ⟹ `‖z−x‖² ≤ 8δ`, for every centre `c`. |
+
+### 18.2 Numerics: `e29_covariant_pieces.py` (`ρ = 1`)
+
+* **(A) Within-piece share** (MC | formula), pieces `t + N(0,s²I)`, `t ~ N(0,x²I)`:
+
+  | `d` | radial, `x=0.5` | `x=0.8` | `x=0.95` | linear, `x=0.5` | `x=0.8` | `x=0.95` |
+  |---|---|---|---|---|---|---|
+  | `10²` | 0.93 \| 0.94 | 0.54 \| 0.59 | 0.17 \| 0.19 | 0.75 \| 0.75 | 0.34 \| 0.36 | 0.08 \| 0.10 |
+  | `10³` | 0.93 \| 0.94 | 0.58 \| 0.59 | 0.18 \| 0.19 | 0.71 \| 0.75 | 0.39 \| 0.36 | 0.11 \| 0.10 |
+  | `10⁴` | 0.93 \| 0.94 | 0.55 \| 0.59 | 0.17 \| 0.19 | 0.75 \| 0.75 | 0.37 \| 0.36 | 0.08 \| 0.10 |
+
+  The radial formula is `1 − x⁴` and the linear one is `s²`. There is no `d`-dependence.
+* **(B) Discrete Mehler on `hℤ`** (`s = 0.6`, `x = 0.8`). The worst detailed-balance error is
+  `0.17, 1.3·10⁻⁵, 3·10⁻⁸` at `h/x = 1, 0.5, 0.25`; the floor `10⁻⁷` is truncation.
+  Reversibility holds once the lattice is smooth at the noise width.
+* **(C) Re-centring and counting.** The fraction of shared-centre triples `x, z ∈ t + ν_s` with
+  all of `x, (x+z)/2, z` in the bulk window:
+
+  | `d` | `x=0.5` | `x=0.8` | `x=0.95` |
+  |---|---|---|---|
+  | `10²` | 0.41 | 0.94 | 0.99 |
+  | `10³` | 0.00 | 0.06 | 0.96 |
+  | `10⁴` | 0.00 | 0.00 | 0.24 |
+
+  The fraction survives only when `s ≲ d^{−1/4}`, as `sq_sub_le_of_shell` predicts.
+
+### 18.3 Angles (12)
+
+1. **Measure-level Mehler** (Lean, `exists_piece_increment`).
+   * `⟨φ, K_{x²}ψ⟩_ν = E_t ⟨φ⟩_t⟨ψ⟩_t` with pieces `t + ν_{sρ}`, `t ~ ν_{xρ}`.
+   * Gain on the ambient minus within-piece covariance is between-piece gain, and that gives an
+     increment on a piece (`exists_translate_ge` in covariance form).
+   * Pieces may carry §17's births: take `σ = B'`.
+2. **Gaussian couplings** (exact).
+   * Every self-coupling of `N(0,I)` with correlation `r` is a shared-centre coupling with
+     `Var t = r`, so the measure-level form loses nothing against pointwise Mehler.
+   * On Hermite level `k` the piece operator has eigenvalue `r^k`. So the within-piece share of a
+     level-`k` component is `1 − r^k`: radial `k = 2` gives `1 − x⁴`, linear gives `s²`.
+   * This is `d`-free (e29 A). Radial drift is avoided because a piece is never compared with its
+     translate.
+3. **Counting with re-centred pieces** (Lean `sq_sub_le_of_shell`, e29 C; negative).
+   * The parallelogram law about any centre forces `|e|² ≤ 2δ ≍ ρ²√d` when all three points are
+     ambient-typical.
+   * §16's radial window set has no paid increment, and its 3APs live only there. A local count is
+     unavoidable.
+4. **Hölder per piece** (negative). The factor `exp(d/4p²)` is invariant under scale and centre, so
+   applying Hölder piece by piece changes nothing. `k ≳ p ≳ √d` remains for any uniform-norm
+   sampling.
+5. **Croot–Sisask sampling versus within-piece constancy** (computation; negative).
+   * `μ_{A₂} ∗ K1_F = K[(K*μ_{A₂}) ∗ 1_F]`: Mehler passes through the convolution only if
+     `μ_{A₂}` is Mehler-stable.
+   * Translation invariance at width `w` gives piece constancy only at width `w`, by the quadratic
+     heat law `ε·(W/w)²` of §16.
+6. **Ornstein–Uhlenbeck on the lattice quotient / Bohr set as a lattice image** (Lean
+   `mehler_exponent_symm`, e29 B; positive).
+   * Lift `ℤ/N` to `Λ̃ = φ(ℤ/N) + ℤ^d`, whose dual is the relation lattice.
+   * `K(z,·) = D_{Λ̃, xW, s·v(z)}` mod `ℤ^d` (with `v` the short lift) is reversible for `ν_W`, up
+     to the normaliser `Z(sv)/Z(0) ∈ [1−ε, 1+ε]`, given Theorem Q smoothness at `xW`.
+   * Real phase centres are admissible ambients: theta measures with centres add under
+     convolution, consistent with §17 angle 1. So §16's "no contraction on `ℤ/N`" objection goes.
+     The analytic statement (angle 5) does not.
+7. **Integer dilations near `√(1−x²)m`** (negative). Unit dilations expand phases. The Gaussian
+   self-couplings realisable by group-linear maps with equal marginals are shared-centre couplings
+   (angle 2), so this adds nothing.
+8. **The §17.4 interface** (`AmbientPeriodsPerElement`; counterexample).
+   * Take a thin shell (`A = S ∩ R`, radial width `≪ ρ`). Then `h = F/(ambient)` is radial at
+     scale `ρ`.
+   * A translate `t` of relative width `c₁` shifts `|z|²` by `c₁²ρ²d ± O(c₁ρ²√d)`, so
+     `|h(z+t) − h(z)| = Θ(1)` unless `|t|² ≲ ρ²√d`.
+   * Hence every per-element period set has `ν_{c₁}`-mass `≤ P(χ²_d ≤ C√d/c₁²) = e^{−Θ(d)}`.
+     For raw `F`, §14 angle 5 already kills it at `A =` ambient.
+   * Thin shells are paid (e24, angle 9), so the correct interface is a dichotomy. I propose
+     `PieceSupply` on §17 pieces `σ = B'`, consumed by `PieceSupply.exists_increment`. It needs no
+     per-element periods and no Chang on `X`.
+9. **Dichotomy for radial structure** (computation). The between-piece share `x⁴` of a radial
+   component turns into a piece increment at constant `s`. Thin shells give gain `≈ 0.7/c` at
+   shrink `c`, i.e. `C₀ = 1`, even at `c = d^{−1/4}`.
+10. **(b) Translate steps gaining `u^{Ω(1)}`** (partial).
+    * At the local width `d^{−1/4}`, radial structure gains `≍ d^{1/4}`, which is paid by
+      `paid_iff` with `C₀ = 1`.
+    * Random-like sets count fine.
+    * For non-radial structure at local scale, Kelley–Meka gains only a constant. *No mechanism
+      found.*
+11. **Posterior Croot–Sisask inside pieces** (negative). §16's pigeonhole run inside a piece gives
+    posterior width `s·k^{−1/2}`, the same `k^{−1/2}`.
+12. **`L²` / spectral route to `PieceSupply`** (negative quantitatively). Hermite-low plus `Λ`
+    capture in `L²` controls the covariance, but at `poly(1/α)` frequencies (Roth-type). The
+    `L^p`, `p ≍ L`, normalisation of Kelley–Meka is needed.
+
+### 18.4 Status
+
+* **Proved (Lean, axiom-clean):**
+  * the shared-centre pairing identity and the measure-level Mehler reduction to a piece
+    increment, packaged as `PieceSupply`;
+  * discrete Mehler symmetry;
+  * the parallelogram counting barrier about any centre.
+* **Computation / numerics:**
+  * within-piece shares `1 − x⁴` (radial) and `s²` (linear), `d`-free;
+  * discrete Mehler reversibility under smoothness;
+  * re-centring does not move the counting barrier;
+  * the §17.4 translation interface fails on thin shells.
+* **Remaining gap.** An `L^p` (`p ≍ L`) lemma supplying `PieceSupply`. Given Kelley–Meka spread
+  for data from a *local* count (`A₂` at width `≲ d^{−1/4}`, forced by angle 3), it must show one
+  of two things:
+  * the within-piece covariance of `(1_{A₁}/α, μ_{A₂} ∗ 1_F)` on §17 pieces (constant shrink,
+    `poly(L)` births) is `≤ ε·baseline`;
+  * or there is a paid increment.
+
+  The missing ingredient is an `L^p` tool whose output is Hermite-low capture (piece constancy)
+  rather than translation invariance.
+
 ## 19. Round 23: audit of Theorem GLC (§17) and Theorem Q (§12), Fourier content (2026-12-01)
 
 *Owner: general-set track (§15/§17 worker). Lean: `Erdos142Lean/CapSet/FourierIncrement.lean`.

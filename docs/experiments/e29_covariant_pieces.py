@@ -9,7 +9,7 @@ Pieces: t + N(0, s^2 I), centre t ~ N(0, x^2 I).
     as h/x grows.
 (C) Re-centring does not fix the counting barrier: x, z in t + N(0, s^2 I) with shared t,
     y = (x + z)/2. Fraction of triples with all three in the bulk window ||.| - sqrt d| <= 2.
-Run: python3 e28_covariant_pieces.py   (seconds; numpy)
+Run: python3 e29_covariant_pieces.py   (seconds; numpy)
 """
 import numpy as np
 
