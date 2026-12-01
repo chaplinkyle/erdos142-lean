@@ -1,6 +1,6 @@
 # Big jumps for general sets (round 12, general-set track)
 
-*Written 2026-11-30. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`, `BigJumpRelative.lean` (§6). Numerics:
+*Written 2026-11-30. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`, `BigJumpRelative.lean` (§6), `BigJumpMixture.lean` (§7). Numerics:
 `docs/experiments/bigjump_general_energy.py`, `docs/experiments/bigjump_cylinder_random.py`.
 Companion to `docs/LOGLOG.md` rounds 9–11 (not edited here); a separate track handles
 coordinate-symmetric sets.*
@@ -277,6 +277,9 @@ index `≤ M^k`. Every link is in Lean except the existence of the common `V'`.
 
 ### 6.2 Sketch of the missing ingredient (gap 1). Not written in full, not formalised
 
+> **Superseded by §7.** Writing out step 3 shows that its cost grows with the number of heavy
+> cosets, so the sketch below does not give codimension `poly(L)` in general.
+
 Fix `V` of codimension `r₀` with `E_V < L^δ`. Let `H` be the heavy cosets, those with
 `|A ∩ c| ≥ α|V|/2`. They carry at least half of `∑ c_V²` (Lean).
 
@@ -376,3 +379,150 @@ are random sets, so they are *not* 3AP-deficient and step 1 fails there, as it m
 
   Together with the `𝔽_pⁿ` argument transported, this would give the paid step for
   `rothNumberNat_le_of_logLogFreePaidStep`.
+
+---
+
+## 7. Round 14: writing out the mixture Croot–Sisask step (2026-11-30)
+
+### Summary
+
+* **The counting half is rigorous and in Lean.** `card_mul_card_le_card_mul_card_periods` is the
+  Croot–Sisask pigeonhole: a set `X` of good sample tuples inside a `V`-invariant `Y` has at least
+  `|V||X|/|Y|` common shifts. The weighted version for mixtures, with per-tuple weight constant on
+  diagonal orbits, has the same proof and gives `|T| ≥ ¼(∑_c w_c/δ_c)^{-k}|V|`. It is written out
+  below but not formalised.
+* **The sampling half breaks the `poly(L)` budget.** To control the `|A_c|²`-weighted error over
+  all heavy cosets with one shift, every heavy coset must receive about `p/ε²` samples:
+  * sampling from the mixture needs `k ≳ N_eff·p/ε²` samples in total, where
+    `N_eff ≈ 1/min w_c ≤ 4K·p^{r₀}` (`K = E_V`, `r₀ = codim V`);
+  * sampling every coset separately puts the exponent `k·#H` into the orbit count.
+
+  In both cases the codimension of `V'` is about `#(heavy cosets)·poly(L)`. This is the **same
+  cost as intersecting the per-coset subgroups**, which is now a proved Lean lemma
+  (`relative_step_of_cover`).
+* **Consequence.** The relative step is proved, modulo per-coset Kelley–Meka, at codimension
+  `#H·poly(L)`. That is enough while `#H ≤ poly(L)`, i.e. for the first `O(1)` steps or when `A`
+  sits on few cosets. It is **not** enough for the full iteration, because after one step
+  `#H` can be `p^{poly(L)}`. The full `𝔽_pⁿ` corrected-target theorem is **not** assembled. I call
+  this a blocker after the 12 angles in §7.4.
+* **Scope correction.** In `𝔽_pⁿ`, 3AP-freeness already forces `n < 5·10¹⁹ (L+1)⁵`
+  (`kelley_meka_zmod_5`, in this repo). So "codimension `poly(L)`" with degree `≥ 5` is
+  trivially met by `V = {0}` (`E = 1/α`). The meaningful target caps the codimension at the
+  per-round budget (`≲ L⁴`, or `o(n)`). §6's "if it holds" claim should be read with that cap,
+  and the cap is where the blocker bites.
+* **Theta-Bohr criterion (priority 2) is formalised** on the Fourier side: `le_conv`,
+  `conv_zero_eq`, `mul_sum_le_sum_conv`, `div_one_add_le`. The normalised energy drops by at most
+  `1 + D`, with `D = ∑_{η≠0} ĝ(−η)ŵ(η)/(ŵ(0)ĝ(0))`.
+  * Not formalised: the dictionary "pointwise product ↔ convolution of transforms" and the
+    positivity of the theta coefficients. Both are standard (Fourier inversion and Poisson
+    summation).
+
+### 7.1 New Lean: `Erdos142Lean/CapSet/BigJumpMixture.lean` (7 theorems, axiom-clean)
+
+| name | statement (plain) |
+|---|---|
+| `card_mul_card_le_card_mul_card_periods` | `X ⊆ Y`, `Y + V = Y` ⟹ `|V|·|X| ≤ |Y|·#{t ∈ V | ∃x∈X, x+t ∈ X}` (any finite abelian `H`; use `H = G^k` with diagonal `V`) |
+| `local_gain_mono` | for `V' ≤ W ≤ V`, local energy `≥ 1+ε` of `A ∩ (g+V)` at `W` ⟹ the same at `V'` |
+| `relative_step_of_cover` | heavy cosets with their own `W_g ≤ V` (local gain `1+ε`), and `V' ≤ V` contained in all `W_g` ⟹ `E_{V'} ≥ (1+ε/2)E_V` |
+| `conv`, `le_conv` | `ŵ(0)ĝ(ξ) ≤ (ĝ⋆ŵ)(ξ)` for `ĝ, ŵ ≥ 0` |
+| `conv_zero_eq` | `(ĝ⋆ŵ)(0) = ŵ(0)ĝ(0) + ∑_{η≠0} ĝ(−η)ŵ(η)` |
+| `mul_sum_le_sum_conv` | `ŵ(0)∑ P ĝ ≤ ∑ P (ĝ⋆ŵ)` for `P ≥ 0` |
+| `div_one_add_le` | normalised: `(∑Pĝ/ĝ(0))/(1+D) ≤ ∑P(ĝ⋆ŵ)/(ĝ⋆ŵ)(0)` |
+
+### 7.2 The mixture lemma written out
+
+**Setting.** `G = 𝔽_pⁿ`, `V ≤ G`, heavy cosets `H`, weights `w_c ∝ |A_c|²` on `H`. For each `c`
+there are sets `A¹_c, A²_c ⊆ c+V` of relative densities `δ¹_c, δ²_c` and `S_c ⊆ V`. The quantity is
+`Q = ∑_c w_c E_{a₁∈A¹_c, a₂∈A²_c} 1_{S_c}(a₁ − a₂)`, and we want `V' ≤ V` with
+`Q' := ∑_c w_c ⟨μ_{A¹_c}∘μ_{A²_c} * μ_{V'}, 1_{S_c}⟩ ≥ Q − 3ε`.
+
+**(a) One function, one measure.** Put `ν = ∑_c w_c μ_{A¹_c}` and `η = ∑_c w_c μ_{A²_c}`, both
+probability measures on `G`. Put `f(x) = E_{a∼ν_{c(x)}} 1_{S_{c(x)}}(x − a)`, where `c(x)` is the
+coset of `x`. Then `Q = ⟨f, η⟩` (with `ν_c = μ_{A¹_c}`). Shifts `t ∈ V` preserve cosets, so the
+`V`-almost-periods of `f` in `L^p(η)` are what is needed. Steps (b)–(e) are the Bloom–Sisask
+route.
+
+**(b) Sampling.**
+* *Per-coset sampling:* draw `k` samples from every `A¹_c`. The Marcinkiewicz–Zygmund inequality
+  at each `x` gives `E‖f_{a⃗} − f‖^p_{L^p(η)} ≤ (Cp/k)^{p/2}`, uniformly, because each coset's error
+  is weighted by `w_c` and controlled by its own `k` samples.
+* *Mixture sampling:* `k` draws from `ν` in total. Coset `c` gets about `k·w_c` samples, so the
+  bound becomes `(Cp/k)^{p/2} ∑_c w_c^{1−p/2}`, dominated by the smallest weights.
+
+**(c) Counting (rigorous; unweighted case in Lean).**
+* *Per-coset sampling:* `X` = good tuples `⊆ Y = ∏_c (c+V)^k`, so
+  `|T| ≥ ½ ∏_c (δ¹_c)^k |V| = ½ exp(−k ∑_c log(1/δ¹_c)) |V|`.
+* *Mixture sampling:* the weighted orbit count (ν^k is constant on each diagonal class, and
+  `∑_t ν^k(X ∩ (X−t)) = ∑_C ν^k(X∩C)²/u_C`, then Cauchy–Schwarz over classes) gives
+  `|T| ≥ ¼ (∑_c w_c/δ¹_c)^{−k} |V| ≥ ¼ (δ¹_min)^k |V|`. But by (b), `k` must exceed about
+  `p ε^{−2}/min w_c`.
+
+**(d) Chang / Bogolyubov.** In `𝔽_pⁿ` this gives `V' ≤ V` with
+`codim_V V' ≲ m²·log(|V|/|T|)`, `m = O(log 1/δ)` (Bloom–Sisask). In both variants
+`log(|V|/|T|) ≳ #H · k · L`. A non-uniform `w` does not help: heavy cosets have
+`w_c ≥ 1/(4K·[G:V])`, and the sum is dominated by the many cosets with smallest weight.
+
+**(e) Verdict.** `codim_V V' ≳ #H·poly(L)`, the same order as intersecting per-coset
+subgroups. The round-13 sketch treated the mixture as one convolution and missed that each
+coset needs its own samples. **Blocked** for `#H ≫ poly(L)`.
+
+### 7.3 Numerics: is there coherence across cosets?
+
+`bigjump_coherence.py`, `𝔽₃ⁿ`, `V` = codimension 2 (top two frequencies), all codimension-1
+`V' ≤ V`. "common" is the best single `V'` (`max E_{V'}/E_V`); "cover" is the `|A_c|²`-weighted
+average of the per-coset best.
+
+| `n` | family | `|A|` | `E_V` | common | cover |
+|---|---|---|---|---|---|
+| 8 | greedy 3AP-free | 257–261 | 1.18–1.23 | 1.15–1.16 | 1.29–1.35 |
+| 8 | random | 257–261 | 1.13–1.17 | 1.12–1.14 | 1.34–1.41 |
+| 9 | greedy 3AP-free | 480 | 1.12–1.14 | 1.09 | 1.20–1.25 |
+| 9 | random | 480 | 1.08–1.09 | 1.08–1.09 | 1.23–1.24 |
+
+The common/cover ratio is `0.86–0.90` for greedy and `0.80–0.83` for random at `n = 8`, and the
+same within noise at `n = 9`. This is the statistical limit again: the per-coset best is mostly
+noise (`[V:V']/|A_c| ≈ 0.1`). The numerics neither break the step nor confirm it.
+
+### 7.4 Angles (12) on the common-subgroup problem
+
+1. **Single variable-kernel convolution `ν * H`** (the round-13 sketch). Per-coset error scales
+   like `(k w_c)^{−1/2}`. *Fails* (§7.2b).
+2. **Per-coset sampling with one shift.** The orbit exponent is `k·#H`. *Fails* (§7.2c).
+3. **Importance weighting** (rescale samples by `1/w_c`). Same variance. *Fails.*
+4. **Small `p` (`p = 2`).** Error `≈ #H/k`. *Fails.*
+5. **Brute intersection** (Lean: `relative_step_of_cover`). Codimension `#H·d`. *Works iff
+   `#H ≤ poly(L)`.*
+6. **Few heavy cosets when the coset support is 3AP-free.** If the heavy cosets `C ⊆ G/V` form a
+   3AP-free set, then `E_V ≥ 1/dens(C)`. Real cap-set densities `e^{−Θ(r₀)}` with `E_V < L^δ`
+   force `r₀ = O(δ log L)` and `#H ≤ L^{O(δ)}`, so angle 5 applies. *The independent-cosets
+   obstruction is affordable.*
+7. **Coherence from cross-coset 3APs.** If `C` has many 3APs, 3AP-freeness of `A` forces
+   `T(A_c, A_{c+e}, A_{c+2e}) = 0`. The model case is the "sheared product"
+   `{(x, y) : y ∈ Q + ψ(x)}`, where one sheared `V'` serves all cosets. A trilinear,
+   asymmetric Kelley–Meka across cosets might turn this into a common `V'`. *Open; the natural
+   next attack.*
+8. **Global Kelley–Meka on `A` plus intersection** (`V' = V ∩ V''`). It gives `E_{V''} ≥ 1+c`
+   absolutely, not relative to `E_V`, and energy is not supermultiplicative under intersection
+   (aligned structure gives `E_{V∩W} = E_V`). *Fails.*
+9. **Labelled disjoint union** `Ã = ∪_c (A_c − c) × {ℓ_c}` in `V × ℤ_M`, with `ℓ_c` 3AP-free
+   labels. `Ã` is 3AP-free, but its baseline energy is the label structure, so Kelley–Meka on
+   `Ã` returns the same relative problem. *Circular.*
+10. **Random-shift superposition of the `A_c` inside `V`.** Cross terms wash out the deficiency
+    (`r₃ ≈ 1`). *Fails.*
+11. **Pass to the dense dichotomy.** Either `#H ≤ poly(L)` (angle 5) or `C` is dense in `G/V`
+    with many 3APs (angle 7). A quantitative split is open.
+12. **Scope check** (`kelley_meka_zmod_5`). The unrestricted target is trivial, and the real
+    target caps the codimension at `≲ L⁴` per round. *Done; it sharpens what must be proved.*
+
+### 7.5 Status
+
+* **Proved (Lean, axiom-clean):**
+  * the counting core of Croot–Sisask;
+  * the relative step by covering;
+  * the abstract theta-Bohr criterion;
+  * all §1 and §6 bookkeeping.
+* **Rigorous on paper:** the weighted orbit count (§7.2c).
+* **Blocked:** a common `V'` at codimension `poly(L)` when there are `p^{poly(L)}` heavy cosets.
+  The best lead is angle 7 (trilinear cross-coset Kelley–Meka).
+* **`ℤ/N` (gap 3):** the criterion is ready. Bounding `D(γ')` for Kelley–Meka frequencies and
+  running sifting and almost-periodicity with theta measures remain open.
