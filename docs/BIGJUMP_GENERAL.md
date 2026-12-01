@@ -2401,3 +2401,88 @@ Together with `GaussianChangIter.lean`, the following are now in Lean:
   to the other worker.
 * **Formalisation gap:** a Lean definition of phase-shifted theta-Bohr data, so that the
   finite pieces above can be assembled into Theorem GLC as one statement.
+
+## 20. Round 24: route (b), paying the `d^{−1/4}` translate shrink (2026-12-01)
+
+*Owner: this section's worker. Lean: `Erdos142Lean/CapSet/RouteB.lean`. Numerics:
+`docs/experiments/e30_route_b.py`. §16 and §18 belong to the other worker; route (a)
+(covariant/Mehler) is not repeated here.*
+
+**Question.** §16 route (b): a translate-type step shrinks the width by `d^{−1/4}`. Is it paid,
+either because each such step gains `u^{Ω(1)}` (a big jump), or because such steps occur only
+`O(u/log u)` times (`prod_shrink_ge_sparse`)?
+
+**Short answer.**
+* **Radial obstructions are paid.** A radial-window step gains `g(x) ≈ 0.7/x` at shrink `x`, with
+  no `d` dependence (e30 B). At `x = d^{−1/4}` this is `≈ 0.7 d^{1/4} = u^{Ω(1)}`.
+* **Generic translate steps are not paid by any of the 10 angles below.** The `d^{−1/4}` is fixed
+  by an `ℓ⁴` regularity budget (Lean scalar bounds), and by the 3AP shell bound (§18 Lean,
+  `sq_sub_le_of_shell`). Both act before any spectral localisation.
+* **Amortisation is exact but conditional** (Lean `card_late_le`). Costly steps are affordable if
+  they happen only at density `≥ u^{−c}`, since there are `O(log u)` of those. The open statement
+  is the dichotomy (D) below.
+
+### 20.1 Lean (`RouteB.lean`, axiom-clean, `--wfail`)
+
+| result | statement |
+|---|---|
+| `sub_log_one_add_le_sq` | `λ − log(1+λ) ≤ λ²` for `λ ≥ 0` |
+| `sq_div_le_sub_log_one_add` | `λ²/(2(1+λ)) ≤ λ − log(1+λ)` for `λ ≥ 0` |
+| `card_late_le` | growth `≥ 1+κ` per step, `α ≤ 1` ⇒ `#{j : α_j ≥ α*} ≤ log(1/α*)/log(1+κ) + 1` |
+
+With `KL(N(0,W+Σ) ‖ N(0,W)) = ½ Σ(λᵢ − log(1+λᵢ))`, `λᵢ = sᵢ²`, the first two give
+`KL ≍ Σ sᵢ⁴` for bounded `sᵢ`. Approximate invariance under a spread `(sᵢ)` holds iff
+`Σ sᵢ⁴ = O(1)`.
+
+### 20.2 Numerics (e30)
+
+* **A.** `TV(N(0,I), N(0,(1+s²)I))` reaches `1/2` at `d^{1/4}s = 1.45, 1.40, 1.39, 1.38`
+  (`d = 10², 10³, 10⁴, 10⁵`).
+* **B.** Radial window (mass `α`), best moved-centre Gaussian at shrink `x`. `g(x) | g·x` at
+  `x = 0.02, 0.05, 0.1, 0.2, 0.4` is the same for `d = 10²..10⁴`:
+  * `α = 0.05`: `19.5|0.39, 12.5|0.63, 6.9|0.69, 3.5|0.71, 1.8|0.74`;
+  * `α = 0.01`: `34.2|0.68, 14.1|0.70, 7.1|0.71, 3.6|0.71, 1.8|0.74`.
+* **D.** Scale mixture `log t ~ N(0, 0.3²)`. `TV(ν ∗ N(0,s²), ν)` for `s = 0.05..0.5` is
+  `0.010, 0.012, 0.032, 0.071, 0.19` for every `d`.
+* **C.** The minimal per-step log-size loss under `Σ sᵢ⁴ ≤ 1` is `(d/4) log d`
+  (`115, 1727, 23026` at `d = 10², 10³, 10⁴`).
+
+### 20.3 Angles
+
+1. **`ℓ⁴` budget.** By 20.1, approximate invariance needs `Σ sᵢ⁴ = O(1)`. The isotropic optimum
+   is `sᵢ ≍ d^{−1/4}`, costing `(d/4) log d` per step (e30 A, C). The same exponent holds for any
+   product-smooth ambient, since the correction is second order.
+2. **3AP shell.** `‖x‖² − 2‖x+e‖² + ‖x+2e‖² = 2‖e‖²`, so a 3AP inside the shell `r₀ ± w` has
+   `‖e‖² ≤ 2w` (§18 Lean, any centre). For the typical Gaussian shell this means per-coordinate
+   `|eᵢ| ≲ d^{−1/4}ρ`. The barrier belongs to the ambient: equal-marginal Gaussian 3AP measures
+   are degenerate.
+3. **Radial structure is paid** (e30 B). `g·x → ≈ 0.71` with no `d` dependence. A radial
+   obstruction met at shrink `d^{−1/4}` is a big jump.
+4. **Scale mixtures** `ν = ∫ N(0, t²ρ²I) dπ(t)`. Convolving with `ν_{sρ}` maps
+   `t ↦ √(t²+s²)`. The TV is `d`-free (e30 D), so the counting has radial room. But
+   per-element translates move weight at `ℓ²` cost `d^{−1/2}`. Making it uniform costs either `τ(X)^{−1/p} = e^{Θ(kL/p)}` (weight
+   averaging) or Hölder `e^{Θ(dτ/p)}`. The trade-off: Gaussian (Hölder `d/p²`, regularity
+   `d^{−1/4}`); mixture of thickness `τ` (needs `p ≳ dτ`, births `∝ p`); box (Hölder 1,
+   regularity `1/d`).
+5. **GLC's spectral ball** (radius `O(√log 1/η)`). The `d^{−1/4}` arises from regularity and
+   counting (angles 1, 2) before Chang is applied, so the ball does not shrink the `ℓ⁴` budget.
+6. **Translates in `O(1)` cheap directions.** With zero spread elsewhere, the increment lives on
+   fibres, and the silent directions must shrink to `0`. Not a step.
+7. **Amortisation** (`card_late_le`). Costly steps are affordable when density `≥ u^{−c}`
+   (`O(log u)` steps at `O(log u)` each). Nothing forces them to cluster there: generic data
+   costs a translate step at every density.
+8. **Pair structure (§11/§13).** It constrains the set, not the ambient regularity of angles 1–2.
+9. **Counting only on `B′`.** The final measure inherits the product of all earlier shrinks, so
+   the compounded loss is not avoided.
+10. **"Behrend at every scale."** The obstruction left after angles 3 and 4 is isotropic structure
+    at scale `d^{−1/4}ρ` with no radial component. Excluding it needs non-local input.
+
+### 20.4 Status
+
+* **Proved (Lean):** the two-sided scalar KL bounds behind the `ℓ⁴` law; the amortisation count.
+* **Numerics:** the `d^{−1/4}` law with constant `≈ 1.38`; the `d`-free paid radial step
+  (`g·x ≈ 0.71`); the `d`-free scale-mixture TV.
+* **Remaining gap (route (b)).** Generic route (b) is blocked by the `ℓ⁴` budget together with
+  per-element weight translation (`ℓ²`). What is open is the **big-jump dichotomy (D):** every
+  translate step at density `≤ u^{−c}` is either a constant shrink or gains `d^{Ω(1)}`. The radial
+  case satisfies (D). Isotropic small-scale structure is the case left open.
