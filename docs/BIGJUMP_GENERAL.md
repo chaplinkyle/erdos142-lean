@@ -2606,3 +2606,153 @@ or else is there a paid increment?
   here without translation almost periodicity, which brings back the §16/§20 `d^{−1/4}` cost. The
   `L²` route alone costs `poly(1/α)` frequencies (angle 1). Spectral positivity alone costs shrink
   `1/p` (angle 2).
+
+## 22. Round 25: dichotomy (D) in the isotropic small-scale case (2026-12-01)
+
+*Owner: this section's worker. Lean: `Erdos142Lean/CapSet/DichotomyD.lean`. Numerics:
+`docs/experiments/e32_dichotomy_d.py`. §21 belongs to the other worker and is not touched.*
+
+**Question.** §20 left the big-jump dichotomy (D) open for isotropic structure at scale
+`d^{−1/4}ρ` with no radial part ("Behrend at every scale"). Do strong candidates violate (D)?
+Can (D) be proved in that case?
+
+**Short answer.**
+* **No candidate violates (D)** (e32, `d = 64, 256, 1024`). Every 3AP-poor candidate has a radial
+  part and admits both a constant-shrink step and a growing gain at shrink `d^{−1/4}`. Every
+  candidate with no radial part is 3AP-normal at the local count (`r ≈ 1`), so no step is needed.
+* **Mechanism.** By Cameron–Martin the mean second-difference bias of a potential under the local
+  count equals a pairing with a radial kernel (22.3). On a finite group the bias is exactly `0`
+  (Lean). A window at the mean of a CLT-type potential has `r ≥ 1` in the limit (Lean
+  determinant bound). So for CLT-type sets, 3AP-poorness comes only from the radial part, which is
+  paid.
+* **Not proved in general.** For arbitrary zero-bias sets, (D) reduces to a fine-scale counting
+  statement (Z) (22.5). This is a Roth-type statement at scale `σ`, and it may need an ingredient
+  not used so far.
+
+### 22.1 Lean (`DichotomyD.lean`, axiom-clean, `--wfail`)
+
+| result | statement |
+|---|---|
+| `sum_second_diff_eq_zero` | finite abelian `G`: `∑ₓ (F x − 2F(x+e) + F(x+2e)) = 0` |
+| `exists_second_diff_nonpos` | hence some second difference is `≤ 0` |
+| `sum_mul_invariant_eq_avg` | `H`-invariant `R`: `∑ F R = ∑ (orbit average of F) R` |
+| `corr_det_le_one` | `|c| ≤ 1` ⇒ `1 + 2abc − a² − b² − c² ≤ 1` |
+| `exists_piece_mul_sub_ge` | weights `w`, mean `α`, variance `≥ V` ⇒ some `aᵢ(aᵢ − α) ≥ V` |
+| `exists_piece_ge_add` | and if `0 ≤ a ≤ 1`, `V > 0`: some `aᵢ ≥ α + V` |
+| `card_energy_ge_mul_le` | energies `≥ 0` with total `≤ B` ⇒ `#{E ≥ η}·η ≤ B` |
+
+In normalised form `exists_piece_mul_sub_ge` reads `g(g − 1) ≥ V/α²` for the best piece gain
+`g = aᵢ/α`.
+
+### 22.2 Numerics (e32)
+
+Ambient `N(0, I_d)`. Each candidate is a window `{|F − m| ≤ w s}` of a potential `F`, with
+`α ≈ 0.1` unless noted.
+* **Local 3AP ratio:** `r = P(x+e, x+2e ∈ A | x ∈ A)/α²` with `e ~ N(0, σ²I)`, `σ = d^{−1/4}`.
+* **Pieces:** `N(t, X²I)` with `t ~ N(0, (1−X²)I)`, an exact mixture of the ambient. Lattice
+  candidates also use lattice-point centres.
+* **Energy and gain:** `V` is the noise-corrected variance of piece densities over `α²`. `g` is the
+  top-5% piece density over `α`, minus the binomial-noise value, plus 1.
+
+| candidate | `r` (d = 64 / 256 / 1024) | `V`, `g` at `X = 1/2` | `g` at `X = d^{−1/4}` |
+|---|---|---|---|
+| C1 radial shell `‖x‖²` | 0 / 0 / 0 | 0.20, 1.40–1.44 | 1.89 / 2.66 / 3.62 |
+| C3 C1 ∩ cubic shells (sphere of spheres) | 0 / 0 / 0 | 0.17, 1.36–1.43 | 1.89 / 2.48 / 3.31 |
+| C8 four block shells (`α ≈ 0.02`) | 0 / 0 / 0 | 0.84–1.01, 2.76–3.37 | 6.46 / 9.32 / 17.8 |
+| C7 zero-radial quartic | 1.6 / 4.3 / 10.3 | 0.07–0.15, 1.25–1.70 | 1.94 / 2.18 / 2.81 |
+| C2a cubic lattice shells, `h = 1` | 0.96 / 0.90 / 1.33 | 0.00, 1.00–1.09 | 1.00 / 0.99 / 1.11 |
+| C2b cubic shells, `h = d^{−1/4}` | 0.94 / 0.93 / 1.02 | 0.00, 0.97–1.17 | 1.00 / 1.03 / 1.08 |
+| C4 rotated 8-dim Behrend blocks | 0.99 / 0.91 / 1.22 | 0.00, 0.95–1.03 | 0.98 / 1.03 / 1.09 |
+| C5a `D_d` lattice shells, `h = 1` | 0.94 / 1.14 / 1.44 | 0.00, 0.94–1.02 | 0.99 / 1.00 / 1.11 |
+| C5b `D_d` shells, `h = d^{−1/4}` | 0.98 / 1.06 / 1.01 | 0.00, 0.99–1.04 | 1.00 / 1.01 / 0.97 |
+| C6 cubic, `h = 1, 1/3, 1/9` | 1.02 / 1.01 / 1.01 | 0.00, 0.97–1.03 | 1.02 / 1.02 / 1.03 |
+
+* **Thin windows** (`α ≈ 0.01`, 34–53 hits each). `r` lies in `0.85–1.42` for C2a, C2b, C4, C5a,
+  C5b and C6 at every `d`. None is 3AP-poor.
+* **Bias** (mean / spread of the second difference, in window units, `d = 256 / 1024`):
+  * C1: `11.3 / 1.0` and `11.4 / 0.5`;
+  * all others: `|mean| ≤ 0.32`, spread `1.3–20` (thin C2a: `|mean| ≤ 0.86`, spread `117–157`).
+* **Kernel check:** `E[‖x‖² K_σ] = 2dσ²` to 6 digits (`d = 16, 64, 256`).
+* **Disjoint local shells** (spheres that avoid lattice kinks) lie in disjoint balls. Their density
+  is at most a packing density, `2^{−0.599d}` (Kabatiansky–Levenshtein): `2^{−38}` at `d = 64`,
+  `2^{−613}` at `d = 1024`. This is out of Monte Carlo range.
+* **Growth.** C1's gain at `X = d^{−1/4}` grows like `d^{0.24}`.
+* **Density at the costly step.** Every 3AP-poor candidate already has a constant-shrink step
+  (`V ≥ 0.17` at `X = 1/2`) at `α ≈ 0.02–0.1`, so no `d^{−1/4}` step is forced there.
+
+**Verdict.** No (D)-violation was found. Caveats:
+* the model is Gaussian, not theta-Bohr on `ℤ/N`;
+* candidates are level sets of potentials;
+* pieces are isotropic Gaussians (plus lattice centres);
+* `d ≤ 1024`;
+* the disjoint-shell regime is not sampled.
+
+### 22.3 The radial bias identity
+
+Let `x ~ γ = N(0, I_d)` and `e ~ N(0, σ²I)`. By Cameron–Martin,
+`E F(x + je) = E[F(x) exp(j⟨x,e⟩ − j²‖e‖²/2)]`. Averaging over `e`:
+
+`E_{x,e}[F(x) − 2F(x+e) + F(x+2e)] = E_γ[F(x) K_σ(‖x‖)]`, where
+
+`K_σ(r) = 1 − 2(1+σ²)^{−d/2} e^{σ²r²/(2(1+σ²))} + (1+4σ²)^{−d/2} e^{2σ²r²/(1+4σ²)}`.
+
+`K_σ` is radial, so the mean bias sees only `E[F | ‖x‖]`, the radial part of `F` (finite analogue:
+`sum_mul_invariant_eq_avg`). On a finite abelian group the bias vanishes identically
+(`sum_second_diff_eq_zero`).
+
+For a potential that is a sum of many weakly dependent terms, `(F(x), F(x+e), F(x+2e))` is close
+to a Gaussian triple. With equal means (zero bias) and the window at the mean,
+`r → det(C)^{−1/2} ≥ 1` by `corr_det_le_one`. A 3AP deficit then requires a mean shift, that is, a
+radial part. The joint CLT is used, not proved.
+
+### 22.4 Angles
+
+1. **Radial bias identity** (22.3). The bias is a pairing with a radial kernel: this is the
+   non-local input asked for in §20. Zero radial part gives zero bias. Checked numerically.
+2. **Sphere of spheres with kinks** (C2a, C5a, C6). Periodic potentials have zero mean second
+   difference (Lean). The kinks cancel `2‖e‖²` exactly, and the sets are 3AP-normal (`r ≈ 1`).
+3. **Disjoint local shells.** Without kinks the density is at most `2^{−0.599d}`, so this case
+   needs `d ≤ 1.67 log₂(1/α)`. There a `d^{−1/4}` shrink costs `(d/4) log d = O(L log L)`, the
+   order of one standard step at rank `O(L)`. This is heuristic: it needs a Gaussian-weighted
+   (spherical-code) version of the packing bound for radii `≲ d^{1/4}`.
+4. **Local radiality about moved centres.** By linearity, local radial pieces add to the bias only
+   through the origin-radial kernel `K_σ`. Where they are present (C3, C8) they are paid both ways.
+5. **Energy increment** (`exists_piece_mul_sub_ge`). `g(g − 1) ≥ V/α²`. The 3AP-poor candidates
+   have constant-shrink energy `0.17–1.0`; the others have `0`.
+6. **Multi-scale energy** (`card_energy_ge_mul_le`). Martingale energies across scales sum to
+   `≤ 1/α`, so few scales carry energy `≥ η`. C6 (three scales) carries none and is 3AP-normal.
+7. **High-`|θ|` spectrum and GLC refit.** Isotropic lattice structure spreads over `d` directions
+   with `η ≍ d^{−1/2}`, so GLC would need `≍ d` births per constant gain. Not needed, because these
+   sets are 3AP-normal.
+8. **Structure in `k` directions (Bourgain-style).** A set that is 3AP-poor through `k`
+   coordinate-type conditions has `α ≤ α_B^k`. Narrowing those `k` directions is `k ≤ L/log(1/α_B)`
+   births at constant shrink, which is cheap.
+9. **Dilation decomposition.** The three local-count marginals are `N(0, I)`, `N(0, (1+σ²)I)` and
+   `N(0, (1+4σ²)I)`: they differ only by a radial dilation. With a flat radial profile, what is
+   left is an invariant counting problem at scale `σ`, which is statement (Z) below.
+10. **Hypercontractivity / noise stability.** These give pair bounds at correlation
+    `1 − O(d^{−1/2})` but no triple or midpoint bound. A Borell-type midpoint inequality would
+    imply Roth at scale `σ`. Blocked.
+11. **Second-order (CLT) fluctuations** (`corr_det_le_one`). Zero-bias CLT-type sets have
+    `r ≥ 1 − o(1)`, which matches all non-radial rows above.
+12. **Thin windows** (`α ≈ 0.01`). Thinning does not create 3AP-poorness without bias: the spread of
+    the second difference grows like `1/w`.
+
+### 22.5 Status
+
+* **Proved (Lean):**
+  * zero mean second difference on finite groups;
+  * the invariant-weight averaging identity;
+  * the correlation-determinant bound;
+  * energy ⇒ increment, in two forms;
+  * multi-scale energy counting.
+* **Paper:**
+  * the radial bias identity (22.3), checked numerically;
+  * the CLT-case reduction (conditional on a joint CLT).
+* **Numerics:** 10 candidates plus thin windows, `d ≤ 1024`. No (D)-violation.
+* **Remaining gap.** (D) for arbitrary zero-bias sets is equivalent to the following statement.
+  **(Z):** if `E[1_A | ‖x‖] ≈ α` (flat radial profile), then either the local count at
+  `σ = d^{−1/4}` is `≥ (1 − o(1))α³`, or a constant-shrink or `O(L)`-rank step gains
+  `1 + Ω(1)`. (Z) holds for CLT-type sets. In general it is a Roth-type statement at the finer
+  scale `σ`, and is not proved here. Proving it may need an ingredient beyond those of
+  §15–§21, for example an induction on scales that feeds (Z) back into the main iteration.
