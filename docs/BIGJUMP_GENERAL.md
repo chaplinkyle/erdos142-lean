@@ -1981,8 +1981,8 @@ the births are the one-time costs of §12.
 ### 17.2 Proof
 
 **(a) Refinement step.**
-* State: a datum `D_j` that is `ε`-smooth at `W_j`, `W_j/2` and `c²W_j`. Write `ν_j = ν_{D_j}`
-  normalised, `ξ_j = ν_j(X)` and `μ_j = 1_Xν_j/ξ_j`.
+* State: a datum `D_j` that is `ε`-smooth at `c²W_j` (hence at `W_j` and `W_j/2`; §19 E5).
+  Write `ν_j = ν_{D_j}` normalised, `ξ_j = ν_j(X)` and `μ_j = 1_Xν_j/ξ_j`.
 * If some `θ` has `|μ̂_j(θ)| ≥ η` and `|ν̂_j(θ)| < η/2`, define for each `s ∈ ℤ/N`:
   * `ψ_N(y) = Σ_m w_m e(my/N)`, with `w_m = e^{−πm²}`;
   * `Z(s) = Σ_x ν_j(x) ψ_N(θx − s)` and `U(s) = Σ_{x∈X} ν_j(x) ψ_N(θx − s)`.
@@ -1995,12 +1995,15 @@ the births are the one-time costs of §12.
     `Σ_s f(s)² ≥ 2N w₁² ξ_j²(η/2)²`.
   * The other residues are the **wrap-around terms**, and they are `≥ 0`.
   * Also `0 ≤ U ≤ Z ≤ sup ψ ≤ θ₁` (Lean `sum_exp_neg_sq_int_le`) and `Σ Z = NΨ(0) ≤ Nθ₁`.
-  * Lean `exists_phase_gain` with `s = κ₀η²` then gives a phase with
+  * Lean `exists_phase_gain` with `s = κ₀η²` then gives a phase with (strictness from
+    `Ψ(0) < θ₁`, §19 E3; the whole step is Lean `exists_phase_increment_zmod`)
     `U(s)/Z(s) ≥ ξ_j(1 + κ₀η²)`.
   * There is no factor `ξ`: since `U ≥ 0` we have `|U − ξZ| ≤ ξZ`, so the `L²` defect is
     bounded by `ξ·M·Σ|f|` rather than by `M·Σ|f|`.
-* **No Kronecker step.** The phase `s/N` is a datum parameter, not a translate. When `θ` is not
-  a unit, or `s ∉ θℤ/N`, no translate of `ν_j` realises it, and none is needed.
+* **No Kronecker step.** The phase `s/N` is a datum parameter, not a translate. A translate by
+  `y` moves *all* phases at once, by `γy/N` and `θy/N`. Even when `θ` is a unit, matching the new
+  phase while keeping the old ones fixed is the Kronecker problem. It is not needed.
+  *(Corrected in §19, E1.)*
 
 **(b) Quotient mixture lemma** (re-smoothing without losing density).
 * Statement: for `S' ⊇ S` spanned by vectors of `L`, `ν_{W,S,a}` is a countable non-negative
@@ -2066,9 +2069,11 @@ Not formalised:
 ### 17.4 The interface §17 needs from §16 (Lean-ready)
 
 **Why per element, and why `k`-fold.**
-* The output `μ'` is a reweighting of `ν₀` on `X` by a density up to `θ₁^m = e^{O(η⁻²L(ξ))}`.
-  So averaged almost periodicity would need `ε·e^{−O(η⁻²L(ξ))}`, which is unaffordable.
-  Per-element periods survive any reweighting.
+* The output `μ'` is a reweighting of `ν₀` on `X` whose density `dν⁺/dν₀` has no useful bound.
+  Each birth contributes a factor up to `θ₁/min Z ≤ 1.19`, and each quotient-mixture component
+  can be more concentrated still (by up to `T^{r'}`). Averaged almost periodicity would need an
+  `ε` that is smaller by that density, which is unaffordable. Per-element periods survive any
+  reweighting. *(Corrected in §19, E2.)*
 * With a non-uniform weight `w`, `‖g(·+t)‖_{L^p(w)} ≠ ‖g‖`, so telescoping `t₁+…+t_k` is not
   free. The `k`-fold sums must be periods themselves.
 * An averaged statement (`Σ_t ν₀(t)·defect(t) ≤ δ`, e.g. §16's posterior pigeonhole
@@ -2165,3 +2170,81 @@ and `ε` (the realised off-zero relation mass).
   * §16 reports that translation-based constructions give shrink `d^{−1/4}` instead of `c₁`.
   * With the interface, §17 plus §12 gives a step with `C₀ = 0`, `λ₀ = c·c₁`, which by §12
     removes the `log log`.
+
+## 19. Round 23: audit of Theorem GLC (§17) and Theorem Q (§12), Fourier content (2026-12-01)
+
+*Owner: general-set track (§15/§17 worker). Lean: `Erdos142Lean/CapSet/FourierIncrement.lean`.
+Numerics: `docs/experiments/e28_glc_audit.py`. §18 (covariant almost periodicity) belongs to
+another worker and is not touched.*
+
+**Short answer.**
+* The audit found **no mathematical error** in the main line of Theorem GLC or Theorem Q.
+* It found **two wrong statements in §17**, both now corrected in place (E1, E2). Neither is
+  used by the proof.
+* It also found one unstated strictness step (E3) and one simplification (E5).
+* Every check that could fail numerically passed, including an exact test of the quotient
+  mixture lemma (relative error `1.4·10⁻¹⁴`).
+* **Lean.** The per-step increment of §17.2(a) is now a theorem on `ZMod N`, *with* the
+  aliasing terms (`exists_phase_increment_zmod`), via Parseval for a primitive character. The
+  finite form of the mixture lemma and the phase-uniform normaliser bound are also in Lean.
+
+### 19.1 Audit findings
+
+| # | Where | Finding | Status |
+|---|---|---|---|
+| E1 | §17.2(a), "No Kronecker step" | Said that when `θ` is not a unit or `s ∉ θℤ/N`, no translate realises the phase. Wrong as worded: a translate by `y` shifts *every* phase (`γy/N`, `θy/N`), and for a unit `θ` the new phase alone *is* reachable. The correct point is that matching it while keeping the old phases fixed is the Kronecker problem, which the proof avoids. | **Error, fixed** (wording only; the proof never used a translate). |
+| E2 | §17.4, first bullet | Said `dμ'/dν₀ ≤ θ₁^m`. Wrong. Each birth contributes up to `θ₁/min Z ≤ 1.19` (`ψ ≥ 1 − 2Σ_{m≥1}e^{−πm²} ≈ 0.914`), and quotient-mixture components may be more concentrated by up to `T^{r'}`, so there is no bound in terms of `m`. | **Error, fixed.** The conclusion (per-element periods needed) only gets stronger. |
+| E3 | §17.2(a) | `exists_phase_gain` needs a *strict* inequality. It holds because `Ψ(0) = Σ_{m≡0 (N)} e^{−πm²} < θ₁` for `N ≥ 3` and `‖ĉ(θ)‖ ≥ ξη/2`. | Gap closed (stated; Lean takes it as the hypothesis `hκ`). |
+| E4 | `κ₀` | `κ₀ = e^{−2π}/(4θ₁²) = 3.955·10⁻⁴` is correct. The proof gives the sharper `κ = w²‖ĉ‖²/(ξ² M Ψ(0))` (Lean form). In e28 A the realised gain is `≥ 4.0×` this bound over 4000 adversarial trials (`N = 3…12`, aliasing-heavy `ψ`). | Correct. |
+| E5 | §17.1 item 2, §17.2(a) | Smoothness at `W`, `W/2` and `c²W` is redundant: `c² ≤ 1/(4 log 4) < 1/2`, and smoothness is monotone in the form, so `c²W` implies the other two. | Simplified. |
+| E6 | `c` | `c² = ν/(2πR²)`, `R² = (2/π)log(2(1+ε)/((1−ε)η)) ≤ (2/π)log(4/η)` for `ε ≤ 1/3`, so `c ≥ √(ν/(4 log(4/η)))`. In e28 D the conclusion `ν̂_{B'} ≥ 1−ν` holds with margin `0.021` over 196 smooth random data. The constant is close to tight, not loose. | Correct. |
+| E7 | "old widths unchanged" | Checked: `ν_j(x) ψ_N(θx − s)` expands to the datum `(γ‖θ, W_j ⊕ 1, S_j ⊕ 0, (a_j, s/N))`, because `L' ∩ (S_j⊕0) = (L∩S_j)⊕0`. Quotient steps keep the form on `S^⊥` (§12 (i)), and mixture components have the same `W`. The only shrink is the final `c`. | Correct. |
+| E8 | aliasing signs | Grouping `m` by residue gives `Σ_s f² = N Σ_ζ Ψ(ζ)² ‖ĉ(ζθ)‖²`: every term is `≥ 0` (Lean `sum_norm_sq_charSum`). `Ψ(±1) ≥ e^{−π}` because all `w_m > 0`. | Correct (Lean). |
+| E9 | mixture lemma | Poisson over `L∩S'` with the twist `e(−ℓ·a)` gives coefficients `ĝ(λ+α) ≥ 0`, and phases `b_λ` obeying the phase condition `ℓ·b_λ ∈ ℤ`. e28 B checks the identity `Θ_W(γx/N − a) = Σ_j ĝ(j+α) ν_{W,S',a−b'_j}(x)` exactly. | Correct. Max relative error `1.4·10⁻¹⁴` over 30 data; quotient measures `≥ −1.3·10⁻¹⁴·max`. |
+| E10 | normalisers | `|Z_a/N − 1| ≤` off-origin theta mass for every phase (Lean `normaliser_sub_one_le_theta`). e28 C: violation `≤ 4.7·10⁻¹⁵` (rounding). | Correct (Lean). |
+| E11 | hidden `d` | None in `κ₀`, `c`, `R`, the step count, the normaliser, or the theta values (`θ₁` is absolute). `d` enters only via Theorem Q's threshold. Packing gives `T² ≥ (n ln 5 + ln(4/ε))/π`, i.e. `T ≍ √(n + log 1/ν)`, which affects only the one-time size factor `T^{−r}` (at most one quotient per dimension in total, since `S` only grows). The lattice-free variant has `T² ≥ 2(Σᵢ log θ₁(aᵢ/2) + log 1/ε)`, which can be smaller. | Correct, as already stated in §17.6 #13. |
+| E12 | births at width 1 | `ψ(t) = Σ e^{−πm²} e(mt) ∈ [0.914, 1.086]` is nearly flat, so a birth localises very little. That is why `κ₀` is small. The real localisation comes only in `B'` (width `c`). It is consistent, but the actual new-frequency width is `c`, not `1`. | Clarification. |
+| E13 | Theorem Q (§12) | Rechecked: the packing count `(2j+3)^n`; the threshold `T² ≥ (n ln 5 + ln(4/ε))/π` (the `j = 1` term is `≤ ε/4`, `j ≥ 2` negligible); the fibre bound; (i) energy; (ii) capture `e^{−π|π'k|²}/(1+ε)`; (iii) persistence; the covolume bound by Gram–Schmidt norms `< T`. The convention matches §17 (`W = ρ²`; shrink ⟺ `W ↦ c²W`; the quotient is the `W|_S → 0` limit). | No error found. |
+| E14 | measure, not subset, downstream | Kelley–Meka uses the Chang output only through Fourier: `‖(μ_{B'} − δ₀) ∗ μ'^{(k)} ∗ F‖_∞ ≤ Σ_φ |1 − ν̂_{B'}| |μ̂'|^k |F̂| ≤ (ν + η^k) Σ_φ |F̂|`, as in Bloom–Sisask. The 3AP count never sees `μ'`; only `B'` (centred) becomes the next ambient. `k`-fold sums of `μ'` are periods (`avg_period_le`, given §17.4). | No break. The `η^k Σ|F̂|` term needs `k ≳ L/log(1/η)`, which is standard and already inside §17.4's `k = O(L)`. |
+
+**Not checked.** No numerical test was run of the full iteration *with* quotient steps (e27 runs
+without them). The pieces were tested separately (e28 B, C, D).
+
+### 19.2 Lean: `Erdos142Lean/CapSet/FourierIncrement.lean` (12 results, axiom-clean)
+
+| Result | Content |
+|---|---|
+| `sum_char_mulShift`, `sum_char_mul` | Orthogonality for a primitive `ψ : AddChar R ℂ`: `Σ_y ψ(ζy) = |R|·[ζ = 0]`. |
+| `sum_sub_shift` | `Σ_s g(a − s) = Σ_y g(y)`. |
+| `sum_norm_sq_charSum` | **Parseval:** `Σ_s ‖Σ_ζ A(ζ)ψ(ζs)‖² = |R| Σ_ζ ‖A(ζ)‖²`. |
+| `sum_norm_sq_charSum_ge` | Keeping `ζ = ±1`: the aliasing terms are non-negative. |
+| `exists_phase_increment` | **§17.2(a) in full.** `g = Σ Ψ(ζ)ψ(ζ·) ≥ 0`, `Ψ ≥ 0`, `Ψ(±1) ≥ w`, `g ≤ M`, `ν` a probability with `ν(X) = ξ`, and `ξ²MκΨ(0) < w²‖Σ_x (1_X−ξ)ν(x) ψ(θx)‖²` ⟹ some phase `s` has `ξ(1+κ)Z(s) < U(s)`. |
+| `one_ne_neg_one_zmod`, `exists_phase_increment_zmod` | The case `R = ZMod N` (`N ≥ 3`), `ψ = ZMod.stdAddChar`. |
+| `sum_subgroup_char` | A character sums over a subgroup to `0` or `|H|`. |
+| `twisted_periodization_pos` | **Finite mixture lemma:** if `f = Σ F(ζ)ψ(ζ·)` with `F ≥ 0`, then `y ↦ Σ_{ℓ∈H} f(y+ℓ)ψ(−aℓ)` has coefficients `≥ 0`. This is the finite analogue of §17.2(b): twisted periodization of a positive-definite function is positive-definite. |
+| `normaliser_sub_one_le` | `‖Σ_{k∈S} e^{−q(k)}χ(k) − 1‖ ≤ Σ_{k≠0} e^{−q(k)}` for unimodular `χ`. |
+| `normaliser_sub_one_le_theta` | The same bound, combined with `theta_tail_le`: the normaliser of a phase-shifted theta-Bohr measure is within `e^{−T²/2}∏(1 + 2rᵢ/(1−rᵢ))` of `1`, uniformly in the phases (the smoothing side of Theorem Q). |
+
+Together with `GaussianChangIter.lean`, the following are now in Lean:
+* the increment;
+* termination;
+* the mixture-ratio step (`exists_ratio_ge_of_le`, §16);
+* the final-radius inequality;
+* the normaliser.
+
+**Still on paper:**
+* the real-variable Poisson step (Gaussian Fourier transform on a lattice), for which
+  `twisted_periodization_pos` is the finite analogue;
+* the packing count in Theorem Q;
+* the bookkeeping that ties the pieces into one statement about theta-Bohr data (those are
+  defined on `ℤⁿ`-indexed infinite sums, which the repo does not formalise).
+
+### 19.3 Status and remaining gap
+
+* **Theorem GLC (§17) survives the audit.** E1 and E2 were wrong statements outside the proof
+  and are corrected. E3 and E5 tighten the write-up.
+* **Theorem Q (§12): no error found.**
+* **Remaining gap** (unchanged): missing lemma 2 in the per-element form of §17.4. §18 belongs
+  to the other worker.
+* **Formalisation gap:** a Lean definition of phase-shifted theta-Bohr data, so that the
+  finite pieces above can be assembled into Theorem GLC as one statement.
