@@ -77,6 +77,7 @@ import Erdos142Lean.KelleyMeka.Increment
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingHoeffding
 import Erdos142Lean.ForMathlib.Combinatorics.SamplingMoment
 import Erdos142Lean.CapSet.BiasIsotropic
+import Erdos142Lean.CapSet.Bookkeeping
 import Erdos142Lean.CapSet.ChevalleyQuad
 import Erdos142Lean.CapSet.CapturedDeficiency
 import Erdos142Lean.CapSet.CosetBound

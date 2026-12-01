@@ -20,7 +20,12 @@ exhaustive, so a low eta is not a proof that no quadric does better.
 Usage: e9_slice_detector.py validate | open N1 N2 | kill N1 N2 [seed]  (one line per set)"""
 import sys, time, numpy as np
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
-rng = np.random.default_rng(int(sys.argv[-1]) if sys.argv[-1].isdigit() and len(sys.argv) > 2 and sys.argv[1] == 'validate' else (int(sys.argv[4]) if len(sys.argv) > 4 else 7))
+def _seed():
+    a = sys.argv
+    if __name__ != "__main__": return 7
+    if len(a) > 2 and a[1] == 'validate' and a[-1].isdigit(): return int(a[-1])
+    return int(a[4]) if len(a) > 4 and a[4].isdigit() else 7
+rng = np.random.default_rng(_seed())
 W3 = np.exp(2j * np.pi / 3)
 MINLEV = 1 / 27     # smallest level set allowed, as a fraction of 3^n (rounds 5-6 used 1/27)
 

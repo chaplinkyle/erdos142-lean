@@ -1379,6 +1379,68 @@ increment for **triples**. That is what the second branch of the dichotomy produ
    factor about √(number of shifts) in signal-to-noise. This is the natural next detector.
 9. *Integer side*: unchanged, exponent **1/6**. The linear form of E‴ is **open**.
 
+## E‴, ninth round: a shift-averaged detector; bookkeeping lemmas for iterating the dichotomy (2026-11-30)
+
+### (1) Shift-averaged (U³-type) detector (`docs/experiments/e12_shift_averaged.py`)
+
+For each shift `h`, the power spectrum `P_h` of `g_h = f(x) f(x+h)` (`f = 1_A − α`) has a peak at
+`±Gh`. The column `Ge` is the displacement between `P_h` and `P_{h+e}` for **every** `h`, so we
+average the cross-correlations `C_e(δ) = ∑_h ∑_ξ P_h(ξ) P_{h+e}(ξ+δ)` over `m` random shifts. The test
+statistic is the z-score of the true column `±Ge` among all `3ⁿ` values of `δ`, and its rank
+(1 = top). Model: density `α(1+η₀)` on a level set of a rank-8 quadric, `α(1−η₀/2)` elsewhere.
+
+**Positive control** (`n = 10`, `α = 0.1`, `α²3ⁿ = 590`; z-score median over 3 directions):
+
+| η₀ | m = 4 | 16 | 64 | 256 |
+|---|---|---|---|---|
+| 0 (null) | 0.9 | 0.3 | 0.0 | 1.3 |
+| 1.5 | 125 (rank 1) | 153 (1) | 164 (1) | 167 (1) |
+| 1.0 | 20 (rank 1) | 41 (1) | 72 (1) | 112 (1) |
+| 0.5 | −1.1 | 1.2 | 1.3 | 1.0 |
+
+**Greedy-cap density** (`n = 10`, `α²3ⁿ = 13`, `m ≤ 64`): z between −2 and 2 for every
+`η₀ ∈ {0.05, 0.1, 0.2, 0.3, 0.5}`, and the same for the null; the true column never ranks
+near the top (best rank 1191 of 59049). `n = 12` results: see part 2 below.
+
+Reading:
+* The averaging works when the per-shift signal is moderate: for `η₀ = 1`, z grows from 20 to
+  112, roughly like `√m` at first.
+* It **saturates**. At `η₀ = 1.5` z stops near 165, and at `η₀ = 0.5` it stays at noise level
+  even with `m = 256`. The noise in `C_e` is not independent across shifts. A likely source: the
+  planted set's own large Fourier coefficients (on the slices `±λ + Im Q`) give every `P_h` the
+  same background, and averaging does not remove it. A whitening step (dividing out
+  `|f̂|² ⋆ |f̂|²`) would be needed. It is not built.
+* The signal scales like `η₀⁴` (a 4th-order statistic: from `η₀ = 1` to `0.5`, z at `m = 4`
+  drops from 20 to noise, about 16×).
+* **Sensitivity does not reach `D/L ≈ 0.1`**, so the open-half rerun was not done (as planned).
+
+**Power / compute estimate.** Even ignoring the saturation, the control fits
+`z ≈ 0.017 · α²3ⁿ · η₀⁴ · √m`. For greedy caps, `α²3ⁿ ≈ 15–20` at every `n` (cap size grows
+about ×1.79 per dimension, `3ⁿ` ×3, so `α²3ⁿ` is nearly flat). For `η₀ = 0.1` and `z = 5` this needs
+`m ≈ 3·10¹⁰` shifts, more than `3ⁿ` for every `n ≤ 21`, each shift costing three FFTs of size `3ⁿ`. At
+`n = 22` that is about `10²¹` floating-point operations and `3²² · 8` bytes `≈ 250 GB` per array.
+An RTX 3090 (about 35 TFLOP/s, 24 GB) would need over a year and cannot hold one array. For
+`η₀ = 0.3` (about 3× `D/L`), `m ≈ 4·10⁶` at `n = 14` is about `4·10¹⁵` operations: minutes to hours
+on a 3090, days on this box. But that only helps once the saturation is fixed. **Conclusion: a GPU
+does not make the open half testable at gains `≈ D/L` with these detectors. The bottleneck is
+statistical (cap density gives about 15–20 points per shifted overlap), not compute.**
+
+### (2) Bookkeeping lemmas (Lean, `CapSet/Bookkeeping.lean`)
+
+* `card_low_mul_le`: if `g ≤ c` on `s` (mean `m`), then
+  `#{g < m − β} · (c − m + β) ≤ |s| (c − m)`. Under "no coset has density above `(1+δ)α`" the cosets
+  with density below `(1−β′)α` are a fraction at most `δ/(δ+β′)`.
+* `exists_le_of_weighted_mean`: if `∑ wᵢρᵢ ≤ R ∑ wᵢ` (`w, ρ ≥ 0`) and a set `G` carries weight
+  `≥ θ ∑ w > 0`, some `i ∈ G` with `wᵢ > 0` has `ρᵢ ≤ R/θ`.
+
+On paper these compose with `exists_cosetTriple_deficient`. If branch 1 fails (all cosets
+`≤ (1+δ)α`), the triples where some coset is below `(1−β)α` have weight at most
+`3(1+δ)³ δ/((δ+β)(1−D_K))` (weights are products of densities, at most `(1+δ)³` relative, and the
+total weight is `(1−D_K)` relative). So a coset triple
+can be chosen with **all three densities in `[(1−β)α, (1+δ)α]`** and relative 3AP density
+`≤ ((1−D)/(1−D_K))/θ`, where `θ = 1 − 3(1+δ)³δ/((δ+β)(1−D_K))`. This answers the "three different densities"
+concern for the branch-2 step, up to the loss `θ`. The composed statement is not yet in Lean.
+
 ## Concrete next steps
 
 1. Route B as stated is ruled out (threshold-set obstruction). The `KmStepSupply` reduction
