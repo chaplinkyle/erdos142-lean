@@ -85,6 +85,7 @@ import Erdos142Lean.CapSet.CapturedDeficiency
 import Erdos142Lean.CapSet.PowerIncrement
 import Erdos142Lean.CapSet.SchoenEquation
 import Erdos142Lean.CapSet.BigJumpGeneral
+import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound
 import Erdos142Lean.CapSet.Deficiency
 import Erdos142Lean.CapSet.DeficientGraph

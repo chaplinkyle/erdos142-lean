@@ -401,3 +401,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.card_threeAP_le_card_schoen
 #print axioms Erdos142Lean.CapSet.threeAPFree_of_val_lift
 #print axioms Erdos142Lean.CapSet.threeAPFree_zmod_sphere
+#print axioms Erdos142Lean.CapSet.diagMass_three
+#print axioms Erdos142Lean.CapSet.schur_ordered
+#print axioms Erdos142Lean.CapSet.diag_floor_three_aux
+#print axioms Erdos142Lean.CapSet.diagMass_three_ge
+#print axioms Erdos142Lean.CapSet.diagMass_three_half
+#print axioms Erdos142Lean.CapSet.card_orbit_mul_le_sum
+#print axioms Erdos142Lean.CapSet.sum_dot_perm
