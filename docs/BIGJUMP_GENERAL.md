@@ -1,6 +1,6 @@
 # Big jumps for general sets (round 12, general-set track)
 
-*Written 2026-11-30. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`, `BigJumpRelative.lean` (§6), `BigJumpMixture.lean` (§7). Numerics:
+*Written 2026-11-30. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`, `BigJumpRelative.lean` (§6), `BigJumpMixture.lean` (§7), `BigJumpCoherence.lean` (§8). Numerics:
 `docs/experiments/bigjump_general_energy.py`, `docs/experiments/bigjump_cylinder_random.py`.
 Companion to `docs/LOGLOG.md` rounds 9–11 (not edited here); a separate track handles
 coordinate-symmetric sets.*
@@ -526,3 +526,138 @@ noise (`[V:V']/|A_c| ≈ 0.1`). The numerics neither break the step nor confirm 
   The best lead is angle 7 (trilinear cross-coset Kelley–Meka).
 * **`ℤ/N` (gap 3):** the criterion is ready. Bounding `D(γ')` for Kelley–Meka frequencies and
   running sifting and almost-periodicity with theta measures remain open.
+
+## 8. Round 15: coherence across heavy cosets on 3APs (2026-12-01)
+
+**Question.** In the hard case of §7 there are many heavy cosets of `V`. Does 3AP-freeness force
+their pieces `A_c = A ∩ (c+V)` to share structure, so that one `V' ≤ V` of codimension `≲ L⁴`
+gives a relative step for all of them at once?
+
+**Short answer.**
+* At the level of **single frequencies, yes**, with polynomial losses. This is rigorous on paper
+  and its combinatorial core is in Lean. The strength matches Meshulam's argument, not
+  Kelley–Meka's.
+* At **Kelley–Meka strength, still open.** The obstruction is now sharply located (angle 7).
+* The **dichotomy with the affordable case** is rigorous on paper and uses no removal lemma.
+  Either `|G/V| ≤ poly(E_V)` (brute intersection is cheap), or the heavy cosets contain
+  `≥ poly(1/E_V)·|G/V|²` coset 3APs.
+
+### 8.1 New Lean: `Erdos142Lean/CapSet/BigJumpCoherence.lean` (7 theorems, axiom-clean)
+
+| Theorem | Content |
+|---|---|
+| `card_add_card_le_of_noMidpoint` | If `X ⊆ c+V`, `Y ⊆ c+e+V`, `Z ⊆ c+2e+V` and no `x+z = 2y`, then `|X+Z| + |Y| ≤ |V|` (doubling injective). |
+| `card_add_card_le_of_threeAPFree` | The same for the three pieces of a 3AP-free `A` on a coset 3AP with `e ∉ V`. |
+| `selfOverlap_image_add` | Translation invariance of the self-overlap. |
+| `relative_step_of_translates` | If every heavy piece is a translate of one `Q`, then a step for `Q` on `V'` is a relative step for `A` on `V'`. |
+| `threeAPFree_shear` | `{(u,y) : y − φ(u) ∈ Q}` is 3AP-free if `Q` is, and no translates `Q+φ(u)`, `Q+φ(u+e)`, `Q+φ(u+2e)` with `e ≠ 0` contain a 3AP. |
+| `exists_shared_of_pairs` | Pigeonhole: if every pair in `P` has `S_i ∩ S_j ≠ ∅` and `|S_i| ≤ s`, then one element lies in at least `|P|/(|ι|·s)` of the sets `S_i`. |
+| `card_filter_mem_sub` | A helper (coset cardinality). |
+
+### 8.2 The model: quadratic shears
+
+Take `G = 𝔽_p² × 𝔽_p^{n−2}` and `V = 0 × 𝔽_p^{n−2}`. Let `q(u) = u₁² − s·u₂²`, with `s` a
+non-square, so `q` is anisotropic. Let `Q ⊆ {y₁ = 0}` be 3AP-free, and set
+`A = {(u,y) : y − q(u)e₁ ∈ Q}`.
+
+The second difference `q(u)+q(u+2e)−2q(u+e) = 2q(e)` is nonzero in the `e₁` direction, while
+`2Q−Q−Q ⊆ {y₁ = 0}`. So `threeAPFree_shear` applies, and `A` is 3AP-free. This was also checked
+by brute force for `p = 3, 5` at `n ≤ 9` (§8.4).
+
+So **every** coset is heavy, the coset support is all of `G/V` (full of 3APs), and every piece is
+a translate of `Q`. `relative_step_of_translates` then gives one common `V'` for free. A plain
+shear (`q` linear) is not 3AP-free once its coset support has a 3AP. That is why the curvature
+of `q` is essential here.
+
+### 8.3 Angles (12)
+
+1. **Quadratic-shear model** (Lean, §8.2). This regime (many heavy cosets, coset support full of
+   3APs) exists, and in it coherence is exact. *Done.*
+2. **Translates give a common step** (Lean: `relative_step_of_translates`). *Done.*
+3. **Midpoint avoidance** (Lean). `|A_c + A_{c+2e}| + |A_{c+e}| ≤ |V|`. For small relative
+   densities this is weak on its own: Kneser's theorem only gives a shared stabiliser when the
+   three densities sum to more than 1. Its Fourier form is angle 4. *Done; dense regime only.*
+4. **Shared-frequency lemma** (paper, rigorous). Translate the three pieces of a coset 3AP
+   `(c, c+e, c+2e)`, `e ∉ V`, into `V`, giving `X, Y, Z` of relative densities
+   `α_X, α_Y, α_Z`. 3AP-freeness gives `T(X,Y,Z) = 0`, so
+   `Σ_{ξ≠0} X̂(ξ) Ŷ(−2ξ) Ẑ(ξ) = −α_X α_Y α_Z`.
+   Hölder with exponents `(4,4,2)` and Parseval (`Σ|X̂|² = α_X`) give
+   `α_Xα_Yα_Z ≤ max_{ξ≠0}|X̂(ξ)Ẑ(ξ)|^{1/2} · α_X^{1/4} α_Z^{1/4} α_Y^{1/2}`.
+   Hence some `ξ ≠ 0` satisfies
+   `|X̂(ξ)|/α_X · |Ẑ(ξ)|/α_Z ≥ (α_Xα_Z)^{1/2} α_Y`.
+   This is **one frequency at which the two outer pieces are both biased**, with each bias at
+   least `α²/8` when all three cosets are heavy (`α_• ≥ α/2`). The phases from the choice of
+   coset representatives do not affect `|·|`. *Rigorous.*
+5. **Shared-frequency pigeonhole** (Lean: `exists_shared_of_pairs`). Let
+   `S_c = {ξ ≠ 0 : |Â_c(ξ)| ≥ (α²/8)α_c}`. By Parseval, `|S_c| ≤ 64α^{-4}/α_c ≤ 128α^{-5}`.
+   Let `P` be the set of pairs `(c, c+2e)` of heavy cosets whose midpoint is also heavy. Then a
+   single `ξ*` lies in `S_c` for `≥ |P|·α⁵/(128·#H)` heavy cosets, **independently of `#H`**.
+   Refining `V` by `ker ξ*` (codimension +1) raises each of those local energies by at least
+   `α⁴/64`. *Rigorous, given angle 6 for `|P|`.*
+6. **Dichotomy with the affordable case** (paper, rigorous; no removal lemma needed).
+   * Cauchy–Schwarz: the heavy cosets (`α_c ≥ α/2`) number at least `|G/V|/(4E_V)`.
+   * Varnavides with the Ellenberg–Gijswijt bound `r₃(𝔽_p^d) ≤ p^{(1−c_p)d}`: average over
+     random affine `d`-flats of `G/V` with `p^{c_p d} ≈ 8E_V`.
+   * Result: if `dim G/V ≥ d`, the heavy set contains `≥ (8E_V)^{−1−2/c_p}·|G/V|²` nontrivial
+     3APs.
+   * Otherwise `|G/V| ≤ (8E_V)^{1/c_p}`. During the iteration `E_V < L^δ`, so `|G/V|` is
+     `poly(L)`, and brute intersection (`relative_step_of_cover`) costs `poly(L)·L⁴`.
+   * For `p = 3`, `c_3 ≈ 0.078`, so the exponents are large but fixed.
+   * *Rigorous on paper; not in Lean* (the cap-set bound is not in this repo).
+7. **Trilinear Kelley–Meka per coset triple** (paper). The three-set form of the Kelley–Meka
+   argument applied to `(X,Y,Z)` gives a subspace of codimension `poly(L)` with a density
+   increment for one of the three pieces.
+   * *Where it stops:* the subspace depends on the triple. Kelley–Meka gains come from
+     `~L⁴` frequencies jointly, each with a tiny individual bias.
+   * So the frequency-level pigeonhole (angle 5) does not apply. A pigeonhole over subspaces
+     faces `p^{d·dim V}` candidates.
+   * *Blocked; this is the remaining gap.*
+8. **Spectral-coherence numerics** (§8.4). *Done; inconclusive for greedy sets, see below.*
+9. **Chang-span pigeonhole.** Each `S_c` spans a space of dimension `≲ α^{-4}L` (Chang). A
+   common span would need the spans to sit inside one ambient space of dimension `poly(L)`. No
+   mechanism forces that. *Open.*
+10. **Dependent random choice on almost-period sets.** Let `T_c ⊆ V` be Croot–Sisask almost
+    periods of `A_c` (density `σ ≥ exp(−O(L²))`). Intersecting `k` random `T_c` keeps a set
+    whose points serve a `σ/2` fraction of cosets, not most of them: the bad points survive
+    with probability `(1−ε)^k ≫ σ^k`. *Blocked: the step is weighted by `σ`.*
+11. **Kneser stabiliser of `A_c + A_{c+2e}`.** This is a shared subgroup for the pair, but it is
+    nontrivial only in the dense regime. *Closed for small `α`.*
+12. **Coset-triple decomposition** `T(A) = Σ_{c,e} T(A_c, A_{c+e}, A_{c+2e})`. This is the
+    bookkeeping behind angles 4–7. *Done (trivial).*
+
+**Combined status of angles 4–6.** For a 3AP-free `A` and any `V`, one of two things holds:
+* `|G/V| ≤ poly(E_V)` (affordable case); or
+* a single extra linear condition raises the energy by a factor `1 + α^{O(1)}·poly(1/E_V)`
+  for all heavy cosets jointly.
+
+Iterating gives codimension `α^{−O(1)}` per energy doubling. That is Meshulam strength, which is
+weaker than the `L⁴` target. So it shows the *coherence* obstruction is absent at single-frequency
+strength. It does not improve any bound.
+
+### 8.4 Numerics: `docs/experiments/bigjump_spectral_coherence.py`
+
+**Setup.** `V = {x₁ = x₂ = 0}`. For each coset with `|A_c| ≥` half the mean, take the profile
+`|Â_c(ξ)|²/|A_c|²` over `ξ ∉ V^⊥`. Report the mean Pearson correlation over pairs of such cosets.
+
+| `p, n` | greedy 3AP-free | random (same size) | quadratic shear |
+|---|---|---|---|
+| 3, 6 (2 seeds) | 0.11–0.14 | −0.05–0.04 | 1.000 |
+| 3, 8 (4 seeds) | 0.03–0.05 | −0.02–0.01 | 1.000 |
+| 3, 9 (3 seeds) | 0.03–0.04 | 0.00–0.01 | 1.000 |
+| 5, 5 (4 seeds) | 0.00–0.01 | −0.01–0.00 | 1.000 |
+| 5, 6 (3 seeds) | −0.00–0.01 | 0.00 | 1.000 |
+
+* All the shears passed the brute-force 3AP-freeness check.
+* Greedy sets show a weak positive correlation in `𝔽₃ⁿ`, shrinking with `n`, and none in `𝔽₅ⁿ`.
+* At these sizes greedy sets have small local gains, so the prediction (coherence where the gains
+  are large) is not really tested. **Inconclusive, not evidence against.**
+* The quadratic shears are 3AP-free and larger than the greedy sets of the same `n`.
+
+### 8.5 Status
+
+* **Proved (Lean, axiom-clean):** midpoint avoidance, the step from translates, the quadratic-shear
+  construction, and the shared-element pigeonhole.
+* **Rigorous on paper:** the shared-frequency lemma (angle 4) and the dichotomy (angle 6). Together
+  they give a common `V'` for all heavy cosets at Meshulam strength, independent of `#H`.
+* **Remaining gap:** Kelley–Meka strength for a common `V'` (angle 7), i.e. sharing
+  structure that is spread over `~L⁴` weak frequencies rather than one strong one.
