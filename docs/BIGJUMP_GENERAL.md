@@ -1448,3 +1448,160 @@ arithmetic.
   3AP-rich heavy family has coherent local Kelley–Meka steps, meaning a common `V''` of rank
   `poly(L)` carrying `ε` of the weight `Σ|A_c|²`. Equivalently, the Kelley–Meka-strength form of
   the §8 shared-frequency lemma. Alternatively, bound the confined branch by `O(1)` per epoch.
+
+## 14. Round 20: a width-preserving step with Gaussian measures (2026-12-01)
+
+*Owner: general-set track. Lean: `Erdos142Lean/CapSet/GaussianWidth.lean`. Numerics:
+`docs/experiments/e24_gaussian_width.py`. §12 belongs to another worker and is not touched.*
+
+**Question.** §12 places the `log log` in per-step shrinking of *old* widths. Can a Kelley–Meka
+type step for 3AP-free `A`, relative to a Gaussian (theta) measure, add new frequencies while
+keeping old widths fixed (or losing a bounded total)?
+
+**Short answer.**
+* **Regularity is not needed** (angle 2, Lean). Exact Gaussian divisibility replaces it at a
+  constant shrink, with no `c/d` or `α/d` factor.
+* **A strictly width-preserving step does not exist in general** (angles 6–7; exact computation
+  plus numerics). Shell/Behrend-type sets carry all their structure in old directions. But they
+  admit **paid** steps: shrink `c`, gain `≈ 0.7/c`, independent of `d` (`C₀ = 1`).
+* **What still forces the `log log` is the almost-periodicity translate set** (angles 4–5). For
+  isotropic Gaussian translates of relative width `x`, the shift costs `KL = π d x²`. A
+  dimension-free Gaussian Croot–Sisask is false (the ambient itself is a counterexample). So the
+  standard argument pays `log(1/x) = Θ(log u)` on every old width at every step.
+* **So the right target is a paid step, not a width-preserving one.** A large shrink must come with
+  a proportional gain. That gain is not proved for general `A`.
+
+### 14.1 New Lean: `Erdos142Lean/CapSet/GaussianWidth.lean` (7 theorems, axiom-clean)
+
+| Theorem | Content |
+|---|---|
+| `gaussianReal_conv_list` | `N(0,v₁) ∗ … ∗ N(0,v_s) ∗ N(0,v₀) = N(0, v₀ + Σvᵢ)`: widths add in quadrature (Mathlib `gaussianReal_conv_gaussianReal`). |
+| `gaussianReal_eq_conv_of_le` | Exact divisibility `N(0,v) = N(0,v−w) ∗ N(0,w)` for `w ≤ v`. |
+| `sum_mul_conv_eq` | On a finite abelian group, `⟨f, τ∗σ⟩ = Σ_x τ(x)⟨f, σ(·−x)⟩`. |
+| `exists_translate_ge` | For a probability `τ`, some `x` with `τ(x) > 0` has `⟨f, σ(·−x)⟩ ≥ ⟨f, τ∗σ⟩`: no regularity error term. |
+| `sum_inv_sq_le` | `Σ_{k<s} 1/(k+1)² ≤ 2 − 2/(s+1)`. |
+| `prod_one_add_inv_sq_le` | `∏_{k<s}(1 + 1/(k+1)²) ≤ e²` for every `s`: per-step factors `1+1/k²` have bounded total. |
+| `sq_add_sum_sq_div_le` | `ρ² + Σ_{k<s}(ρ/(k+1))² ≤ 3ρ²`: widths `ρ/k` added in quadrature stay below `√3 ρ`. |
+
+### 14.2 Numerics: `e24_gaussian_width.py`
+
+* **(A) Thin Gaussian shell** `{||x| − ρ√d| ≤ 0.05ρ}` under `N(0,ρ²I)`, with `α = 0.056`. Exact
+  noncentral `χ²` computation of the best translate `x₀ + N(0,(cρ)²I)`:
+
+  | `c` | best/`α`, `d=10²` | `d=10³` | `d=10⁴` | fixed centre/`α` |
+  |---|---|---|---|---|
+  | 0.7 | 1.16 | 1.16 | 1.16 | `< 10⁻⁷` |
+  | 0.5 | 1.51 | 1.51 | 1.48 | 0 |
+  | 0.3 | 2.41 | 2.39 | 2.29 | 0 |
+  | 0.1 | 6.82 | 6.81 | 6.81 | 0 |
+
+  The gain is `≈ 0.7/c` and does not depend on `d`, so the step is paid with `C₀ = 1`,
+  `λ₀ ≈ 0.7`. At a fixed centre the density collapses, which matches §12 angle 9. The increment
+  needs a *moved* centre, not a narrower width.
+* **(B) Exact sphere** `{x ∈ {0..7}^{20} : |x|² = R²}` (a 3AP-free digit set):
+  * The best single linear form mod `q` (that is, one new frequency with old widths unchanged)
+    gains `2.00`. This is the digit-sum parity forced by `Σxᵢ² ≡ Σxᵢ (mod 2)`. Random forms gain
+    nothing.
+  * Pair energy with a Gaussian old-width kernel of relative width `c = 1, 0.5, 0.35, 0.25`
+    gains only `1.02, 1.08, 1.06, 1.00`.
+  * So width-preserving gains are one-off and arithmetic, and pair-energy steps see the sphere only
+    weakly. The structure is reached by translate steps with a moved centre, as in (A).
+
+### 14.3 Angles (12)
+
+1. **Loss inventory** (Raghavan Prop. 4.2, arXiv:2603.27045; the repo's `kmLamW7`).
+   * Regularity sub-scales: `B¹ ⊆_{c/d} B`, `B² ⊆_{c/2d} B¹`, and Lemma 4.4's `B' ⊆ B_{c/d}`.
+   * Chang (Lemma 4.10): radius `ρν/(d² L(ξ))`.
+   * Croot–Sisask (Theorem 4.9): `|X| ≥ exp(−O(k²ε⁻² L(η) log 2K))|S|`. It needs `|A+S| ≤ K|A|`,
+     which is why `S` sits inside `B_{c/d}`.
+   * `k`-fold almost periods.
+   * All of these act on every old frequency.
+2. **Regularity → exact divisibility** (Lean: `gaussianReal_eq_conv_of_le`, `sum_mul_conv_eq`,
+   `exists_translate_ge`; rigorous on `ℝ^d`).
+   * Write the ambient as `ν_ρ = ν_{ρ√(1−c²)} ∗ ν_{cρ}`. Then the ambient density is *exactly* the
+     average of densities on translates of `ν_{cρ}`, so the comparison at fixed centre that
+     regularity provides is never used. The shrink is the constant `c`, with no `1/d` and no `α`.
+   * On `ℤ/N`, the theta measures satisfy the semigroup law up to the theta tail of the relation
+     lattice at the narrower width (Poisson). That is the same smoothing condition as Theorem Q.
+     *Sketch: the `L¹` form is not written out.*
+3. **Counting without regularity** (identities rigorous; dichotomy standard).
+   * With `a, c ~ ν_ρ` independent, the midpoint `(a+c)/2 ~ ν_{ρ/√2}` exactly, and
+     `ν_ρ = ν_{ρ/√2} ∗ ν_{ρ/√2}`. So the three marginals of the 3AP count are tied by exact
+     convolution identities.
+   * "Many 3APs or an increment on a translate of `ν_{ρ/√2}`" then loses only the constant `√2`.
+     *Partial: the Hölder-lifting and sifting steps are Fourier and `L^p` arguments and do not see
+     widths.*
+4. **Chang with Gaussians** (partly rigorous: Theorem Q(ii) gives dimension-free capture).
+   * `ν̂_σ(γ) = e^{−πσ²|γ|²_{W⁻¹}}` depends only on the dual norm, not on `d`.
+   * The `d²` in Lemma 4.10 comes from box-shaped Bohr sets. With quadratic forms, narrowing in a
+     few directions is a *new frequency*, a one-time birth cost (§12), not a shrink of every width.
+   * *Open:* a Gaussian local Chang (**GLC**) statement. If `μ_X ≤ ν_W/ξ`, then
+     `Δ_{1/2}(X) ⊆ span_{±1}(Λ) + {|γ|_{W⁻¹} ≤ C}` with `|Λ| = O(L(ξ))` and `C` free of both `ξ`
+     and `d`.
+   * Consistent examples: thin slabs (dyadic multiples enter `Λ`), random subsets, and shells (the
+     sphere's characteristic function is about the ambient Gaussian, so `Λ = ∅`).
+5. **Croot–Sisask translates: a KL obstruction** (rigorous computation, plus one counterexample).
+   * Shifting `N(0,ρ²I)` by `t` costs `KL = π|t|²/ρ²` (Cameron–Martin), and `E|t|² = d x²ρ²` for
+     isotropic `t` of relative width `x`. The sampling proof pays `exp(−k·πd x²)`.
+   * Chang then adds `O(k²ε⁻² L·d x²)` new frequencies. Keeping `m` new frequencies per step needs
+     `x² ≲ m/(k²ε⁻² L d)`. With `d ≈ s·m` this gives `x ≈ (k² L s/ε²)^{−1/2}`, so
+     `log(1/x) = Θ(log u)` on all old widths at every step: the `log log` again. The Gaussian
+     form only improves the constant (it is quadratic in `x`, where boxes give `(1+x)^d`).
+   * **Counterexample to a dimension-free isotropic Gaussian Croot–Sisask:** take `A` equal to the
+     ambient. Then `μ_A ∗ μ_M ∗ 1_L` is a Gaussian of width `≈ ρ√2`, and an isotropic translate
+     of relative width `x` moves it by total variation `≈ x√(d/2)`. The `ε`-almost periods are
+     `{|t|_W ≲ ε}`, of relative mass `e^{−Θ(d)}`, so Chang returns `Θ(d)` frequencies.
+6. **Is a width-preserving step true at all?** (No; continuous model rigorous, `ℤ/N` numerics.)
+   * In the shell model (A) every structure lies in old directions: there are no new
+     frequencies, so any step must change old widths.
+   * In `ℤ/N` (B), the exact Behrend sphere gains `2` from one linear form (digit parity) and
+     nothing from random forms. *The literal target fails for shell/sphere sets once their rank
+     exceeds `poly(L)`.*
+7. **But shells are paid** (exact computation, A).
+   * With a moved centre at radius `R√(1−c²)`, the radial spread of `x₀ + N(0,(cρ)²I)` is `≈ cρ`,
+     against `ρ/√2` for the ambient. The gain is `≈ 0.7/c` for every `d`.
+   * This is the "sphere-like states" shape in `LogLogPaid.lean` (narrowing by `t` gains `≳ 1/t`),
+     and it fits `KmStepSupplyPaid` with `C₀ = 1`.
+8. **Quadrature width accounting** (Lean: `prod_one_add_inv_sq_le`, `sq_add_sum_sq_div_le`).
+   * If step `k` shrinks old widths by `1 + O(1/k²)`, or convolves with width `ρ/k`, the total is
+     bounded (`e²`, `√3`). That would give `log N ≲ u⁵ log u` (§12).
+   * A constant factor per step gives exponent `1/6` with no `log log` (§12). *Bookkeeping only:
+     no step with `x_k → 1` is known.*
+9. **Translate only in new directions (product structure)** (negative).
+   * Translates are elements of `ℤ/N`, and each has an old-phase component.
+   * Restricting `S` to `{|φ_old(t)|_W ≤ ε}` makes `K = O(1/α)`, but then the almost periods `X`
+     are narrow in old directions, and `Δ_{1/2}(X)` covers old frequencies up to `|γ| ≈ √d/ρ`.
+   * Invariance then needs `B'` equally narrow, unless `f̂` has no mass there; and that is GLC
+     applied to `A₁, A₂`. *Reduces to angle 4.*
+10. **Bloom–Sisask spectral boosting and Kelley–Lovett–Meka spectral positivity** (no help here).
+    * Spectral positivity (`E∏fᵢ ≥ ∏Efᵢ` for `f̂ᵢ ≥ 0`) controls products of self-convolutions.
+      It does not give translation invariance.
+    * The KLM structure step uses Sanders' invariance lemma (Croot–Sisask plus Chang), so it
+      meets angle 5.
+11. **Ambient-relative almost periodicity** (the open target).
+    * The counterexample in angle 5 is the ambient's own non-invariance. Measuring `f` relative
+      to `ν∘ν` (`h = f/(ν∘ν)`, which is constant when `A` is the ambient) removes it.
+    * The sampling proof does not apply to `h`, and the covariant Gaussian moves (Mehler
+      rotations `a ↦ √(1−c²)a + ct`) are not affine maps of `ℤ/N`. *Open.*
+12. **§13 link.** §13 noted that a lossless ambient chain would make confinement free. Angle 2
+    removes the regularity part of the ambient loss, but angle 5's translate cost remains. So
+    confinement is *not* yet free, and §13's budget (`O(C₀δ)` confinements per epoch) still
+    applies.
+
+### 14.4 Status
+
+* **Proved (Lean, axiom-clean):**
+  * Gaussian widths add in quadrature, and Gaussians split exactly;
+  * the ambient density is the exact average over translates, so some translate does as well;
+  * per-step factors `1 + 1/k²`, and quadrature sums of widths `ρ/k`, have bounded total.
+* **Rigorous on paper or by exact computation:**
+  * regularity can be replaced by divisibility on `ℝ^d` (on `ℤ/N`, a sketch);
+  * the Croot–Sisask translate cost is `KL = π d x²`, and a dimension-free isotropic Gaussian
+    Croot–Sisask is false;
+  * shells admit paid steps with gain `≈ 0.7/c` for every `d`, but no width-preserving step.
+* **Remaining gap.** Since a width-preserving step is false in general, the target becomes
+  `KmStepSupplyPaid` with bounded `C₀`: every shrink of old widths by `x` must earn a gain
+  `≥ x^{−1/C₀}`. Two ingredients are missing:
+  * GLC (angle 4);
+  * an almost-periodicity lemma whose translate cost is measured relative to the ambient
+    (angle 11), so that plain `(1+c)` steps keep old widths up to a constant.
