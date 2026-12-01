@@ -41,7 +41,7 @@ theorem threeAPFree_fibred {G H : Type*} [AddCommMonoid G] [IsCancelAdd G] [AddC
 
 /-- **Best coset versus self-correlation.** For a subgroup `V`, some `a ∈ A` satisfies
 `#{(x, y) ∈ A × A | x - y ∈ V} ≤ |A| · #{y ∈ A | a - y ∈ V}`. -/
-theorem exists_coset_card_mul_ge {G : Type*} [AddGroup G] [DecidableEq G] (V : AddSubgroup G)
+theorem exists_coset_card_mul_ge {G : Type*} [AddGroup G] (V : AddSubgroup G)
     [DecidablePred (· ∈ V)] (A : Finset G) (hA : A.Nonempty) :
     ∃ a ∈ A, ((A ×ˢ A).filter (fun p => p.1 - p.2 ∈ V)).card ≤
       A.card * (A.filter (fun y => a - y ∈ V)).card := by
