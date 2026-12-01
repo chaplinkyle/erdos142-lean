@@ -387,3 +387,7 @@ run_cmd do
 #print axioms QuadraticMap.card_mul_sum_card_filter_sq
 #print axioms QuadraticMap.sum_card_mul_card_filter_sub_sq
 #print axioms QuadraticMap.IsTotallySingular.card_sq_le
+#print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_of_const_supply
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_logLogFreeStep
+#print axioms Erdos142Lean.KelleyMeka.kmLamSix_le
+#print axioms Erdos142Lean.KelleyMeka.sum_log_inv_ge_of_sum_le
