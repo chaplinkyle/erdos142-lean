@@ -395,3 +395,6 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.km_group_bound_of_paid_supply
 #print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_of_paid_supply
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_logLogFreePaidStep
+#print axioms Erdos142Lean.CapSet.threeAPFree_fibred
+#print axioms Erdos142Lean.CapSet.exists_coset_card_mul_ge
+#print axioms Erdos142Lean.KelleyMeka.kmStepSupplyPaid_of_supply_pow

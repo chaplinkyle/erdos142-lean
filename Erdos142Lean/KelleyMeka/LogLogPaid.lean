@@ -50,6 +50,30 @@ theorem kmStepSupplyPaid_of_supply {ℓ M D J : ℕ} {lam : ℝ}
   obtain ⟨Γ', ρ', A', h1, h2, h3, h4, h5, h6, h7⟩ := h Γ ρ hΓD hρ0 hρ1 hreg A hA hAB hd hsize
   exact ⟨Γ', ρ', A', h1, by simpa using h2, h3, h4, h5, h6, h7⟩
 
+/-- **Every step is paid, with `C₀ ≈ 2000 log(1/λ)`.** A step with ratio `λ` and gain
+`≥ 1 + 1/2000` is a paid step with `λ₀ = 1` as soon as `(1 + 1/2000)^(-C₀) ≤ λ`. For the proved
+`1/6` step `λ ≈ u^(-38)`, so `C₀ ≈ 76000 log u` grows with `u`, and the constant
+`B = 5·10⁶⁰ (1 + C₀)` in `rothNumberNat_le_of_logLogFreePaidStep` brings back the `log log`.
+Batching nested steps therefore never helps by itself: a paid step needs `C₀` bounded. -/
+theorem kmStepSupplyPaid_of_supply_pow {ℓ M D J C₀ : ℕ} {lam : ℝ}
+    (hC : ((1 + 1 / 2000 : ℝ) ^ C₀)⁻¹ ≤ lam)
+    (h : KmStepSupply (G := G) ℓ M D J lam) : KmStepSupplyPaid (G := G) ℓ M D J C₀ 1 := by
+  intro Γ ρ hΓD hρ0 hρ1 hreg A hA hAB hd hsize
+  obtain ⟨Γ', ρ', A', h1, h2, h3, h4, h5, h6, h7⟩ := h Γ ρ hΓD hρ0 hρ1 hreg A hA hAB hd hsize
+  refine ⟨Γ', ρ', A', h1, ?_, h3, h4, h5, h6, h7⟩
+  set d := (A.card : ℝ) / (bohr Γ ρ).card
+  set d' := (A'.card : ℝ) / (bohr Γ' ρ').card
+  have hd0 : 0 < d := lt_of_lt_of_le (by positivity) hd
+  have hd'0 : 0 < d' := by nlinarith
+  have hq : d / d' ≤ (1 + 1 / 2000 : ℝ)⁻¹ := by
+    rw [div_le_iff₀ hd'0, ← div_eq_inv_mul, le_div_iff₀ (by norm_num)]; linarith
+  have hq0 : 0 ≤ d / d' := by positivity
+  have hpow : (d / d') ^ C₀ ≤ ((1 + 1 / 2000 : ℝ) ^ C₀)⁻¹ := by
+    rw [← inv_pow]; exact pow_le_pow_left₀ hq0 hq _
+  calc 1 * (d / d') ^ C₀ * ρ ≤ lam * ρ := by
+        rw [one_mul]; exact mul_le_mul_of_nonneg_right (hpow.trans hC) hρ0.le
+    _ ≤ ρ' := h2
+
 /-- **The iteration for a paid step.** `|G| < 16 · 4^ℓ / ((λ^K 2^(-C₀ ℓ)/(4J))/11)^(2D)` with
 `K = kmIt ℓ` and `D = (K + 1) M`. -/
 theorem km_group_bound_of_paid_supply (ℓ M J C₀ : ℕ) (hJ : 0 < J) {lam : ℝ} (hlam0 : 0 < lam)
