@@ -51,7 +51,7 @@ flowchart TD
   CRIT["Paid criterion: g^C₀ ≥ λ₀/x; amortised Σlog(1/x_j)=O(u)<br/>paid_iff, prod_shrink_ge_of_paid, prod_shrink_ge_sparse<br/>(AmbientPeriods.lean, BJ §16)"]:::lean
   POLY["Polylog shrink (1+log u)^(−c) is not enough<br/>km_card_lt_exp_of_paid_supply_polylog,<br/>chain_cost_le, chain_cost_shrink_eq (RelationControl.lean, BJ §12)"]:::lean
   Q["Theorem Q: quotient smoothing, relation control<br/>(BJ §12.2; pieces: theta_tail_le, normaliser_sub_one_le_theta)"]:::paper
-  GLC["Theorem GLC on ℤ/N: O(η⁻² log 1/ξ) births, constant shrink c<br/>(BJ §17; Lean pieces GaussianChangIter.lean,<br/>exists_phase_increment_zmod, twisted_periodization_pos; audited BJ §19)"]:::paper
+  GLC["Theorem GLC on ℤ/N: O(η⁻² log 1/ξ) births, constant shrink c<br/>(BJ §17; assembled in ThetaBohrGLC.lean glc_assembled,<br/>conditional on Theorem Q decomposition + lattice Poisson; audited BJ §19; e38 BJ §26)"]:::paper
   PIECE["PieceSupply ⇒ gain on one piece (C₀ = 0)<br/>exists_piece_increment, PieceSupply.exists_increment<br/>(CovariantPeriods.lean, BJ §18)"]:::lean
   POO["Dichotomy interface PieceOrPaid ⇒ paid with C₀ = 1<br/>PieceOrPaid.exists_paid (PieceSpectral.lean, BJ §21)"]:::lean
   COV["Within-piece covariance = ⟨φ,(δ−σ∗σ̃)ψ⟩ = off-ball spectral mass<br/>sum_within_cov_eq_kernel, sum_spectral_tail_le (PieceSpectral.lean, BJ §21)"]:::lean
@@ -130,7 +130,7 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | polylog shrink gives only `log log log` | BJ §12, RelationControl.lean | Lean |
 | Theorem Q (relation control by quotienting) | BJ §12.2 | paper; audited BJ §19 (E13) |
 | regularity replaced by Gaussian divisibility | BJ §14 angle 2, GaussianWidth.lean | Lean on `ℝ^d` pieces; `ℤ/N` sketch |
-| Theorem GLC on `ℤ/N` | BJ §17, GaussianChangIter.lean, FourierIncrement.lean | paper; finite pieces in Lean; audited BJ §19 |
+| Theorem GLC on `ℤ/N` | BJ §17, §26, GaussianChangIter.lean, FourierIncrement.lean, ThetaBohrGLC.lean | assembled in Lean (`glc_assembled`) conditional on two named inputs (BJ §26); audited BJ §19; quotient-step iteration checked numerically (e38) |
 | measure-level Mehler reduction (`PieceSupply`) | BJ §18, CovariantPeriods.lean | Lean |
 | within-piece covariance as spectral mass; `PieceOrPaid` | BJ §21, PieceSpectral.lean | Lean (real-space form); Fourier form checked numerically (e31 A) |
 | (S) ⇔ spectral invariance; single-step drop | BJ §23, KFoldStability.lean | Lean |
@@ -142,8 +142,8 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | annulus (O1): coherent part paid by anisotropic shrink; frame (diffuse) mass costs `(d/2) log(k/ε)` | BJ §25, AnnulusCost.lean | Lean (frame, trace, Markov, log-volume); coherent step on paper, needs theta-Bohr widths |
 | (O1′) amortisation: potential counts, KL `≤ χ²`, persistence; scale-invariant diffuse model makes every step an event | BJ §27, DiffuseAmortise.lean | Lean (bookkeeping, KL `≤ χ²`, persistence) + e36 model |
 | counting lemma (K₀)/(K) stated; (K₀) ⇒ (O1″) and (Z′) (3AP-free form), (K) ⇒ (Z′_κ) | BJ §28.1–28.2, CountSplit.lean | implications on paper with Lean pieces; (K₀) open |
-| full GLC iteration with quotient steps | BJ §19 "Not checked" | not tested numerically |
-| theta-Bohr data as one Lean statement | BJ §19.3 | not formalised |
+| full GLC iteration with quotient steps | BJ §26.2 (e38) | numerics: 18 runs terminate in 14–23 births, gains `≥ 1.0138` vs `1 + 3.6·10⁻⁵`, mixture identity exact, smoothness restored, final `max q ≤ 2.15` vs bound `≈ 4.2` |
+| Theorem GLC as one Lean statement (theta-Bohr data, widths, phases) | BJ §26.1, ThetaBohrGLC.lean (`glc_assembled`) | Lean, conditional on named structure fields: Theorem Q decomposition (`GLCQuotient`) and the `S ≠ 0` lattice Poisson representation (`GLCSpectral`); 1-D Poisson step, birth identity, step, iteration, mixture choice and final radius proved |
 
 ### 0.3 Refuted targets and shortcuts (do not retry)
 
@@ -215,8 +215,8 @@ gains `g` with `λ₀ ≤ c·g`. This is exactly `PieceOrPaid`.
 
 *Would give.* With Theorem Q, Theorem GLC and `PieceOrPaid.exists_paid`: a paid step with
 `C₀ ≤ 1`, `λ₀ = Θ(c·s)` and `M = O(η⁻² log 1/ξ) = poly(L)` births (`O(L²)` when
-`ξ = α^{O(L)}`). Hence the `(log N)^{1/6}` bound, modulo assembling Theorem GLC as one formal
-statement (BJ §19.3).
+`ξ = α^{O(L)}`). Hence the `(log N)^{1/6}` bound, modulo the two named inputs of the assembled Theorem GLC
+(BJ §26: Theorem Q decomposition, `S ≠ 0` lattice Poisson representation).
 
 *Status (round 27, BJ §25).* Split the annulus mass at the Chang threshold
 `θ* ≍ √(qL log(k/ε)/D)` (about `u^{−3/2}`).

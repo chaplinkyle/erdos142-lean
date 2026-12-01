@@ -3164,6 +3164,160 @@ A mixture costs the coherent price only while the diffuse part can be left behin
 
   Neither was found.
 
+## 26. Round 27: Theorem GLC as one Lean statement, and the iteration with quotient steps (2026-12-01)
+
+*Owner: this section's worker. Lean: `Erdos142Lean/CapSet/ThetaBohrGLC.lean`. Numerics:
+`docs/experiments/e38_glc_quotient.py`. Statement and notation of §17.1; audit of §19. §25 (O1)
+belongs to another worker.*
+
+**Short answer.**
+* **Lean.** Theorem GLC (§17.1, items 1–4) is now one statement, `glc_assembled`. It depends on
+  the existing pieces (`exists_phase_increment_zmod`, `exists_terminal_reachIn`,
+  `iter_count_le`, `exists_short_of_mass`, `exists_ratio_ge_of_le`) and on two named input
+  structures. It uses no `sorry`, no axiom and no `native_decide`.
+  * **Unconditional (proved):**
+    * the one-dimensional theta-Bohr factor `g_w` on `ZMod N`;
+    * its Fourier identity, positivity (via the one-dimensional Poisson formula
+      `Complex.tsum_exp_neg_quadratic`) and bounds;
+    * phase-shifted data with frequencies, per-frequency widths and phases, together with the
+      birth identity;
+    * the refinement step with `κ₀ = e^{−2π}/(4θ₁²)`;
+    * the iteration, the step count, and spectral containment;
+    * the mixture choice;
+    * the final-radius arithmetic.
+  * **Named hypotheses (structure fields, not axioms):**
+    * Theorem Q's decomposition: each datum is a non-negative combination of smooth data
+      (`GLCQuotient.decomp`, `comp_smooth`), or, in the simpler `GLCSystem` interface,
+      `requot_smooth` and `ratio_requot`;
+    * the lattice Poisson representation of a smooth datum (`GLCSpectral.poisson`, `half`,
+      `capture`), i.e. §17.2(d)'s (P1)–(P3) for `S ≠ 0`.
+* **Numerics (e38).** This is the full iteration *with* re-smoothing, the case §19 left
+  untested. It was run on `N = 2003, 4001, 10007` with six set families (`η = 0.3`,
+  `ε = 1/3`).
+  * Every run terminates after 14–23 births.
+  * Each birth gains at least `1.0138`, against the proved `1 + 3.6·10⁻⁵`.
+  * The mixture identity holds to `≤ 1.6·10⁻¹²`, and the chosen component never lowers `ν(X)`.
+  * Smoothness is restored after every step.
+  * The large spectrum ends inside `q ≤ 2.15`, against the proved radius `≈ 4.2`.
+
+### 26.1 Lean (`ThetaBohrGLC.lean`, axiom-clean, `--wfail`, 36 results in `scripts/AxiomCheck.lean`)
+
+| result | statement |
+|---|---|
+| `summable_tbGw`, `one_le_tbTheta` | `m ↦ e^{−πwm²}` is summable over `ℤ`; `θ(w) ≥ 1` |
+| `tbPsi_nonneg`, `exp_le_tbPsi_one`, `exp_le_tbPsi_neg_one`, `tbPsi_neg` | `Ψ_w(ζ) = Σ_{m≡ζ} e^{−πwm²} ≥ 0`; `Ψ_w(±1) ≥ e^{−πw}`; `Ψ_w(−ζ) = Ψ_w(ζ)` |
+| `sum_tsum_residue`, `sum_tbPsi`, `tbPsi_zero_lt` | regrouping `ℤ` by residues; `Σ_ζ Ψ_w = θ(w)`; `Ψ_w(0) < θ(w)` (`N ≥ 2`) |
+| `stdAddChar_intCast_mul`, `tbFacC_eq_tsum` | `g_w(y) = Σ_m e^{−πwm²} e(m·y.val/N)` |
+| `summable_shifted_gauss`, `tbFacC_poisson` | Poisson: `g_w(y) = w^{−1/2} Σ_n e^{−π(n − y.val/N)²/w}` |
+| `ofReal_tbFac`, `tbFac_fourier` | `g_w` is real; the Fourier identity in the form `exists_phase_increment_zmod` uses |
+| `tbFac_pos`, `tbFac_le` | `0 < g_w ≤ θ(w)` |
+| `ThetaData.wt_pos`, `sum_wt_pos`, `wt_birth` | weight `∏ᵢ g_{wᵢ}(γᵢx − aᵢ) > 0`; a birth multiplies it by `g₁(θx − s)` (old block unchanged, width `1`) |
+| `glcKappa0_pos`, `glcKappa0_le_one`, `relRatio_le_one` | constants; `ν(X) ≤ 1` |
+| `centred_sum_eq` | `Σ_x (1_X − ξ)ν(x)e(θx) = ξ(μ̂′(θ) − ν̂(θ))` |
+| `glc_step` | §17.2(a): if `|μ̂′(θ)| ≥ η` and `|ν̂(θ)| < η/2`, a birth at `θ` with some phase has `ν(X)` larger by `1 + κ₀η²` |
+| `GLCSystem.reachIn_smooth`, `step_gain`, `glc_iterate` | §17.1 items 1–3: `m ≤ 2 log(1/ξ)/(κ₀η²)`, `ν(X) ≥ ξ(1+κ₀η²)^m`, `Δ_η(μ′) ⊆ {|ν̂| ≥ η/2}`, smoothness kept |
+| `glc_final_radius` | §17.2(d): from (P1)–(P3), `ε ≤ ν/2` and `c²·2 log(2(1+ε)/((1−ε)η)) ≤ ν/2`, `|ν̂(φ)| ≥ η/2 ⇒ Re ν̂_{B′}(φ) ≥ 1 − ν` |
+| `glc_assembled` | **Theorem GLC, items 1–4**, conditional only on `GLCSystem` and `GLCSpectral` |
+| `exists_relRatio_ge_of_mixture`, `GLCQuotient.exists_good_comp` | §17.2(b): some component of a non-negative mixture has `ν_j(X) ≥ ν(X)`; `GLCQuotient.toGLCSystem` discharges `ratio_requot` |
+
+* **Definitions.**
+  * `tbFac N w y` is `g_w`.
+  * `ThetaData N` holds frequencies `γ`, widths `w > 0` and phases `a`. It is the `S = 0` datum
+    with diagonal `W`; `ThetaData.toGLCSystem` fills every field except re-smoothing.
+  * `nrmHat`, `relHat` and `relRatio` are `ν̂`, `μ̂′` and `ν(X)`.
+* **What the hypotheses carry.**
+  * *Theorem Q (§12) plus the quotient mixture.* For a general datum `(γ, W, S, a)`, Theorem Q
+    returns `S′ ⊇ S` such that `ν_{W,S,a} = Σ_j p_j ν_{W,S′,a_j}` with `p_j ≥ 0` and smooth
+    components. The identity is §19 E9, checked exactly in e28 B and again in e38. The packing
+    count only fixes the threshold `T` and the one-time size factor `T^{−r}`, and GLC's
+    conclusions do not use that factor. So the packing count is not among the inputs.
+  * *Lattice Poisson representation.* For a smooth datum, (P1) `|ν̂(φ)| ≤ (1−ε)⁻¹ Σ_{F} e^{−π|v|²}`
+    over `F = π(k₀ + L)`, (P2) smoothness at `W/2`, and (P3) capture by `B′`. Only the
+    one-dimensional, `S = 0` case of the Poisson step is formalised (`tbFacC_poisson`). The
+    `n`-dimensional quotient form with `S ≠ 0` would need Poisson summation over a lattice in
+    `ℝⁿ/S`, which Mathlib does not provide in this form.
+* **Not formalised:** the general datum `(γ, W, S, a)` with non-diagonal `W` and `S ≠ 0` as a
+  concrete type, and the size bound of Theorem Q(iv).
+
+### 26.2 Numerics: `e38_glc_quotient.py` (`η = 0.3`, `ε = 1/3`, births at width `1`)
+
+**Datum.** The datum is `(γ, diag(w), S, a)`. Coordinates outside `J = supp S` factor as
+one-dimensional thetas. The block on `J` is summed exactly over the classes `ℤ^J/(S∩ℤ^J)`
+(Fincke–Pohst on the projected form; dropped terms are `≤ e^{−12π}`).
+
+**Re-smoothing (greedy form of Theorem Q).** While `max(ε(W), ε(W/2)) > 1/3`, where
+`ε = Z₀/N − 1`:
+* take the shortest projected relation `ℓ`, found by LLL on `L`;
+* replace the measure by the exact mixture
+  `U_S = Σ_m σ⁻¹ e^{−π(m+α)²/σ²} U_{S+ℓ, a−(m+α)Wu/σ²}`, where `u = πℓ`, `σ = |u|` and
+  `α = ℓ·a`;
+* keep the component with the largest `ν(X)`.
+
+**Columns.**
+* "gain" is the minimum per-step ratio, after the birth / after re-smoothing; the bound is
+  `1 + κ₀η² = 1 + 3.6·10⁻⁵`.
+* `n − r` is the effective rank.
+* "mix err" is the maximum relative error of the mixture identity.
+* `max q` is `max_{φ∈Δ_η(μ′)} min_{fibre} π|πk|²`. The bound is `2 log(2Θ/((1−ε)η))`, with the
+  measured `ε` and `Θ = 1 + ε(W/2)`.
+
+| set (`N = 10007`) | `ξ₀` | births | `ξ_fin` | gain | quotients | `n − r` | `ε(W)`, `ε(W/2)` | mix err | `|Δ_η|` | `max q` / bound |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Bohr, 2 frequencies | 0.030 | 20 | 0.75 | 1.020 / 1.051 | 17 | 3 | 0.019, 0.19 | 6·10⁻¹⁴ | 93 | 2.15 / 4.19 |
+| Bohr in a Bohr ambient | 0.043 | 19 | 0.85 | 1.016 / 1.026 | 17 | 3 | 0.019, 0.19 | 1·10⁻¹³ | 81 | 1.89 / 4.19 |
+| random 5% | 0.051 | 0 | 0.051 | — | 0 | 0 | 0, 0 | — | 1 | 0 / 3.79 |
+| Bohr ∩ random half | 0.041 | 14 | 0.44 | 1.019 / 1.059 | 12 | 2 | 0.019, 0.19 | 2·10⁻¹⁴ | 23 | 1.86 / 4.18 |
+| interval of length 150 | 0.015 | 23 | 0.90 | 1.014 / 1.078 | 21 | 2 | 0.019, 0.20 | 5·10⁻¹³ | 129 | 1.79 / 4.19 |
+| two-sided tails | 0.060 | 15 | 0.83 | 1.025 / 1.067 | 13 | 2 | 0.020, 0.20 | 2·10⁻¹⁴ | 29 | 2.03 / 4.19 |
+
+`N = 2003` and `N = 4001` agree to within one birth and give the same qualitative picture
+(maximum mixture error `1.6·10⁻¹²`, `max q ≤ 2.06`, `ε(W/2) ≤ 0.23`).
+
+* **Termination.** Every run terminates, after 14–23 births. The proved bound
+  `2 log(1/ξ₀)/(κ₀η²)` is `1.6–2.4·10⁵`.
+  * Without quotients (§17.5, e27) the same sets needed 31–59 births.
+  * Merging repeated or related frequencies sharpens the measure, so each birth is more
+    effective.
+* **Gains.** The smallest birth gain is `1.0138`, far above the proved `1 + κ₀η²`. Re-smoothing
+  never lowered `ν(X)` (mixture lemma). The smallest per-step gain measured after
+  re-smoothing (`1.026–1.078`) is above the smallest birth gain.
+* **The quotient step behaves as §17.2(b) says.**
+  * The mixture identity is exact to rounding. Components are non-negative.
+  * Smoothness is restored after every step: `ε(W) ≤ 0.026` and `ε(W/2) ≤ 0.23` at the end
+    (target `1/3`).
+  * The quotiented relations have `π|πℓ|² ∈ [4π/3, 2π]`. Classified at `N = 2003`, they are:
+    * repeated births of one frequency (`eᵢ − eⱼ`);
+    * conjugate pairs (`θ + θ′ ≡ 0`);
+    * harmonics and sums (`2θ ≡ θ″`, `θ − θ′ + θ″ ≡ 0`).
+
+    The effective rank `n − r` ends at 2–3, about the number of generating frequencies of the
+    set.
+* **Final radius.**
+  * Every `φ` in the final `Δ_η(μ′)` has `|ν̂(φ)| ≥ η/2`.
+  * It has a fibre point with `π|πk|² ≤ 2.15`, below the proved `≈ 4.2`.
+  * §17.5 noted that `ε` was large (`0.28–0.77`) without quotients. With quotients it is
+    `≤ 0.03`, as §17.2(b) intends.
+* **Caveats.**
+  * The greedy rule quotients only what smoothness at `W` and `W/2` needs. Theorem Q at its
+    packing threshold (`T² ≈ (n ln 5 + ln(4/ε))/π ≈ 11` for `n = 20`) would quotient more,
+    lowering `n − r` further at a one-time size cost.
+  * Smoothness at `c²W⁺` for `B′` was not enforced.
+  * `N` is prime, so `S∩ℤ^J ⊆ L` held throughout. The code checks saturation and stops if it
+    fails.
+
+### 26.3 Status
+
+* **Lean:** Theorem GLC is one statement (`glc_assembled`).
+  * Unconditional: everything except Theorem Q's decomposition and the `S ≠ 0` lattice
+    Poisson representation.
+  * Those two inputs are structure fields (`GLCQuotient` / `GLCSystem`, `GLCSpectral`).
+  * The `S = 0` one-dimensional Poisson step and the mixture choice are discharged.
+* **Numerics:** the full iteration with quotient steps, the case §19 left untested, behaves as
+  the proof says on all 18 runs.
+* **Remaining for a fully unconditional GLC:**
+  * a concrete general datum type with `S ≠ 0` and non-diagonal `W`;
+  * Poisson summation over `πℤⁿ` for it, giving (P1)–(P3);
+  * Theorem Q's decomposition as a theorem about that type.
 ## 27. Round 28: amortising the diffuse annulus case (O1′) (2026-12-01)
 
 *Owner: this section's worker (§26 belongs to the other worker). Lean:

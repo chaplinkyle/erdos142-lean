@@ -108,6 +108,7 @@ import Erdos142Lean.CapSet.StatementZ
 import Erdos142Lean.CapSet.AnnulusCost
 import Erdos142Lean.CapSet.DiffuseAmortise
 import Erdos142Lean.CapSet.CountSplit
+import Erdos142Lean.CapSet.ThetaBohrGLC
 import Erdos142Lean.CapSet.KFoldStability
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound
