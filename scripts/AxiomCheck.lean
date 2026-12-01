@@ -688,3 +688,11 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.sum_kl_le_chi_sq
 #print axioms Erdos142Lean.CapSet.BigJump.log_div_le_of_clear
 #print axioms Erdos142Lean.CapSet.BigJump.card_le_of_cost
+
+-- Erdos142Lean.CapSet.CountSplit
+#print axioms Erdos142Lean.CapSet.BigJump.norm_sum_sq_mul_le
+#print axioms Erdos142Lean.CapSet.BigJump.norm_count_sub_le_of_split
+#print axioms Erdos142Lean.CapSet.BigJump.mul_le_deficit_iff
+#print axioms Erdos142Lean.CapSet.BigJump.single_le_sum_conv
+#print axioms Erdos142Lean.CapSet.BigJump.deficit_carried
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_mul_ge_of_no_mismatch

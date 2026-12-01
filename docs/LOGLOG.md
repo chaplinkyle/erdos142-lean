@@ -5,9 +5,9 @@ Numerics: `docs/experiments/e13_loglog_budget.py`.*
 
 ## 0. Roadmap: the whole `log log`-removal picture (consolidated 2026-12-01)
 
-*This section sums up rounds 9–28: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§25, §27 (cited as
-BJ §n). The older sections are kept as they were written. Where they disagree with this roadmap,
-the errata in §0.5 take precedence.*
+*This section sums up rounds 9–29: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§25, §27–§28
+(cited as BJ §n). The older sections are kept as they were written. Where they disagree with this
+roadmap, the errata in §0.5 take precedence.*
 
 ### 0.1 Plain-language summary
 
@@ -62,6 +62,7 @@ flowchart TD
   D["OPEN (O2): big-jump dichotomy (D), BJ §20.4"]:::open
   Z["(Z), BJ §22.5 (⇔ D for zero-bias sets)<br/>reduced in BJ §24 to (Z′)"]:::sketch
   ZP["OPEN (O3): (Z′) high-dimensional Roth-type count at scale σ, BJ §24.5"]:::open
+  K["OPEN (K₀): 3AP-free ⇒ coherent increment on B_Γ or dilation mismatch<br/>frequency split, carrier arithmetic (CountSplit.lean, BJ §28)"]:::open
   SZ["Piece dichotomy: dilation mismatch (paid) or local deficit<br/>sum_cube_ge_add_var, exists_piece_local_deficit3,<br/>sum_loss_le_of_paid (StatementZ.lean, BJ §24)"]:::lean
   RAD["Radial bias identity (BJ §22.3, paper) + DichotomyD.lean<br/>sum_second_diff_eq_zero, corr_det_le_one, exists_piece_mul_sub_ge"]:::paper
   FP["𝔽_pⁿ energy-chain track (BJ §1–§13): exists_energy_ge_of_step,<br/>relative_step_of_local_avg, relative_step_of_cover, crossOverlap_sq_le, …"]:::lean
@@ -83,6 +84,8 @@ flowchart TD
   RAD --> Z
   SZ --> Z
   ZP --> Z
+  K -->|"3AP-free form"| ZP
+  K -->|"paid step every stage"| ANN
   Z --> D
   D -->|"route b: C₀ = O(1)"| PAIDSTEP
   FP --> GAP1
@@ -109,7 +112,8 @@ flowchart TD
    shells need.
 5. Plugged into `KmStepSupplyPaid`, this is a step with `C₀ ≤ 1` and `λ₀ = Θ(c·s)`.
 
-The missing link is the supply of `PieceSupply`, or of a paid step: (O1), now reduced to (O1″).
+The missing link is the supply of `PieceSupply`, or of a paid step: (O1), now reduced to (O1″),
+which follows from the counting lemma (K₀) of §0.4.
 
 **Route (b), translation steps.** Standard almost periodicity costs a shrink of `d^{−1/4}` per
 step (BJ §16, §20, three independent reasons). Such steps are affordable at density `≥ u^{−c}`
@@ -137,6 +141,7 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | piece dichotomy for (Z): dilation mismatch or local deficit | BJ §24, StatementZ.lean | Lean; "mismatch is paid" on paper + numerics |
 | annulus (O1): coherent part paid by anisotropic shrink; frame (diffuse) mass costs `(d/2) log(k/ε)` | BJ §25, AnnulusCost.lean | Lean (frame, trace, Markov, log-volume); coherent step on paper, needs theta-Bohr widths |
 | (O1′) amortisation: potential counts, KL `≤ χ²`, persistence; scale-invariant diffuse model makes every step an event | BJ §27, DiffuseAmortise.lean | Lean (bookkeeping, KL `≤ χ²`, persistence) + e36 model |
+| counting lemma (K₀)/(K) stated; (K₀) ⇒ (O1″) and (Z′) (3AP-free form), (K) ⇒ (Z′_κ) | BJ §28.1–28.2, CountSplit.lean | implications on paper with Lean pieces; (K₀) open |
 | full GLC iteration with quotient steps | BJ §19 "Not checked" | not tested numerically |
 | theta-Bohr data as one Lean statement | BJ §19.3 | not formalised |
 
@@ -179,6 +184,9 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | R33 | energy, log-energy, KL or spectral-entropy potential for diffuse annulus events | drop per event `O(ε/k)` (KL `≤ χ²`: `sum_kl_le_chi_sq`), count `≲ kL/ε` (`card_mul_log_le_of_growth`); spectral entropy resets on restriction | BJ §27 angles 2–5 |
 | R34 | rank, Bessel/frame across steps, or "directions spent" as a count of diffuse events | the resource is `(direction, scale)` pairs, whose total is the log-volume (circular); frame bounds hold per scale band only | BJ §27 angles 6–8 |
 | R35 | lazy capture, batching levels, rebalancing `ε` | persistence needs `log(k/ε)/(2 log(1/c))` gainless steps (`log_div_le_of_clear`); batching gains `1 + O(ε log L)`; smaller `ε` raises the step count by `log L` | BJ §27 angles 9–11 |
+| R36 | coefficient-size (`L²`) split of the count: diffuse frequencies carry little deficit | diffuse part `≤ θα²` needs `θ ≤ cα` (Roth barrier); at `θ*` off by `θ*/α`; the `ĝ` threshold gives no coefficient control (`norm_count_sub_le_of_split`, `single_le_sum_conv`); e37: diffuse share `±O(1)`, cancellations | BJ §28 angles 1–3, 11 |
+| R37 | `L^p` upgrade of the diffuse part via sifting; local-count Fourier form | needs diffuse `ℓ²` mass `O(1)` (R19); the near-diagonal form costs `‖μ̂_σ‖₁ ≍ vol(B)/vol(B_σ)` | BJ §28 angles 4, 5 |
+| R38 | Borell noise stability or rearrangement for the count | upper bounds only (half-spaces / symmetric rearrangements are extremal); (K) needs a lower bound | BJ §28 angles 7, 8 |
 
 *Not refuted but unestablished:* three-variable power increments in `𝔽₃ⁿ` (§5). The data cannot
 separate them from noise at `n ≤ 14`.
@@ -260,6 +268,27 @@ no dilation mismatch about any piece centre at any depth, and no structure of di
 Radial-bias sets are already paid. BJ §24 notes that a proof seems to need either a phase-coherence
 principle across copies or a triple (midpoint) inequality for Gaussian-correlated non-monotone
 sets.
+
+**(K₀) Counting lemma for both (O1″) and (O3)** (BJ §28.1). Let `B_Γ` be `B` with the span of the
+coherent spectrum `Γ = {ĝ ≥ θ*ĝ(0)}` shrunk to `√(ε/k)` and other directions by a constant
+(log-volume `O(D)`). Suppose no piece of `B_Γ` has density `> (1 + c₁)α` and there is no dilation
+mismatch `δ₀` (about centres in any theta-Bohr form of log-volume `O(D)`). Then `A` contains a
+nontrivial 3AP with difference at scale `σ`. The robust form (K) asks for `Λ_σ(A) ≥ κα³`.
+
+*Implications* (BJ §28.2). The paid inputs are (P1), an increment on `B_Γ` paid with `C₀ = 0`
+(needs theta-Bohr widths), and (P2), mismatch paid by the moved-centre radial step.
+* Since restrictions of a 3AP-free set are 3AP-free, (K₀) gives a paid step, via (P1) or (P2),
+  at every stage of the integer iteration.
+* Hence (O1″): no diffuse capture is ever needed. Route (a) then needs neither `PieceSupply`
+  nor (S).
+* Hence also (Z′) in the 3AP-free form, which is all (D) uses.
+* (K) gives (Z′_κ), the form with count `≥ κα³` (Lean `sum_mul_mul_ge_of_no_mismatch`).
+* (K₀) is equivalent to "every 3AP-free stage has a coherent increment or a mismatch", a
+  Roth-type theorem at scale `σ`.
+
+*Status (round 29).* Open. Coefficient-size splits cannot prove it (R36, R37; e37), and noise
+stability and rearrangement point the wrong way (R38). A proof must use the dimension of the
+coherent span, not coefficient size.
 
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;

@@ -3274,3 +3274,157 @@ Notation of §23, §25 and `docs/LOGLOG.md` §0.4. Nothing in R1–R32 is retrie
   alternative is a gain `L^{Ω(1)}` from diffuse structure at such a step. Either statement
   needs 3AP-count input of the (O3)/(Z′) type; none of the tested energy or entropy potentials
   can supply it.
+
+## 28. Round 29: one counting lemma (K) for (O1″) and (O3) (2026-12-01)
+
+*Owner: this section's worker (§26 belongs to the other worker). Lean:
+`Erdos142Lean/CapSet/CountSplit.lean`. Numerics: `docs/experiments/e37_count_split.py`. Notation
+of §17, §23–§25, §27 and `docs/LOGLOG.md` §0.4. Nothing in R1–R35 is retried.*
+
+**Question.** (O1″) (§27) and (O3)/(Z′) (§24) both need a 3AP-count input. State one counting
+lemma, as weak as possible, that implies both. Then attack it.
+
+### 28.1 Statement (K)
+
+*Setting.*
+* `B` is a theta-Bohr measure of rank `d ≤ D` (widths given by a form `W`, §17). `A` has relative
+  density `α ≥ 2^{−ℓ}` in `B`, and `L = log(1/α)`.
+* The scale is `σ ∈ [d^{−1/4}, 1]`. The local count `Λ_σ(A)` uses the three laws of §24.2.
+* `g = (μ_A∘μ_A)^q` with `q ≍ L`. `Γ = {γ : ĝ(γ) ≥ θ*ĝ(0)}`, where `θ* = √(qL log(k/ε)/D)` (§25).
+* `B_Γ` is `B` with the span of `Γ` shrunk to relative width `√(ε/k)` and all other directions
+  shrunk by a constant `c₀`. By Chang's lemma its log-volume cost is `O(D)` (§25 angle 7).
+* For a piece `t` of `B_Γ` (relative width `s`): `a_t` is the density of `A` on it, and `b_t`, `c_t`
+  are its densities under the two dilated laws (§24.2).
+
+**(K₀) (weak form).** There are absolute constants `c₁, δ₀ > 0` with the following property.
+Suppose:
+* (i) **no coherent increment:** `a_t ≤ (1 + c₁)α` for every piece `t` of `B_Γ`;
+* (ii) **no dilation mismatch:** `b_t, c_t ≥ (1 − δ₀)a_t` for every piece, also about centres
+  measured in any theta-Bohr form of log-volume cost `O(D)` (see 28.3 angle 12).
+
+Then `A` contains a nontrivial 3AP whose common difference lies in the support of the `σ`-law.
+
+**(K) (robust form).** Same hypotheses; conclusion `Λ_σ(A) ≥ κα³` for an absolute `κ > 0`.
+
+(K₀) asks for one 3AP only, and allows both carriers already known to be paid. In this family of
+statements it is the weakest form that suffices (28.2).
+
+### 28.2 Implications
+
+Paid inputs used below:
+* **(P1)** an increment `1 + c₁` on a piece of `B_Γ` is a paid step with `C₀ = 0` (§25; needs
+  theta-Bohr widths in the iteration);
+* **(P2)** dilation mismatch `δ₀` is paid by the moved-centre radial step (§24 angle 3; paper and
+  numerics, with the density caveat stated there).
+
+1. **(K₀) ⇒ a paid step at every stage of the integer iteration.**
+   * Every set in the iteration is `A ∩ (translate of a piece)` with `A ⊆ [N]` 3AP-free, so it is
+     3AP-free (heredity).
+   * The conclusion of (K₀) therefore fails, so (i) or (ii) fails: (P1) or (P2) gives a paid step.
+2. **(K₀) ⇒ (O1″).** By 1 the diffuse annulus never has to be captured, so the number of capture
+   events is `0 ≤ O(u/log L)`. More: route (a) needs neither `PieceSupply` nor (S), only (K₀),
+   (P1), (P2) and Theorem GLC's quotient control.
+3. **(K₀) ⇒ (Z′) in the 3AP-free form used by (D).**
+   * (Z′) reads "structure of dimension `≲ D/log D`" as an affordable anisotropic step.
+   * (K₀)'s (i) covers every such step built from `Γ` (log-volume `O(D)`), and (ii) is (Z′)'s
+     no-mismatch hypothesis.
+   * For 3AP-free sets, (Z′)'s conclusion "count `≥ (1 − o(1))α³`" is only used to reach a
+     contradiction, and "count `> 0`" does the same. So (D) follows on 3AP-free sets.
+4. **(K) ⇒ (Z′_κ)**, the form with count `≥ κα³`. With no mismatch,
+   `∑ w a b c ≥ (1 − δ₀)²α³` (Lean `sum_mul_mul_ge_of_no_mismatch`, via `sum_cube_ge_add_var`).
+   The full `(1 − o(1))α³` of (Z′) is needed only for 3AP-poor (not free) sets, which do not arise
+   in the integer iteration.
+5. **How strong (K₀) is.** By 1, (K₀) is equivalent to: "every 3AP-free stage has a coherent
+   increment or a mismatch". This is a Roth-type theorem at scale `σ`, with structure restricted
+   to log-volume-`O(D)` anisotropic Bohr sets plus radial structure. Any input implying both
+   (O1″) and (Z′) through (P1)/(P2) has at least this strength.
+
+### 28.3 Angles on (K)
+
+1. **`L²` frequency split** (Lean `norm_count_sub_le_of_split`, `norm_sum_sq_mul_le`).
+   * Diffuse frequencies (`|F(γ)| < θα`) contribute at most `θα·∑‖F‖² = θα²` to `Λ`.
+   * This is below a deficit `cα³` iff `θ ≤ cα` (`mul_le_deficit_iff`).
+   * The coherent set at threshold `cα` has Chang dimension `≲ c⁻²α⁻²L`: Roth's barrier.
+   * At `θ*` the bound is off by `θ*/α ≈ u^{−3/2}/α`. **No.**
+2. **`ĝ`-threshold vs coefficient size** (Lean `single_le_sum_conv`).
+   * Positivity gives `|μ̂_A(γ)|² ≤ ĝ(γ)/ĝ_{q−1}(0)`. So `ĝ < θ*ĝ(0)` bounds `|μ̂_A(γ)|²` only by
+     `θ*·ĝ_q(0)/ĝ_{q−1}(0) ≤ θ*/α`, which is no control.
+   * The coherent set `Γ` is defined through `g`, and the count through `F`; they do not match.
+3. **Parseval budget** (the brief's check). The diffuse `ℓ²` mass is `≤ 1/α` (normalised `μ_A`).
+   Times `θ* ≈ u^{−3/2}` this is `u^{−3/2}/α`, against a relative deficit `c`. **No**, by `α⁻¹`.
+4. **Local-count Fourier form.** `Λ_σ = ∑_a ∑_δ F(a)F(a+δ)F(−2a−δ)μ̂_σ(δ)`, a near-diagonal
+   bilinear sum. Bounding the diffuse part costs `‖μ̂_σ‖₁ ≍ |B|/|B_σ|`. Smoothing `F` at scale `σ`
+   instead costs the off-ball `ℓ²` mass `≈ 1/α` (R19). **No.**
+5. **`L^p` upgrade via sifting.**
+   * Random-phase diffuse parts satisfy `‖h_Δ‖_p ≈ √p‖h_Δ‖₂`. With `‖h_Δ‖₂² ≤ θ*/α` (from 2),
+     `p ≍ L` gives `√(Lθ*/α) ≫ 1`.
+   * An upgrade needs diffuse `ℓ²` mass `O(1)`: R19.
+   * Kelley–Meka sifting runs from the deficit to the spread, and its output contains the diffuse
+     frequencies. Separating them is (O1) again. **No.**
+6. **Mismatch as the other carrier** (Lean `deficit_carried`, `exists_piece_local_deficit3`).
+   * The piece mixture gives: deficit ⇒ mismatch or a local deficit in a piece.
+   * Recursing into the local deficit is R27.
+   * So (K) must be proved at one scale: the carriers are (i) and (ii), and what is left is a
+     local deficit of a set satisfying both, which is (K) itself.
+7. **Borell noise stability.** Half-spaces maximise `E f(X)f(Y)` at fixed measure. That is an
+   upper bound for pair correlations; (K) needs a lower bound for a triple. **Wrong direction.**
+8. **Rearrangement** (Brascamp–Lieb–Luttinger type, Lebesgue case; Ehrhard symmetrisation). Such
+   inequalities bound forms like `x + z = 2y` from above by the symmetric rearrangement. They give
+   no lower bound. **Wrong direction.**
+9. **Monotone pieces** (§24 angle 11, cited, not retried). Pitt's inequality handles monotone
+   pieces. Spheres, slabs and digit sets are not monotone.
+10. **3AP-freeness used strongly.**
+    * Heredity reduces (K) to (K₀) (28.2). This is the only gain.
+    * Count `= 0` does not improve the spectral split: the deficit becomes all of `α³`, and the
+      diffuse bound is still `θα²`.
+    * Freeness at all scales `σ′ ∈ [σ, 1]` only says the Kelley–Meka regime holds at every
+      scale, which is already assumed.
+11. **Numerics: where the deficit lives** (e37, 28.4).
+    * 3AP-normal diffuse families (random, multiscale diffuse, cosine potential) have no deficit to
+      carry.
+    * In 3AP-free and 3AP-poor families the diffuse frequencies carry `±O(1)` times the deficit,
+      not monotonically in `θ`, because coherent and diffuse parts cancel.
+    * The `L²` bound `θ/α` is `2–230` times `α³`.
+    * So no coefficient-size split certifies (K). A proof must use the dimension of the coherent
+      span (Chang), as `B_Γ` does, not coefficient size.
+12. **Behrend-type sets and the form in (ii).**
+    * The dense 3AP-free sets known (Behrend and its refinements) are spheres in digit lattices,
+      so they are radial in the digit metric (§24: radial deficit = mismatch).
+    * On `ℤ/N` the digit metric is a theta-Bohr form of rank `≈ log N/log b`. It need not be the
+      current `W`.
+    * So (ii) must allow mismatch about centres in any theta-Bohr form of log-volume `O(D)`, as in
+      28.1. With `B`'s own form only, these sets would be counterexamples to (K₀).
+
+### 28.4 Numerics (e37)
+
+`ℤ/N`, `N` prime, `F = FFT(1_A)/N`. Frequency `γ ≠ 0` carries `−F(γ)²F(−2γ) + |A|/N³` of the
+nontrivial deficit `α³ − Λ′`; the trivial term is spread evenly. "Coherent" means `|F| ≥ θα`.
+
+| family | `α` | `Λ′/α³` | #coh. (`θ = .1`) | diffuse share, `θ = .5 / .2 / .1 / .05` |
+|---|---|---|---|---|
+| random | 5.0e-2 | 1.000 | 0 | (no deficit) |
+| interval | 5.0e-2 | 10.0 | 82 | −0.02 / 0.00 / 0.00 / 0.00 |
+| Behrend sphere (`b = 5`, 9 digits) | 4.4e-4 | 0.000 | 26232 | 3.46 / 2.85 / 0.41 / 3.33 |
+| thick shell | 1.8e-3 | 0.767 | 6940 | 0.31 / 1.34 / 1.86 / 0.43 |
+| cosine potential (diffuse) | 2.5e-2 | 1.230 | 410 | (excess, no deficit) |
+| Salem–Spencer `{0,1}₃`, 13 digits | 2.6e-3 | 0.000 | 5076 | 1.64 / −0.12 / 0.58 / 0.03 |
+| multiscale diffuse (6 levels) | 4.6e-2 | 1.000 | 0 | (no deficit) |
+
+The 3AP-free families have thousands of coherent frequencies, but they span only the 9–13 digit
+directions: coherent in the §25 (dimension) sense. Shares above 1 or below 0 are cancellations.
+
+### 28.5 Status
+
+* **Stated:** (K₀) and (K) (28.1), with the implications of 28.2:
+  * (K₀) gives a paid step at every 3AP-free stage, hence (O1″) and (Z′) in its 3AP-free form;
+  * (K) gives (Z′_κ).
+  * Paid inputs used: (P1) (theta-Bohr widths) and (P2) (moved-centre radial step).
+* **Proved (Lean, `CountSplit.lean`):** the frequency split on `ZMod N` and the diffuse bound;
+  threshold arithmetic; positivity of convolution powers; carrier arithmetic; and "no mismatch
+  gives `(1 − δ)²α³`".
+* **Refuted for (K)** (`docs/LOGLOG.md` R36–R38): coefficient-size (`L²`) splits, including at
+  `θ*` and with the `ĝ` threshold; `L^p` upgrades via sifting and the local-count Fourier form;
+  Borell and rearrangement bounds, which point the wrong way.
+* **Remaining gap: (K₀).** A Roth-type statement at scale `σ` whose structure is restricted to
+  `O(D)`-log-volume anisotropic Bohr sets and radial (mismatch) structure. Coefficient size cannot
+  prove it (angles 1–5, e37). A proof must use the dimension of the coherent span.
