@@ -1,0 +1,222 @@
+# Big jumps for general sets (round 12, general-set track)
+
+*Written 2026-11-30. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`. Numerics:
+`docs/experiments/bigjump_general_energy.py`, `docs/experiments/bigjump_cylinder_random.py`.
+Companion to `docs/LOGLOG.md` rounds 9–11 (not edited here); a separate track handles
+coordinate-symmetric sets.*
+
+## Summary
+
+* **The target from round 11, as stated, is false. A corrected version is open.** Round 11 asked:
+  *if `A ⊆ 𝔽_pⁿ` has few 3APs relative to its density `α` (`L = log 1/α`), is there a subgroup
+  `V` of codimension `poly(L)` with `E_V := avg_{x∈V} μ_A∘μ_A(x) ≥ L^δ`?* If "few" means a
+  constant ratio (`r₃ := T(A)/α³ ≤ 1/2`), the answer is **no**. Take
+  `A = ({0,1}^m × 𝔽₃^{n-m}) ∩ R`, where `R` is a random set of density `α₁`. Then
+  `r₃ ≈ (3/4)^m` stays fixed (`0.42` for `m = 3`) while `L → ∞` as `α₁ → 0`. But
+  `E_V ≤ (3/2)^m + 3^r/|A|` for every `V` of codimension `r`, and every coset of such a `V` has
+  density at most `(3/2)^m α (1 + o(1))`. The numerics in §3 agree: `L` grows from 1.2 to 7.8
+  while `log₂ E` stays at `1.75–1.87`.
+* **What survives.** The integer iteration only ever sees *3AP-free* sets (every restriction of a
+  3AP-free set is 3AP-free), where `r₃` is essentially `1/(α²|B|)`, not a constant. So the right
+  target is: *3AP-free* (or `r₃ ≤ α^c`) ⇒ big jump. The example shows that **any proof must use
+  that strength**. Kelley–Meka's spectral step only sees the bounded deficit `1 − r₃ ≤ 1`, which
+  is identical for `r₃ = 1/2` and `r₃ = 0`. On its own it cannot give more than a bounded gain in
+  one round.
+* **New Lean (axiom-clean):**
+  * an exact calculus for one-shot gains (refinement inequality, Pythagoras identity, floor,
+    ceilings);
+  * a reduction showing that an *energy*-increment step iterates into the big jump with no passing
+    to cosets;
+  * a measure version: smoothing never raises energy. This isolates the Bohr-set loss as a failure
+    of the exact factorisation `μ_B = μ_{B'} * τ`.
+* **Generic few-3AP sets look random at computable sizes.** Greedy 3AP-free sets and "alteration"
+  sets in `𝔽₅⁶` and `𝔽₇⁵` have the same greedy one-shot energy as random sets of the same size,
+  within noise. Structured (sphere) sets are far above random. This is the same statistical limit
+  as rounds 6–11.
+
+## 1. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`
+
+Throughout, `G` is a finite abelian group, `A` a finset and `V ≤ W` subgroups. The count is
+`count(V) = #{(x,y) ∈ A² | x − y ∈ V}`, the coset counts are `c_V(g) = |A ∩ (g+V)|`, and the
+normalised energy is `E_V = |G|·count(V)/(|V||A|²)`, the average of `μ_A∘μ_A` over `V`.
+
+| name | statement (plain) |
+|---|---|
+| `sum_sq_cosetCount` | `∑_g c_V(g)² = |V|·count(V)` |
+| `card_mul_cosetCount_eq_sum` | `|V|·c_W(g) = ∑_{w∈W} c_V(g+w)` |
+| `card_mul_selfOverlap_le` | **refinement**: `|V|·count(W) ≤ |W|·count(V)`, i.e. `E_W ≤ E_V` |
+| `sum_sq_sub_eq` | **Pythagoras**: `∑_g (|W|c_V − |V|c_W)² = |V||W|(|W|count(V) − |V|count(W))` |
+| `card_mul_sum_cosetCount_mul`, `cosetCount_add_mem` | cross term and `W`-invariance used above |
+| `selfOverlap_mono`, `selfOverlap_le_card_mul`, `card_sq_mul_le_selfOverlap` | count monotone; `count ≤ |V||A|`; `|A|²|V| ≤ |G| count` |
+| `energy_mono`, `energy_le_index_mul` | `E_W ≤ E_V ≤ [W:V]·E_W` |
+| `one_le_energy`, `energy_le_card_div`, `energy_top`, `energy_le_index` | `1 ≤ E_V ≤ min(1/α, [G:V])`, `E_G = 1` |
+| `exists_coset_density_ge_energy` | some coset `a + V` (`a ∈ A`) has density `≥ E_V·α` |
+| `chain_energy_jump` | `k` global steps `E ↦ (1+ε)E` give `(1+ε)^k ≤ E_{V_k} ≤ 1/α` and a coset of density `≥ (1+ε)^k α` |
+| `exists_energy_ge_of_step` | **reduction**: if every `V` with `E_V < K` has `V' ≤ V` of index `≤ M` with `E_{V'} ≥ (1+ε)E_V`, then for every `k` some `V` of index `≤ M^k` has `E_V ≥ min(K, (1+ε)^k)` |
+| `sum_sq_smooth_le` | `∑_x (∑_y τ(y) f(x−y))² ≤ ∑_x f(x)²` for probability weights `τ` |
+
+**What these say.**
+
+1. *Energy increments chain; density increments don't.* A density increment moves to a coset and
+   changes the set. An energy increment is a statement about the same `A` on a smaller subgroup,
+   and the refinement inequality makes it monotone. By `exists_energy_ge_of_step`, the round-11
+   target follows from an **energy-increment lemma**: if `E_V < L^δ`, find `V' ≤ V` with
+   codimension `+poly(L)` and `E_{V'} ≥ (1+c)E_V`. Iterating `O(δ log L)` times gives
+   `E ≥ L^δ` at codimension `poly(L)·log L`.
+2. *What such a step must produce* (`sum_sq_sub_eq`). The gain from `W` to `V` is exactly the
+   variance of the `V`-coset densities inside each `W`-coset. A step must show that a 3AP-free
+   set cannot be equidistributed among the `V`-cosets of *every* low-codimension refinement.
+3. *Floors and ceilings.* `E_V ≤ [G:V]`, so a jump by `K` needs codimension at least
+   `log K / log p`. `E_V ≤ 1/α` caps the total.
+4. *Where the Bohr loss lives* (`sum_sq_smooth_le`). Energy relative to a measure `σ` is
+   `‖1_A * σ‖₂²`. If the coarse measure equals the fine one convolved with a probability `τ`,
+   energy is exactly monotone; this is how the group case works (`μ_V * μ_W = μ_W`). For Bohr
+   sets, `μ_B = μ_{B'} * τ` holds only up to an error of about `d·ρ'/ρ`, and paying for that
+   error is the `1/d` narrowing behind the `log log` (LOGLOG §1).
+
+## 2. The counterexample to the constant-ratio target
+
+Let `S = {0,1}^m ⊆ 𝔽₃^m`, which is 3AP-free (each coordinate of a nontrivial 3AP takes three
+distinct values or is constant). Let `C = S × 𝔽₃^{n−m}` (density `β = (2/3)^m`), and let `R` be
+uniformly random of density `α₁` with `α₁²·3ⁿ → ∞`. Put `A = C ∩ R`.
+
+* **3APs.** Every nontrivial 3AP of `C` survives with probability `α₁³`, and the count
+  concentrates. So `T(A) ≈ α₁³ T(C) = α₁³ β 3^{−m}` and
+  `r₃ = T/α³ ≈ 3^{−m}/β² = (3/4)^m`.
+* **Energy.** `Â = Ĉ * R̂`. The structured part of the energy is that of `C`, which is at most
+  `1/β = (3/2)^m`. The random part adds about `[G:V]/|A|` in expectation (Parseval on `V^⊥`) and
+  `≲ n·3^r/|A|` uniformly over `V`. So for codimension `r` with `n·3^r ≪ |A|`,
+  `E_V ≤ (3/2)^m (1+o(1))`.
+* **Cosets.** By Chernoff and a union bound over the `≤ 3^{nr}` subspaces, a coset of
+  codimension `r ≤ n/3` has density at most `α₁(1+o(1))` on its `C`-part (for, say,
+  `α₁ ≥ 3^{−n/4}`). So the best gain is
+  `(3/2)^m (1+o(1))`.
+* **Conclusion.** With `m` fixed and `α₁ → 0`, `L → ∞` while every one-shot gain (energy or
+  coset) at codimension `≤ n/3` stays `≤ (3/2)^m + o(1)`. The constant-ratio target fails for
+  every `δ > 0`.
+
+The same works with `S` a cap set in `𝔽₃^m` (`r₃ = 3^m/|S|² → 0`) or a Behrend set in `ℤ/p`. In
+every case `r₃` is a function of `β` alone, so `r₃ ≫ α^c` once `α₁ ≪ β`.
+
+**Corrected target (open).** *If `A ⊆ 𝔽_pⁿ` is 3AP-free (or `r₃ ≤ α^c`) with `L ≤ n^{1/C}`, is
+there a `V` of codimension `poly(L)` with `E_V ≥ L^δ`?* For *density* jumps on a coset this holds:
+iterate Bloom–Sisask `O(δ log L)` times on nested cosets, since 3AP-freeness is inherited. The open
+part is the one-shot energy version, which is what transfers to one Bohr narrowing.
+
+## 3. Numerics
+
+**Cylinder ∩ random** (`bigjump_cylinder_random.py 11 3 4`, `𝔽₃¹¹`, `m = 3`, greedy energy at
+codimension `r = 1..4`):
+
+| `α₁` | `|A|` | `L` | `r₃` | `log₂ E` at `r = 1, 2, 3, 4` |
+|---|---|---|---|---|
+| 1 | 52488 | 1.22 | 0.422 | 0.58 1.17 1.75 1.75 |
+| 3⁻² | 5820 | 3.42 | 0.421 | 0.59 1.17 1.76 1.76 |
+| 3⁻⁴ | 649 | 5.61 | 0.416 | 0.59 1.19 1.77 1.86 |
+| 3⁻⁵ | 218 | 6.70 | 0.000 | 0.59 1.19 1.80 2.04 |
+
+`log₂ (3/2)³ = 1.75`. The energy stays at the cylinder's own value while `L` grows. In the last
+row `R` has become genuinely 3AP-free (`α₁²3ⁿ` is small) and the noise floor `3^r/|A|` starts to
+lift the energy.
+
+At `𝔽₃¹³` (`bigjump_cylinder_random.py 13 3 4`) the range extends to `L = 7.78`:
+`r₃ = 0.42, 0.42, 0.42, 0.42, 0.42, 0.38, 0.56` and `log₂ E` at `r = 4` is
+`1.75, 1.76, 1.76, 1.76, 1.77, 1.80, 1.87` for `α₁ = 3⁰, …, 3⁻⁶` (`L = 1.22 … 7.78`).
+
+**Generic few-3AP sets** (`bigjump_general_energy.py`, 3 seeds, ranges over seeds; "alter" =
+random set with the points in most 3APs deleted until `r₃ ≤ 0.3`):
+
+| group | family | `α` | `log₂ E`, `r = 1, 2, 3, (4)` |
+|---|---|---|---|
+| `𝔽₅⁶` | greedy 3AP-free | .017 | .10–.16, .32–.37, .82–.93, 1.95–2.04 |
+| `𝔽₅⁶` | alteration | .017 | .12–.14, .31–.38, .80–.85, 1.91–2.01 |
+| `𝔽₅⁶` | random, same size | .017 | .10–.14, .30–.36, .83–.86, 1.92–2.00 |
+| `𝔽₅⁶` | half of a sphere (structured) | .002 | 2.32, 3.44–3.51, 4.62–4.67, 5.82–5.98 |
+| `𝔽₅⁶` | random, same size | .002 | .75–.96, 1.70–2.07, 2.97–3.44, 4.70–5.21 |
+| `𝔽₇⁵` | greedy 3AP-free | .016 | .13–.21, .46–.52, 1.43–1.46 |
+| `𝔽₇⁵` | alteration | .016 | .13–.15, .46–.49, 1.41–1.43 |
+| `𝔽₇⁵` | random, same size | .016 | .11–.18, .43–.50, 1.40–1.45 |
+| `𝔽₇⁵` | half of a sphere | .002 | 1.81–1.87, 3.26–3.43, 4.98–5.32 |
+| `𝔽₇⁵` | random, same size | .002 | .83–1.20, 2.25–2.83, 4.00–4.75 |
+
+Generic 3AP-free sets cannot be told apart from random ones at these sizes. The noise floor
+`[G:V]/|A|` dominates, so whether 3AP-freeness forces power jumps cannot be tested at
+`n ≤ 7`. The sphere family (box-supported, hence product-like) has large jumps, as in round 11.
+
+## 4. Angles (14)
+
+1. **Energy formulation and chaining** (Lean, §1). The target reduces to a relative
+   energy-increment step `E_V ↦ (1+c)E_V` at codimension `+poly(L)`. Proved reduction; the step is
+   open.
+2. **Pythagoras / variance** (Lean). The step is equivalent to unequal distribution of `A` among
+   the `V'`-cosets inside `V`-cosets. A natural route is a *relative* Kelley–Meka: run Hölder
+   lifting and sifting on the balanced function `1_A − 1_A*μ_V`. The difficulty is that KM finds a
+   different subspace for each `V`-coset, and the step needs one common `V'`. *Most promising open
+   direction.*
+3. **Constant-ratio counterexample** (§2, numerics). It kills every argument that uses only
+   `r₃ ≤ 1/2`: one-round spectral positivity, unbalancing, Hölder lifting and sifting at higher
+   moments. *Closed for `r₃ ≍ 1`; heredity or `r₃ ≤ α^c` is required.*
+4. **KM sifting at higher thresholds.** Unbalancing gives `‖μ_A∘μ_A − 1‖_k ≥ c(1 − r₃)` at
+   `k ≈ L`, so the deviation it sees is bounded. By angle 3, no sharpening of this step alone can
+   give height `L^δ`. *Closed as a one-round tool; usable inside an iteration (angle 2).*
+5. **Almost-periodicity at the spike.** `E_V = (μ_A∘μ_A * μ_V)(0)`, and `μ_A∘μ_A(0) = 1/α` is a
+   spike of measure `1/|G|`. `L^p` almost-periodicity with `p ≈ L` cannot see it; it would need
+   `p ≳ log|G|`, i.e. codimension `≈ nL`. It works if a *dense high level set* exists:
+   `μ({μ_A∘μ_A ≥ 2L^δ}) ≥ α^C`. Then Croot–Sisask at `p ≈ CL` gives the jump at codimension
+   `poly(L)`. *Reformulation; the dense high level set property fails in the counterexample, open
+   for 3AP-free sets.*
+6. **Bateman–Katz clumped/spread spectrum.** In the counterexample the structured spectrum is
+   clumped (in an `m`-dimensional subspace) and the random spectrum is spread. The dichotomy
+   would have to show that 3AP-freeness rules out "spread + bounded clump". BK work at density
+   `≈ 1/n`; here `L ≪ n^{1/C}`, so their additive-energy bounds give nothing at codimension
+   `poly(L)`. *Open, unpromising in this regime.*
+7. **Chang + Meshulam one-shot.** `V = Spec_η(A)^⊥` has codimension `O(η^{−2}L)` and gain
+   `1 + Σ_{Spec}|Â|²/α²`. Roth's identity only forces a constant gain at `η ≈ α`, i.e.
+   codimension `α^{−2}`. *Closed (wrong regime).*
+8. **PFR / polynomial Bogolyubov.** These give a subspace of codimension `O(L^4)` inside
+   `2A − 2A`, which says the four-fold energy is positive on `V`, not that it is large. Entropic
+   PFR gives `H` with `d(U_A, U_H) ≤ C·L`. Since `log E_H ≥ log[G:H] − H(π_H X)` and
+   `H(π_H X) = d(U_A,U_H) − (log|H| − log|A|)/2`, this yields
+   `log E_H ≥ ½ log[G:H] − (C − ½)L`. That is useful only when `codim H ≳ 2CL/log p`, and PFR does
+   not control `codim H` (for random `A`, `H = G`).
+   *Closed for one round without 3AP input.*
+9. **Entropy / collision entropy.** `log E_V = log[G:V] − H₂(π(X))` for `X` uniform on `A` and
+   `π : G → G/V`. So the target says some projection to `poly(L)` dimensions has a collision-entropy
+   deficit of `δ log L`. 3AP-freeness says `X + Z` avoids `2·A` (`Pr[X + Z ∈ 2·A] ≈ 0`). An
+   entropic "avoidance ⇒ low-dimensional deficit" inequality would suffice. *Open; clean target
+   for entropy methods.*
+10. **Dependent random choice with higher-order structure.** DRC gives `A₁, A₂ ⊆ A` with
+    `⟨μ_{A₁}∘μ_{A₂}, 1_S⟩ ≥ 1 − ε` on a level set `S` of height `1 + ε`. Iterating DRC inside `S`
+    is the KM iteration (adaptive, angle 11). *No one-round gain beyond angle 4.*
+11. **Adaptive versus one-shot in `𝔽_pⁿ`.** For 3AP-free sets, nested-coset iteration gives a
+    density jump `L^δ` at codimension `poly(L)·log L`, because the nested cosets are a single coset
+    of the intersection. The one-shot *energy* is not forced to be large by this (a single dense
+    coset only gives `E ≥ g²/[G:V]`). In `𝔽_pⁿ` the adaptive version is all one needs. In `ℤ/N`
+    each nested step costs a narrowing. *Settled in `𝔽_pⁿ` (no `log log` there); the integer
+    question is angle 12.*
+12. **Exact measure chains in `ℤ/N`** (`sum_sq_smooth_le`). Energy is exactly monotone along
+    measures `σ_{j−1} = σ_j * τ_j`. A chain of Bohr *measures* built so that each coarser one is
+    the finer one smoothed would make global energy increments cost no regularity. The obstacle
+    is causality: `σ_j` is chosen after `σ_{j−1}`, and `μ_B = μ_{B'} * τ` holds only up to
+    `dρ'/ρ`. *Open; this exactly isolates the `log log`.*
+13. **Hypergraph-regularity flavour (energy increment with bounded complexity).** Green's
+    arithmetic regularity gives additive increments `ε^{O(1)}` in `‖1_A * μ_V‖²` per step, i.e.
+    `E ↦ E + ε^{O(1)}`, not `E ↦ (1+c)E`. That is `L^δ/ε^{O(1)}` steps, too many. *Closed (tower
+    or additive losses).*
+14. **Constructions.** All known large 3AP-free families in `𝔽_pⁿ` (Edel-type tensor powers,
+    products, Behrend lifts) are product-like. Products satisfy the target (fixing one factor
+    gives `1/β` per factor). A counterexample to the corrected target would need a 3AP-free set
+    that is pseudorandom beyond a bounded amount of structure at codimension `poly(L)`. None is
+    known; by angle 3 it must use heredity in a non-product way. *Open; search space identified.*
+
+## 5. Remaining gap
+
+* **Proved:** the exact calculus (§1); the reduction of the big jump to an energy-increment step;
+  the measure-chain monotonicity.
+* **Shown false (rigorous sketch plus numerics):** the constant-ratio version of the target.
+* **Open, in order of promise:**
+  1. A relative Kelley–Meka energy-increment step for 3AP-free sets (angle 2). This needs a
+     common refinement `V'` across `V`-cosets.
+  2. The dense high level set property (angle 5).
+  3. A causal exact measure chain on Bohr sets (angle 12). It transfers any `𝔽_pⁿ` energy step to
+     one narrowing and so to `rothNumberNat_le_of_logLogFreePaidStep`.
