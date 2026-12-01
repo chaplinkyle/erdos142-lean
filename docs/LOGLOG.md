@@ -5,7 +5,7 @@ Numerics: `docs/experiments/e13_loglog_budget.py`.*
 
 ## 0. Roadmap: the whole `log log`-removal picture (consolidated 2026-12-01)
 
-*This section sums up rounds 9–33: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§33
+*This section sums up rounds 9–34: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§33 and §35
 (cited as BJ §n). The older sections are kept as they were written. Where they disagree with this
 roadmap, the errata in §0.5 take precedence.*
 
@@ -59,7 +59,7 @@ flowchart TD
   ANN["(O1) annulus case of (S)/PieceSupply: coherent part paid by anisotropic shrink<br/>(AnnulusCost.lean, BJ §25); diffuse annulus (O1′): no potential (DiffuseAmortise.lean, BJ §27);<br/>OPEN (O1″): few diffuse levels in the KM regime"]:::open
   SHELL["Thin/radial shells: moved-centre gain ≈ 0.7/x, d-free<br/>(e24, e30 B, e31 C)"]:::sketch
   ROUTEB["Route (b): translate steps shrink d^(−1/4)<br/>ℓ⁴ budget: sub_log_one_add_le_sq, sq_div_le_sub_log_one_add;<br/>amortisation card_late_le (RouteB.lean, BJ §16, §20)"]:::lean
-  D["OPEN (O2): big-jump dichotomy (D), BJ §20.4<br/>joint peaks pay sparse non-flatness (BJ §30); blob regime: transference with A's own<br/>scale-λρ density as majorant, zero shrink (BJ §31); middle window: q = 2 restriction,<br/>KM moment test passed, energy split (BJ §33); left: relative paid step (T-rel)"]:::open
+  D["OPEN (O2): big-jump dichotomy (D), BJ §20.4<br/>joint peaks pay sparse non-flatness (BJ §30); blob regime: transference with A's own<br/>scale-λρ density as majorant, zero shrink (BJ §31); middle window: q = 2 restriction,<br/>KM moment test passed, energy split (BJ §33); (T-rel) reduced to constant-shrink<br/>Chang–Bogolyubov (C) (BJ §35)"]:::open
   JP["Joint-peak (Riesz) births: gain 1 + κ₁Σ_Δ abs(c_ξ) at O(1) log-volume per birth;<br/>dyadic pigeonhole cost-neutral<br/>one_add_sum_le_prod, exists_level_ratio_ge (ScaleProfile.lean, BJ §30)"]:::paper
   Z["(Z), BJ §22.5 (⇔ D for zero-bias sets)<br/>reduced in BJ §24 to (Z′)"]:::sketch
   ZP["OPEN (O3): (Z′) high-dimensional Roth-type count at scale σ, BJ §24.5"]:::open
@@ -149,6 +149,7 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | full GLC iteration with quotient steps | BJ §26.2 (e38) | numerics: 18 runs terminate in 14–23 births, gains `≥ 1.0138` vs `1 + 3.6·10⁻⁵`, mixture identity exact, smoothness restored, final `max q ≤ 2.15` vs bound `≈ 4.2` |
 | Theorem GLC as one Lean statement (theta-Bohr data, widths, phases) | BJ §26.1, §30, ThetaBohrGLC.lean (`glc_assembled`), ThetaBohrSpectral.lean (`glc_assembled_theta`) | Lean, conditional only on Theorem Q: `glc_theta` (BJ §32) needs it only on births of smooth data (`ThetaQ`/`ThetaQMix`); the ∀-datum `requot` of `glc_assembled_theta` appears unsatisfiable in `ThetaData` (BJ §32, numerics, not formalised); the lattice Poisson fields `poisson`, `half`, `capture` of `GLCSpectral` are proved for `ThetaData` (`thetaGLCSpectral`, BJ §30); 1-D Poisson step, birth identity, step, iteration, mixture choice and final radius proved |
 | (D_mid): `q = 2` restriction for own-density majorants; count error linear in `‖f̂ − ĝ‖_∞`; dense model costs `exp(−Õ(α^{−6}))` (corrects BJ §31); KM's unbalancing moment passed for `max‖ψ̂‖ ≲ 1/(u√V)`; high additive energy is coherent; left: (T-rel) | BJ §33, MidTransfer.lean | Lean (telescoping count, `L²` count stability, `q = 2` restriction, mixture of sifts) + paper + e42 |
+| (T-rel): relative DRC, Croot–Sisask sampling from `f ≤ ν`, sampling variance and weight positivity port at the absolute cost; `(2p, u^{−O(1)})` condition met in the mid window (`U²` excess `≤ η²V`); sampling has no width loss; low-energy branch is coarse-flat, so the step is fine-scale; left: (C) | BJ §35, RelativeStep.lean | Lean (majorised moments and sampling, weighted DRC, sampling variance, `U²` bound, averaging pigeonhole) + paper + e43 |
 | (D_blob): blob fields count-neutral and invisible to KM's `L^p` unbalancing; transference with majorant `ν = (1_A ∗ β_λ)/mean` gives density `α(1+V)` at zero shrink when `ν` is `α^{O(1)}`-pseudorandom; tilted majorant amortises `1+O(1/J)` drift; left: (D_mid) | BJ §31, BlobTransfer.lean | Lean (size bias `E_A ν ≥ 1`, weak-term joint peaks, transfer dichotomy) + paper + e41 (3AP-free blob sets exist; coefficient law `0.29√(log K/K)`) |
 | (D) across dyadic scales: dyadic pigeonhole cost-neutral; joint-peak births pay non-flatness on `≲ εM²` relatively dissociated frequencies (axis frame, lacunary drift); remaining: blob-field regime | BJ §30, ScaleProfile.lean | Lean (pigeonhole, first-order joint-peak bound) + paper + e40 (gains 1.50 / 1.75 / 2.20; blob field none) |
 | KM's Chang input traced; average sifted spectrum `= ĝ` (`q = p`); `dim span Γ_θ ≲ θ⁻¹pL`; KM residual = old-width shrink | BJ §29, KmSpectrum.lean | Lean (identity, Markov, mixture Chang, `L²` split) + trace + e39 |
@@ -207,6 +208,9 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | R48 | a generic dense model for `f = 1_A ν` at `α^{O(1)}` pseudorandomness | the model is a smoothing by the Bohr set of `Spec_{α³}(f)` (rank `(1+V)α^{−6}`), so `ν` must be `exp(−Õ(α^{−6}))`-uniform; only the count error is polynomial | BJ §33 angle 3 |
 | R49 | single-shift sifting as a boost of mid coefficients | e42: noise-normalised peaks drop (`21.9 → 7.7`, `4.1 → 2.7`); amplification needs order-`p` sifts (R16) | BJ §33 angle 8 |
 | R50 | an adaptive pseudorandomness threshold relaxing the first step | errors must satisfy `Σ e_k/α_k³ ≤ κ/2`; the first step still needs `e_0 ≲ κα_0³/u` | BJ §33 angle 6 |
+| R51 | relative Croot–Sisask sampling as the source (or cure) of the old-width loss | periods lie in `X − X`, `X ⊆ S` for any `S`: sampling costs density only; the width loss is Bohr regularity plus Chang–Bogolyubov, the same as absolute | BJ §35 angles 6, 8 |
+| R52 | lifting the low-energy increment to `B_Γ` | the coarse linear forms give `E_cell ν = 1 + O(η)`, so `A` is coarse-flat and no `B_Γ` increment exists | BJ §35 angle 9 |
+| R53 | a relative-doubling gain from the majorant | `A + S` fills ν's support once `α‖S‖ ≫ 1`, so `K ≈ 1/α` | BJ §35 angle 7 |
 
 *Not refuted but unestablished:* three-variable power increments in `𝔽₃ⁿ` (§5). The data cannot
 separate them from noise at `n ≤ 14`.
@@ -352,6 +356,14 @@ Lean), and the count error is linear in `‖f̂ − ĝ‖_∞`. Correction to ro
 Remaining: (T-rel), the paid step for majorised `0 ≤ f ≤ ν` under a `(2p, u^{−O(1)})`
 linear-forms condition. Its parts are relative sifting, relative Croot–Sisask at constant
 old-width shrink, and the §29 lift.
+
+*Status (round 34, BJ §35).* Relative dependent random choice, Croot–Sisask sampling from `f ≤ ν`,
+the sampling variance (for `V = O(1)`) and weight positivity (`ν ∘ ν` has transform `‖ν̂‖² ≥ 0`) port
+at the absolute cost (Lean `RelativeStep.lean`). The `(2p, u^{−O(1)})` condition holds in the mid
+window (`U²` excess `≤ η²V ≤ u^{−3}V`; e43 margin `22–28×`). Sampling loses no width, and in the
+low-energy branch `A` is coarse-flat, so the step is fine-scale (R52). Remaining: (C), Chang–Bogolyubov
+at constant old-width shrink for the almost-period set in ν's smooth sampling measure under the
+low-energy hypothesis.
 
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;

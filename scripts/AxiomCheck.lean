@@ -799,3 +799,11 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.abs_apCount_le
 #print axioms Erdos142Lean.CapSet.BigJump.sum_sq_le_of_le_majorant
 #print axioms Erdos142Lean.CapSet.BigJump.sum_mul_conv_eq_sum_sift
+
+-- Erdos142Lean.CapSet.RelativeStep
+#print axioms Erdos142Lean.CapSet.BigJump.sum_pow_le_of_le_majorant
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_le_of_le_majorant
+#print axioms Erdos142Lean.CapSet.BigJump.sum_pow_four_le_sq_mul
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sum_pow_eq
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_sub_sq_eq
+#print axioms Erdos142Lean.CapSet.BigJump.exists_lt_of_lt_sum_mul

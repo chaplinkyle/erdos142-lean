@@ -4355,3 +4355,126 @@ With truncation `g′ = min(g, 1)`, `abs_apCount_le` bounds the count change by
   * the lift of §29.
 
   With (T-rel), low-energy (D_mid) is paid, and high-energy (D_mid) is paid by §17 or §30.
+
+## 35. Round 34: the relative paid step (T-rel) (2026-12-01)
+
+*Setting (§33.4).* `f = 1_A ν ≤ ν`, `ν = (1_A ∗ β_λ)/mean = 1 + ψ`, `V = E_A ν − 1`, total rank
+`D = (2000u + 1)M`. An old-width shrink `λ = u^{−O(1)}` over `d ≤ D` directions costs
+`D log(1/λ)` log-volume, against the per-step budget `O(D)`, so "paid" means old widths shrink
+by a constant factor. (T-rel) asks for a paid step for `f` under a `(2p, u^{−O(1)})`
+linear-forms condition on `ν` (the low-energy branch of §33 angle 11).
+
+### 35.1 Lean (`RelativeStep.lean`, axiom-clean, `--wfail`, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `sum_pow_le_of_le_majorant` | `0 ≤ f ≤ ν` ⇒ `Σ fⁿ ≤ Σ νⁿ` for every `n` |
+| `sum_mul_le_of_le_majorant` | `f ≤ ν`, `F ≥ 0` ⇒ `Σ f F ≤ Σ ν F` (sampling from `f` is dominated by `ν`) |
+| `sum_pow_four_le_sq_mul` | `‖c i‖ ≤ m` ⇒ `Σ c⁴ ≤ m² Σ c²` (`U²` excess of `ν` `≤ max‖ψ̂‖² V`) |
+| `sum_sum_pow_eq` | weighted DRC: `Σ_x (Σ_s w(s) g(s,x))^k = Σ_p (∏ w(p i)) Σ_x ∏ g(p i, x)` |
+| `sum_mul_sub_sq_eq` | `Σ w = 1` ⇒ `Σ w (F − m)² = Σ w F² − m²` (sampling variance under `ν/Σν`) |
+| `exists_lt_of_lt_sum_mul` | a probability-weighted average above `t` has a term above `t` |
+
+### 35.2 Numerics (e43, `docs/experiments/e43_relative_step.py`)
+
+`Z/N`, `N = 2²⁰`, Gaussian `β_w`, `w = 1024`. `η = max_{ξ≠0} ‖ν̂(ξ)‖`, threshold `1/(u√V)` from
+§33 angle 7, `E4 = Σ_{ξ≠0} ‖ν̂‖⁴`, `mom = (1/p) log E_h (ν∘ν)(h)^p` at `p = ⌈u⌉`. `err(F, t) =
+‖F(·+t) − F‖₂/‖F‖₂` at `t = 1` (sampling floor), `w/4`, `w`.
+
+| family | `η` | threshold | `E4/(η²V)` | `mom` | `err(ν∗ν)` at `w/4`, `w` | `err(f∗f)` at `1`, `w/4`, `w` |
+|---|---|---|---|---|---|---|
+| random 0.02 | .014 | 1.94 | .20 | .000 | .000, .000 | .097, .097, .097 |
+| blob contrast 2 | .040 | .87 | .16 | .000 | .000, .002 | .130, .130, .131 |
+| multiscale diffuse | .029 | .81 | .13 | .000 | .001, .004 | .027, .074, .091 |
+| cosine potential | .43 | .21 | .43 | .236 | .027, .106 | .278, .553, .631 |
+| greedy 3AP-free | .97 | .046 | .40 | 1.58 | .003, .010 | .745, .738, .748 |
+
+* The mid-window families (§33.2: blob, multiscale) meet the moment threshold with a margin of
+  `22–28×`, and their `U²` excess is `≤ 0.2 η²V`.
+* The two families that miss it are the ones with large-band mass (§33.2), i.e. the coherent
+  branch paid by §17/§30.
+* `f ∗ f` is almost periodic at shifts up to `w`, ν's own scale, at the sampling floor.
+
+### 35.3 Angles (new; not R1–R50)
+
+1. **Relative DRC = ν-weighted moments.** By `sum_sum_pow_eq` with `g(s,x) = f(x + s)`, the
+   `k`-fold sift moments of `f` are `Σ_p ∏ w · Σ_x ∏ f(x + p_i)`. The normaliser (the same sum
+   for `ν`) is a `k`-point linear form of `ν`, so the `(2p, η)` condition gives it `1 + O(η)`.
+   This is the function-weight form of `KelleyMeka/RelativeSifting.lean` (set weights
+   `1_X ∘ 1_X`). **Ports.**
+2. **Croot–Sisask sampled from `f`.** By `sum_mul_le_of_le_majorant`,
+   `E_{x∼f} F ≤ (Σν/Σf) E_{x∼ν} F`. The `L^p` sampling error is the absolute one with `α`
+   replaced by the relative density `δ = Σf/Σν`, and the sample count `p ε^{−2}`
+   (`RelativeAlmostPeriodicMoment.lean`) is unchanged. **Ports.**
+3. **Sampling variance under `ν`.** `sum_mul_sub_sq_eq` with `w = ν/Σν` and the `q = 2`
+   restriction (`Σ f² ≤ Σ ν²`) bound the per-point variance by `(1 + V)` times the absolute one,
+   a sample-count factor `1 + V`. This is `O(1)` on the mid families (`V ≤ 0.17`). **Ports**
+   for `V = O(1)`.
+4. **Weight positivity.** KM's unbalancing and Hölder lift use a weight with `ŵ ≥ 0`. The
+   relative weight `ν ∘ ν` has transform `‖ν̂‖² ≥ 0`, so `RelativeHolder.lean` /
+   `RelativeUnbalancing.lean` apply once restated for function weights. With §33 angle 7 the
+   majorant side of unbalancing is `1 + o(1)` (e43 `mom = 0.000` on the mid families). **Ports.**
+5. **Is the `(2p, u^{−O(1)})` condition met in the mid window?** The pair terms vanish. The
+   quadruple terms are `≤ η²V` (`sum_pow_four_le_sq_mul`), and `η < u^{−3/2}` in the window, so
+   they are `≤ u^{−3}V`. Order-`2p` non-pairing terms are additive-energy sums. Below the energy
+   threshold of §33 angle 11 they are `≤ η^{2p−4} E4`. **Met** for `V ≤ u` (e43: margin
+   `22–28×`).
+6. **Almost-period width.** `RelativeAlmostPeriodic.lean` puts the periods in `X − X` with
+   `X ⊆ S` for an arbitrary `S`, `‖X‖ ≥ ‖S‖/(2K^{n+1})`. Sampling therefore costs density, not
+   width. e43 confirms that `f ∗ f` is periodic up to shift `w` (ν's own scale) at the floor.
+   **No width loss from sampling.**
+7. **Relative doubling `K = ‖A + S‖/‖A‖`.** For `S` inside ν's scale and `α‖S‖ ≫ 1`, `A + S`
+   fills the support of `ν`, so `K ≈ 1/α`, as in the absolute case. The majorant neither gains
+   nor loses here (R53).
+8. **Where the old-width loss sits.** After angles 1–7, the only width losses in the step are:
+   (i) Bohr regularity at the sampling scale (`c/d`), and (ii) the Chang–Bogolyubov conversion
+   of `X ⊆ S` (density `σ = K^{−O(pε^{−2})}`) into a Bohr set. Both are identical in the relative
+   and absolute settings. So (T-rel) costs exactly the absolute step at ν's scale; the majorant
+   adds no shrink (R51).
+9. **The §29 lift in the low-energy branch.** The coarse linear forms of `ν` give
+   `E_{cell} ν = 1 + O(η)` on every coarse cell, so `A` has density `α(1 + O(η))` on every
+   `B_Γ`-translate. No `B_Γ` increment exists to lift to (R52). The low-energy step's increment
+   is therefore fine-scale, and it is paid exactly when (ii) of angle 8 runs at constant
+   old-width shrink.
+10. **ν-relative to absolute increment.** An increment of `f` relative to `ν` on `x + B′`
+    (`E f ≥ (1+c)α E ν`) becomes an increment of `A` once `ν` is flat on `x + B′` to within
+    `1 + c/2`. Regularity of `β_λ` gives this for `B′ ⊆ B_{cαλ/d}`. That is a second `λ`-type
+    shrink, so the step should be kept in ν-relative form: by `exists_lt_of_lt_sum_mul`, a
+    ν-weighted increment on `B′` gives an unweighted increment on some sift translate (with
+    `sum_mul_conv_eq_sum_sift`, §33).
+11. **Smooth sampling scale.** Take the CS sampling set `S` to be ν's own Gaussian
+    (`β_{λ/2}`) instead of a Bohr set. Regularity (i) of angle 8 is then the Gaussian's
+    translation ratio `exp(O(‖t‖ ‖x‖/λ²))`, which is constant for `t` of width `cλ` along
+    `O(1)` directions at a time. The loss (i) is constant along new directions, and along old
+    ones whenever the increment frequencies are `O(1)`-sparse in old coordinates. This leaves
+    (ii).
+
+### 35.4 Status
+
+* **Proved (Lean):**
+  * majorised moments and majorised sampling;
+  * the weighted DRC expansion;
+  * the sampling-variance identity;
+  * the `U²`-excess bound;
+  * the averaging pigeonhole.
+* **Paper:**
+  * relative DRC, relative Croot–Sisask sampling, sampling variance (for `V = O(1)`) and weight
+    positivity port to `f ≤ ν` at the absolute cost (angles 1–4);
+  * the `(2p, u^{−O(1)})` condition holds in the mid window for `V ≤ u` (angle 5);
+  * sampling has no width loss (angle 6);
+  * in the low-energy branch, `A` is coarse-flat and the step is fine-scale (angle 9).
+* **Numerics (e43):**
+  * the mid families meet the threshold `22–28×`;
+  * `U²` excess `≤ 0.2 η²V`;
+  * `f ∗ f` is periodic to ν's scale.
+* **Refuted** (`docs/LOGLOG.md` R51–R53):
+  * relative sampling as a source or cure of the width loss;
+  * the `B_Γ` lift in the low-energy branch;
+  * a relative-doubling gain from the majorant.
+* **Remaining gap (C).** (T-rel) reduces to one item: Chang–Bogolyubov at constant old-width
+  shrink for a set `X ⊆ S` of density `σ = K^{−O(pε^{−2})}` in ν's smooth sampling measure,
+  under the low-energy hypothesis that the `2p`-energy of `ν`'s mid spectrum is below the §33
+  threshold.
+  * Angle 11 handles the regularity part along new and sparse old directions.
+  * The Lean step is the function-weight form of `RelativeSifting` / `RelativeHolder` /
+    `RelativeAlmostPeriodic` (angles 1, 2 and 4).
