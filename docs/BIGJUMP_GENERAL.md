@@ -1916,3 +1916,252 @@ constant, or shrinks them by `x` only while gaining `x^{−1/C₀}`?
   * (b) translate-type steps that gain `u^{Ω(1)}` each.
 
   Plain translation-based almost periodicity, whatever the ambient, loses `Θ(log u)` per step.
+
+## 17. Round 22: the density-increment Gaussian local Chang on `ℤ/N` (2026-12-01)
+
+*Owner: general-set track (§15 worker). Lean: `Erdos142Lean/CapSet/GaussianChangIter.lean`.
+Numerics: `docs/experiments/e27_gaussian_chang_iter.py`. §16 (ambient-relative almost
+periodicity) belongs to another worker. Here it is only cited, and the interface §17 needs from
+it is stated in §17.4.*
+
+**Short answer.**
+* §15 angle 8 is now a theorem on `ℤ/N` (Theorem GLC below). Its proof uses Theorem Q (§12) and
+  one new averaging fact, the quotient mixture lemma (§17.2).
+* **Kronecker translates are not needed.** The phases never have to be group translates,
+  because the output is a probability measure on `X`, not a Bohr set. Per-element almost periods
+  pass to any such measure (Lean `avg_period_le`).
+* **Wrap-around terms help the increment.** In the increment they enter `Σ_s f(s)²` as
+  non-negative aliasing terms. They matter only for normalisation and for the final radius, and
+  smoothness (`theta_tail_le`, Theorem Q) controls both.
+* **The output.**
+  * At most `m ≤ 2 log(1/ξ)/(κ₀η²)` refinements, with `κ₀ = e^{−2π}/(4θ₁²) ≈ 3.96·10⁻⁴`, where
+    `θ₁ = Σ_m e^{−πm²}`.
+  * Old widths are untouched during the iteration.
+  * The final Bohr measure shrinks every width (old and new) by
+    `c = √(ν/(4 log(4/η)))` (for `ε ≤ 1/3`).
+  * Nothing depends on `d`, `ξ` or `L` except the number of refinements.
+
+### 17.1 Setup and statement
+
+* `G = ℤ/N`, `N ≥ 3`, `e(t) = e^{2πit}`. Fourier convention: `f̂(φ) = Σ_x f(x) e(φx/N)`.
+* A **datum** is `(γ, W, S, a)`:
+  * frequencies `γ ∈ Gⁿ`, with relation lattice `L = {k ∈ ℤⁿ : Σ kᵢγᵢ = 0}`;
+  * a positive definite form `W` on `ℝⁿ` (width `ρ` ⟺ `W = ρ²`, so shrinking widths by `c` is
+    `W ↦ c²W`);
+  * `S` spanned by vectors of `L`, with `π` the `W`-orthogonal projection onto `S^⊥`;
+  * a phase `a ∈ ℝⁿ` with `ℓ·a ∈ ℤ` for `ℓ ∈ L∩S`.
+* Its **phase-shifted theta-Bohr measure** is
+  `ν_{W,S,a}(x) ∝ Σ_{[k] ∈ ℤⁿ/(L∩S)} e^{−π|πk|²_W} e(k·(γx/N − a))`.
+  * It is well defined and `≥ 0`: it is the `β → ∞` limit of the `S = 0` measures with `W`
+    scaled by `1/β` on `S` (§12.2), and for `S = 0` it is the theta function
+    `Θ_W(γx/N − a) > 0`.
+  * For `a = 0` it is §12's `ν_{W,S}`.
+* **Smoothness.** The datum is `ε`-smooth at `W` if `Σ_{v ∈ πL, v≠0} e^{−π|v|²_W} ≤ ε`. Then
+  for *every* phase the normaliser satisfies `Z_a/N ∈ [1−ε, 1+ε]`, where
+  `Z_a = N Σ_{k∈L/(L∩S)} e^{−π|πk|²}e(−k·a)`. The map `L/(L∩S) → πL` is injective.
+
+**Theorem GLC.** Fix `0 < η ≤ 1`, `0 < ν ≤ 1`, `0 < ε ≤ min(ν/2, 1/3)`. Let `ν₀ = ν_{W,S,0}` with
+`X ⊆ G` and `ν₀(X) ≥ ξ > 0`. Run the refinements of §17.2, each followed by Theorem Q at
+threshold `T = T(n, ε, c)`. They stop after
+`m ≤ 2 log(1/ξ)/(κ₀η²)` refinements, at a datum `(γ⁺, W⁺, S⁺, a⁺)` with the following
+properties.
+1. `γ⁺ = (γ, θ₁, …, θ_m)` and `W⁺ = W ⊕ I_m`: old block unchanged, births at width `1`.
+2. `S⁺ ⊇ S ⊕ 0`, and the datum is `ε`-smooth at `W⁺`, at `W⁺/2` and at `c²W⁺`.
+3. With `ν⁺ = ν_{W⁺,S⁺,a⁺}` and `μ' = 1_X ν⁺/ν⁺(X)` (a probability measure on `X`):
+   `ν⁺(X) ≥ ξ(1 + κ₀η²)^m` and `{φ : |μ̂'(φ)| ≥ η} ⊆ {φ : |ν̂⁺(φ)| ≥ η/2}`.
+4. Let `R² = (2/π) log(2(1+ε)/((1−ε)η))`, `c² = ν/(2πR²)`, and `B' = ν_{c²W⁺, S_B, 0}` with
+   `S_B ⊇ S⁺` from Theorem Q at `c²W⁺`. Then every `φ` with `|μ̂'(φ)| ≥ η` has
+   `ν̂_{B'}(φ) ≥ 1 − ν`.
+   * Since `R² ≤ (2/π) log(4/η)` for `ε ≤ 1/3`, we get `c ≥ √(ν/(4 log(4/η)))`.
+
+*Size (one-time).* By Theorem Q(iv), `Q(B') ≥ Q(ν₀) · c^{n+m} · T^{−r}`, where `r` is the number
+of quotiented dimensions. The `c^{n+m}` is the constant shrink of every width. The `T^{−r}` and
+the births are the one-time costs of §12.
+
+### 17.2 Proof
+
+**(a) Refinement step.**
+* State: a datum `D_j` that is `ε`-smooth at `W_j`, `W_j/2` and `c²W_j`. Write `ν_j = ν_{D_j}`
+  normalised, `ξ_j = ν_j(X)` and `μ_j = 1_Xν_j/ξ_j`.
+* If some `θ` has `|μ̂_j(θ)| ≥ η` and `|ν̂_j(θ)| < η/2`, define for each `s ∈ ℤ/N`:
+  * `ψ_N(y) = Σ_m w_m e(my/N)`, with `w_m = e^{−πm²}`;
+  * `Z(s) = Σ_x ν_j(x) ψ_N(θx − s)` and `U(s) = Σ_{x∈X} ν_j(x) ψ_N(θx − s)`.
+* Then `ν_j(x)ψ_N(θx − s)/Z(s)` is the normalised measure of the datum `(γ‖θ, W_j ⊕ 1,
+  S_j ⊕ 0, (a_j, s/N))`. This holds because `L' ∩ (S_j⊕0) = (L∩S_j)⊕0`.
+* **Gain.** Put `f = U − ξ_jZ` and `c_j = ξ_j(μ_j − ν_j)`, which is real with `ĉ_j(0) = 0`.
+  * Grouping `m` by residue mod `N` gives `f(s) = Σ_ζ e(−ζs/N) ĉ_j(ζθ) Ψ(ζ)`, where
+    `Ψ(ζ) = Σ_{m≡ζ} w_m ≥ 0`. So `Σ_s f = 0`, i.e. `Σ U = ξ_j Σ Z`.
+  * Parseval on `ℤ/N`: `Σ_s f(s)² = N Σ_ζ |ĉ_j(ζθ)|²Ψ(ζ)²`. Keeping only `ζ = ±1` gives
+    `Σ_s f(s)² ≥ 2N w₁² ξ_j²(η/2)²`.
+  * The other residues are the **wrap-around terms**, and they are `≥ 0`.
+  * Also `0 ≤ U ≤ Z ≤ sup ψ ≤ θ₁` (Lean `sum_exp_neg_sq_int_le`) and `Σ Z = NΨ(0) ≤ Nθ₁`.
+  * Lean `exists_phase_gain` with `s = κ₀η²` then gives a phase with
+    `U(s)/Z(s) ≥ ξ_j(1 + κ₀η²)`.
+  * There is no factor `ξ`: since `U ≥ 0` we have `|U − ξZ| ≤ ξZ`, so the `L²` defect is
+    bounded by `ξ·M·Σ|f|` rather than by `M·Σ|f|`.
+* **No Kronecker step.** The phase `s/N` is a datum parameter, not a translate. When `θ` is not
+  a unit, or `s ∉ θℤ/N`, no translate of `ν_j` realises it, and none is needed.
+
+**(b) Quotient mixture lemma** (re-smoothing without losing density).
+* Statement: for `S' ⊇ S` spanned by vectors of `L`, `ν_{W,S,a}` is a countable non-negative
+  mixture `Σ_λ c_λ ν_{W,S',b_λ}` of phase-shifted measures with the same form.
+* *Proof.* Split `|k|²_W = |π'k|² + |k_{S'}|²` (`W`-orthogonal) and sum over classes
+  `k + (L∩S')`.
+  * The fibre factor is `g(k) = Σ_{ℓ∈L∩S'/(L∩S)} e^{−π|(k+ℓ)_{S'}|²} e(−ℓ·a)`, summed in the
+    `S`-quotient sense.
+  * Poisson summation over `L∩S'` writes `g(k) = Σ_{λ} ĝ_λ e(k·b'_λ)`, with
+    `ĝ_λ = covol⁻¹·e^{−π|λ+a'|²_{W^{-1}}} ≥ 0`. Here `a'` is the functional `ℓ ↦ ℓ·a`.
+  * The phases `b_λ = a − b'_λ` satisfy `ℓ·b_λ ∈ ℤ` on `L∩S'`, because `⟨λ, ℓ⟩ ∈ ℤ`. ∎
+* Since `ν(X)/ν(G)` of a mixture is an average of the component ratios, some component keeps
+  `ν(X) ≥ ξ_j(1+κ₀η²)`. This is Lean `exists_ratio_ge_of_le` (§16), extended to countable sums
+  by truncation.
+* Theorem Q then supplies `S_{j+1}` with `ε`-smoothness at all three forms (thresholds
+  `T`, `√2 T`, `T/c`). Old directions keep their form.
+
+**(c) Termination.** The potential `ν_j(X) ≤ 1` grows by `1 + κ₀η²` per refinement. Lean
+`exists_terminal_reachIn` and `iter_count_le` give a non-refinable state after
+`m ≤ 2 log(1/ξ)/(κ₀η²)` refinements. That is claim 3.
+
+**(d) Final radius** (claim 4).
+* Fix `φ` with `|μ̂'(φ)| ≥ η`. Then `|ν̂⁺(φ)| ≥ η/2`.
+* Write `F = π(k₀ + L)` for a lift `k₀` of `−φ`. Then
+  `|ν̂⁺(φ)| ≤ (N/Z_a) Σ_{v∈F} e^{−π|v|²} ≤ (1−ε)⁻¹ Σ_F e^{−π|v|²}`, so
+  `Σ_F e^{−π|v|²} ≥ (1−ε)η/2`.
+* The half weights satisfy `Σ_F e^{−π|v|²/2} ≤ θ_{πL}^{W/2}(0) ≤ 1+ε`. This uses the fibre bound
+  (shifted ≤ unshifted, `sum_coset_selfCorr_le`) and smoothness at `W/2`.
+* Lean `exists_short_of_mass` then gives `v ∈ F` with `π|v|² ≤ πR²`.
+* For `B'`: `|π_B k|_{c²W⁺} ≤ c|v|`, and smoothness at `c²W⁺` gives
+  `ν̂_{B'}(φ) ≥ e^{−πc²R²}/(1+ε)`.
+* Lean `one_sub_le_exp_neg` gives `e^{−πc²R²} ≥ 1 − ν/2`, so
+  `ν̂_{B'}(φ) ≥ (1 − ν/2)(1 − ε) ≥ 1 − ν`. ∎
+
+**(e) Use inside Kelley–Meka.** `μ'` is a probability measure on `X`.
+* If `X` consists of per-element almost periods (§17.4), so do the `k`-fold sums of `μ'`
+  (`avg_period_le`).
+* So `μ'^{(k)} ∗ F ≈ F`, and `|μ̂'|^k ≤ η^k` off the large spectrum, which lies inside the
+  set where `ν̂_{B'} ≥ 1−ν`. This is the usual Chang conclusion, with `B'` in place of
+  `Bohr(Λ, ρ/(d²L))`.
+* The shrink of old widths per Kelley–Meka step is `c` (once). By Lean `prod_const_shrink_ge`
+  the total over `K` steps is `≥ c^K`, a paid step with `C₀ = 0`, `λ₀ = c`.
+
+### 17.3 Lean: `Erdos142Lean/CapSet/GaussianChangIter.lean` (9 results, axiom-clean)
+
+| Result | Content |
+|---|---|
+| `ReachIn`, `exists_terminal_reachIn` | Iteration skeleton: potential `≤ 1` growing by `1+κ` per refinement reaches a non-refinable state in `m < n` steps once `(1+κ)^n ξ > 1`, with potential `≥ ξ(1+κ)^m`. |
+| `iter_count_le` | `ξ(1+κ)^m ≤ 1` ⟹ `m log(1+κ) ≤ log(1/ξ)` and `m ≤ 2 log(1/ξ)/κ` (`κ ≤ 1`). |
+| `exists_phase_gain` | Best phase: `0 ≤ U ≤ Z ≤ M`, `ΣU = ξΣZ`, `Σ(U−ξZ)² > 2ξ²MsΣZ` ⟹ some phase has `U > ξ(1+s)Z`. |
+| `exists_short_of_mass` | Coset mass `≥ τ` with half-weight mass `≤ Θ` ⟹ a point with `q ≤ 2 log(Θ/τ)`. |
+| `one_sub_le_exp_neg` | `c²R² ≤ ν` ⟹ `e^{−c²R²} ≥ 1 − ν`. |
+| `IsPeriodSet`, `isPeriodSet_mono` | Per-element `(ε,p)`-almost periods in `L^p(w)`; closed under subsets. |
+| `avg_period_le` | Any probability on per-element periods averages to an `(ε,p)` period (Jensen); covers `μ^{(k)}`. |
+| `card_good_ge` | Markov: an averaged defect `Σ ν d ≤ δ` gives the per-element set `{d ≤ 2δ/ν₀}` mass `≥ Σν − ν₀/2`. |
+| `prod_const_shrink_ge` | Shrink `≥ c` per step ⟹ total `≥ c^K`. |
+
+Not formalised:
+* Parseval on `ℤ/N` (17.2(a));
+* the Poisson step of the mixture lemma;
+* Theorem Q itself (§12, on paper).
+
+### 17.4 The interface §17 needs from §16 (Lean-ready)
+
+**Why per element, and why `k`-fold.**
+* The output `μ'` is a reweighting of `ν₀` on `X` by a density up to `θ₁^m = e^{O(η⁻²L(ξ))}`.
+  So averaged almost periodicity would need `ε·e^{−O(η⁻²L(ξ))}`, which is unaffordable.
+  Per-element periods survive any reweighting.
+* With a non-uniform weight `w`, `‖g(·+t)‖_{L^p(w)} ≠ ‖g‖`, so telescoping `t₁+…+t_k` is not
+  free. The `k`-fold sums must be periods themselves.
+* An averaged statement (`Σ_t ν₀(t)·defect(t) ≤ δ`, e.g. §16's posterior pigeonhole
+  `exists_shift_posterior_ge`) is enough, because Markov (`card_good_ge`) converts it at cost 2.
+
+```lean
+/-- Missing lemma 2 in the form consumed by §17 (statement only; to be supplied by §16). -/
+structure PerElementSupply {G : Type*} [AddCommGroup G] [Fintype G]
+    (w F ν : G → ℝ) (p k : ℕ) (ε ξ : ℝ) where
+  X : Finset G
+  per : ∀ t : Fin k → G, (∀ i, t i ∈ X) →
+    ∑ x, w x * |F (x + ∑ i, t i) - F x| ^ p ≤ ε ^ p
+  dense : ξ ≤ ∑ x ∈ X, ν x
+
+/-- Required: for the Kelley–Meka data at a smooth datum `(W, S)` (with `w` the ambient,
+`F = μ_{A₁} ∗ 1_{A₂}` relative to it, and `p, k = O(L)`), a supply exists with
+`ν = ν_{c₁²W, S, 0}` for an absolute constant `c₁ > 0` and
+`log(1/ξ) ≤ C · L^{a} · ε^{-2}`, where `C, a` are absolute and there is no `d`.
+This is `AmbientPeriodsPerElement`; it is documentation only and not in the build. -/
+```
+
+The quantifiers of `AmbientPeriodsPerElement`:
+* `∀` KM data `(A₁, A₂, W, S)` with `A ⊆` the ambient, `L = log(1/α)`;
+* `∃ PerElementSupply w F ν_{c₁²W,S,0} p k ε ξ` with `log(1/ξ) ≤ C L^a ε^{−2}`.
+
+With it, §17 gives the shrink `c·c₁` per step and
+`m = O(η⁻² L^a ε^{−2})` births per step.
+
+### 17.5 Numerics: `e27_gaussian_chang_iter.py` (`N = 10007`, `η = 0.3`, birth width 1)
+
+The iteration as in 17.2(a), without the Theorem Q quotient. `max q` is
+`max_{φ∈Δ_η(μ')} min_{fibre} π|k|²_W`. `bound` is `2 log(2Θ/((1−ε)η))` with the measured `Θ`
+and `ε` (the realised off-zero relation mass).
+
+| set | `ξ₀` | refinements | `ξ_fin` | min gain (bound `1+3.6·10⁻⁵`) | `|Δ_η|` | `max q` | `ε` |
+|---|---|---|---|---|---|---|---|
+| Bohr, 2 frequencies | 0.030 | 59 | 0.51 | 1.013 | 163 | 6.28 | 0.77 |
+| Bohr in a Bohr ambient | 0.043 | 54 | 0.51 | 1.013 | 125 | 6.28 | 0.68 |
+| random 5% | 0.051 | 0 | 0.051 | — | 1 | 0 | 0 |
+| Bohr ∩ random half | 0.041 | 31 | 0.21 | 1.016 | 29 | 3.14 | 0.28 |
+| interval of length 150 | 0.015 | 58 | 0.47 | 1.014 | 175 | 6.28 | 0.77 |
+| two-sided tails | 0.060 | 50 | 0.52 | 1.014 | 99 | 6.28 | 0.60 |
+
+* Every run terminates. Actual gains are far above the proved `κ₀η²`.
+* The final large spectrum lies within `π|k|² ≤ 2π` (two unit coordinates) in every case, a
+  constant radius.
+* The measured `ε` is large (`0.28–0.77`): the chosen frequencies do carry short relations.
+  So the Theorem Q quotient inside the loop (17.2(b)) is needed for the *proved* radius, not
+  an artefact of the proof.
+
+### 17.6 Obstacles and angles (13)
+
+1. **Phase shifts via Kronecker near-translates.** Not needed. The phase is a datum
+   parameter (17.2(a)), and the output only needs to be a measure on `X`.
+2. **Phases discretised to `ℤ/N`.** Exact. Aliasing groups `m` by residue, and `Ψ(±1) ≥ w₁`.
+3. **Wrap-around in the increment.** Non-negative terms of Parseval, so they only help.
+4. **Wrap-around in the normaliser.** For every phase, `|Z_a/N − 1| ≤ ε` by smoothness
+   (`theta_tail_le` / Theorem Q). Phases cannot create cancellation beyond `ε`.
+5. **Loss of a factor `ξ` in `L^∞ → L¹`.** Avoided because `U ≥ 0` (`exists_phase_gain`); the
+   increment is `1 + κ₀η²` with no `ξ`.
+6. **Re-smoothing after each birth.** Theorem Q's quotient is not a translate. The mixture lemma
+   (17.2(b)) writes the old measure as a positive mixture of quotient measures, so some
+   component keeps the density.
+7. **Does quotienting shrink old widths?** No. The form on `S^⊥` is unchanged. Theorem Q(i)
+   gives the energy comparison, and the size cost `T^{−r}` is one-time.
+8. **Final radius from `|ν̂⁺| ≥ η/2`.** Halving trick plus the fibre bound
+   (`exists_short_of_mass`), giving `R² = O(log 1/η)`.
+9. **Smoothness at `c²W⁺`.** Theorem Q at threshold `T/c`. This is a one-time `log(1/c)` per
+   frequency, inside §12's budget.
+10. **The output is a measure, not a subset.** Per-element periods make this harmless
+    (`avg_period_le`). A subset version would also work: `X' = {x : ν⁺(x) ≥ …}` loses only a
+    constant by Markov. It is not needed.
+11. **Averaged versus per-element periods.** Markov conversion (`card_good_ge`) costs a factor
+    2 in `ε` and `1/2` in mass.
+12. **Number of births.** `O(η⁻²L(ξ))` per KM step, which is `O(L^{a}ε^{−2})` with §17.4.
+    Over `≍ u` steps the total is `D = O(u^{1+a})`. §12's bookkeeping needs `D log u = o(u⁶)`,
+    i.e. `a < 5`.
+13. **`d`-dependence.** None: `d` never enters the counting, the gain or the radius. It enters
+    only through `T = T(n, ε, c)` in the one-time size cost `T^{−r}` (Theorem Q), as in §12.
+
+### 17.7 Status
+
+* **Proved (Lean, axiom-clean, 9 results):**
+  * the termination skeleton and step count;
+  * the best-phase increment without loss in `ξ`;
+  * the final-radius lemma;
+  * the per-element interface, with closure under subsets, averaging and Markov;
+  * constant-shrink bookkeeping.
+* **Rigorous on paper:** Theorem GLC on `ℤ/N` (17.1–17.2), given Theorem Q (§12.2). The only
+  new analytic input is the quotient mixture lemma, a Poisson computation.
+* **Remaining gap.** Missing lemma 2 in the form `AmbientPeriodsPerElement` (§17.4): per-element
+  `k`-fold almost periods in `L^p(w)`, dense in the ambient at a constant shrink `c₁`, with
+  `log(1/ξ) ≤ C L^a ε^{−2}` (`a < 5`) and no `d`.
+  * §16 reports that translation-based constructions give shrink `d^{−1/4}` instead of `c₁`.
+  * With the interface, §17 plus §12 gives a step with `C₀ = 0`, `λ₀ = c·c₁`, which by §12
+    removes the `log log`.
