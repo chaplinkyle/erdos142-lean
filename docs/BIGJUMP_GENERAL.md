@@ -1,6 +1,6 @@
 # Big jumps for general sets (round 12, general-set track)
 
-*Written 2026-11-30. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`. Numerics:
+*Written 2026-11-30. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`, `BigJumpRelative.lean` (§6). Numerics:
 `docs/experiments/bigjump_general_energy.py`, `docs/experiments/bigjump_cylinder_random.py`.
 Companion to `docs/LOGLOG.md` rounds 9–11 (not edited here); a separate track handles
 coordinate-symmetric sets.*
@@ -220,3 +220,159 @@ Generic 3AP-free sets cannot be told apart from random ones at these sizes. The 
   2. The dense high level set property (angle 5).
   3. A causal exact measure chain on Bohr sets (angle 12). It transfers any `𝔽_pⁿ` energy step to
      one narrowing and so to `rothNumberNat_le_of_logLogFreePaidStep`.
+
+---
+
+## 6. Round 13: the three gaps for the corrected target (2026-11-30)
+
+**Target.** `A ⊆ 𝔽_pⁿ` is 3AP-free (or `r₃ ≤ α^c`) with `L = log 1/α ≤ n^{1/C}`. We want a
+subgroup `V` of codimension `poly(L)` with `E_V ≥ L^δ`. The integer transfer needs the same
+statement with Bohr sets.
+
+### Summary
+
+* **Gap 1 (relative Kelley–Meka step).**
+  * *Proved in Lean:* all the bookkeeping. A relative step from `V` to a common `V' ≤ V` follows
+    once the heavy `V`-cosets have local energy `≥ 1 + ε` at `V'`, on average with weights
+    `|A ∩ coset|²`. The conclusion is `E_{V'} ≥ (1 + ε/2) E_V`. Light cosets are covered by a
+    proved local floor. A Kelley–Meka-type output, "`μ_A∘μ_A` averages `≥ 1+c` over some
+    *translate* `x + V'`", is already a *global energy* increment, so no common translate is
+    needed.
+  * *Still missing:* one analytic ingredient, a **mixture Croot–Sisask lemma** that produces one
+    `V'` for all heavy cosets at once. The sampling argument looks like it extends; sketch in
+    §6.2.
+  * *If that lemma holds:* the corrected target follows in `𝔽_pⁿ`, with `E ≥ L^δ` at codimension
+    `poly(L)·log L` for 3AP-free sets.
+* **Gap 2 (dense high level set).**
+  * *Proved in Lean:* one direction. A jump `E_V ≥ K` forces `{μ_A∘μ_A ≥ K/2}` to have measure
+    `≥ αK/(2[G:V])`.
+  * At codimension `poly(L)` this is far below `α^C`. So the level-set route is weaker than the
+    gap-1 route in `𝔽_pⁿ`, and I set it aside.
+* **Gap 3 (exact smoothing chain on Bohr sets).**
+  * *Proved in Lean:* Young's inequality, which prices an approximate factorisation
+    `σ' = σ * τ + e`. The error must satisfy `‖e‖₁ ≲ ε√(αK)`, which is worse than the
+    Kelley–Meka accounting. Sharp Bohr sets with approximate factorisation are therefore closed.
+  * *New, elementary but not formalised:* a criterion for **theta-Bohr measures**, positive-definite
+    products of periodised Gaussians. Adding one frequency `γ'` lowers every Fourier coefficient by
+    at most a factor `1 + D(γ')`. Here `D` measures how much the old measure already sees `γ'`; it
+    has no dimension factor.
+  * *Open:* bounding `D` for Kelley–Meka's new frequencies, and running sifting and
+    almost-periodicity with theta measures.
+
+### 6.1 New Lean: `Erdos142Lean/CapSet/BigJumpRelative.lean` (16 theorems, axiom-clean)
+
+| name | statement (plain) |
+|---|---|
+| `card_mul_selfOverlap_eq_sum` | **localisation**: for `V' ≤ V`, `|V|·count_{V'}(A) = ∑_g count_{V'}(A ∩ (g+V))` |
+| `selfOverlap_restrict_eq`, `card_mul_cosetCount_sq_le` | inside a `V`-coset all differences lie in `V`; **local floor** `|V'|·c_V(g)² ≤ |V|·count_{V'}(A ∩ (g+V))` |
+| `sum_cosetCount`, `sum_sq_cosetCount_light_le`, `two_mul_sum_sq_light_le` | `∑ c_V = |V||A|`; cosets with `< θ` points carry `≤ θ|V||A|` of `∑ c_V²`, and at most half when `2θ|G| ≤ |A||V|` |
+| `relative_step_of_local_avg`, `relative_step_of_local` | **relative step**: `|A∩coset|²`-weighted local energy `≥ 1+ε` on heavy cosets at a common `V'` ⟹ `(1+ε/2)|V'|·count(V) ≤ |V|·count(V')`, i.e. `E_{V'} ≥ (1+ε/2)E_V` |
+| `translateOverlap`, `card_mul_translateOverlap_eq`, `translateOverlap_le_selfOverlap`, `sum_weight_translateOverlap_le` | `#{a−b ∈ x+V} ≤ #{a−b ∈ V}` for every `x`, and for every probability average over `x` |
+| `repCount`, `repCount_le`, `selfOverlap_eq_sum_repCount`, `card_levelSet_mul_add_ge` | **level sets**: `#{x∈V : r(x) ≥ t}·|A| + t|V| ≥ count(V)` |
+| `sum_sq_conv_le_l1` | **Young**: `∑_x (∑_y h(y) f(x−y))² ≤ (∑|h|)² ∑ f²` |
+
+Together with `exists_energy_ge_of_step` (round 12), the chain is: per-coset steps on a common
+`V'` (`relative_step_of_local_avg`) ⟹ global step `E ↦ (1+ε/2)E` ⟹ iterate ⟹ `E ≥ L^δ` at
+index `≤ M^k`. Every link is in Lean except the existence of the common `V'`.
+
+### 6.2 Sketch of the missing ingredient (gap 1). Not written in full, not formalised
+
+Fix `V` of codimension `r₀` with `E_V < L^δ`. Let `H` be the heavy cosets, those with
+`|A ∩ c| ≥ α|V|/2`. They carry at least half of `∑ c_V²` (Lean).
+
+1. **Local deficiency.** For `c ∈ H`, `A_c = A ∩ c` has relative density `a_c ≥ α/2` and is
+   3AP-free. So `T(A_c) ≤ a_c/|V| ≤ a_c³/2` once `|V| ≥ 8/α²`, i.e. `r₀ ≤ n − (2L + 3)/log p`.
+2. **Per-coset unbalancing, Hölder lifting and sifting** (Kelley–Meka / Bloom–Sisask, applied
+   inside the affine copy `c + V`). This gives `A¹_c, A²_c` of relative density `≥ a_c^{O(k)}`,
+   `k = O(L)`, with `⟨μ_{A¹_c}∘μ_{A²_c}, 1_{S_c}⟩ ≥ 1 − ε` on `S_c = {μ_{A_c}∘μ_{A_c} ≥ 1 + ε}`.
+3. **Mixture Croot–Sisask** (the new step). Sample `k'` pairs `(c_i, a_i)` from the mixture
+   `∑_c w_c μ_{A¹_c}` with `w_c ∝ |A_c|²` on `H`. The Marcinkiewicz–Zygmund bound applies to
+   i.i.d. *function-valued* samples `a ↦ g_{c}(· − a)`, so it does not care that `g_c` depends on
+   `c`.
+   * The pigeonhole works coset-tuple by coset-tuple. Shifting all `a_i` by one `t ∈ V` keeps each
+     `a_i` in its own coset, and the per-element weight `∏ w_{c_i}/|A¹_{c_i}|` is constant on each
+     diagonal class.
+   * This gives a set `T ⊆ V` of common almost-periods with `|T| ≥ ¼·(min_c density of A¹_c)^{k'}|V|`.
+     The same Cauchy–Schwarz count as in the one-set case applies.
+4. **Bogolyubov/Chang in `𝔽_pⁿ`** (as in Bloom–Sisask). This gives `V' ≤ V` with
+   `codim_V V' = poly(L, 1/ε)` such that `∑_c w_c ⟨μ_{A¹_c}∘μ_{A²_c} * μ_{V'}, 1_{S_c}⟩ ≥ 1 − 3ε`.
+5. **Back to energy.** `∑_c w_c ⟨μ_{A_c}∘μ_{A_c}, μ_{A¹_c}∘μ_{A²_c} * μ_{V'}⟩ ≥ (1+ε)(1−3ε)`.
+   Each term is a probability average of translate overlaps, so it is `≤` the local energy at
+   `V'` (`sum_weight_translateOverlap_le`). The weighted local energy is therefore `≥ 1 + ε/2`.
+6. **Conclude.** `relative_step_of_local_avg` gives `E_{V'} ≥ (1 + ε/4)E_V`. Iterating
+   `O(δ log L)` times with `exists_energy_ge_of_step` gives `E ≥ L^δ` at codimension
+   `poly(L)·log L`.
+
+**Where this could break:**
+* step 3, if the min-density bound or the `L^p` norms (`‖μ_{A²_c} * 1_{S_c}‖`) cannot be
+  controlled uniformly over `c ∈ H`. They are powers of `1/a_c ≤ 2/α`, so uniform control looks
+  fine;
+* step 4, if Bogolyubov loses more than `poly(L)` with mixture almost-periods.
+
+The cylinder ∩ random example (§2) does not contradict the sketch. Its heavy cosets after one step
+are random sets, so they are *not* 3AP-deficient and step 1 fails there, as it must.
+
+### 6.3 Gap 3: what an exact chain needs
+
+* **Fourier domination is enough.** Energy relative to a positive-definite measure is
+  `E(σ) = ∑_ξ |Â(ξ)|² σ̂(ξ)`. If `σ̂_new ≥ (1−η) σ̂_old ≥ 0` pointwise, then
+  `E(σ_new) ≥ (1−η) E(σ_old)`. Exact factorisation `σ_old = σ_new * τ` (round 12,
+  `sum_sq_smooth_le`) is the case `η = 0`. For Gaussians on `ℝ^d` this holds exactly when the
+  covariances are ordered.
+* **Sharp Bohr sets.** `|μ̂_{B'}|² ≥ |μ̂_B|²` fails pointwise. The approximate version costs
+  `‖e‖₁ ≲ ε√(αK)` by `sum_sq_conv_le_l1`, which is worse than paying `1/d`. *Closed.*
+* **Theta-Bohr measures.** Put `g_{Γ,ρ}(x) = ∏_{γ∈Γ} θ_ρ(γx/N)`, with `θ_ρ` the periodised
+  Gaussian on `ℝ/ℤ`, whose Fourier coefficients are `c_ρ(m) ∝ e^{−2π²ρ²m²} > 0`. Then `g ≥ 0`
+  and `ĝ ≥ 0`. Adding one frequency `γ'` at width `ρ'` gives exactly
+  `σ̂_new(ξ) ≥ σ̂_old(ξ) / (1 + D(γ'))`, with `D(γ') = ∑_{m≠0} (c_{ρ'}(m)/c_{ρ'}(0)) σ̂_old(mγ')`.
+  * The proof is two lines: every term of `ĝ_new(ξ) = ∑_m c(m) ĝ_old(ξ − mγ')` is `≥ 0`.
+    Equivalently, by Schur products, `⟨μ_A∘μ_A · σ_old, w⟩ ≥ ŵ(0)⟨μ_A∘μ_A, σ_old⟩`.
+  * The loss depends only on how much the old measure already "sees" `γ'`, not on the rank `d`.
+  * *Open:* bounding `D` for Kelley–Meka's new frequencies, and redoing sifting and
+    almost-periodicity with theta measures. The other `J`-factors of LOGLOG §1 come from
+    regularity in those steps.
+
+### 6.4 Angles (14)
+
+1. **Localisation identity** (Lean). A relative step is a `|A∩coset|²`-weighted average of local
+   steps; in entropy terms it is a chain rule for collision entropy.
+2. **Local floor and light cosets** (Lean). Only heavy cosets need to step; half the weight
+   suffices, at a cost of a factor 2 in `ε`.
+3. **Kelley–Meka output is an energy statement** (Lean). Translate overlaps never beat the
+   subgroup, so no common translate is needed.
+4. **Mixture Croot–Sisask** (sketch §6.2, step 3). *The one missing analytic ingredient; looks
+   workable.*
+5. **Per-coset deficiency from heredity.** Heavy cosets of a 3AP-free set have `r₃ ≤ 1/2` as soon
+   as the codimension is `≤ n − O(L)`. This is exactly where the corrected hypothesis is used.
+   *Done (elementary).*
+6. **Aggregated-spectrum Chang** (common `V'` = annihilator of joint large spectrum). The joint
+   Chang bound `|Λ| ≲ η^{−2} L` holds, but Kelley–Meka gains are not large-coefficient gains (the
+   threshold would be `η² ≈ p^{−d}`). *Closed.*
+7. **Intersecting per-coset subgroups over sampled cosets.** Codimension grows with the number of
+   samples, and the cosets do not share subgroups. *Closed.*
+8. **Level-set route** (Lean, one direction). Weaker than angle 4 at codimension `poly(L)`.
+   *Deprioritised.*
+9. **Iteration count.** `E ≤ 1/α` and steps `×(1 + ε/4)` give `O(δ log L)` steps, hence
+   codimension `poly(L)·log L` (Lean: `exists_energy_ge_of_step`). *Done.*
+10. **Approximate Bohr factorisation** (Lean: Young). Costs `ε√(αK)` in `ℓ¹`. *Closed.*
+11. **Fourier-domination criterion** for measure chains. Weaker than factorisation and sufficient.
+    *Done (elementary).*
+12. **Theta-Bohr measures**: exact positivity, per-frequency loss `1 + D(γ')`, no `d`. *Open,
+    most promising for gap 3.*
+13. **Gaussian covariance ordering on `ℝ^d` lifted through the Bohr embedding `x ↦ (γx/N)_γ`.**
+    Exact on the torus, but the pushforward to `ℤ/N` is not a product, so this reduces to angle
+    12. *Reduced.*
+14. **Cylinder test of the sketch.** On `C ∩ R` the per-coset deficiency (step 1) fails after one
+    step, which is consistent with the counterexample. *Sanity check passed.*
+
+### 6.5 Remaining gap
+
+* **`𝔽_pⁿ`:** write out and check the mixture Croot–Sisask lemma (§6.2, steps 3–4). Everything
+  around it is proved in Lean.
+* **`ℤ/N`:**
+  * bound `D(γ')` for Kelley–Meka's new frequencies;
+  * run sifting and almost-periodicity relative to theta-Bohr measures without `1/d`
+    narrowing.
+
+  Together with the `𝔽_pⁿ` argument transported, this would give the paid step for
+  `rothNumberNat_le_of_logLogFreePaidStep`.
