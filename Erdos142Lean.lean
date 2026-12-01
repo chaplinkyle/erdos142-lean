@@ -83,6 +83,7 @@ import Erdos142Lean.CapSet.Bookkeeping
 import Erdos142Lean.CapSet.ChevalleyQuad
 import Erdos142Lean.CapSet.CapturedDeficiency
 import Erdos142Lean.CapSet.PowerIncrement
+import Erdos142Lean.CapSet.SchoenEquation
 import Erdos142Lean.CapSet.CosetBound
 import Erdos142Lean.CapSet.Deficiency
 import Erdos142Lean.CapSet.DeficientGraph

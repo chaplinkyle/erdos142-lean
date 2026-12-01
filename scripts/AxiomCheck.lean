@@ -398,3 +398,6 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.threeAPFree_fibred
 #print axioms Erdos142Lean.CapSet.exists_coset_card_mul_ge
 #print axioms Erdos142Lean.KelleyMeka.kmStepSupplyPaid_of_supply_pow
+#print axioms Erdos142Lean.CapSet.card_threeAP_le_card_schoen
+#print axioms Erdos142Lean.CapSet.threeAPFree_of_val_lift
+#print axioms Erdos142Lean.CapSet.threeAPFree_zmod_sphere
