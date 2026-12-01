@@ -1084,6 +1084,229 @@ contains the diagonal `D`, at `poly(L)` rank, without localising to a coset of a
   Equivalently: sifting and almost periodicity carried out in the coordinates
   `(x mod V, x−y)` must avoid collision dilution.
 
+## 12. Round 19: gap 2, relation control (2026-12-01)
+
+**Question.** §10 (angle 3) showed that refining a theta-Bohr measure loses the theta series
+`S'(0) = Σ_{k ∈ R'} e^{−πρ'²|k|²}` of the relation lattice `R'` of the frequencies. Kelley–Meka
+frequencies can have short relations. Can they be chosen, perturbed or re-measured so that each
+refinement loses only a constant? And what per-step loss exactly removes the `log log`, given
+`rothNumberNat_le_of_logLogFreePaidStep`? Gap 1 (constrained Kelley–Meka, §11) belongs to a
+parallel worker and is not touched here.
+
+**Short answer.**
+* **Exact criterion** (Lean: `km_card_lt_exp_of_paid_supply_polylog`, `chain_cost_le`,
+  `chain_cost_shrink_eq`).
+  * A per-step radius ratio of `(1 + log u)^{−c}` turns the `log log` into
+    `c·log(1 + log u)`. This is a `(log d)^{O(d)}` measure loss per step.
+  * That gives `r₃(N) ≤ N exp(−c(log N/log log log N)^{1/6})`, which is *not* `log log`-free.
+  * To remove the `log log`, every *surviving* frequency must shrink by at most a constant
+    factor per step.
+  * *One-time* costs are free. A new frequency may be born at width `u^{−O(1)}`, and a
+    frequency may be removed at cost `D^{O(1)}`. Each such event happens once per frequency,
+    so in total they add `O(D log u) = O(u⁵ log u) = o(u⁶)`.
+* **Relation control: done on paper, rigorously, by quotienting rather than perturbing**
+  (Theorem Q, §12.2).
+  * With Gaussian (theta) Bohr measures on general quadratic forms, we quotient out the span of
+    the short relations instead of trying to avoid them.
+  * Each refinement then loses at most `(1+ε)²` in energy, and the new measure is again smooth.
+  * The size cost is at most `T^r` with `T = O(√(D + log 1/ε))`, where `r` is the number of
+    quotiented dimensions. That is a one-time `O(log u)` per frequency.
+  * So the theta-series loss of §10 is **not** where the `log log` lives.
+* **Where it does live: per-step shrinking of old widths.**
+  * In the repo's step, `λ = r/(65536·J⁴·12·J₀)` (`kmLamW7`). Here `J ∝ D` is the Bohr
+    regularity scale and `J₀` comes from almost periodicity; both act on *all* old frequencies.
+  * In Raghavan's Prop. 4.2 (arXiv:2603.27045) the ratio is `(c/(2dL))^{O(log σ)}`, so both
+    the `d` part and the `L` part must go. Relation control cannot touch either.
+  * The energy chain needs no translates and keeps old widths: §10's comparison holds for
+    `ρ' = ρ`. With Theorem Q, the integer bookkeeping then matches `𝔽_qⁿ`. *Conditional on a
+    width-preserving common step (gap 1)*, it gives `log N ≲ u⁵ log u`. This is consistent
+    with the `𝔽_qⁿ` exponent `1/5` (Raghavan, Thm 1.5); it is a consistency check, not a claim.
+
+### 12.1 New Lean: `Erdos142Lean/CapSet/RelationControl.lean` (11 results, axiom-clean)
+
+| Theorem | Content |
+|---|---|
+| `exp_tail_le_halving` | `Σ_{k≠o} e^{−q(k)} ≤ e^{−T²/2} Σ_k e^{−q(k)/2}` if `q ≥ T²` off `o` (halving trick). |
+| `sum_exp_pos_le` | `Σ_{n∈S, n≥1} e^{−a n²} ≤ e^{−a}/(1−e^{−a})`. |
+| `sum_exp_neg_sq_int_le` | For any finite `S ⊆ ℤ`: `Σ_{m∈S} e^{−a m²} ≤ 1 + 2r/(1−r)`, `r = e^{−a}`. |
+| `sum_piFinset_exp_eq_prod` | Box sums of a diagonal Gaussian factor into a product of 1-D sums. |
+| `theta_tail_le` | **Smoothing bound.** If every nonzero `k ∈ S ⊆ ℤⁿ` has `Σ aᵢkᵢ² ≥ T²`, then `Σ_{k≠0} e^{−Σaᵢkᵢ²} ≤ e^{−T²/2} ∏ᵢ(1 + 2rᵢ/(1−rᵢ))`, `rᵢ = e^{−aᵢ/2}`. No lattice reduction is needed. |
+| `relation_dilate_iff` | Relations `Σ kᵢγᵢ = 0` are unchanged when all `γᵢ` are multiplied by a unit, so random dilations cannot help. |
+| `selfCorr_indicator` | `1_H ∘ 1_H = |H| · 1_H` for a subgroup `H`. |
+| `sum_coset_selfCorr_le` | Coset sums of an autocorrelation are largest on the subgroup: the finite form of `θ_L(y) ≤ θ_L(0)`, used in the fibre bound. |
+| `chain_cost_le` | Log-size bookkeeping: one-time costs are linear in `Σ M`, uniform shrinking is `≤ κ s Σ M`. |
+| `chain_cost_shrink_eq` | Uniform shrinking costs exactly `κ M s(s−1)/2`, quadratic in the number of steps. |
+| `km_card_lt_exp_of_paid_supply_polylog` | With `λ₀ = (1+log u)^{−c}`, the paid iteration gives `|G| < exp(10⁶⁰(a+1)(1 + c log(1+log u) + C₀) u^{a+2})`. |
+
+### 12.2 Theorem Q (quotient smoothing)
+
+**Setup.**
+* Frequencies `γ₁,…,γ_n ∈ ℤ/N`, with `φ(k) = Σ kᵢγᵢ` and relation lattice `L = ker φ ⊆ ℤⁿ`.
+* `W` is a positive definite form on `ℝⁿ`. `W = ρ²I` is §10's theta-Bohr measure of width `ρ`.
+* `S` is a subspace spanned by vectors of `L`, `π` is the `W`-orthogonal projection onto `S^⊥`,
+  and `θ_{πL}(y) = Σ_{v∈πL} e^{−π|v+y|²_W}`.
+* The **Gaussian quotient measure** `ν_{W,S}` is defined by `ν̂(ξ) = θ_{πL}(πε)/θ_{πL}(0)` for
+  any `ε` with `φ(ε) = ξ`, and `ν̂(ξ) = 0` off `φ(ℤⁿ)`. For `S = 0` it is §10's measure.
+
+**Basic facts.**
+* **Positivity.** `ν_{W,S}` is a probability measure with `ν̂ ≥ 0`. It is the limit of the
+  measures `ν_{W_β,0}`, where `W_β` scales `W` by `1/β` on `S`, as `β → ∞`. Each fibre sum
+  over `L∩S` becomes `β^{r/2}/covol(L∩S)`, uniformly in the shift.
+* **Fibre bound.** `θ_L(y) ≤ θ_{L∩S}(0) θ_{πL}(πy)` and `θ_L(0) ≥ θ_{L∩S}(0)`. A shifted
+  Gaussian lattice sum is at most the unshifted one (Poisson; finite form
+  `sum_coset_selfCorr_le`).
+* **Smoothing.**
+  * Packing bound: if `λ₁(πL) ≥ T`, then `θ_{πL}(0) ≤ 1 + Σ_{j≥1}(2j+3)^n e^{−πT²j²} ≤ 1+ε`
+    once `T² ≥ (n ln 5 + ln(4/ε))/π`.
+  * Lattice-free variant (Lean `theta_tail_le`): `T² ≳ 2(Σ log θ₁ + log 1/ε)`, which costs only
+    an extra `log(1/width)` inside `T²`.
+* **Construction.** Start from the current `S`. While `πL` has a vector `v` with `|v|_W < T`,
+  add a lattice lift of `v` to `S`; this takes at most `n` rounds. Afterwards `λ₁(πL) ≥ T`.
+  The Gram–Schmidt norms of the added lifts (relative to the old `S`) are the projected vectors,
+  each `< T`, so `covol_W(L∩S_new) ≤ covol_W(L∩S_old) · T^{r'}`.
+
+**Theorem Q (one refinement).**
+* *Hypotheses.*
+  * `(W, S)` is smooth: `θ_{πL}(0) ≤ 1+ε`.
+  * Add `M` new frequencies with widths `β_γ`: `W' = W ⊕ diag(β²)`, old block unchanged.
+  * Run the construction on `L'` starting from `S ⊕ 0`, giving `S'` with `r' = dim S' − dim S`.
+* *Conclusions.*
+  * (i) **Energy:** `ν̂_{W,S} ≤ (1+ε)² ν̂_{W',S'}` pointwise. Hence
+    `E_{ν'}(A) ≥ E_ν(A)/(1+ε)²` for every `A`, where `E_ν(A) = Σ_ξ |μ̂_A(ξ)|² ν̂(ξ)`.
+  * (ii) **Spectral capture:** if `ξ = φ(k)` with `|k|_{W'} ≤ 1`, then `ν̂'(ξ) ≥ e^{−π}/(1+ε)`.
+  * (iii) **Smoothness persists:** `θ_{π'L'}(0) ≤ 1+ε`.
+  * (iv) **Size:** with `Q(W,S) := N det(W)^{1/2}/covol_W(L∩S)`:
+    * `Q' ≥ Q · ∏β_γ · T^{−r'}`;
+    * `1/max ν_{W,S} ≥ Q/θ_D`, where `θ_D ≤ ∏ᵢ(1 + 2r/(1−r))` with `r = e^{−π/ρ_max²}`, and
+      `θ_D ≤ 2` once all widths are `≤ c/√(log n)` (Lean: `sum_exp_neg_sq_int_le` and
+      `sum_piFinset_exp_eq_prod`).
+
+*Proof sketch.*
+* (i) `ν̂ ≤ θ_{πL}(πε)`, since `θ(0) ≥ 1`. Factor `π' = π'' ∘ (π ⊕ id)`: this works because
+  `W'` is block diagonal and `S' ⊇ S⊕0`. Group the points `v ∈ πL + πε` by `w = π''(v,0)`.
+  * Each fibre is a coset of the sublattice `πL ∩ {u : (u,0) ∈ S'}`, and the Gaussian weight
+    splits orthogonally.
+  * By the fibre bound, each fibre contributes at most `θ_{πL}(0) ≤ 1+ε` times `e^{−π|w|²}`.
+  * The `w` are distinct points of `π'((ε,0) + L')`.
+  * So `ν̂ ≤ (1+ε) θ_{π'L'}(π'ε) ≤ (1+ε)² ν̂'`.
+* (ii) Keep only the term `π'k`, and use `|π'k| ≤ |k|`.
+* (iv) Use `L' ∩ (S⊕0) = (L∩S)⊕0` and the construction bound. The size formula is
+  `1/max ν = N θ_{πL}(0)/(I · Θ(πℤⁿ))`. Here `I·covol(ℤⁿ∩S) = covol(L∩S)`,
+  `Θ(πℤⁿ) = θ_{(πℤⁿ)^*}(0)/covol(πℤⁿ)` (Poisson), and `(πℤⁿ)^*` consists of integer vectors
+  measured in `W^{−1}`. ∎
+
+**Chain corollary (bookkeeping only).** Start from the uniform measure, so `Q = N`. Run a chain
+with:
+* `D ≤ u⁵` frequencies in total, born at widths `≥ u^{−b}`;
+* no shrinking of old widths;
+* `h` halvings `W → W/2`, used to write `ν ≈ τ∘τ` before a big-jump conversion;
+* `ε = 1/(4s)`, where `s` is the number of refinements.
+
+Then:
+* the total energy loss is at most `(1+ε)^{2s} ≤ 2`;
+* `log(N/Q_final) ≤ D(b log u + log T) + h(D/2) log 2` with `log T = O(log u)`. Every term is
+  `O(u⁵ log u)` or `O(u⁶/log u)` (since `h ≤ L/(δ log L)`).
+
+So relation control adds no `log log`. *Rigorous as bookkeeping. It needs a width-preserving
+step from gap 1, which is open.*
+
+### 12.3 Angles (12)
+
+1. **Exact loss criterion** (Lean, rigorous).
+   * The paid bound has `B = 1 + log(1/λ₀) + C₀`. `λ₀` may depend on `u`, and
+     `km_card_lt_exp_of_paid_supply_polylog` makes `λ₀ = (1+log u)^{−c}` explicit:
+     `(log d)^{O(d)}` per step leaves `log log log N`.
+   * Multi-width bookkeeping (`chain_cost_le`, `chain_cost_shrink_eq`): only the per-step
+     shrinking of survivors is fatal, and it is quadratic in `s`. *Closed.*
+2. **Random dilations** (Lean `relation_dilate_iff`). The relation lattice is invariant under
+   dilating by units. *Closed (useless).*
+3. **Dissociativity via Chang.**
+   * Dissociated means `R ∩ {−1,0,1}ⁿ = {0}`, but short relations remain: `{ξ, 2ξ}` is
+     dissociated with relation `(2,−1)`.
+   * A Bohr set in direction `ξ` has spectrum `{jξ}`, and its greedy dissociated basis
+     `{ξ, 2ξ, 4ξ, …}` has a rank-`(M−1)` lattice of relations of length `√5`.
+   * *Dissociativity does not control relations.*
+4. **LLL / Minkowski successive minima.**
+   * `λ₁(R) ≤ √n N^{1/n}`. Near-Minkowski (generic) lattices are smooth until the measure size
+     drops to about `e^{O(n)}`, i.e. essentially to the end of the iteration.
+   * Adversarial `A` forces short relations (angle 3). Re-reducing all of `R` at every step costs
+     `2^{O(n)}` per step, which is fatal.
+   * Used only for the one-time quotient (angle 6). *Partial.*
+5. **Smoothing parameter / Banaszczyk.**
+   * Packing gives smoothing at `λ₁ ≥ C√(n + log 1/ε)`; Lean `theta_tail_le` gives a
+     lattice-free variant.
+   * The `√log n` version (Micciancio–Regev type) needs `λ_n` of the *dual* lattice to be small,
+     which is not available here. *Done (√n version suffices).*
+6. **Quotient smoothing (Theorem Q).** Lossless up to `(1+ε)²` in energy, with a one-time size
+   cost `T^r`. *Rigorous (paper).*
+7. **Siegel-lemma frequency replacement.** Replacing frequencies by a small-height basis of
+   `S^⊥ ∩ ℤⁿ` is what box-shaped (sharp) Bohr sets would need, and it brings back
+   `d^{O(d)}`-type distortion. Gaussian forms are basis-free, so Theorem Q needs no basis.
+   *Superseded by 6.*
+8. **Discrete Gaussians on lattices.** This is the measure family of Theorem Q. When smooth, the
+   semigroup `ν_W·ν_{W'} ≈ ν_{W+W'}` holds on the Fourier side up to `(1+ε)²`. That gives the
+   `ν = τ∘τ` split at constant cost (halving). *Done.*
+9. **Bohr-set regularity replaced by lattice smoothing.**
+   * For steps that *use translates* (density increments on `x + B'`), comparing a set's density
+     at fixed centre across scales `1` and `1+t` in dimension `d` is intrinsically `d`-sensitive.
+   * Example: the Gaussian shell `{|x| ∈ ρ√d ± ρ}`.
+     * At the base scale it has constant density and very few 3APs.
+     * Narrower or translated Gaussians of width `≥ ρ/C` have tiny density, and an increment
+       needs width `≈ ρ d^{−1/4}`.
+     * An anisotropic measure (one narrowed direction) does capture it at constant cost.
+   * So smoothing cannot replace regularity for translate-based steps. Only translation-free
+     (energy) steps avoid it. *Rigorous example; closes this route for density-increment steps.*
+10. **Per-frequency widths.**
+    * Birth widths `u^{−O(1)}` are free. In `kmLamW7`, the factor `r = 1/(1600M)` (Chang radius)
+      could be a birth width, but `J⁴` (regularity) and `J₀` (almost periodicity) act on old
+      frequencies.
+    * Even perfect relation control leaves `λ = u^{−O(1)}` on survivors in the existing step.
+      *Identifies the real target.*
+11. **𝔽_qⁿ sanity check.** With no widths, rank `≈ u⁵` gives exponent `1/5` (Raghavan, Thm 1.5).
+    The Gaussian bookkeeping with width-preserving steps reproduces `u⁵ log u`. The integer-specific
+    loss is entirely per-step shrinking of old widths. *Consistency check.*
+12. **Numerics (e23).** See §12.4. *Done.*
+
+### 12.4 Numerics: `docs/experiments/e23_relation_lattice.py`
+
+Setup: `N ≈ 2²⁰` and `2²²` (prime), large spectrum at `η = 0.25`, greedy dissociated basis
+(`M ≤ 10`), relation lattice reduced by LLL, widths `ρ ∈ {2·10⁻², 2·10⁻³, 2·10⁻⁴}`.
+
+* **`bohr1`** (`{x : ‖ξx/N‖ ≤ 0.02}`):
+  * `M = 5`, `λ₁ = 2.2`, against a Minkowski bound of `36–47`.
+  * §10's loss `S'(0) ≥ 22, 224, 2180` at the three widths.
+  * Theorem Q quotients `r = 4` of 5 dimensions, and the size *increases*
+    (`log covol = −12.7…−31.2`).
+  * The quotient measure has log-size `7.0, 4.7, 2.4`: a rank-1 measure, as it should be.
+* **`bohrm`** (rank-3 Bohr set, random frequencies):
+  * `λ₁ ≈ 87–90`, near Minkowski (`176–279`).
+  * At `ρ = 0.02` there is no loss (`S'(0) = 1.00`, `r = 0`).
+  * At smaller `ρ` (below `N^{−1/M}`, past the end of any iteration) everything is quotiented and
+    the measure becomes the point mass (log-size `0`), consistent with the size formula.
+* **`random`:** no large spectrum.
+
+### 12.5 Status
+
+* **Proved (Lean, axiom-clean):**
+  * the smoothing bound for theta series of relations;
+  * the 1-D and box theta bounds;
+  * dilation invariance of relations;
+  * the coset-peak inequality;
+  * the chain bookkeeping;
+  * the exact effect of a `(1+log u)^{−c}` per-step loss on the paid bound.
+* **Rigorous on paper:**
+  * Theorem Q: quotient smoothing, with energy loss `(1+ε)²`, smoothness persisting, and size
+    cost `T^{r'}` once per quotiented dimension;
+  * the chain corollary;
+  * the dimension-sensitivity example for translate-based steps.
+* **Remaining gap (sharpened).** Relation control is not an obstruction. The `log log` is removed
+  as soon as each step keeps the widths of existing frequencies up to a constant factor. New
+  frequencies may be born at `u^{−O(1)}`, and relations are handled by Theorem Q. The energy
+  chain does keep widths. So everything reduces to gap 1 in its width-preserving form: a
+  translation-free common step for the pair lift, giving `E_{ν'} ≥ (1+c)E_ν` with `poly(u)` new
+  frequencies, as in §11. Density-increment steps that pass to translates of narrower Bohr sets
+  cannot be repaired by relation control (angle 9).
+
 ## 13. Round 19: the confined case of gap 1 (2026-12-01)
 
 *Owner: general-set track. Lean: `Erdos142Lean/CapSet/BigJumpConfine.lean`. §12 (relation
