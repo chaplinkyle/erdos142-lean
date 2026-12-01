@@ -739,3 +739,38 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.sum_weight_le_of_markov
 #print axioms Erdos142Lean.CapSet.BigJump.card_mul_le_of_mixture
 #print axioms Erdos142Lean.CapSet.BigJump.sum_mul_mul_le_split
+
+-- Erdos142Lean.CapSet.ThetaBohrSpectral
+#print axioms Erdos142Lean.CapSet.BigJump.addChar_sum_eq_prod
+#print axioms Erdos142Lean.CapSet.BigJump.sum_stdAddChar_mul
+#print axioms Erdos142Lean.CapSet.BigJump.sum_wt_char
+#print axioms Erdos142Lean.CapSet.BigJump.tbPsi_pos
+#print axioms Erdos142Lean.CapSet.BigJump.one_le_tbPsi_zero
+#print axioms Erdos142Lean.CapSet.BigJump.rpow_eq_mul_rpow_sub_one
+#print axioms Erdos142Lean.CapSet.BigJump.tbPsi_rpow_le
+#print axioms Erdos142Lean.CapSet.BigJump.tbP_pos
+#print axioms Erdos142Lean.CapSet.BigJump.one_le_tbP_zero
+#print axioms Erdos142Lean.CapSet.BigJump.tbP_rpow_le
+#print axioms Erdos142Lean.CapSet.BigJump.zero_mem_tbCoset
+#print axioms Erdos142Lean.CapSet.BigJump.tbP_le_tbT
+#print axioms Erdos142Lean.CapSet.BigJump.norm_sum_wt_char_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_wt_ge
+#print axioms Erdos142Lean.CapSet.BigJump.sum_pf_char
+#print axioms Erdos142Lean.CapSet.BigJump.sum_pf
+#print axioms Erdos142Lean.CapSet.BigJump.tbT_le_zero
+#print axioms Erdos142Lean.CapSet.BigJump.tbT_zero_pos
+#print axioms Erdos142Lean.CapSet.BigJump.norm_nrmHat_wt_le
+#print axioms Erdos142Lean.CapSet.BigJump.tbExt_restrict
+#print axioms Erdos142Lean.CapSet.BigJump.tbQ_emb
+#print axioms Erdos142Lean.CapSet.BigJump.exp_mul_tbQ_emb
+#print axioms Erdos142Lean.CapSet.BigJump.sum_exp_tbQ
+#print axioms Erdos142Lean.CapSet.BigJump.sum_exp_half_tbQ_le
+#print axioms Erdos142Lean.CapSet.BigJump.nrmHat_pf
+#print axioms Erdos142Lean.CapSet.BigJump.capture_pf
+#print axioms Erdos142Lean.CapSet.BigJump.glc_assembled_theta
+#print axioms Erdos142Lean.CapSet.BigJump.thetaGLCSpectral
+
+-- Erdos142Lean.CapSet.ScaleProfile
+#print axioms Erdos142Lean.CapSet.BigJump.prod_range_ratio
+#print axioms Erdos142Lean.CapSet.BigJump.exists_level_ratio_ge
+#print axioms Erdos142Lean.CapSet.BigJump.one_add_sum_le_prod

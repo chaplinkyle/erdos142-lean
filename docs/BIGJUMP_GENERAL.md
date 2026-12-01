@@ -3735,3 +3735,180 @@ small share of `ĝ`.
   * a constant-shrink substitute for the `k`-fold smoothing by `T` (excluded in general by R16);
     or
   * flatness of `A` along old directions between KM's radius and the ambient's, i.e. (D).
+
+## 30. Round 31: (D) across the dyadic scales; GLC spectral fields in Lean (2026-12-01)
+
+*Owner: this section's worker. Lean: `Erdos142Lean/CapSet/ThetaBohrSpectral.lean`,
+`Erdos142Lean/CapSet/ScaleProfile.lean`. Numerics: `docs/experiments/e40_scale_profile.py`.
+Notation of §17, §26, §29 and `docs/LOGLOG.md` §0.4. Nothing in R1–R41 is retried.*
+
+**Question.** §29 isolated (D) in this form. Let `B = B(Γ₀, ρ)` be the ambient and `λρ` KM's old
+radius (`λ = u^{−O(1)}`, `J = log₂(1/λ) = O(log u)` dyadic levels). Either `A` is flat along old
+directions between `λρ` and `ρ` (so KM's increment lifts to `B_Γ`), or there is a paid increment.
+Which non-flat configurations already carry a paid increment, and what is left?
+
+**Short answer.**
+* **Lean: the spectral half of Theorem GLC is now proved for theta-Bohr data.** `poisson`, `half`
+  and `capture` of `GLCSpectral` are discharged (`thetaGLCSpectral`), with finite residue-class
+  sums in place of multi-dimensional Poisson summation. `glc_assembled_theta` is Theorem GLC for
+  `ThetaData`, conditional only on the re-smoothing map (Theorem Q).
+* **Joint peaks (Riesz products) pay for sparse non-flatness.** If the non-flat part of `μ_A`
+  between the two scales has coefficients `c_ξ` on a relatively dissociated set `Δ`, then `|Δ|`
+  constant-width births give the gain `1 + κ₁ Σ_Δ |c_ξ|` (first order, Lean
+  `one_add_sum_le_prod`). The gain is linear in the coefficients, not quadratic. This covers:
+  * the axis-frame diffuse annulus (gain `1 + Θ(√(εd))` at `d` births; e40: `1.50`, `1.75` at
+    `d = 4, 8`), which §25/§27 treated through energy gains `1 + O(ε)`;
+  * lacunary drift across the dyadic levels (`J` births; e40: gain `2.20`).
+* **Dyadic pigeonhole is cost-neutral.** Growth `G` over `J` levels gives a level with ratio
+  `≥ G^{1/J}` (Lean `exists_level_ratio_ge`) at shrink `1/2`, and `J` such steps cost what one
+  `λ`-shrink costs. A descent along levels is paid exactly when one level carries a constant ratio.
+* **Remaining gap (precise).** Non-flatness that is (i) spread over `F ≫ εM²` annulus
+  frequencies (so any `M` births capture `Σ|c| ≲ M√(ε/F)`), (ii) without radial bias (§24 pays
+  radial), and (iii) drifting by `1 + O(1/J)` per dyadic level. The model is a random blob field
+  with contrast `1 + c` at scale `λρ` (e40: Riesz gain `1.13`, peak gain `0.92`). Whether a
+  3AP-free set can carry it, at every step of the iteration, is (D) in its sharpest form (D_blob).
+
+### 30.1 Lean
+
+`ThetaBohrSpectral.lean` (axiom-clean, `--wfail`, in `scripts/AxiomCheck.lean`). Notation:
+`P_u(ζ) = ∏ᵢ Ψ_{uᵢ}(ζᵢ)` (residue-class Gaussian masses), `Z_φ = {ζ : Σ ζᵢγᵢ + φ = 0}`,
+`T_u(φ) = Σ_{Z_φ} P_u` (`tbT`).
+
+| result | statement |
+|---|---|
+| `sum_wt_char` | `Σ_x wt(x) e(φx/N) = N Σ_{ζ ∈ Z_φ} P_w(ζ) e(−ζ·a/N)` (finite Poisson identity) |
+| `tbPsi_rpow_le` | `Ψ_w(ζ)^p ≤ Ψ_{pw}(ζ)` for `0 < p ≤ 1` (also `tbP_rpow_le` for products) |
+| `sum_wt_ge` | `Σ_x wt(x) ≥ N (2P_w(0) − T_w(0))`, and `P_w(0) ≥ 1` (`one_le_tbP_zero`) |
+| `tbT_le_zero` | `T_u(φ) ≤ T_u(0)` (coset mass at most lattice mass) |
+| `norm_nrmHat_wt_le` | `T_w(0) ≤ 1+ε`, `ε < 1` ⇒ `‖ν̂(φ)‖ ≤ (1−ε)⁻¹ T_w(φ)` (field `poisson`) |
+| `sum_exp_half_tbQ_le` | `Σ_F e^{−q/2} ≤ T_{w/2}(0)` with `q = −log P_w` (field `half`) |
+| `capture_pf` | `Re ν̂_{B′}(φ) ≥ e^{−c²q(ζ)}/(1+ε)`, `B′` phase-free at widths `c²w` (field `capture`) |
+| `thetaGLCSpectral` | the `GLCSpectral` structure for `ThetaData` under `tbSmooth` (`0 < c ≤ 1`, `ε < 1`) |
+| `glc_assembled_theta` | Theorem GLC for theta-Bohr data, conditional only on `requot` (Theorem Q) |
+
+`tbSmooth ε c d` says `T_w(0)`, `T_{w/2}(0)` and `T_{c²w}(0)` are all `≤ 1+ε`, which is §17's
+`ε`-smoothness at `W`, `W/2` and `c²W`. The index type of `F` is `ℕ → ZMod N` (`tbEmb` extends
+`ζ` by zero), so one type serves every rank.
+
+`ScaleProfile.lean`: `prod_range_ratio` (telescoping), `exists_level_ratio_ge` and
+`one_add_sum_le_prod`.
+
+### 30.2 Numerics (e40)
+
+`ℤ/N`, `N = 1048583`. Profile: `f_j = (1_A ∗ β_j)/α`, Gaussian `β_j` of width `N 2^{−j−3}`,
+`j ≤ 10`, `L⁸` norms. "total" is `log(‖f_10‖₈/‖f_0‖₈)` and "max level" the largest one-level
+log-ratio. Joint peaks: coefficients of `μ_A` above `4/√|A|`, greedily kept dissociated
+(`|Δ| ≤ 12`), Riesz product `R = ∏(1 + cos(2πξx/N + arg μ̂(ξ)))`, peak set `P` where every factor
+is `≥ 3/2`. "cost" is `log(1/U(P))`, compared with `|Δ| log 3`.
+
+| family | `α` | total | max level | `‖Δ‖` | `S = Σ_Δ‖μ̂‖` | `E_A R` | peak gain | cost / `‖Δ‖ log 3` |
+|---|---|---|---|---|---|---|---|---|
+| interval | .050 | 1.74 | .59 | 6 | 2.97 | 8.01 | 20.0 | 6.70 / 6.59 |
+| Bohr set, rank 3 | .047 | .19 | .08 | 9 | 3.24 | 10.4 | 21.4 | 8.57 / 9.89 |
+| partial Salem–Spencer | .044 | .37 | .21 | 8 | 3.55 | 17.5 | 22.8 | 8.79 / 8.79 |
+| cosine potential (diffuse) | .043 | 1.93 | .26 | 9 | 3.43 | 12.5 | 23.3 | 9.35 / 9.89 |
+| axis frame, `d = 4`, `L²` mass .045 | .300 | .02 | .01 | 4 | .30 | 1.30 | 1.50 | 4.40 / 4.39 |
+| axis frame, `d = 8`, `L²` mass .045 | .300 | .02 | .01 | 8 | .42 | 1.43 | 1.75 | 8.69 / 8.79 |
+| lacunary drift, 8 levels | .300 | .15 | .03 | 6 | .33 | 1.52 | 2.20 | 5.95 / 6.59 |
+| blob field, contrast `1 + c` | .300 | .26 | .08 | 7 | .11 | 1.13 | .92 | 8.70 / 7.69 |
+| random | .050 | .12 | .06 | 0 | — | 1.00 | — | — |
+
+Here `‖·‖` is cardinality or modulus. The axis-frame gains match `1 + c√d·E[cos ∣ cos ≥ 1/2]`
+(`1.50`, `1.70`) at fixed `L²` mass. The blob field has its profile spread over the levels and no
+joint-peak gain.
+
+### 30.3 Angles
+
+1. **Dyadic `L^p` pigeonhole** (Lean `exists_level_ratio_ge`). With `p ≍ u` and `N_j = ‖f_j‖_p`,
+   non-flatness means `N_J ≥ G N_0`. Some level has `N_{j+1}/N_j ≥ G^{1/J}`, at shrink `1/2`.
+   With `G = 1 + c` this is `1 + c/J` per level. Then `O(uJ/c)` steps of log-volume `d log 2` cost
+   `d log(1/λ)` per unit of log-gain, the same as one KM step. **Cost-neutral**; paid exactly
+   when one level carries a constant ratio.
+2. **Multi-scale `L²` energy.** The Gaussian semigroup makes `‖f_j‖₂²` monotone in `j`, but the
+   total budget is `‖f‖₂² ≤ 1/α = e^u` against `J = O(log u)` levels. Pigeonhole gives no
+   constant-size level at low density.
+3. **Greedy descent.** By `β_{2t} = β_t ∗ β_{√3t}` (exact on `ℝ^d` pieces, up to Theorem Q
+   errors on `ℤ/N`), the density on `x + B_{2t}` is an average of densities on finer translates.
+   A one-level deviation therefore gives a finer translate denser by the level ratio, relative to
+   the local density, at constant shrink. A descent path multiplies the ratios. So (D) holds
+   except for *drifting profiles*, where every level contributes `1 + O(1/J)`. A one-level ratio
+   is also (K₀)'s dilation-mismatch alternative at ratio `2` (§24, §28).
+4. **Theta-Bohr `L^p` almost periods with Gaussian translates.** For `r = 1_A ∘ 1_A`, `r̂ ≥ 0`
+   gives `‖r − β_s ∗ r‖_∞ ≤ r(0) − (β_s ∗ r)(0) = |A| − E_{τ∼β_s}|A ∩ (A + τ)|`. Relative error
+   `ε` at the typical value `≈ α|A|` needs Gaussian self-overlap `≥ 1 − O(εα)`, i.e. `A` a union
+   of `s`-blobs. Interpolating to `L^p` with `p ≍ u` loses only `e^{O(1)}`, but the `L^∞` bound is
+   the bottleneck. A random set has overlap `≈ α`. **Fails** (R43).
+5. **GLC at each intermediate scale** (Lean `glc_assembled_theta`). One GLC run at the coarsest
+   scale captures every `η`-large coefficient of `μ′` in the dual ball of `B′` at constant shrink
+   `c`. Nested runs at all `J` levels compound to `c^J = λ^{O(1)}` (cost-neutral), so one run
+   suffices. Non-flatness is then carried by coefficients below `η`: the diffuse annulus (O1′).
+6. **Bloom–Sisask-type boosting by joint peaks** (best angle; Lean `one_add_sum_le_prod`, e40).
+   Let `Δ` be relatively dissociated annulus frequencies with coefficients `c_ξ`. Take the birth
+   product `R = ∏_Δ g(ξx − s_ξ)`, `g` a width-1 theta factor and phases matched to `arg c_ξ`
+   (each factor is one `birth` of §26). Then
+   `⟨μ_A, R⟩/⟨μ_B, R⟩ ≥ 1 + κ₁ Σ_Δ|c_ξ| − E_rel`, where `E_rel` collects `β̂_B` at the nontrivial
+   relations `Σ ε_ξ ξ`. Since `β̂_B` is Gaussian in the dual norm, `E_rel ≤ ‖Δ‖ e^{−π/(4t²)}` at
+   scale `t`. That is small for `t ≤ c/√log‖Δ‖`; above that, relations are Theorem Q's job.
+   * The cost is `‖Δ‖` births of constant width, i.e. `O(1)` log-volume each. The gain is linear
+     in the coefficients.
+   * With `L²` mass `ε` spread evenly over `F` dissociated frequencies, `M` births capture
+     `Σ|c| ≈ M√(ε/F)`. This is paid while `F ≲ κ₁²εM²` (`M ≲ 10¹⁶u⁴`).
+   * The axis-frame example of R30/R31 (`F = d` per scale) gains `1 + Θ(√(εd))`.
+7. **Lacunary cross-scale products.** A drift along `O(1)` directions has its level-`j` mass at
+   frequencies `≈ 2^j ξ₀`, a lacunary (hence dissociated) set. `J = O(log u)` births capture all
+   levels at once (e40: gain `2.20` from 8 levels of contrast `1 + 0.1`). Drift over `d` directions
+   uses `dJ` births for gain `1 + Θ(c√d)`. In log-volume form (§24) that is within a constant
+   factor of the budget once `log d ≍ log u`. Drifts concentrated in few frequencies are paid.
+8. **Constant-shrink smoothing for 3AP-free sets (despite R16).** Behrend shells are 3AP-free.
+   For `r = 1_S ∘ 1_S` on a shell of radius `R ≈ ρ√d`, a Gaussian translate `τ` of width `sρ` moves
+   `‖x‖` by `≈ sρ + ‖τ‖²/(2R) ≈ sρ + s²ρ√d/2`, so `s ≲ d^{−1/4}`. Products of shells are 3AP-free
+   and keep the law, and the ambient's own translate cost is `KL = πds²` (R14) whatever `A` is. So
+   3AP-freeness does not give constant-shrink smoothing (R44). These barrier instances are radial
+   (blockwise for products) and are paid by the moved-centre step (§24).
+9. **Potential: log-volume minus `C₀D` times log-density.** This potential is the paid criterion
+   itself. It falls under the angle-6 and angle-7 steps and under one-level ratios (angle 3), and
+   rises by `d log(1/λ) − C₀D log(1+c)` under a KM step. Any potential additive over
+   `(direction, scale)` pairs is cost-neutral by angle 1. The joint-peak gain is not additive in
+   `L²` mass (it is `ℓ¹` over `Δ`), which is why angle 6 escapes R33/R34.
+10. **Spread diffuse mass.** For `F ≫ M²` frequencies with no radial bias, take a maximal
+    dissociated `Δ ⊆ Spec_η`. Then `Spec_η ⊆ span_{±1}Δ` gives `‖Δ‖ ≥ log₃ F`, so the joint-peak
+    gain is `≥ 1 + κ₁η log₃F`. That is a constant only for `η ≳ 1/log F`. Below that the mass is
+    "spread", and this is the blob-field regime (e40: `S = 0.11`, no peak gain).
+11. **Blob-field model of the gap.** `μ′ = 1 + c(φ − 1)`, `φ` a random field of Gaussian blobs of
+    width `λρ`. It has:
+    * a profile drift of `1 + O(1/J)` per level (angle 1 cost-neutral);
+    * no radial bias (§24 silent) and diffuse spectrum (angles 5, 6 silent);
+    * KM's increment `1 + c` at scale `λρ`.
+
+    So it is exactly the configuration (D) has to exclude for 3AP-free sets. Restricting a flat
+    3AP-free set to the blobs keeps it 3AP-free. The question (D_blob) is whether such a set can
+    have *no* paid increment at every one of the `O(u)` steps.
+
+### 30.4 Status
+
+* **Proved (Lean):**
+  * the finite Poisson identity for theta-Bohr weights;
+  * subadditivity of residue masses;
+  * the three spectral fields `poisson`, `half` and `capture`;
+  * `thetaGLCSpectral` and `glc_assembled_theta` (Theorem GLC for theta-Bohr data, conditional
+    only on Theorem Q);
+  * the dyadic pigeonhole and the first-order joint-peak bound.
+* **Paper:**
+  * joint peaks pay for non-flatness carried by `≲ εM²` relatively dissociated frequencies, which
+    includes the axis-frame annulus and lacunary drift;
+  * one-level ratios are paid (greedy descent).
+* **Numerics (e40):** joint-peak gains `1.50`/`1.75`/`2.20` on axis-frame and lacunary models at
+  `L²` mass `0.045`, matching the first-order prediction. The blob field shows no gain.
+* **Refuted** (`docs/LOGLOG.md` R42–R44):
+  * dyadic multi-scale pigeonhole as a paid step (cost-neutral);
+  * Gaussian-translate `L^p` almost periods through `r̂ ≥ 0` (needs self-overlap `1 − O(εα)`);
+  * constant-shrink smoothing for 3AP-free sets (Behrend shells).
+* **Remaining gap (D_blob).** The steps above pay for non-flat `A` (between `λρ` and `ρ`) unless
+  three things hold at once:
+  * its non-flat spectral mass is spread over `≫ εM²` frequencies with coefficients
+    `≲ 1/log F`;
+  * it has no radial bias;
+  * its dyadic profile drifts by `1 + O(1/J)` per level.
+
+  (D) reduces to showing that a 3AP-free set cannot be in this blob-field regime at every step,
+  or that the regime itself yields a paid increment.

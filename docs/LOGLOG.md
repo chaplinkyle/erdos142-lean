@@ -5,7 +5,7 @@ Numerics: `docs/experiments/e13_loglog_budget.py`.*
 
 ## 0. Roadmap: the whole `log log`-removal picture (consolidated 2026-12-01)
 
-*This section sums up rounds 9–30: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§29
+*This section sums up rounds 9–31: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§30
 (cited as BJ §n). The older sections are kept as they were written. Where they disagree with this
 roadmap, the errata in §0.5 take precedence.*
 
@@ -51,7 +51,7 @@ flowchart TD
   CRIT["Paid criterion: g^C₀ ≥ λ₀/x; amortised Σlog(1/x_j)=O(u)<br/>paid_iff, prod_shrink_ge_of_paid, prod_shrink_ge_sparse<br/>(AmbientPeriods.lean, BJ §16)"]:::lean
   POLY["Polylog shrink (1+log u)^(−c) is not enough<br/>km_card_lt_exp_of_paid_supply_polylog,<br/>chain_cost_le, chain_cost_shrink_eq (RelationControl.lean, BJ §12)"]:::lean
   Q["Theorem Q: quotient smoothing, relation control<br/>(BJ §12.2; pieces: theta_tail_le, normaliser_sub_one_le_theta)"]:::paper
-  GLC["Theorem GLC on ℤ/N: O(η⁻² log 1/ξ) births, constant shrink c<br/>(BJ §17; assembled in ThetaBohrGLC.lean glc_assembled,<br/>conditional on Theorem Q decomposition + lattice Poisson; audited BJ §19; e38 BJ §26)"]:::paper
+  GLC["Theorem GLC on ℤ/N: O(η⁻² log 1/ξ) births, constant shrink c<br/>(BJ §17; assembled in ThetaBohrGLC.lean glc_assembled,<br/>spectral fields (lattice Poisson) proved: thetaGLCSpectral, glc_assembled_theta<br/>(ThetaBohrSpectral.lean, BJ §30); conditional on Theorem Q; audited BJ §19; e38 BJ §26)"]:::paper
   PIECE["PieceSupply ⇒ gain on one piece (C₀ = 0)<br/>exists_piece_increment, PieceSupply.exists_increment<br/>(CovariantPeriods.lean, BJ §18)"]:::lean
   POO["Dichotomy interface PieceOrPaid ⇒ paid with C₀ = 1<br/>PieceOrPaid.exists_paid (PieceSpectral.lean, BJ §21)"]:::lean
   COV["Within-piece covariance = ⟨φ,(δ−σ∗σ̃)ψ⟩ = off-ball spectral mass<br/>sum_within_cov_eq_kernel, sum_spectral_tail_le (PieceSpectral.lean, BJ §21)"]:::lean
@@ -59,7 +59,8 @@ flowchart TD
   ANN["(O1) annulus case of (S)/PieceSupply: coherent part paid by anisotropic shrink<br/>(AnnulusCost.lean, BJ §25); diffuse annulus (O1′): no potential (DiffuseAmortise.lean, BJ §27);<br/>OPEN (O1″): few diffuse levels in the KM regime"]:::open
   SHELL["Thin/radial shells: moved-centre gain ≈ 0.7/x, d-free<br/>(e24, e30 B, e31 C)"]:::sketch
   ROUTEB["Route (b): translate steps shrink d^(−1/4)<br/>ℓ⁴ budget: sub_log_one_add_le_sq, sq_div_le_sub_log_one_add;<br/>amortisation card_late_le (RouteB.lean, BJ §16, §20)"]:::lean
-  D["OPEN (O2): big-jump dichotomy (D), BJ §20.4"]:::open
+  D["OPEN (O2): big-jump dichotomy (D), BJ §20.4<br/>joint peaks pay sparse non-flatness; left: blob-field regime (D_blob), BJ §30"]:::open
+  JP["Joint-peak (Riesz) births: gain 1 + κ₁Σ_Δ abs(c_ξ) at O(1) log-volume per birth;<br/>dyadic pigeonhole cost-neutral<br/>one_add_sum_le_prod, exists_level_ratio_ge (ScaleProfile.lean, BJ §30)"]:::paper
   Z["(Z), BJ §22.5 (⇔ D for zero-bias sets)<br/>reduced in BJ §24 to (Z′)"]:::sketch
   ZP["OPEN (O3): (Z′) high-dimensional Roth-type count at scale σ, BJ §24.5"]:::open
   K["OPEN (K₀): 3AP-free ⇒ coherent increment on B_Γ or dilation mismatch<br/>frequency split, carrier arithmetic (CountSplit.lean, BJ §28);<br/>via KM: frequencies poly(L), in span Γ on average; residual = old-width shrink (R16), BJ §29"]:::open
@@ -89,6 +90,7 @@ flowchart TD
   K -->|"paid step every stage"| ANN
   KMS -->|"reduces K₀ to old-width cost"| D
   Z --> D
+  JP -->|"pays sparse / lacunary non-flatness"| D
   D -->|"route b: C₀ = O(1)"| PAIDSTEP
   FP --> GAP1
   GAP1 --> WP
@@ -145,7 +147,8 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | (O1′) amortisation: potential counts, KL `≤ χ²`, persistence; scale-invariant diffuse model makes every step an event | BJ §27, DiffuseAmortise.lean | Lean (bookkeeping, KL `≤ χ²`, persistence) + e36 model |
 | counting lemma (K₀)/(K) stated; (K₀) ⇒ (O1″) and (Z′) (3AP-free form), (K) ⇒ (Z′_κ) | BJ §28.1–28.2, CountSplit.lean | implications on paper with Lean pieces; (K₀) open |
 | full GLC iteration with quotient steps | BJ §26.2 (e38) | numerics: 18 runs terminate in 14–23 births, gains `≥ 1.0138` vs `1 + 3.6·10⁻⁵`, mixture identity exact, smoothness restored, final `max q ≤ 2.15` vs bound `≈ 4.2` |
-| Theorem GLC as one Lean statement (theta-Bohr data, widths, phases) | BJ §26.1, ThetaBohrGLC.lean (`glc_assembled`) | Lean, conditional on named structure fields: Theorem Q decomposition (`GLCQuotient`) and the `S ≠ 0` lattice Poisson representation (`GLCSpectral`); 1-D Poisson step, birth identity, step, iteration, mixture choice and final radius proved |
+| Theorem GLC as one Lean statement (theta-Bohr data, widths, phases) | BJ §26.1, §30, ThetaBohrGLC.lean (`glc_assembled`), ThetaBohrSpectral.lean (`glc_assembled_theta`) | Lean, conditional only on Theorem Q (`requot`); the lattice Poisson fields `poisson`, `half`, `capture` of `GLCSpectral` are proved for `ThetaData` (`thetaGLCSpectral`, BJ §30); 1-D Poisson step, birth identity, step, iteration, mixture choice and final radius proved |
+| (D) across dyadic scales: dyadic pigeonhole cost-neutral; joint-peak births pay non-flatness on `≲ εM²` relatively dissociated frequencies (axis frame, lacunary drift); remaining: blob-field regime | BJ §30, ScaleProfile.lean | Lean (pigeonhole, first-order joint-peak bound) + paper + e40 (gains 1.50 / 1.75 / 2.20; blob field none) |
 | KM's Chang input traced; average sifted spectrum `= ĝ` (`q = p`); `dim span Γ_θ ≲ θ⁻¹pL`; KM residual = old-width shrink | BJ §29, KmSpectrum.lean | Lean (identity, Markov, mixture Chang, `L²` split) + trace + e39 |
 
 ### 0.3 Refuted targets and shortcuts (do not retry)
@@ -193,6 +196,9 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | R39 | "KM's new frequencies lie in `span Γ`, so KM's step is paid" | frequencies were never the cost (`< M ≲ u⁴`, and `dim span Γ_θ ≲ θ⁻¹pL`); the cost is the old-width shrink from the `k`-fold smoothing by almost periods, i.e. R16; lifting to `B_Γ` needs (D) | BJ §29 angles 5, 8–10 |
 | R40 | "`Γ` coincides with KM's Chang spectrum" | only on average over sifts (`sum_normSq_siftSet`); KM use one sift, whose spectrum can be sift-specific (`sum_weight_le_of_markov`; e39 16-component union: 0% in `Γ_{0.02}`) | BJ §29 angles 2–4 |
 | R41 | `L²` almost periods on `B(Γ_θ)` instead of Croot–Sisask | KM need `L^p`, `p ≍ L`; interpolation needs `θ ≈ η^p` (`sum_mul_mul_le_split`; R16, R19) | BJ §29 angle 7 |
+| R42 | dyadic multi-scale (`L^p` or `L²`) pigeonhole between KM's radius and the ambient as a paid step | cost-neutral: growth `G` over `J` levels gives ratio `G^{1/J}` per level (`exists_level_ratio_ge`), so `J` constant shrinks cost one `λ`-shrink; `L²` budget `1/α` | BJ §30 angles 1, 2 |
+| R43 | Gaussian-translate `L^p` almost periods via `r̂ ≥ 0` | the `L^∞` form needs self-overlap `E_τ‖A ∩ (A+τ)‖ ≥ (1 − O(εα))‖A‖` (blob unions only) | BJ §30 angle 4 |
+| R44 | constant-shrink smoothing for 3AP-free sets despite R16 | Behrend shells (and products) are 3AP-free with curvature loss `s ≲ d^{−1/4}`; ambient `KL = πds²`; these instances are radial, paid by §24 | BJ §30 angle 8 |
 
 *Not refuted but unestablished:* three-variable power increments in `𝔽₃ⁿ` (§5). The data cannot
 separate them from noise at `n ≤ 14`.
@@ -221,8 +227,8 @@ gains `g` with `λ₀ ≤ c·g`. This is exactly `PieceOrPaid`.
 
 *Would give.* With Theorem Q, Theorem GLC and `PieceOrPaid.exists_paid`: a paid step with
 `C₀ ≤ 1`, `λ₀ = Θ(c·s)` and `M = O(η⁻² log 1/ξ) = poly(L)` births (`O(L²)` when
-`ξ = α^{O(L)}`). Hence the `(log N)^{1/6}` bound, modulo the two named inputs of the assembled Theorem GLC
-(BJ §26: Theorem Q decomposition, `S ≠ 0` lattice Poisson representation).
+`ξ = α^{O(L)}`). Hence the `(log N)^{1/6}` bound, modulo Theorem Q, the one input of the assembled Theorem GLC
+(BJ §26; the lattice Poisson fields are proved in BJ §30).
 
 *Status (round 27, BJ §25).* Split the annulus mass at the Chang threshold
 `θ* ≍ √(qL log(k/ε)/D)` (about `u^{−3/2}`).
@@ -302,6 +308,19 @@ Croot–Sisask set, itself a sift. The shift-average of sifted spectra is exactl
 KM is its old-width shrink. Theta-Bohr widths remove the regularity and Chang-width parts, but the
 `k`-fold smoothing by almost periods is the translation cost R16. Lifting KM's increment to `B_Γ`
 needs flatness along old directions, i.e. (D). So this route reduces (K₀) to (O2) (R39–R41).
+
+*Status (round 31, BJ §30).* (D) across the `J = O(log u)` dyadic levels between KM's radius and
+the ambient:
+* one-level density ratios are paid (greedy descent at constant shrink);
+* non-flatness on `≲ εM²` relatively dissociated frequencies is paid by joint-peak births, gain
+  `1 + κ₁Σ_Δ|c_ξ|` linear in the coefficients (axis frame, lacunary drift; e40);
+* radial structure is paid (§24), and constant-shrink smoothing is not available even for
+  3AP-free sets (R44).
+
+What remains is (D_blob): rule out, for 3AP-free sets at every step, non-flatness spread over
+`≫ εM²` frequencies, without radial bias, drifting by `1 + O(1/J)` per level (the blob-field
+model), or extract a paid increment from it. Theorem GLC's spectral fields are now Lean
+(`thetaGLCSpectral`), so GLC is conditional only on Theorem Q.
 
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
