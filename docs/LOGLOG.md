@@ -5,7 +5,7 @@ Numerics: `docs/experiments/e13_loglog_budget.py`.*
 
 ## 0. Roadmap: the whole `log log`-removal picture (consolidated 2026-12-01)
 
-*This section sums up rounds 9–35: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§33, §35–§36
+*This section sums up rounds 9–35: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§36
 (cited as BJ §n). The older sections are kept as they were written. Where they disagree with this
 roadmap, the errata in §0.5 take precedence.*
 
