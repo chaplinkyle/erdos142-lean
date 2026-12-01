@@ -3163,3 +3163,114 @@ A mixture costs the coherent price only while the diffuse part can be left behin
   * a gain larger than the `L²` energy `(1 − b)·mass` from diffuse isotropic structure.
 
   Neither was found.
+
+## 27. Round 28: amortising the diffuse annulus case (O1′) (2026-12-01)
+
+*Owner: this section's worker (§26 belongs to the other worker). Lean:
+`Erdos142Lean/CapSet/DiffuseAmortise.lean`. Numerics: `docs/experiments/e36_diffuse_amortise.py`.
+Notation of §23, §25 and `docs/LOGLOG.md` §0.4. Nothing in R1–R32 is retried.*
+
+**Question.** A diffuse annulus event (O1′) costs an extra log-volume `≈ (d/2) log(k/ε)`, up to
+`(D/2) log L`. It is affordable if it happens `O(u/log L)` times (`sum_loss_le_of_paid`,
+`prod_shrink_ge_sparse`, `card_late_le`). Is there a potential that bounds the count?
+
+**Short answer: no potential found, and a model shows why the natural ones cannot work.**
+* A potential argument needs a quantity with total budget `O(u)` that drops by `Ω(log L)` at each
+  diffuse event (`card_mul_le_of_potential`, Lean).
+* `L²` energy, its logarithm, KL divergence and spectral entropy drop by only `O(ε/k)` per event,
+  or reset when the set is restricted. The best count they give is `≲ kL/ε` (Lean:
+  `card_mul_log_le_of_growth`, `sum_kl_le_chi_sq`).
+* Rank, Bessel and "directions spent" potentials count `(direction, scale)` pairs. Their total is
+  the log-volume itself, so they are circular.
+* **Model (e36 C).** A scale-invariant set with isotropic structure of energy `2ε` at every scale
+  stays within the KL budget `L`. Yet every step is a diffuse event, and the log-volume overhead
+  grows like `½ log(k/ε)/log(1/c)`, about `log L`.
+* So amortising (O1′) needs an input that excludes such sets in the Kelley–Meka regime. That is
+  a 3AP-count statement of the (O3)/(Z′) type. Recorded as (O1″) in 27.4.
+
+### 27.1 Lean (`DiffuseAmortise.lean`, axiom-clean, `--wfail`, in `scripts/AxiomCheck.lean`)
+
+| result | statement |
+|---|---|
+| `card_mul_le_of_potential` | `Φ` decreasing, `Φ 0 ≤ B`, `0 ≤ Φ n`, drop `δ` on `E` ⇒ `#E·δ ≤ B` |
+| `card_mul_log_le_of_growth` | `1 ≤ e` grows, `e n ≤ K`, `×(1+γ)` on `E` ⇒ `#E·log(1+γ) ≤ log K` |
+| `sum_kl_le_chi_sq` | `∑p = ∑q`, `q > 0`, `p ≥ 0` ⇒ `∑ p log(p/q) ≤ ∑ (p − q)²/q` |
+| `log_div_le_of_clear` | `c^{2m} t ≤ τ` ⇒ `log(t/τ) ≤ 2m log(1/c)` (persistence) |
+| `card_le_of_cost` | event costs `≥ κ`, total `≤ B` ⇒ `#E ≤ B/κ` |
+
+### 27.2 Numerics (e36)
+
+* **A. Entropy equals energy for diffuse perturbations.** On a `512²` torus, `f = 1 + a·h` with
+  `h` band-limited and isotropic. The KL drop between two Gaussian smoothing scales equals half
+  the `χ²` drop to 3 digits, for `a ∈ {0.02, 0.1, 0.3}` and two bands (ratio `1.000`).
+* **B. Persistence.** Annulus mass at `1 − b = 1` needs `⌈log(k/ε)/(2 log(1/c))⌉` constant
+  shrinks to leave the annulus: 10 / 3 / 2 steps at `k/ε = 10⁶` for `c = 0.5 / 0.1 / 0.01`.
+* **C. Scale-invariant diffuse profile** (`ε = 1/2000`, `k = L`, `c = 0.1`). Levels sit at scales
+  `ρʲ` with energy `2ε` each. A level of scale `s` gives a tilt with `1 − b = (w/s)²` inside an
+  ambient of width `w`. The step count is the KL budget `L/log(1+ε)`.
+
+  | `L` | event share, `ρ = c / (ε/k)^{1/4} / (ε/k)^{1/2}` | log-vol. overhead | allowed `1/log L` |
+  |---|---|---|---|
+  | 50 | 1.000 / 1.000 / 1.000 | 3.50 | 0.26 |
+  | 200 | 1.000 / 1.000 / 1.000 | 3.80 | 0.19 |
+  | 1000 | 1.000 / 1.000 / 1.000 | 4.15 | 0.14 |
+
+* **D. Counts allowed by each potential** at `L = 10³`: energy `e^{1000}·2·10⁶`, log-energy and
+  KL `2·10⁹`, trivial step count `2·10⁶`, target `L/log L ≈ 145`.
+
+### 27.3 Angles
+
+1. **Potential bookkeeping** (`card_mul_le_of_potential`, `card_le_of_cost`). The target count
+   `O(u/log L)` needs a budget-`O(u)` potential that drops `Ω(log L)` per event. Every candidate
+   below is tested against this.
+2. **`L²` energy** (the brief's `k/(εα)`). Energy `≤ 1/α`, gain `≥ ε/k` per event (R24). The count
+   is `≤ k/(εα)`, exponential in `L`.
+3. **Log-energy.** With `log E ≤ L`: `#events ≤ L/log(1 + ε/k) ≈ kL/ε`
+   (`card_mul_log_le_of_growth`). A factor `kε⁻¹ log L` above the target.
+4. **KL of `μ_X` against the ambient** (budget `log(1/α)`). By the chain rule over scales, the
+   KL drop at an event is the KL between the two smoothings. `sum_kl_le_chi_sq` bounds it by
+   `χ²`, which is the energy of angle 2 (e36 A: equality to 3 digits). Same count as angle 3.
+5. **Spectral entropy of `b` on the ball.** It is bounded by `log #ball = O(d log(1/c))`. But it
+   is not monotone: passing to a piece and re-sifting gives a new `X` whose spectrum relative to
+   the new ambient is unrelated. No potential.
+6. **Effective dimension of the annulus mass.** It is at most `d ≤ D`, and that does bound the cost
+   of one event by `(D/2) log L`. Nothing stops it from being `≈ d` at every step: in e36 C the
+   annulus at each step is a fresh isotropic tilt. Bounded rank bounds the cost per event, not
+   the number of events.
+7. **"Dimension spent."** A direction cleared to `√(ε/k)` can carry new structure at a scale
+   `c^m√(ε/k)` later: every step shrinks all directions, and the set is restricted. The resource
+   is the set of `(direction, scale)` pairs, and its total is the log-volume. So "directions
+   cannot be diffuse twice" holds only per scale band, and the potential is the cost being
+   bounded (circular).
+8. **Bessel / frame count across steps** (`trace_le_of_frame`). Near-orthogonal annulus vectors
+   from different steps live at different scales of the nested ambients. The frame bound
+   `#vectors ≲ d` holds within one scale band. Across bands there is no constraint, because
+   different scales of one direction are not orthogonal in any fixed form.
+9. **Lazy capture.** Clear the annulus by constant shrinks instead of at once. By
+   `log_div_le_of_clear` this needs `≥ log(k/ε)/(2 log(1/c))` steps without a gain (e36 B), each
+   costing `O(D)`. Same total as the capture.
+10. **Batching levels.** Capture all levels in the window `[w, w√(k/ε)]` together. There are
+    `≈ log(k/ε)/(2 log(1/ρ))` of them, so the gain is `1 + O(ε log L)`, not `L^{Ω(1)}`. The paid
+    criterion needs `log g ≳ log(k/ε)/C₀`. **No.**
+11. **Rebalancing `ε`.** Lowering the (S) threshold to `ε/log L` shrinks the per-step gain by the
+    same factor, so the step count, and with it the `O(D)`-per-step cost, grows by `log L`. Same
+    loss.
+12. **3AP-deficit potential.** Kelley–Meka steps are driven by a count deficit. The diffuse levels
+    of e36 C are of the §22 lattice-shell type, which are 3AP-normal (§22 e32). They do not use up
+    the deficit, so the deficit does not bound their number. Excluding them needs a statement
+    that a set with a deficit cannot carry many diffuse levels while the deficit sits elsewhere.
+    That is the open (O1″) below, of (Z′) type.
+
+### 27.4 Status
+
+* **Proved (Lean):** the potential and cost counts, the multiplicative-potential bound, KL `≤ χ²`,
+  and persistence under constant shrinks.
+* **Numerics (e36):** entropy equals energy for diffuse perturbations. A scale-invariant diffuse
+  profile within the KL budget makes every step an event, with overhead `≈ log L`.
+* **Refuted for (O1′)** (`docs/LOGLOG.md` R33–R35): energy, KL and spectral-entropy potentials;
+  rank, Bessel and "dimension spent" counts; lazy capture, batching and rebalancing `ε`.
+* **Remaining gap (O1″).** In the Kelley–Meka regime (local 3AP count `≤ (1 − c)α³`), show that the
+  sifted set cannot have diffuse annulus mass `≥ (ε/2)T₁` at more than `O(u/log L)` steps. An
+  alternative is a gain `L^{Ω(1)}` from diffuse structure at such a step. Either statement
+  needs 3AP-count input of the (O3)/(Z′) type; none of the tested energy or entropy potentials
+  can supply it.

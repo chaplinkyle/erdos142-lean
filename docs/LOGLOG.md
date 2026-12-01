@@ -5,7 +5,7 @@ Numerics: `docs/experiments/e13_loglog_budget.py`.*
 
 ## 0. Roadmap: the whole `log log`-removal picture (consolidated 2026-12-01)
 
-*This section sums up rounds 9–27: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§25 (cited as
+*This section sums up rounds 9–28: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§25, §27 (cited as
 BJ §n). The older sections are kept as they were written. Where they disagree with this roadmap,
 the errata in §0.5 take precedence.*
 
@@ -56,7 +56,7 @@ flowchart TD
   POO["Dichotomy interface PieceOrPaid ⇒ paid with C₀ = 1<br/>PieceOrPaid.exists_paid (PieceSpectral.lean, BJ §21)"]:::lean
   COV["Within-piece covariance = ⟨φ,(δ−σ∗σ̃)ψ⟩ = off-ball spectral mass<br/>sum_within_cov_eq_kernel, sum_spectral_tail_le (PieceSpectral.lean, BJ §21)"]:::lean
   SSTAB["(S) ⇔ spectral invariance at level ε/k; single-step drop<br/>moment_sq_le, single_step_drop, sum_low_mul_le_drop,<br/>sum_high_mul_le_pow (KFoldStability.lean, BJ §23)"]:::lean
-  ANN["(O1) annulus case of (S)/PieceSupply: coherent part paid by anisotropic shrink<br/>(AnnulusCost.lean, BJ §25); OPEN (O1′): diffuse annulus"]:::open
+  ANN["(O1) annulus case of (S)/PieceSupply: coherent part paid by anisotropic shrink<br/>(AnnulusCost.lean, BJ §25); diffuse annulus (O1′): no potential (DiffuseAmortise.lean, BJ §27);<br/>OPEN (O1″): few diffuse levels in the KM regime"]:::open
   SHELL["Thin/radial shells: moved-centre gain ≈ 0.7/x, d-free<br/>(e24, e30 B, e31 C)"]:::sketch
   ROUTEB["Route (b): translate steps shrink d^(−1/4)<br/>ℓ⁴ budget: sub_log_one_add_le_sq, sq_div_le_sub_log_one_add;<br/>amortisation card_late_le (RouteB.lean, BJ §16, §20)"]:::lean
   D["OPEN (O2): big-jump dichotomy (D), BJ §20.4"]:::open
@@ -109,7 +109,7 @@ flowchart TD
    shells need.
 5. Plugged into `KmStepSupplyPaid`, this is a step with `C₀ ≤ 1` and `λ₀ = Θ(c·s)`.
 
-The missing link is the supply of `PieceSupply`, or of a paid step: (O1).
+The missing link is the supply of `PieceSupply`, or of a paid step: (O1), now reduced to (O1″).
 
 **Route (b), translation steps.** Standard almost periodicity costs a shrink of `d^{−1/4}` per
 step (BJ §16, §20, three independent reasons). Such steps are affordable at density `≥ u^{−c}`
@@ -136,6 +136,7 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | exact rank budget: `M ≤ 10¹⁶u^a` gives exponent `1/(a+2)`; log-volume form | BJ §24, `km_card_lt_exp_of_paid_supply`, `sum_loss_le_of_paid` | Lean |
 | piece dichotomy for (Z): dilation mismatch or local deficit | BJ §24, StatementZ.lean | Lean; "mismatch is paid" on paper + numerics |
 | annulus (O1): coherent part paid by anisotropic shrink; frame (diffuse) mass costs `(d/2) log(k/ε)` | BJ §25, AnnulusCost.lean | Lean (frame, trace, Markov, log-volume); coherent step on paper, needs theta-Bohr widths |
+| (O1′) amortisation: potential counts, KL `≤ χ²`, persistence; scale-invariant diffuse model makes every step an event | BJ §27, DiffuseAmortise.lean | Lean (bookkeeping, KL `≤ χ²`, persistence) + e36 model |
 | full GLC iteration with quotient steps | BJ §19 "Not checked" | not tested numerically |
 | theta-Bohr data as one Lean statement | BJ §19.3 | not formalised |
 
@@ -175,6 +176,9 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | R30 | anisotropic (per-direction) shrink for diffuse annulus mass | a tight frame forces `tr S ≤ dτ`, so cost `≥ (d/2) log(1/τ)`: R3 again (`trace_le_of_frame`, `sum_log_inv_diag_ge_of_frame`); partial capture needs `≥ φ(1−δ)d` directions (`captured_weight_le`) | BJ §25 angles 1, 2 |
 | R31 | dyadic shells of `1 − b` with "`O(1/t)·poly(L)` directions at scale `t`" | true only for Chang-coherent mass; diffuse (axis-frame) mass sits on all `d` axes at every `t` | BJ §25 angle 5 |
 | R32 | Hölder / `L^p` lifting of the annulus band-pass; larger `q` in `g = h^q` | band-pass with `ĝ ≥ 0` is an `L²` energy difference (R24), lifting to Bohr sets needs translates (R16); larger `q` moves mass outward | BJ §25 angles 4, 6 |
+| R33 | energy, log-energy, KL or spectral-entropy potential for diffuse annulus events | drop per event `O(ε/k)` (KL `≤ χ²`: `sum_kl_le_chi_sq`), count `≲ kL/ε` (`card_mul_log_le_of_growth`); spectral entropy resets on restriction | BJ §27 angles 2–5 |
+| R34 | rank, Bessel/frame across steps, or "directions spent" as a count of diffuse events | the resource is `(direction, scale)` pairs, whose total is the log-volume (circular); frame bounds hold per scale band only | BJ §27 angles 6–8 |
+| R35 | lazy capture, batching levels, rebalancing `ε` | persistence needs `log(k/ε)/(2 log(1/c))` gainless steps (`log_div_le_of_clear`); batching gains `1 + O(ε log L)`; smaller `ε` raises the step count by `log L` | BJ §27 angles 9–11 |
 
 *Not refuted but unestablished:* three-variable power increments in `𝔽₃ⁿ` (§5). The data cannot
 separate them from noise at `n ≤ 14`.
@@ -218,6 +222,17 @@ statement (BJ §19.3).
 **(O1′) Diffuse annulus.** At least `(ε/2)T₁` of the `a·b` mass lies at `ε/k ≤ 1 − b ≪ 1`, on
 frequencies with `ĝ < θ*ĝ(0)` and with effective dimension `≳ D/log(k/ε)`. Find a paid step, or a
 potential showing this case occurs only `O(u/log L)` times.
+
+*Status (round 28, BJ §27).* No potential found. A count `O(u/log L)` needs a quantity with budget
+`O(u)` dropping `Ω(log L)` per event (`card_mul_le_of_potential`). Energy, KL (`≤ χ²`, Lean) and
+spectral entropy drop only `O(ε/k)` or reset (R33). Rank, Bessel and "dimension spent" are the
+log-volume itself (R34), and lazy capture, batching or a smaller `ε` change nothing (R35). In a
+scale-invariant diffuse model within the KL budget, every step is an event (e36 C). What is left:
+
+**(O1″) Few diffuse levels in the Kelley–Meka regime.** If the local 3AP count is `≤ (1 − c)α³`,
+the sifted set has diffuse annulus mass `≥ (ε/2)T₁` at only `O(u/log L)` steps of the iteration,
+or each such step gains `L^{Ω(1)}`. This needs 3AP-count input of the (O3)/(Z′) type: the diffuse
+levels of the model are 3AP-normal (BJ §22), so they do not use up the count deficit.
 
 **(O2) Big-jump dichotomy (D)** (BJ §20.4). Every translate-type step taken at density
 `α ≤ u^{−c}` either shrinks old widths only by a constant, or gains `d^{Ω(1)}`.

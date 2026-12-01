@@ -681,3 +681,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.trace_le_of_frame
 #print axioms Erdos142Lean.CapSet.BigJump.sum_log_inv_diag_ge_of_frame
 #print axioms Erdos142Lean.CapSet.BigJump.exists_shell_mass_ge
+
+-- Erdos142Lean.CapSet.DiffuseAmortise
+#print axioms Erdos142Lean.CapSet.BigJump.card_mul_le_of_potential
+#print axioms Erdos142Lean.CapSet.BigJump.card_mul_log_le_of_growth
+#print axioms Erdos142Lean.CapSet.BigJump.sum_kl_le_chi_sq
+#print axioms Erdos142Lean.CapSet.BigJump.log_div_le_of_clear
+#print axioms Erdos142Lean.CapSet.BigJump.card_le_of_cost
