@@ -117,6 +117,7 @@ import Erdos142Lean.CapSet.ScaleProfile
 import Erdos142Lean.CapSet.BlobTransfer
 import Erdos142Lean.CapSet.MidTransfer
 import Erdos142Lean.CapSet.RelativeStep
+import Erdos142Lean.CapSet.WeightedSifting
 import Erdos142Lean.CapSet.KFoldStability
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound

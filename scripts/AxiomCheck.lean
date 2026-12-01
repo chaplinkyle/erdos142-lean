@@ -841,3 +841,19 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.sum_sum_pow_eq
 #print axioms Erdos142Lean.CapSet.BigJump.sum_mul_sub_sq_eq
 #print axioms Erdos142Lean.CapSet.BigJump.exists_lt_of_lt_sum_mul
+
+-- Erdos142Lean.CapSet.WeightedSifting
+#print axioms Erdos142Lean.CapSet.BigJump.sum_pi_prod_eq_pow
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sub_eq
+#print axioms Erdos142Lean.CapSet.BigJump.sum_wSift
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sub_mul_sub
+#print axioms Erdos142Lean.CapSet.BigJump.sum_pairs_wSift
+#print axioms Erdos142Lean.CapSet.BigJump.wSift_nonneg
+#print axioms Erdos142Lean.CapSet.BigJump.exists_wSift
+#print axioms Erdos142Lean.CapSet.BigJump.sum_add_eq
+#print axioms Erdos142Lean.CapSet.BigJump.sum_wAc_mul_pow_eq
+#print axioms Erdos142Lean.CapSet.BigJump.sum_wAc_mul_pow_nonneg
+#print axioms Erdos142Lean.CapSet.BigJump.sum_pi_prod_mul_apply
+#print axioms Erdos142Lean.CapSet.BigJump.sum_pi_prod_mul_mul_apply
+#print axioms Erdos142Lean.CapSet.BigJump.sum_pi_prod_sq_sum_eq
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_cos_ge

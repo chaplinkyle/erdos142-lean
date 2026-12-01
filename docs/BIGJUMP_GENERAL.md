@@ -4559,3 +4559,132 @@ linear-forms condition on `ν` (the low-energy branch of §33 angle 11).
   * Angle 11 handles the regularity part along new and sparse old directions.
   * The Lean step is the function-weight form of `RelativeSifting` / `RelativeHolder` /
     `RelativeAlmostPeriodic` (angles 1, 2 and 4).
+
+## 36. Round 35: constant-shrink Chang–Bogolyubov (C) (2026-12-01)
+
+*Setting (§35.4).* `X` is KM's almost-period set, of density `σ = K^{−O(pε^{−2})}` in ν's smooth
+sampling measure `γ` (Gaussian, width `λ` along old coordinates, §35 angle 11). Write
+`μ = 1_X γ/Σ1_Xγ` and `F = μ ∗ μ ∗ μ̃ ∗ μ̃`, so that `F̂ = ‖μ̂‖⁴ ≥ 0` and `supp F = 2X − 2X`.
+Paid means: old widths shrink by a constant factor and the new rank is `≤ M ≤ 10¹⁶u⁴`.
+
+### 36.1 Lean (`WeightedSifting.lean`, axiom-clean, `--wfail`, in `scripts/AxiomCheck.lean`)
+
+Function-weight versions of `KelleyMeka/RelativeSifting.lean` (dependent random choice) and of
+the moment cores of `RelativeHolder` / `RelativeAlmostPeriodic`, for `w = ν`, `f ≤ ν`:
+
+| theorem | content |
+|---|---|
+| `sum_wSift` | `Σ_s Σ_x w(x) ∏ᵢ f(x − sᵢ) = (Σw)(Σf)^p` |
+| `sum_pairs_wSift` | `Σ_s Σ_{a,b} wSift(a) wSift(b) k(b−a) = Σ_x (w∘w)(x) k(x) ((f∘f)(x))^p` |
+| `exists_wSift` | weighted DRC: if `k ≥ 0` carries `≤ η` of `Q`, some sift has mass `> Q/(4(Σf)^pΣw)` and `k`-pair mass `< 4η m²` |
+| `sum_wAc_mul_pow_eq`, `_nonneg` | `Σ_x (w∘w)(x)((g∘g)(x))^p = Σ_t (Σ_y w(y)∏ᵢ g(y+tᵢ))² ≥ 0` for every `p` (weight positivity, no Fourier) |
+| `sum_pi_prod_mul_apply`, `sum_pi_prod_mul_mul_apply` | one- and two-coordinate marginals of a product weight `∏ π(aⱼ)` |
+| `sum_pi_prod_sq_sum_eq` | `Σπ = 1`, `Σπh = 0` ⇒ `Σ_a ∏π(aⱼ) (Σⱼ h(aⱼ))² = n Σ π h²` (`L²` sampling error from `π = f/Σf`) |
+| `sum_mul_cos_ge` | `c ≥ 0` ⇒ `Σ c cos θ ≥ Σ_P c(1 − θ²/2) − Σ_{¬P} c` (Bogolyubov positivity split) |
+
+### 36.2 Numerics (e44, `docs/experiments/e44_gauss_bogolyubov.py`)
+
+`Z/N`, `N = 2²⁰`, `γ` Gaussian of width `λ` at a random centre. Ball: `‖ξ‖ ≤ K/(2πλ)`, `K = 3`.
+`E_lo`/`E_hi`: 4-energy of `μ` inside/outside the ball. `E_hi′`: the same after removing the
+`n_new` outside frequencies with `‖μ̂‖ ≥ 0.1 μ̂(0)`. `cov(c) = (F/F(0))/(F_amb/F_amb(0))` at
+`t = cλ`. `r = σ²M` (sampling-noise share `≈ 1/r`). `L` is a level set
+`{x : ‖A ∩ [x, x+w)‖ ≥ αw}` (a proxy for KM's level sets).
+
+| family, `λ` | `r` | `A`: `E_hi/E_lo`, `n_new`, `E_hi′/E_lo`, `cov(¼)` | random, same `σ`: `E_hi/E_lo`, `cov(¼)` | `L`: `E_hi/E_lo`, `E_hi′/E_lo`, `cov(¼)` |
+|---|---|---|---|---|
+| random 0.02, `16w` | 16 | .120, 28, .119, .89 | .117, .89 | .028, .002, .97 |
+| blob contrast 2, `4w` | 2.5 | .80, 107748, .31, .56 | .83, .56 | .137, .001, .85 |
+| blob contrast 2, `16w` | 8.5 | .229, 242, .227, .81 | .206, .83 | .062, .002, .93 |
+| multiscale, `4w` | 32 | .170, 11198, .049, .84 | .053, .95 | .035, .000, .95 |
+| multiscale, `16w` | 85 | .106, 1160, .040, .93 | .020, .98 | .066, .002, .98 |
+| greedy 3AP-free, `16w` (`w = 128`) | 0.3 | 6.5, 586343, .131, .11 | 5.6, .18 | .361, .005, .67 |
+
+* Once `r ≫ 1`, the blob family's `E_hi` equals the random baseline (no excess 4-energy), and
+  `cov(¼) ≈ 0.8–0.9`.
+* The multiscale family has excess 4-energy, which is carried by its large new frequencies;
+  after removing them `E_hi′` is near the baseline.
+* KM-type level sets have `E_hi′/E_lo ≤ 0.005` and `cov(¼) = 0.85–0.98`.
+* The greedy set at `r < 1` is below the sampling regime (noise-dominated); it is shown for
+  completeness.
+
+### 36.3 Angles (new; not R1–R53)
+
+1. **Bogolyubov in the Gaussian measure** (best angle). `F(t) = Σ_ξ ‖μ̂(ξ)‖⁴ cos 2πξ·t`. Let `P`
+   be the ambient ball plus the new spectrum `Spec_new = {ξ ∉ ball : ‖μ̂(ξ)‖ ≥ η}`. Then
+   `sum_mul_cos_ge` gives `F(t) ≥ (1 − θ_max²/2)E_P − E_rest`.
+   * On the ball, `|θ| = 2π|ξ·t| ≤ Kc` for `‖t‖_old ≤ cλ`, by Cauchy–Schwarz in the
+     quadratic-form (theta-Bohr) norm. This is dimension-free.
+   * On `Spec_new`, we impose `‖ξ·t‖ ≤ c`.
+   * So `2X − 2X ⊇ B′ = {‖t‖_old ≤ cλ} ∩ Bohr(Spec_new, c)` as soon as
+     `E_rest ≤ ¼ E_P` and `Kc ≤ 1`.
+   * Old widths shrink by the constant `c = 1/K`, and only the new frequencies get widths.
+   * The same split with `‖e(θ) − 1‖ ≤ ‖θ‖` gives `‖F(· + t) − F‖_∞ ≤ Kc E_P + 2E_rest`, so `B′`
+     is also an almost-period set of `F`, the form KM uses.
+2. **Target norm.** With an `ℓ^∞` Bohr set as target, the ball phase bound is `Σᵢ‖ξᵢtᵢ‖`, which
+   loses `√d` (R56). The target must be theta-Bohr (quadratic form), which matches the project's
+   theta-Bohr data (§15/§17).
+3. **Old directions need no Chang** (Sanders-style). The ambient frequencies enter only through
+   `E_P`'s ball part. Chang is applied to `Spec_new` alone:
+   `dim span Spec_new = O(η^{−2} log(1/σ))`. With `log(1/σ) = O(pε^{−2} log K) = O(u²)`, this is
+   `≤ M` for `η ≥ 10^{−8}/u`. **Rank is affordable.**
+4. **The condition is a 4-energy condition.** `E_rest` is the 4-energy of `μ` at coefficients
+   below `η`, outside the ball. The generic bound `E_rest ≤ η² Σ‖μ̂‖² ≈ η²/(σM)` against
+   `E_P ≳ 1/M` needs `η² ≲ σ`. That is classical Bogolyubov, with rank `σ^{−1}`. The
+   low-energy route bounds `E_rest` directly.
+5. **Noise share.** For `X` random in `γ`, `E_hi/E_lo ≈ C/r` with `r = σ²M`. Since
+   `log M ≫ 2 log(1/σ)` for the Bohr sets of the iteration, noise is negligible. e44 confirms
+   the `1/r` scaling (random `X`: `r = 4.3 → .39`, `r = 16 → .12`).
+6. **ν's mid spectrum is inside the ball.** With `γ = β_{λ/2}`, ν's whole spectrum (in the dual
+   ball of `β_λ`) lies in `γ`'s ball for `K ≥ 2`. So ν's mid window enters only `E_lo` and is
+   harmless for (C). What (C) needs is low sub-`η` energy of `X` at frequencies finer than ν's
+   resolution.
+7. **Quotient first (Theorem Q).** Quotienting the old directions (§32 `glc_theta`) turns the
+   ball into the zero frequency of the quotient. Angle 1 then becomes ordinary finite-group
+   Bogolyubov with zero mode `E_lo`. This is the same statement, and it gives a Lean route
+   through the existing quotient interface.
+8. **`kX − kX` unconditionally.** `Σ_tail ‖μ̂‖^{2k} ≤ η^{2k−2} Σ‖μ̂‖²` removes the energy hypothesis
+   once `k ≈ log(1/σ)/log(1/η) = poly(u)`. But `k`-fold almost periods compound the error to
+   `kε`, so samples grow `×k²` and `σ` with them (R55).
+9. **Schoen–Sisask.** Their Bohr sets in `3X` carry a radius factor `log^{−O(1)}(1/σ)` from the
+   Chang step at `η = 1/polylog`, which is not constant (R54). Angle 1 avoids this by keeping
+   the ambient part Gaussian.
+10. **Where `X`'s energy sits** (e44). For blob and random families, `X = A` has no excess
+    4-energy beyond `γ`'s ball once `r ≫ 1`. Multiscale excess is carried by its large new
+    frequencies (`E_hi′` near the baseline after removing them). KM-type level sets are in the
+    low-energy branch (`E_hi′/E_lo ≤ 0.005`, `cov(¼) ≥ 0.85`).
+11. **High-energy branch of `X`.** `E_rest > ¼E_P` means `X` has excess additive energy below
+    `η` at scales finer than ν's. That is structure of `A` at the next finer dyadic level. BSG
+    gives a structured piece there, which is the §30 scale-profile situation, paid at constant
+    depth (§30, as corrected in §31).
+12. **Adaptive `η`.** Choose the largest `η ≥ 10^{−8}/u` with `E_rest(η) ≤ ¼E_P`. The rank cost
+    is `O(η^{−2}u²) ≤ M`. Failure at `η = 10^{−8}/u` means sub-`1/u` coefficients of `X` carry
+    a `≥ ¼` share of the 4-energy.
+
+### 36.4 Status
+
+* **Proved (Lean):**
+  * function-weight sifting and the averaging identities;
+  * weighted dependent random choice;
+  * weight positivity for every `p` as a sum of squares;
+  * product-weight marginals and the `L²` sampling error;
+  * the Bogolyubov positivity split.
+* **Paper:**
+  * Gaussian-measure Bogolyubov at constant old-width shrink, dimension-free in the theta-Bohr
+    norm, with only new frequencies getting widths (angles 1–3);
+  * the rank fits in `M` for `η ≥ 10^{−8}/u`;
+  * ν's mid window is harmless for (C) (angle 6);
+  * the condition is a sub-`η` 4-energy bound on `X` (angle 4).
+* **Numerics (e44):**
+  * the blob family has no excess energy;
+  * the multiscale excess sits in large new frequencies;
+  * KM-type level sets are in the low-energy branch, with `cov(¼) ≥ 0.85`.
+* **Refuted** (`docs/LOGLOG.md` R54–R56):
+  * Schoen–Sisask radius at constant shrink;
+  * unconditional `kX − kX`;
+  * `ℓ^∞` Bohr targets.
+* **Remaining gap (C″).** For KM's almost-period set `X`, the 4-energy of `μ = 1_Xγ` on
+  coefficients below `η = 10^{−8}/u`, outside `γ`'s ball, must be at most `¼` of the energy
+  on the ball plus the new spectrum. Equivalently, `X` has no excess additive energy at
+  sub-`1/u` coefficients on scales finer than ν's.
+  * The high-energy alternative is finer-scale structure (angle 11). It is paid at constant
+    depth, and it is open when the excess is spread over `ω(1)` dyadic levels.
