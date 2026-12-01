@@ -102,6 +102,7 @@ import Erdos142Lean.CapSet.RelationControl
 import Erdos142Lean.CapSet.AmbientPeriods
 import Erdos142Lean.CapSet.CovariantPeriods
 import Erdos142Lean.CapSet.RouteB
+import Erdos142Lean.CapSet.PieceSpectral
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound
 import Erdos142Lean.CapSet.Deficiency

@@ -450,3 +450,11 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.mehler_exponent_symm
 #print axioms Erdos142Lean.CapSet.BigJump.sq_sub_le_of_shell
 #print axioms Erdos142Lean.CapSet.BigJump.PieceSupply.exists_increment
+#print axioms Erdos142Lean.CapSet.BigJump.sum_piece_mean_eq
+#print axioms Erdos142Lean.CapSet.BigJump.sum_piece_means_eq_kernel
+#print axioms Erdos142Lean.CapSet.BigJump.sum_within_cov_eq_kernel
+#print axioms Erdos142Lean.CapSet.BigJump.sum_within_cov_self_nonneg
+#print axioms Erdos142Lean.CapSet.BigJump.abs_sum_wmul_le
+#print axioms Erdos142Lean.CapSet.BigJump.abs_sum_within_cov_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_spectral_tail_le
+#print axioms Erdos142Lean.CapSet.BigJump.PieceOrPaid.exists_paid

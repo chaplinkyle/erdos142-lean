@@ -2486,3 +2486,123 @@ With `KL(N(0,W+Σ) ‖ N(0,W)) = ½ Σ(λᵢ − log(1+λᵢ))`, `λᵢ = sᵢ²
   per-element weight translation (`ℓ²`). What is open is the **big-jump dichotomy (D):** every
   translate step at density `≤ u^{−c}` is either a constant shrink or gains `d^{Ω(1)}`. The radial
   case satisfies (D). Isotropic small-scale structure is the case left open.
+
+## 21. Round 25: an `L^p` source for `PieceSupply` on the `B′` copies (2026-12-01)
+
+*Owner: this section's worker. Lean: `Erdos142Lean/CapSet/PieceSpectral.lean`. Numerics:
+`docs/experiments/e31_piece_spectral.py`. Builds on §17 (GLC) and §18 (`PieceSupply`).*
+
+**Question.** On the §17 copies `t + σ` (`σ` a Gaussian of constant relative width `s` on `B′`),
+is the within-copy covariance of `(φ, ψ) = (1_{A₁}/α₁, μ_{A₂} ∗ 1_F)` at most `ε` times the baseline,
+or else is there a paid increment?
+
+**Short answer.**
+* **Exact reduction (Lean).** With uniform centres, within-copy covariance `= ⟨φ, (δ − σ∗σ̃)ψ⟩`. On
+  `ZMod N` this is `(1/N) Σ_ξ φ̂ ψ̂̄ (1 − |σ̂|²)`, the spectral mass where `σ̂` is not `≈ 1` (e31 A
+  checks it to 10 digits). For `φ = ψ` it is `≥ 0`.
+* **The `L²` route keeps a `poly(1/α)` frequency cost.** GLC bounds the off-ball coefficients by
+  `η`. A sparse set keeps an `L²` mass `≈ 1/α` off any small spectral ball, so `η ≲ ε√α` is needed
+  and GLC's count `O(η⁻² log 1/ξ)` becomes `poly(1/α)`.
+* **`k`-fold powers remove that cost (Lean `sum_spectral_tail_le`).** If the pairing involves
+  `(μ_X ∘ μ_X)^{∗k}` for a GLC-captured `X`, the off-ball part is `≤ η^{2k}·ℓ¹`. So `η` can be
+  constant once `k ≳ log(1/α)/log(1/η)`, with `poly(L)` new frequencies (e31 B). The missing input is
+  the `k`-fold stability of the pairing. Without Croot–Sisask this stability is exactly an `L^p`
+  piece-constancy statement.
+* **Interface.** The thin-shell obstruction (e31 C) has within-copy share `≥ 0.96` at constant `s`
+  for every `d`, so `PieceSupply` fails there. The final interface is therefore the dichotomy
+  `PieceOrPaid` (Lean): `PieceSupply`, or a step paid with `C₀ = 1`. Both branches are `C₀ = 1`
+  paid (`PieceOrPaid.exists_paid`), and the shell lands in the second (e30 B, `g·x ≈ 0.7`).
+
+### 21.1 Lean (`PieceSpectral.lean`, axiom-clean, `--wfail`)
+
+| result | statement |
+|---|---|
+| `sum_piece_mean_eq` | `Σ_t Σ_a σ a f(t+a) = Σ_z f z` when `Σσ = 1` |
+| `sum_piece_means_eq_kernel` | `Σ_t m_φ(t) m_ψ(t) = ⟨φ, Kψ⟩`, `K(w) = Σ_a σ a σ(a+w)` |
+| `sum_within_cov_eq_kernel` | `Σ_t Cov_t(φ,ψ) = ⟨φ, ψ − Kψ⟩` |
+| `sum_within_cov_self_nonneg` | `Σ_t Cov_t(φ,φ) ≥ 0` |
+| `abs_sum_wmul_le`, `abs_sum_within_cov_le` | weighted Cauchy–Schwarz; `|Σ τ Cov| ≤ √(Σ τ Var φ) √(Σ τ Var ψ)` |
+| `sum_spectral_tail_le` | `b ≤ η²` where `w > ν` ⇒ `Σ a bᵏ w ≤ ν Σ a bᵏ + η^{2k} Σ a` |
+| `PieceOrPaid`, `PieceOrPaid.exists_paid` | dichotomy interface; both branches give `λ ≤ c·g` |
+
+### 21.2 Numerics (e31)
+
+* **A.** Real-space within-covariance `= −1.0346695033 =` spectral formula (`N = 211`).
+* **B.** `N = 20011`, Fejér piece of half-width 40, `X = A` random of density `α`, `g = 1_A ∘ 1_A`.
+  Within share of `⟨(μ_X∘μ_X)^{∗k}, g⟩` for `k = 1, 2, 4, 8`:
+  * `α = 0.2`: `1.7e−3, 1.0e−6, 8.8e−13, 4e−16`;
+  * `α = 0.05`: `3.5e−2, 1.0e−4, 1.9e−9, 4e−16`;
+  * `α = 0.01`: `0.44, 1.1e−2, 4.3e−6, 4.1e−12`.
+
+  The `k = 1` share grows as `α` falls; each extra power multiplies it by about `η²`. (`X` random
+  makes the stability trivial here; the test is only of the spectral tail.)
+* **C.** Thin shell of mass `α`, Mehler pieces `s² + x² = 1`. Within share of `Var φ` for
+  `s = 0.1, 0.3, 0.5` is `0.80, 0.96, 0.99` (`α = 0.05`) and `0.96, 0.99, 1.00` (`α = 0.01`). The
+  values are identical for `d = 10², 10³, 10⁴`.
+
+### 21.3 Angles
+
+1. **GLC on the KM output or on the DRC sets.** Off-ball `≤ η‖φ‖₂‖ψ‖₂/(baseline) ≈ η/√(α₁ f)`.
+   This needs `η ≲ ε√(α₁ f)`. On the DRC sets (`ξ = α^{O(p)}`) the count `O(η⁻² p L)` would be
+   `poly(L)` at constant `η`, but `η` must be `α^{O(1)}`. **The `poly(1/α)` cost does not disappear**:
+   it is the `η⁻²` factor, not the `log(1/ξ)` factor.
+2. **Spectral positivity (Bloom–Sisask).** For `h = μ_A ∘ μ_A`, `‖h‖_p^p = ⟨h^{p−1}, h⟩` and both
+   factors are positive definite. So within `≥ 0`, and between `≤ E_σ ‖h‖_{p−1}^{p−1}` with
+   `E_σ = ⟨h, σ⟩ = max_t ⟨h, t+σ⟩`. Hence small within gives `E_σ ≥ (1−δ)‖h‖_p ≥ (1−δ)(1+ε)`, an
+   energy increment, which gives a density increment on a translate of `σ′` (`σ = σ′∘σ̃′`), with
+   `C₀ = 0` and uniform ambient. **Large within** needs the off-ball part of `\widehat{h^{p−1}}`.
+   Its `ℓ¹` mass is `h(0)^{p−1} = α^{1−p}`. As a `(p−1)`-fold convolution of a ball-concentrated
+   `ĥ`, its support spreads to radius `(p−1)R`, so copies of shrink `≍ 1/p` are needed. That costs
+   `log(1/c) ≍ log L` per step, which is not paid.
+3. **Martingale / Doob.** Mehler copies overlap, so there is no filtration. The dyadic chain
+   `K_{r_j}` is an Ornstein–Uhlenbeck semigroup with dimension-free `L^p` square functions. These
+   turn piece constancy into a gradient bound: Pisier-type `‖ψ − K_rψ‖_p ≲ √(1−r) ‖∇ψ‖_p`. The
+   gradient of `μ_{A₂} ∗ 1_F` is set by the width of `A₂`'s ambient. Counting (§16, §18
+   `sq_sub_le_of_shell`, §20 angle 2) fixes that width at `d^{−1/4}`, so this recovers the
+   `d^{−1/4}` law and gives no constant shrink.
+4. **Dichotomy by energy increment.** `abs_sum_within_cov_le` (Lean): within `≥ εM·base` forces
+   `Σ τ Var_t φ ≥ ε²M²base²/Σ τ Var_t ψ`, so `φ` varies inside copies. At GLC termination every
+   off-ball coefficient is `≤ η`, so this variance is spread over `≳ ε²/η²` frequencies (and over
+   `≈ 1/α` frequencies for sparse sets). A one-frequency refinement gains only `η²`, so there is no
+   `C₀ = 0` sub-copy increment from `L²` energy alone.
+5. **Hypercontractivity inside copies.** It controls low Hermite levels (the between part).
+   The within part is weight `1 − r^k` on level `k` (§18) and lives at high levels, where
+   hypercontractivity gives nothing. Negative.
+6. **`k`-fold powers** (Lean `sum_spectral_tail_le`, e31 B). With `a = ĝ ≥ 0`, `b = |μ̂_X|²`,
+   `w = 1 − |σ̂|²`: within `≤ ν·total + η^{2k} g(0)`, so `k ≍ log(1/α)/log(1/η)` makes the error
+   `≤ ε`. This reduces `PieceSupply` to **(S) `k`-fold stability:**
+   `⟨(μ_X∘μ_X)^{∗k}, g⟩ ≥ (1−ε)⟨μ_X∘μ_X, g⟩`. (S) is a pairing statement, weaker than the §17.4
+   per-element translation interface (no per-element weights, so no thin-shell `e^{−Θ(d)}` loss).
+7. **Jensen lower bound for (S).** Spectrally, `⟨(μ_X∘μ_X)^{∗k}, g⟩ = Σ|μ̂_X|^{2k}ĝ` is
+   decreasing in `k`, and Jensen gives only `T^k/g(0)^{k−1} ≈ α^{k−1}`. (S) therefore needs
+   structure: it is equivalent to `L^p` almost periodicity of `g` along `X` (Croot–Sisask). That is
+   the step whose ambient cost §16 measured.
+8. **Iterated sifting (Raghavan; repo `IteratedSift`, `RadiusControl`).** This is why the repo's
+   `L^∞` step does not carry `α` in the Chang radius: `kmR6 = 1/(1600M)` in Polylog6, versus
+   `kmR7 ∝ 2^{−ℓ}` in Polylog7. So the §19 E14 term `ν Σ|F̂|` need not force `ν ≲ α`. Sifting makes
+   the pairing flat (`⟨μ_X∘μ_X, g⟩ ≤ 4θ`) but not the spectrum: `ĝ` keeps off-ball mass
+   `≈ g(0) = 1/α`. It does not rescue angle 1.
+9. **`L^p` boundedness of the multiplier `1 − |σ̂|²`.** `‖(δ − σ∗σ̃)ψ‖_p ≤ 2‖ψ‖_p` but gives no
+   smallness. Smallness of `‖ψ − Kψ‖_p` *is* piece constancy, so this is circular.
+10. **Thin shells (e31 C).** The within share is `≥ 0.96` once `s ≳ 3α`, for every `d`. No
+    `PieceSupply` holds at constant `s`. Moved centres gain `≈ 0.7/x` (e30 B), so this is paid with
+    `C₀ = 1`. Hence the interface `PieceOrPaid`, whose two branches are both `C₀ = 1` paid
+    (`PieceOrPaid.exists_paid`, needing `λ ≤ s`).
+11. **Non-uniform centres.** For `τ ≠` uniform, within `= Σ_z (τ∗σ)(z)φψ − Σ_t τ m_φ m_ψ`, and the
+    spectral form couples `τ̂` with `σ̂`. The GLC centres are themselves a Gaussian on `B′`, so
+    `τ̂ ≈ 1` on the ball and the same tail bound applies up to the `ν` term.
+12. **`ν` budget.** Angle 6 needs `ν ≤ ε` only (the `ν·total` term), so GLC's `c ≍ √(ν/log 1/η)`
+    is a constant shrink. The `α`-dependence sits entirely in (S).
+
+### 21.4 Status
+
+* **Proved (Lean):**
+  * the kernel and spectral form of the within-copy covariance, and its positivity;
+  * weighted Cauchy–Schwarz for averaged covariances;
+  * the `k`-fold spectral tail bound;
+  * the `PieceOrPaid` dichotomy, both branches `C₀ = 1` paid.
+* **Numerics:** the identity; the `η^{2k}` decay; `d`-free thin-shell failure of `PieceSupply`.
+* **Remaining gap.** `PieceSupply` on the `B′` copies follows from GLC plus **(S)**. (S) has no proof
+  here without translation almost periodicity, which brings back the §16/§20 `d^{−1/4}` cost. The
+  `L²` route alone costs `poly(1/α)` frequencies (angle 1). Spectral positivity alone costs shrink
+  `1/p` (angle 2).
