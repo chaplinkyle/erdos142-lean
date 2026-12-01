@@ -1,5 +1,12 @@
 /-
-Round 16 (general-set track, `docs/BIGJUMP_GENERAL.md` §9): labels and the affordable case.
+Copyright (c) 2026 Kyle Chaplin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Kyle Chaplin
+-/
+import Erdos142Lean.PrimeField.FiniteField
+
+/-!
+# Labels and the affordable case (`docs/BIGJUMP_GENERAL.md` §9, round 16)
 
 * `threeAPFree_of_fibres`: if the image of `A` under an additive map is 3AP-free and every
   fibre of `A` is 3AP-free, then `A` is 3AP-free. Fibres may be completely unrelated, so this
@@ -11,7 +18,6 @@ Round 16 (general-set track, `docs/BIGJUMP_GENERAL.md` §9): labels and the affo
   weight function on `(ZMod p)^m` with energy `≤ 2^ℓ/4` form a 3AP-free set, then
   `m < 5·10¹⁹ (ℓ+1)⁵`.
 -/
-import Erdos142Lean.PrimeField.FiniteField
 
 open Finset
 
