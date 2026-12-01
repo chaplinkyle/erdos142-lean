@@ -222,3 +222,123 @@ Plugged into `rothNumberNat_le_of_logLogFreePaidStep`, it would give
 forced to be deficient (or structured) for `x+y+z = 3w`, which would let Schoen's `L^∞`
 almost-periodicity run. Then build 3AP-deficient test sets with `u ≪ n` (planted or
 product-perturbed) so that step counts vs `u` can be measured outside the noise regime.
+
+---
+
+## 6. Round 11: `𝔽₅ⁿ` and `𝔽₇ⁿ`, Schoen's equation, planted sets (2026-11-30)
+
+**Questions.**
+- (a) Do sets with few 3APs in `𝔽₅ⁿ`/`𝔽₇ⁿ` also have few solutions of `x+y+z = 3w`? That is the
+  hypothesis Schoen (arXiv:2310.09584) needs for his big-jump step.
+- (b) On planted test sets with `u ≪ n`, how do one-round and step-by-step jumps compare?
+
+**New Lean** (`CapSet/SchoenEquation.lean`; 358 theorems pass the axiom check; CI builds with
+`--wfail`).
+
+| name | statement (plain) |
+|---|---|
+| `card_threeAP_le_card_schoen` | every 3AP `(x,y,z)` gives the solution `(x,z,y,y)` of `x+y+z = 3w`, so #3APs ≤ #solutions in any abelian group. Few Schoen solutions ⇒ few 3APs; the converse is what is needed |
+| `threeAPFree_of_val_lift` | a set in `(ZMod p)ⁿ` with `2·val < p` in every coordinate is 3AP-free if its lift to `ℕⁿ` is (no wrap-around) |
+| `threeAPFree_zmod_sphere` | Behrend sphere sets (`2·val < p`, `Σ val² = k`) are 3AP-free in `(ZMod p)ⁿ` |
+
+Earlier lemmas already hold for every `p`: `threeAPFree_fibred` (any product of groups) and
+`exists_coset_card_mul_ge` (any finite group).
+
+**Experiment e16 (exact, by dynamic programming over zero counts).** Threshold sets
+`A = {z ∈ 𝔽_pᵏ : #zeros ≤ th}`. `r3` is the 3AP density over `α³`; `r4` is the density of
+`x+y+z = 3w` over `α⁴`.
+
+| p | k | u | r3 | r4 |
+|---|---|---|---|---|
+| 5 | 40 | 7.0 | 0.283 | 1.248 |
+| 5 | 80 | 7.6 | 0.316 | 1.164 |
+| 5 | 108 (= u³/2) | 5.6 | 0.536 | 1.064 |
+| 7 | 40 | 8.9 | 0.324 | 1.203 |
+| 7 | 80 | 8.9 | 0.360 | 1.130 |
+| 7 | 256 (= u³/2) | 8.0 | 0.556 | 1.040 |
+
+So **few 3APs do not force few solutions of Schoen's equation**: these sets have 30–70% fewer 3APs
+than random and 3–25% *more* `x+y+z = 3w` solutions. In `𝔽₃` the two counts coincide (`r3 = r4`),
+because `3w = 0`.
+
+**Jump sizes in the Kelley–Meka-hard regime** (`k = u³/2`, e16 `scaling`, exact). These are
+codimensions of a *single* coordinate subspace, so each is one round.
+
+| p | u | codim for gain 2 | codim for gain `u` | codim to density ½ | (codim for gain `u`) / (u log₂ u) |
+|---|---|---|---|---|---|
+| 5 | 5.6 | 7 | 19 | 40 | 1.38 |
+| 5 | 8.3 | 9 | 27 | 83 | 1.07 |
+| 5 | 12.2 | 12 | 45 | 201 | 1.02 |
+| 7 | 8.0 | 11 | 33 | 98 | 1.38 |
+| 7 | 12.3 | 15 | 55 | 244 | 1.24 |
+
+A one-round power jump (gain `u`) costs codimension `≈ u log₂ u`, and reaching constant density
+costs `≈ 1.4–2 u²`. Both are far below the per-step budget `M ≈ u⁴`.
+
+**Experiment e17 (FFT, planted sets in `𝔽₅⁸` and `𝔽₇⁷`).** Columns are log₂ gain at codim
+1..4, step by step | one round, followed by the self-overlap `E_V h` for the one-round `V`.
+
+| set | α | r3 | r4 | step by step | one round | `E_V h` |
+|---|---|---|---|---|---|---|
+| threshold, 𝔽₅⁸ | .168 | 0.60 | 1.13 | .32 .64 .97 1.29 | .32 .64 .97 1.29 | 1.25 1.56 1.95 2.44 |
+| thinned threshold, 𝔽₅⁸ | .085 | 0.60 | 1.13 | .34 .72 1.13 1.59 | .33 .69 1.09 1.56 | 1.25 1.56 1.96 2.45 |
+| Behrend, 𝔽₅⁸ | .0015 | (1.13)* | 1.88 | 2.25 3.16 4.26 5.26 | 2.25 3.16 4.26 4.99 | 4.6 7.8 13.9 25.6 |
+| random, 𝔽₅⁸ | .168 | 1.00 | 1.00 | .05 .15 .38 .74 | .03 .09 .13 .34 | 1.00 1.00 1.00 1.01 |
+| threshold, 𝔽₇⁷ | .340 | 0.82 | 1.03 | .22 .44 .67 .89 | .22 .44 .67 .89 | 1.17 1.36 1.59 1.85 |
+| Behrend, 𝔽₇⁷ | .0010 | (1.11)* | 0.91 | 1.84 3.36 4.58 6.06 | 1.84 3.36 4.58 6.06 | 3.5 7.4 15.8 35.0 |
+
+\*All of Behrend's 3APs are trivial (`d = 0`); the ratio is just `1/(α²N)`.
+
+**Angles (12).**
+1. *Direction of implication* (Lean). Schoen's hypothesis is stronger than 3AP-freeness, so it
+   cannot be derived for free.
+2. *Threshold sets as a test of the converse.* It fails exactly (e16 table), including the
+   Kelley–Meka-hard regime `k ≈ u³/2`.
+3. *Behrend sets in `𝔽_pⁿ`* (Lean). They are 3AP-free; `r4` is 1.88 in `𝔽₅⁸` and 0.91 in `𝔽₇⁷`.
+   So Schoen's count is not controlled by 3AP-freeness in either direction.
+4. *One round vs step by step.* These agree on every planted family (to within 0.3 bits for
+   Behrend in `𝔽₅⁸`), because their structure is aligned with coordinate characters, which
+   commute. Random sets stay at noise level.
+5. *Self-overlap criterion.* On threshold sets `E_V h` equals the gain (`2^{1.29} = 2.44`), so
+   `exists_coset_card_mul_ge` is sharp there.
+6. *Scaling with `u`* (exact, above noise). The codimension for gain `u` is `≈ u log₂ u`, so
+   big jumps take one round in the hard regime.
+7. *Perturbation by random thinning.* It keeps `r3`, `r4` and the jump profile (e17): the
+   profile is robust.
+8. *Upper-tail threshold sets* (`#zeros ≥ th`) are 3AP-*rich* (`r3` = 1.5–7.9), so they are not
+   test cases.
+9. *Linear-form and product sets* `B^k × 𝔽ⁿ⁻ᵏ` are relatively 3AP-rich (`p/|B|² > 1` per
+   coordinate), so they are not test cases either.
+10. *Fibred sets in `𝔽_pⁿ`* (`threeAPFree_fibred` is general). As in `𝔽₃ⁿ`, they hide only the
+    second level; the first level already gives a large jump.
+11. *Why Schoen's equation helps.* His `L^∞` almost-periodicity runs on a three-fold convolution
+    `μ_A∗μ_A∗1_A`, where relative error suffices. For 3APs the convolution is two-fold and the
+    error must be `≈ α`. The data show the four-variable count can rise while 3APs fall, so
+    there is no shortcut through Schoen's hypothesis. A direct three-variable argument is
+    needed.
+12. *Dichotomy shape.* Every few-3AP family built here has a one-round jump certified by
+    self-overlap (`E_V h ≥ u^δ` at codim `O(u log u)`). Random-like sets have `r3 ≈ 1`, so they
+    do not have few 3APs.
+
+**Verdict.** Big jumps in `𝔽_pⁿ` are **achievable on every few-3AP family we could build**,
+measured exactly and well above noise. Each takes one round at codimension `≈ u log u`, certified
+by the self-overlap criterion. The Schoen route does **not** work as stated: few 3APs do not
+force few solutions of `x+y+z = 3w` (threshold sets have more than random). What remains open is
+a general theorem: *3AP-deficient `A` ⇒ a subgroup `V` of codimension `poly(L)` with
+`E_{x∈V} μ_A∘μ_A(x) ≥ L^δ`*. With `exists_coset_card_mul_ge` that gives the big jump directly.
+No counterexample was found.
+
+**What transfers to the integers.** The self-overlap lemma is group-agnostic, and Behrend sets
+lift (`threeAPFree_of_val_lift` runs the transfer in reverse). The integer analogue of threshold
+sets are sphere states (narrowing by `t` gains `t^{-2}`), which have the paid shape
+(`KmStepSupplyPaid`, `C₀ = 1`). If a single Kelley–Meka round on a regular Bohr set produced a
+self-correlation average `≥ u^{38/C₀}` on its one narrower Bohr set, that would be a paid step;
+fed into `rothNumberNat_le_of_logLogFreePaidStep`, it would give
+`r₃(N) ≤ 12 N exp(-c (log N)^(1/6))`. That one-round self-correlation theorem is the missing
+piece.
+
+**Best next attack.** Try to prove the dichotomy for threshold-like sets in general: a
+`p`-moment/level-set argument showing that 3AP-deficiency forces `μ_A∘μ_A` to have average
+`≥ L^δ` on some codimension-`poly(L)` subgroup. Start with sets that are symmetric under
+coordinate permutations, where e16's dynamic program gives exact answers, and then test
+non-symmetric perturbations with e17.
