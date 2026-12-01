@@ -93,6 +93,7 @@ import Erdos142Lean.CapSet.BigJumpCoherence
 import Erdos142Lean.CapSet.BigJumpLabel
 import Erdos142Lean.CapSet.BigJumpBohr
 import Erdos142Lean.CapSet.BigJumpPair
+import Erdos142Lean.CapSet.BigJumpConfine
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound
 import Erdos142Lean.CapSet.Deficiency

@@ -1083,3 +1083,145 @@ contains the diagonal `D`, at `poly(L)` rank, without localising to a coset of a
   Show that Kelley–Meka on the pair lift can be run with its `x`-component containing `V`.
   Equivalently: sifting and almost periodicity carried out in the coordinates
   `(x mod V, x−y)` must avoid collision dilution.
+
+## 13. Round 19: the confined case of gap 1 (2026-12-01)
+
+*Owner: general-set track. Lean: `Erdos142Lean/CapSet/BigJumpConfine.lean`. §12 (relation
+control) belongs to another worker and is not touched here.*
+
+**Question.** Kelley–Meka on the pair lift returns `W ⊇ U×V'`. When `E_V < L^δ` and the heavy
+`V`-cosets are 3AP-rich, can we force `U ⊇ V`, or show that confinement to one `U`-coset is
+paid anyway?
+
+**Short answer.**
+* **Confinement is not paid in general** (angle 1, rigorous; uses Lean `paid_chain_le`). A
+  confinement is a plain Kelley–Meka step. The paid criterion allows only `O(C₀·δ)` of them per
+  big-jump epoch, and `O(C₀ L/log L)` over the whole run. The energy recursion (b) needs
+  `Θ(δ log L/ε)` per epoch.
+* **The unconfined case is a relative step** (angle 4, Lean `sum_sq_translateOverlap_le`).
+* **The confined case, with `V` chosen adaptively, is the round 15–16 problem** (angle 9).
+  Cross-coset coherence at Kelley–Meka strength for 3AP-rich heavy families is still open.
+  Gap 1 is not closed.
+
+### 13.1 New Lean: `Erdos142Lean/CapSet/BigJumpConfine.lean` (5 theorems, axiom-clean)
+
+| Theorem | Content |
+|---|---|
+| `half_nsmul_double` | In a group of odd order, `((|G|+1)/2)·(y+y) = y`. |
+| `card_inter_add_card_sub_le` | `R = −R` 3AP-free, `2x ∉ H`, `X = R ∩ (x+H)`: `|R ∩ H| + |X − X| ≤ |H|`. |
+| `card_inter_add_card_coset_le` | The same with `|X|` in place of `|X − X|`. |
+| `sum_translateOverlap_eq` | `V' ≤ V`: `Σ_{x∈V} t(x) = |V'|·count_V(A)`, `t(x) = #{a−b ∈ x+V'}`. |
+| `sum_sq_translateOverlap_le` | `V' ≤ V`: `Σ_{x∈V} t(x)² ≤ |V'|·count_V(A)·count_{V'}(A)`. |
+
+### 13.2 Angles (12)
+
+1. **Does "confinement ⇒ paid A-increment" suffice for
+   `rothNumberNat_le_of_logLogFreePaidStep`?** (rigorous; answer: no, with an exact budget).
+   * `KmStepSupplyPaid` asks for every step to satisfy `ρ' ≥ λ₀ (α/α')^{C₀} ρ` with `C₀`, `λ₀`
+     fixed. A confinement moves the ambient Bohr set to a translate of `U`, so it pays the
+     ambient regularity shrink `ρ'/ρ ≤ 1/u` (Bohr regularity at rank `poly(u)`), for a gain of
+     only `1+c`.
+   * As a single step it is paid only with `C₀ ≈ log u/log(1+c)`. That is the statement of
+     `kmStepSupplyPaid_of_supply_pow`, and it brings back the `log log`.
+   * As part of a macro-step (an epoch ending in a big jump of total gain `Γ`), `paid_chain_le`
+     gives `λ₀ u^j ≤ Γ^{C₀}` for `j` shrinking steps. With `u ≈ L` and `Γ = L^{δ/2}·(1+c)^j`, this
+     forces `j ≤ C₀δ/2 + o(1)` confinements per epoch. Over the whole run, with total gain
+     `≤ 2^L`, it forces `j ≲ C₀ L/log L`.
+   * **So confinement suffices iff confinements are rare** (`O(1)` per epoch), **or each one gains a
+     factor `≥ u^{1/C₀}`.** A `(1+c)` confinement does not suffice.
+2. **(b) Recurse inside the coset with an energy potential** (rigorous negative).
+   * The potential `Φ = log(α²E)` gains `log(1+ε/2)` per step (§11 angle 9). Reaching a big jump
+     needs `Θ(δ log L/ε)` steps, and in the confined branch each step is a confinement. That is
+     more than the `C₀δ/2` allowed by angle 1.
+   * In `𝔽_pⁿ` this cannot be seen: subspace confinements are free, and iterated Kelley–Meka
+     already gives a jump `L^δ` at codimension `poly(L) log L` with no energy at all. **The
+     confined case is purely an ambient-regularity cost**, which only exists in the Bohr setting.
+3. **Absorb the confinement into `V` (take `V'' = V' ∩ U`, keep the ambient)** (rigorous
+   negative).
+   * Energy is monotone under refinement (`E_W = Σ_{ξ∈W^⊥} |Â(ξ)|²/|A|²`), so the ambient never
+     has to move.
+   * But `E_{V'∩U}(A) = E_U(A) · Σ_a w_a E_a(V')`, with `w_a ∝ |A ∩ (a+U)|²` (localisation identity
+     `card_mul_selfOverlap_eq_sum`, round 13). A gain on one coset enters with weight `w_a`, which
+     is about `1/[G:U]`. *Diluted.*
+4. **The unconfined case is a relative step** (Lean: `sum_translateOverlap_eq`,
+   `sum_sq_translateOverlap_le`).
+   * When the `U`-component is everything, the pair-lift energy at `W` is the second moment
+     `Σ_{x∈V} t(x)²` of `1_A∘1_A` over the `V'`-cosets of `V`.
+   * The Lean inequality turns a gain `Σ t² ≥ (1+ε)|V'|²·count_V²/|V|` (the uniform value times
+     `1+ε`) into
+     `|V|·count_{V'} ≥ (1+ε)|V'|·count_V`, that is `E_{V'} ≥ (1+ε)E_V`.
+   * So the only leak is a proper `U`, as stated in §11.
+5. **(c) Kelley–Meka on the fibres `R_u` directly** (Lean: `card_inter_add_card_sub_le`;
+   partial negative).
+   * Each `R_u` is symmetric and 3AP-free (§11). If `R_u` has mass `X` on `x + H` with `2x ∉ H`,
+     then by symmetry it has mass `−X` on `−x + H`. All midpoints `½(X − X)` lie in `H` and avoid
+     `R_u`.
+   * So a per-fibre increment sits on the pair `±x + H` and leaves a hole of size `|X − X|` at
+     `H`. Sifting outputs have `|X − X|` close to `|H|`, so the hole is most of `H`.
+   * The relative step needs an *average* increment of `{R_u}` at `H` itself. That can only come
+     from interference between fibres, which per-fibre Kelley–Meka does not see. *Closed as a
+     per-fibre route.*
+6. **(a) 3APs across coset triples** (identity rigorous; reduction).
+   * `T(A) = Σ_{a,t} T(A_a, A_{a+t}, A_{a+2t})` over `U`-cosets, and 3AP-freeness kills every term.
+   * Around a confined coset `a` with 3AP-rich heavy neighbours, three-set Kelley–Meka gives an
+     increment for one piece of each triple `(a−t, a, a+t)`. The three-set sifting form
+     `μ_{A₁}∘μ_{A₂}` is not positive definite, so the endgame gives *translates* (new
+     confinements), not energy.
+   * Removal lemmas in abelian groups have tower-type bounds, which are useless at `poly(L)`
+     rank. *Reduces to sharing (angle 9).*
+7. **(d) Mixed dichotomy** (rigorous but not sufficient).
+   * Each step on `P` is either unconfined, which is a relative step by angle 4, or confined,
+     which gives an `A`-increment `(1+c)` on a `U`-coset.
+   * The dichotomy holds, but the confined branch is a plain Kelley–Meka step. By angle 1 it is
+     affordable only `O(C₀δ)` times per epoch. *Not enough without a bound on how often the
+     confined branch occurs.*
+8. **(e) Varnavides averaging over translates and dilations** (negative).
+   * Averaging the cross lifts `(A × (A+t)) ∩ Δ_V` over `t` removes the constraint `x − y ∈ V` and
+     returns plain Kelley–Meka for `A`, so `V` is lost.
+   * Averaging over dilations moves `U` around without creating a common structure.
+9. **(f) Choose `V` adaptively** (rigorous reformulation; this is the main reduction).
+   * Take `V*` maximising `E_V` among Bohr sets of rank `≤ r`, or with a penalty on rank. Then
+     no rank-`(r+m)` refinement gains `(1+ε)`. That is, `ν*` has mass `< εE` on every
+     `m`-dimensional subspace off `0` (*`ν`-uniform*). By angle 4, Kelley–Meka on `P` must then
+     confine.
+   * Inside a heavy coset `c`, `A_c` is 3AP-free, and one-set Kelley–Meka gives a *positive
+     definite* local energy step at `V''_c` (no confinement). `ν`-uniformity says exactly that
+     the `V''_c` do not share a common `V''` carrying `ε` of the weight `Σ|A_c|²`.
+   * So, under adaptive choice, the remaining case is: **3AP-rich heavy families whose local
+     Kelley–Meka steps are incoherent.** That is the Kelley–Meka-strength coherence problem of
+     §8–§9 (rounds 15–16), where coherence was only proved at Meshulam (one-frequency) strength.
+10. **Amplify confinements to a gain `u^{1/C₀}` inside one regularity scale** (negative).
+    * Nesting `k` Kelley–Meka steps inside one regular Bohr set needs a fresh `1/rank` shrink
+      at each level, which is the standard source of the `log log`.
+    * If gap 2 (§12) made the *ambient* chain lossless as well, confinements would be free. But
+      then every Kelley–Meka step would be lossless and `LogLogFreeStep` would follow directly,
+      making the energy route unnecessary. *So this direction is at least as hard as the
+      original problem.*
+11. **Large-increment Kelley–Meka.** For a 3AP-free set (maximal deficiency), ask for density
+    `L^κ α` on a Bohr set of rank `poly(L)` and ratio `u^{-O(1)}`. That is a paid step with
+    `C₀ = O(1/κ)`, i.e. the target itself. *Circular.*
+12. **Stopping-rule shortcut.** If a confinement also lifts the local energy to `≥ L^δ`, one
+    confinement per epoch is affordable (angle 1). This needs a single confinement with
+    `β`-gain `L^{Ω(δ)}`, which is angle 11 again. *Circular.*
+
+No new numerics this round. The statements above are exact identities, Lean, or budget
+arithmetic.
+
+### 13.3 Status
+
+* **Proved (Lean, axiom-clean):**
+  * an unconfined pair-lift energy gain is a relative step (`sum_sq_translateOverlap_le`);
+  * symmetric 3AP-free fibres are depleted at the origin coset by `|X − X|`
+    (`card_inter_add_card_sub_le`).
+* **Rigorous on paper:**
+  * the paid budget for confinements: `≤ C₀δ/2 + o(1)` per epoch, `≲ C₀L/log L` overall, so
+    "confinement ⇒ `(1+c)` `A`-increment" does **not** suffice for
+    `rothNumberNat_le_of_logLogFreePaidStep`;
+  * recursion inside cosets exceeds that budget by a factor `≈ log L`;
+  * absorbing a confinement into `V` is diluted by `1/[G:U]`;
+  * in `𝔽_pⁿ` the confined case costs nothing, so the obstruction is the Bohr ambient
+    regularity.
+* **Remaining gap (restated).** Choose `V*` adaptively, so that `ν` is uniform. Show that a
+  3AP-rich heavy family has coherent local Kelley–Meka steps, meaning a common `V''` of rank
+  `poly(L)` carrying `ε` of the weight `Σ|A_c|²`. Equivalently, the Kelley–Meka-strength form of
+  the §8 shared-frequency lemma. Alternatively, bound the confined branch by `O(1)` per epoch.
