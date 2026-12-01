@@ -5,7 +5,7 @@ Numerics: `docs/experiments/e13_loglog_budget.py`.*
 
 ## 0. Roadmap: the whole `log log`-removal picture (consolidated 2026-12-01)
 
-*This section sums up rounds 9–29: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§25, §27–§28
+*This section sums up rounds 9–30: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§29
 (cited as BJ §n). The older sections are kept as they were written. Where they disagree with this
 roadmap, the errata in §0.5 take precedence.*
 
@@ -62,7 +62,8 @@ flowchart TD
   D["OPEN (O2): big-jump dichotomy (D), BJ §20.4"]:::open
   Z["(Z), BJ §22.5 (⇔ D for zero-bias sets)<br/>reduced in BJ §24 to (Z′)"]:::sketch
   ZP["OPEN (O3): (Z′) high-dimensional Roth-type count at scale σ, BJ §24.5"]:::open
-  K["OPEN (K₀): 3AP-free ⇒ coherent increment on B_Γ or dilation mismatch<br/>frequency split, carrier arithmetic (CountSplit.lean, BJ §28)"]:::open
+  K["OPEN (K₀): 3AP-free ⇒ coherent increment on B_Γ or dilation mismatch<br/>frequency split, carrier arithmetic (CountSplit.lean, BJ §28);<br/>via KM: frequencies poly(L), in span Γ on average; residual = old-width shrink (R16), BJ §29"]:::open
+  KMS["KM spectrum = Spec of a sifted Croot–Sisask set; average sifted spectrum = ĝ<br/>sum_normSq_siftSet, card_mul_le_of_mixture (KmSpectrum.lean, BJ §29)"]:::lean
   SZ["Piece dichotomy: dilation mismatch (paid) or local deficit<br/>sum_cube_ge_add_var, exists_piece_local_deficit3,<br/>sum_loss_le_of_paid (StatementZ.lean, BJ §24)"]:::lean
   RAD["Radial bias identity (BJ §22.3, paper) + DichotomyD.lean<br/>sum_second_diff_eq_zero, corr_det_le_one, exists_piece_mul_sub_ge"]:::paper
   FP["𝔽_pⁿ energy-chain track (BJ §1–§13): exists_energy_ge_of_step,<br/>relative_step_of_local_avg, relative_step_of_cover, crossOverlap_sq_le, …"]:::lean
@@ -86,6 +87,7 @@ flowchart TD
   ZP --> Z
   K -->|"3AP-free form"| ZP
   K -->|"paid step every stage"| ANN
+  KMS -->|"reduces K₀ to old-width cost"| D
   Z --> D
   D -->|"route b: C₀ = O(1)"| PAIDSTEP
   FP --> GAP1
@@ -144,6 +146,7 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | counting lemma (K₀)/(K) stated; (K₀) ⇒ (O1″) and (Z′) (3AP-free form), (K) ⇒ (Z′_κ) | BJ §28.1–28.2, CountSplit.lean | implications on paper with Lean pieces; (K₀) open |
 | full GLC iteration with quotient steps | BJ §26.2 (e38) | numerics: 18 runs terminate in 14–23 births, gains `≥ 1.0138` vs `1 + 3.6·10⁻⁵`, mixture identity exact, smoothness restored, final `max q ≤ 2.15` vs bound `≈ 4.2` |
 | Theorem GLC as one Lean statement (theta-Bohr data, widths, phases) | BJ §26.1, ThetaBohrGLC.lean (`glc_assembled`) | Lean, conditional on named structure fields: Theorem Q decomposition (`GLCQuotient`) and the `S ≠ 0` lattice Poisson representation (`GLCSpectral`); 1-D Poisson step, birth identity, step, iteration, mixture choice and final radius proved |
+| KM's Chang input traced; average sifted spectrum `= ĝ` (`q = p`); `dim span Γ_θ ≲ θ⁻¹pL`; KM residual = old-width shrink | BJ §29, KmSpectrum.lean | Lean (identity, Markov, mixture Chang, `L²` split) + trace + e39 |
 
 ### 0.3 Refuted targets and shortcuts (do not retry)
 
@@ -187,6 +190,9 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | R36 | coefficient-size (`L²`) split of the count: diffuse frequencies carry little deficit | diffuse part `≤ θα²` needs `θ ≤ cα` (Roth barrier); at `θ*` off by `θ*/α`; the `ĝ` threshold gives no coefficient control (`norm_count_sub_le_of_split`, `single_le_sum_conv`); e37: diffuse share `±O(1)`, cancellations | BJ §28 angles 1–3, 11 |
 | R37 | `L^p` upgrade of the diffuse part via sifting; local-count Fourier form | needs diffuse `ℓ²` mass `O(1)` (R19); the near-diagonal form costs `‖μ̂_σ‖₁ ≍ vol(B)/vol(B_σ)` | BJ §28 angles 4, 5 |
 | R38 | Borell noise stability or rearrangement for the count | upper bounds only (half-spaces / symmetric rearrangements are extremal); (K) needs a lower bound | BJ §28 angles 7, 8 |
+| R39 | "KM's new frequencies lie in `span Γ`, so KM's step is paid" | frequencies were never the cost (`< M ≲ u⁴`, and `dim span Γ_θ ≲ θ⁻¹pL`); the cost is the old-width shrink from the `k`-fold smoothing by almost periods, i.e. R16; lifting to `B_Γ` needs (D) | BJ §29 angles 5, 8–10 |
+| R40 | "`Γ` coincides with KM's Chang spectrum" | only on average over sifts (`sum_normSq_siftSet`); KM use one sift, whose spectrum can be sift-specific (`sum_weight_le_of_markov`; e39 16-component union: 0% in `Γ_{0.02}`) | BJ §29 angles 2–4 |
+| R41 | `L²` almost periods on `B(Γ_θ)` instead of Croot–Sisask | KM need `L^p`, `p ≍ L`; interpolation needs `θ ≈ η^p` (`sum_mul_mul_le_split`; R16, R19) | BJ §29 angle 7 |
 
 *Not refuted but unestablished:* three-variable power increments in `𝔽₃ⁿ` (§5). The data cannot
 separate them from noise at `n ≤ 14`.
@@ -289,6 +295,13 @@ nontrivial 3AP with difference at scale `σ`. The robust form (K) asks for `Λ_�
 *Status (round 29).* Open. Coefficient-size splits cannot prove it (R36, R37; e37), and noise
 stability and rearrangement point the wrong way (R38). A proof must use the dimension of the
 coherent span, not coefficient size.
+
+*Status (round 30, BJ §29).* Via Kelley–Meka: KM's Chang input is the `1/2`-spectrum of a
+Croot–Sisask set, itself a sift. The shift-average of sifted spectra is exactly `ĝ` with `q = p`
+(Lean), and `dim span Γ_θ ≲ θ⁻¹pL` (Lean), so the frequency side is `poly(L)`. What remains of
+KM is its old-width shrink. Theta-Bohr widths remove the regularity and Chang-width parts, but the
+`k`-fold smoothing by almost periods is the translation cost R16. Lifting KM's increment to `B_Γ`
+needs flatness along old directions, i.e. (D). So this route reduces (K₀) to (O2) (R39–R41).
 
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;

@@ -732,3 +732,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.glc_assembled
 #print axioms Erdos142Lean.CapSet.BigJump.exists_relRatio_ge_of_mixture
 #print axioms Erdos142Lean.CapSet.BigJump.GLCQuotient.exists_good_comp
+
+-- Erdos142Lean.CapSet.KmSpectrum
+#print axioms Erdos142Lean.CapSet.BigJump.sum_pairs_siftSet_weight
+#print axioms Erdos142Lean.CapSet.BigJump.sum_normSq_siftSet
+#print axioms Erdos142Lean.CapSet.BigJump.sum_weight_le_of_markov
+#print axioms Erdos142Lean.CapSet.BigJump.card_mul_le_of_mixture
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_mul_le_split

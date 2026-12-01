@@ -3582,3 +3582,156 @@ directions: coherent in the §25 (dimension) sense. Shares above 1 or below 0 ar
 * **Remaining gap: (K₀).** A Roth-type statement at scale `σ` whose structure is restricted to
   `O(D)`-log-volume anisotropic Bohr sets and radial (mismatch) structure. Coefficient size cannot
   prove it (angles 1–5, e37). A proof must use the dimension of the coherent span.
+
+## 29. Round 30: the Kelley–Meka spectrum and the coherent span `Γ` (2026-12-01)
+
+*Owner: this section's worker (§26 is reserved for the other worker). Lean:
+`Erdos142Lean/CapSet/KmSpectrum.lean`. Numerics: `docs/experiments/e39_km_spectrum.py`. Notation
+of §25, §28 and `docs/LOGLOG.md` §0.4. Nothing in R1–R38 is retried.*
+
+**Question.** Kelley–Meka (KM) give a 3AP-free `A` a `(1 + c)` increment on a Bohr set whose new
+frequencies come from Chang's lemma. Do those frequencies lie in (or near) `span(Γ)`,
+`Γ = {ĝ ≥ θĝ(0)}`, `g = (μ_A∘μ_A)^q`? If so, is the only remaining cost KM's shrink of old
+widths, and do theta-Bohr widths or the moved-centre step make that constant?
+
+**Short answer.**
+* **Which spectrum (traced in the repo's KM).** Chang (`LocalChangAt`) is applied to the
+  `1/2`-spectrum of the local Croot–Sisask set `T` of `L^p` almost periods. `T` lies in the
+  ambient `B(Γ₀, ρ)` and is built by sampling the sifted set `A₁`, so it is again a sift.
+* **Relation to `Γ`: exact on average.** By dependent random choice in Fourier form (Lean), the
+  shift-average of `|1̂_{A_s}(ψ)|²` equals `N ĝ(ψ)` with `q = p`. So `Γ_θ` is the average sifted
+  spectrum. A frequency outside `Γ_θ` is in the spectrum of at most a `θ/τ` share of sifts (Lean).
+  * e39: for single-structure families, KM-type spectra lie `≥ 91%` in `Γ_{0.02}`.
+  * A 16-component union has sift-specific spectra outside `Γ_{0.02}`.
+* **Dimension.** `dim span Γ_θ ≲ θ⁻¹ pL` (Chang for mixtures, Lean), so it is `poly(L)` for
+  `θ ≥ 1/poly(L)`. KM's own `Λ` has `< M ≲ u⁴` frequencies anyway. **New frequencies were never
+  the cost.**
+* **Residual: exactly the old-width shrink, and it is R16.**
+  * KM's old radius drops to `min(s, r)` with `s = ρ₀/(2J₀)`. This comes from regularity slack,
+    the Chang width and the `k`-fold smoothing by `T` at old scale `ρ`.
+  * Theta-Bohr widths make the first two constant (§14, §17).
+  * The third is translation almost periodicity relative to the ambient: the `d^{−1/4}` law (R16).
+  * The moved-centre step (§24) covers radial structure only.
+  * Lifting KM's increment to `B_Γ` (old widths constant) needs flat density along old directions
+    between scales `λρ` and `ρ`, which is (Z)/(D) again.
+* **So the main line reduces (K₀) to (O2), not to something new.** The frequency side is
+  settled; the open part is the same old-width cost.
+
+### 29.1 Lean (`KmSpectrum.lean`, axiom-clean, `--wfail`, in `scripts/AxiomCheck.lean`)
+
+| result | statement |
+|---|---|
+| `sum_pairs_siftSet_weight` | `∑_s ∑_{a,b ∈ A_s} w(b − a) = N ∑_x w(x)(1_A ∘ 1_A)(x)^p` |
+| `sum_normSq_siftSet` | `∑_s ‖∑_{x ∈ A_s} ψ(x)‖² = N ∑_x Re ψ(x) (1_A ∘ 1_A)(x)^p` |
+| `sum_weight_le_of_markov` | `∑X ≤ θ∑Y`, `X ≥ 0` ⇒ `Y`-weight of `{X ≥ τY}` `≤ (θ/τ)∑Y` |
+| `card_mul_le_of_mixture` | `∑_{Δ} x_a ≤ K_a`, `∑_a w_a x_a(γ) ≥ θ` on `Δ` ⇒ `θ‖Δ‖ ≤ ∑ w_a K_a` |
+| `sum_mul_mul_le_split` | `c ≤ ε` on `Γ`, `a ≤ θ` off, `c ∈ [0,4]` ⇒ `∑abc ≤ ε∑_Γ ab + 4θ∑_{Γᶜ}b` |
+
+Here `‖Δ‖` is the cardinality.
+
+### 29.2 Numerics (e39)
+
+`ℤ/N`, `N = 1048583`. `Γ_θ` is computed from `ĝ = FFT(r^p)`, `r = 1_A ∘ 1_A`. Sifts use shifts
+`sᵢ = x₀ − aᵢ` (`x₀, aᵢ` uniform in `A`), which is the `|A_s|`-weighted law. The table gives the
+share of `Spec_{1/2}(A_s) \ {0}` that lies in `Γ_θ`, averaged over sifts with a nonempty
+spectrum.
+
+| family | `p` | `α` | sifts with spectrum | `‖Γ_{.1}‖` | in `Γ_θ`, `θ = .5 / .1 / .02 / .005` |
+|---|---|---|---|---|---|
+| random | 2 | .050 | 0/24 | 0 | — |
+| interval | 2 | .050 | 24/24 | 46 | .69 / .93 / 1.00 / 1.00 |
+| Bohr set, rank 3 | 2 | .047 | 24/24 | 98 | .23 / .64 / .91 / 1.00 |
+| partial Salem–Spencer (6 digits) | 2 | .044 | 24/24 | 418 | .05 / .72 / .96 / .99 |
+| cosine potential (diffuse) | 2 | .043 | 24/24 | 94 | .00 / .88 / 1.00 / 1.00 |
+| multiscale diffuse | 2 | .047 | 0/24 | 0 | — |
+| union of 4 rank-1 Bohr sets | 3 | .119 | 400/400 | 144 | .00 / .90 / .99 / 1.00 |
+| union of 16 rank-1 Bohr sets | 3 | .118 | 4/400 | 0 | .00 / .00 / .00 / .84 |
+
+`Γ_{.1} + Γ_{.1}` contains `≥ 91%` of every spectrum except the 16-union (`0%`). In the 16-union
+the rare sifts that land in one component see that component's frequencies, which carry only a
+small share of `ĝ`.
+
+### 29.3 Angles
+
+1. **Trace of the repo's step** (`kmStepSupply_six`, `FullStep7`, `LocalBohrAlmostPeriods`,
+   `LocalInvariance`). The chain is:
+   * unbalancing: `‖μ_A∘μ_A‖_p ≥ 9/8`;
+   * sifting (`exists_sifted_of_threeAPFree`, relative `exists_relSift`, Raghavan's iterated
+     sift), which gives `A₁, A₂`;
+   * local Croot–Sisask, which gives `T ⊆ B(Γ₀, ρ)` with `|T| ≥ |B|/(4K^{n+1})`, `K` the
+     relative doubling of `A₁`;
+   * `LocalChangAt` on `Spec_{1/2}(T)`: `Λ`, `|Λ| < M = kmM7 ℓ`, with
+     `B(Γ₀ ∪ Λ, min(s, r)) ⊆ B(Spec, w + |Λ|r)`;
+   * local Bohr invariance, which gives a Bohr set of `L^p` almost periods;
+   * the dense translate (Hölder, loss `|A₂|^{−1/q}`) and radius control.
+
+   Chang's input is `Spec_{1/2}(T)`.
+2. **Dependent random choice in Fourier form** (Lean `sum_normSq_siftSet`). The average sifted
+   spectrum is `ĝ` with `q = p`. This is the precise sense in which `Γ` "is" KM's spectrum.
+3. **Robust vs sift-specific frequencies** (Lean `sum_weight_le_of_markov`). KM use one sift,
+   chosen by averaging. The good sifts may be a small weighted share, so `Spec(T) ⊆ Γ_θ` is not
+   guaranteed. It holds for frequencies shared by a `≳ θ` share of sifts.
+4. **Numerics** (e39, 29.2). Single-structure families, including the diffuse cosine potential,
+   have KM-type spectra inside `Γ_{0.02}` (`≥ 91%`). A 16-component union is decoherent: its
+   spectrum is sift-specific.
+5. **Dimension of the coherent span** (Lean `card_mul_le_of_mixture`). With Chang's energy bound
+   `∑_{γ ∈ Δ} |μ̂_{A_s}(γ)|² ≲ log(1/μ(A_s))` for dissociated `Δ`,
+   `dim span Γ_θ ≲ θ⁻¹ E log(1/μ(A_s)) ≈ θ⁻¹ pL`. That is `poly(L)` for `θ ≥ 1/poly(L)`.
+   Decoherent `m`-component mixtures need `θ ≈ 1/m`, which is affordable for `m ≤ poly(L)`.
+6. **Which `q`.** `T` is an order-`k` sift of `A₁`, which is itself an order-`p` sift of `A`. The
+   matching `Γ` is that of `(1_{A₁} ∘ 1_{A₁})^k`, relative to the sifted set. This agrees with
+   (O1)'s `X = A_s`. Relative to `A` it is a sift of order `pk` with structured shifts, so `q ≈ p`
+   matches only the first sift.
+7. **`L²` almost periods on `B(Γ_θ)`** (Lean `sum_mul_mul_le_split`). On average over sifts,
+   `B(Γ_θ, r)` consists of `L²` almost periods with relative error `ε + 4θ`. KM need `L^p` with
+   `p ≍ L`. Interpolation from `L²` needs `θ ≈ η^p`, which is exponential (R16, R19). So `B(Γ)`
+   cannot replace Croot–Sisask.
+8. **The residual is the old-width shrink.** In the Lean step the old radius becomes
+   `min(s, r)`, `s = ρ₀/(2J₀)`, `J₀ ≥ 4J₁MJ₂`. The sources are:
+   * (a) regularity slack;
+   * (b) the Chang width `w + |Λ|r`;
+   * (c) the `k`-fold smoothing by `T`, which needs translates by `j(S − S)`, `j ≤ k`, to stay in
+     the region;
+   * (d) radius control.
+
+   Theta-Bohr widths make (a), (b) and (d) constant (§14, §17). (c) is translation almost
+   periodicity relative to the ambient: R16.
+9. **Moved-centre step** (§24). It pays for radial structure about piece centres. The `k`-fold
+   translation cost of (c) is not radial. **Does not apply.**
+10. **Lifting KM's increment to `B_Γ`.**
+    * KM's increment sits on `B(Γ₀ ∪ Λ)` at old radius `λρ`. (K₀)(i) needs one on `B_Γ`, whose
+      old widths are constant.
+    * A `B_Γ`-piece density is the average of the densities of the smaller translates inside it,
+      so an increment on one small translate does not lift.
+    * It lifts iff `A` is flat along old directions between `λρ` and `ρ`, which is (Z)/(D).
+      **Circular.**
+11. **Frequencies in `span Γ` give a Fourier-side step.** If KM's `Λ ⊆ span Γ`, GLC (§17) captures
+    `Γ` at constant shrink. GLC's gain still needs (S)/`PieceSupply`, i.e. (O1), and (O1) was
+    reduced to (K₀) in §28. **Circular.**
+12. **Decoherent mixtures.** Unions of `m` components have sift-specific spectra (e39).
+    * When components are dense, one component already gives a large increment (gain `≈ 1/share`),
+      which is paid.
+    * Small gains need many overlapping components, and then `Γ_θ` needs `θ ≈ 1/m`.
+    * This is a frequency-side issue only; by angle 5 it is affordable for `m ≤ poly(L)`.
+
+### 29.4 Status
+
+* **Proved (Lean):**
+  * dependent random choice with weights, and its character form (average sifted spectrum
+    `= ĝ`);
+  * weighted Markov for robust frequencies;
+  * Chang for mixtures (dimension of `span Γ_θ`);
+  * the `L²` almost-period split.
+* **Traced:** KM's Chang input is `Spec_{1/2}` of a Croot–Sisask set, itself a sift.
+* **Numerics (e39):** KM-type spectra lie in `Γ_{0.02}` for single-structure families. A
+  16-component union is decoherent.
+* **Refuted** (`docs/LOGLOG.md` R39–R41):
+  * "KM's frequencies in `span Γ` make the step paid": frequencies were never the cost;
+  * "`Γ` equals KM's spectrum": true only on average;
+  * "`L²` almost periods on `B(Γ)` replace Croot–Sisask": exponential.
+* **Remaining gap.** (K₀) via KM reduces to the old-width shrink of the almost-period step,
+  which is R16 and (O2)/(D). The frequency side is `poly(L)` and, on average, inside `span Γ`. A
+  proof of (K₀) along this line needs either:
+  * a constant-shrink substitute for the `k`-fold smoothing by `T` (excluded in general by R16);
+    or
+  * flatness of `A` along old directions between KM's radius and the ambient's, i.e. (D).
