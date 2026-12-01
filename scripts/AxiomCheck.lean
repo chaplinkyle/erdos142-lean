@@ -5,12 +5,13 @@ Authors: Kyle Chaplin
 -/
 import Erdos142Lean
 import Main
+import MathlibReady
 
 /-!
 # Axiom audit
 
 Run with `lake env lean scripts/AxiomCheck.lean`. For every declaration defined in a module of
-this package (`Erdos142Lean.*` and `Main`), collects the axioms it depends on and fails unless they
+this package (`Erdos142Lean.*`, `MathlibReady.*` and `Main`), collects the axioms it depends on and fails unless they
 are among `propext`, `Classical.choice` and `Quot.sound`. In particular this rules out `sorryAx`
 and any `axiom` declared in this package; it also prints the axioms of the headline theorems.
 -/
@@ -22,7 +23,7 @@ def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
 /-- Is `m` one of this package's modules? -/
 def isOurModule (m : Name) : Bool :=
-  (`Erdos142Lean).isPrefixOf m || m == `Main
+  (`Erdos142Lean).isPrefixOf m || (`MathlibReady).isPrefixOf m || m == `Main
 
 run_cmd do
   let env ← getEnv
@@ -373,3 +374,16 @@ run_cmd do
 #print axioms Erdos142Lean.Captured.exists_large_of_tripleSum₃_lt
 #print axioms Erdos142Lean.Bookkeeping.card_low_mul_le
 #print axioms Erdos142Lean.Bookkeeping.exists_le_of_weighted_mean
+
+-- `MathlibReady`: general lemmas prepared for upstreaming to Mathlib.
+#print axioms QuadraticMap.IsTotallySingular.two_mul_finrank_le
+#print axioms QuadraticMap.IsTotallySingular.two_mul_finrank_le_finrank_radical
+#print axioms QuadraticMap.exists_ne_zero_forall_eq_zero
+#print axioms QuadraticMap.not_anisotropic_of_two_lt_finrank
+#print axioms QuadraticMap.Anisotropic.finrank_le_two_mul
+#print axioms QuadraticMap.exists_isTotallySingular_of_mul_add_le
+#print axioms QuadraticMap.exists_isTotallySingular_finrank_eq
+#print axioms LinearMap.card_mul_card_filter_eq_of_ne_zero
+#print axioms QuadraticMap.card_mul_sum_card_filter_sq
+#print axioms QuadraticMap.sum_card_mul_card_filter_sub_sq
+#print axioms QuadraticMap.IsTotallySingular.card_sq_le

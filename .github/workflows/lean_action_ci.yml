@@ -12,7 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
         with:
-          # Fetch the Mathlib build cache and build the default targets (`Erdos142Lean`, `Main`).
+          # Fetch the Mathlib build cache and build the default targets
+          # (`Erdos142Lean`, `Main`, `MathlibReady`).
           use-mathlib-cache: true
           build-args: "--wfail"
       - name: Axiom audit (only propext, Classical.choice, Quot.sound)
@@ -25,6 +26,20 @@ jobs:
         shell: bash
         run: |
           if grep -rnwE 'sorry|admit|native_decide|^axiom|implemented_by|extern' \
-              --include='*.lean' Erdos142Lean Erdos142Lean.lean Main.lean; then
+              --include='*.lean' Erdos142Lean Erdos142Lean.lean Main.lean \
+              MathlibReady MathlibReady.lean; then
+            exit 1
+          fi
+      - name: Mathlib linters on MathlibReady (`#lint` and `lint-style`)
+        shell: bash
+        run: |
+          lake env lean scripts/MathlibReadyLint.lean | tee lint.txt
+          grep -q "All linting checks passed" lint.txt
+          lake exe lint-style MathlibReady
+      - name: MathlibReady imports only Mathlib
+        shell: bash
+        run: |
+          if grep -rhE '^(public )?import ' MathlibReady MathlibReady.lean \
+              | grep -vE '^(public )?import (Mathlib|MathlibReady)(\.|$)'; then
             exit 1
           fi

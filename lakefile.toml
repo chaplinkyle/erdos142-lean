@@ -1,6 +1,6 @@
 name = "erdos142_lean"
 version = "0.1.0"
-defaultTargets = ["Erdos142Lean", "Main"]
+defaultTargets = ["Erdos142Lean", "Main", "MathlibReady"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -19,3 +19,7 @@ globs = ["Erdos142Lean", "Erdos142Lean.+"]
 
 [[lean_lib]]
 name = "Main"
+
+[[lean_lib]]
+name = "MathlibReady"
+globs = ["MathlibReady", "MathlibReady.+"]

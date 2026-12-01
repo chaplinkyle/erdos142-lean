@@ -160,6 +160,10 @@ of the Bourgain and Kelley–Meka bounds (`bourgain_group`, `kelley_meka_group_9
 groups of odd order. The earlier exponents `1/10`, `1/12`, `1/13`, `1/19`, `1/22`, `1/32` and `1/48` are kept. Proof sketches and the source layout are in
 [`docs/DETAILS.md`](docs/DETAILS.md).
 
+## Mathlib-ready lemmas
+
+`MathlibReady/` contains the general quadratic-form facts from the cap-set work (Chevalley–Warning for quadratic forms, totally singular subspaces over finite fields, level-set second moment), rewritten in Mathlib style over arbitrary finite fields. It is a separate library that imports only Mathlib and has not been submitted anywhere. See [MathlibReady/README.md](MathlibReady/README.md).
+
 ## Build and check
 
 Pinned: Lean `v4.33.1`, Mathlib `0df444a3` (tag `v4.33.1`), formal-conjectures `7efc6d1` (board
