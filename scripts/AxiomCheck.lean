@@ -465,3 +465,212 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.single_step_drop
 #print axioms Erdos142Lean.CapSet.BigJump.sum_low_mul_le_drop
 #print axioms Erdos142Lean.CapSet.BigJump.sum_high_mul_le_pow
+
+-- Full coverage of Erdos142Lean/CapSet (every remaining public theorem, by module).
+-- Erdos142Lean.CapSet.BiasIsotropic
+#print axioms Erdos142Lean.Isotropic.card_filter_mem
+#print axioms Erdos142Lean.Isotropic.card_submodule
+#print axioms Erdos142Lean.Isotropic.map_add_smul_of_isotropic
+#print axioms Erdos142Lean.Isotropic.zmod3_sq_of_ne
+-- Erdos142Lean.CapSet.BigJumpBohr
+#print axioms Erdos142Lean.CapSet.BigJump.card_pairDomain
+#print axioms Erdos142Lean.CapSet.BigJump.paid_chain_le
+#print axioms Erdos142Lean.CapSet.BigJump.selfOverlap_div_eq
+#print axioms Erdos142Lean.CapSet.BigJump.sum_selfCorr_mul_eq
+#print axioms Erdos142Lean.CapSet.BigJump.sum_selfCorr_mul_shift_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_selfCorr_mul_smooth_le
+#print axioms Erdos142Lean.CapSet.BigJump.threeAPFree_pairSet
+-- Erdos142Lean.CapSet.BigJumpCoherence
+#print axioms Erdos142Lean.CapSet.BigJump.card_add_card_le_of_noMidpoint
+#print axioms Erdos142Lean.CapSet.BigJump.card_add_card_le_of_threeAPFree
+#print axioms Erdos142Lean.CapSet.BigJump.card_filter_mem_sub
+#print axioms Erdos142Lean.CapSet.BigJump.exists_shared_of_pairs
+#print axioms Erdos142Lean.CapSet.BigJump.relative_step_of_translates
+#print axioms Erdos142Lean.CapSet.BigJump.selfOverlap_image_add
+#print axioms Erdos142Lean.CapSet.BigJump.threeAPFree_shear
+-- Erdos142Lean.CapSet.BigJumpConfine
+#print axioms Erdos142Lean.CapSet.BigJump.card_inter_add_card_coset_le
+#print axioms Erdos142Lean.CapSet.BigJump.card_inter_add_card_sub_le
+#print axioms Erdos142Lean.CapSet.BigJump.half_nsmul_double
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sq_translateOverlap_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_translateOverlap_eq
+-- Erdos142Lean.CapSet.BigJumpGeneral
+#print axioms Erdos142Lean.CapSet.BigJump.card_filter_sub_mem
+#print axioms Erdos142Lean.CapSet.BigJump.card_filter_sub_mem_and
+#print axioms Erdos142Lean.CapSet.BigJump.card_mul_cosetCount_eq_sum
+#print axioms Erdos142Lean.CapSet.BigJump.card_mul_selfOverlap_le
+#print axioms Erdos142Lean.CapSet.BigJump.card_mul_sum_cosetCount_mul
+#print axioms Erdos142Lean.CapSet.BigJump.card_sq_mul_le_selfOverlap
+#print axioms Erdos142Lean.CapSet.BigJump.carrierFinset.congr_simp
+#print axioms Erdos142Lean.CapSet.BigJump.carrierFinset_card_pos
+#print axioms Erdos142Lean.CapSet.BigJump.chain_energy_jump
+#print axioms Erdos142Lean.CapSet.BigJump.cosetCount.congr_simp
+#print axioms Erdos142Lean.CapSet.BigJump.cosetCount_add_mem
+#print axioms Erdos142Lean.CapSet.BigJump.energy.congr_simp
+#print axioms Erdos142Lean.CapSet.BigJump.energy_le_card_div
+#print axioms Erdos142Lean.CapSet.BigJump.energy_le_index
+#print axioms Erdos142Lean.CapSet.BigJump.energy_le_index_mul
+#print axioms Erdos142Lean.CapSet.BigJump.energy_mono
+#print axioms Erdos142Lean.CapSet.BigJump.energy_top
+#print axioms Erdos142Lean.CapSet.BigJump.exists_coset_density_ge_energy
+#print axioms Erdos142Lean.CapSet.BigJump.exists_energy_ge_of_step
+#print axioms Erdos142Lean.CapSet.BigJump.one_le_energy
+#print axioms Erdos142Lean.CapSet.BigJump.selfOverlap.congr_simp
+#print axioms Erdos142Lean.CapSet.BigJump.selfOverlap_le_card_mul
+#print axioms Erdos142Lean.CapSet.BigJump.selfOverlap_mono
+#print axioms Erdos142Lean.CapSet.BigJump.sq_wsum_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sq_cosetCount
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sq_smooth_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sq_sub_eq
+-- Erdos142Lean.CapSet.BigJumpLabel
+#print axioms Erdos142Lean.CapSet.BigJump.dim_lt_of_heavy_threeAPFree
+#print axioms Erdos142Lean.CapSet.BigJump.sq_sum_le_four_mul_card_heavy
+#print axioms Erdos142Lean.CapSet.BigJump.threeAPFree_graph
+#print axioms Erdos142Lean.CapSet.BigJump.threeAPFree_of_fibres
+-- Erdos142Lean.CapSet.BigJumpMixture
+#print axioms Erdos142Lean.CapSet.BigJump.card_mul_card_le_card_mul_card_periods
+#print axioms Erdos142Lean.CapSet.BigJump.conv_zero_eq
+#print axioms Erdos142Lean.CapSet.BigJump.div_one_add_le
+#print axioms Erdos142Lean.CapSet.BigJump.le_conv
+#print axioms Erdos142Lean.CapSet.BigJump.local_gain_mono
+#print axioms Erdos142Lean.CapSet.BigJump.mul_sum_le_sum_conv
+#print axioms Erdos142Lean.CapSet.BigJump.relative_step_of_cover
+-- Erdos142Lean.CapSet.BigJumpPair
+#print axioms Erdos142Lean.CapSet.BigJump.crossOverlap.congr_simp
+#print axioms Erdos142Lean.CapSet.BigJump.crossOverlap_sq_le
+#print axioms Erdos142Lean.CapSet.BigJump.neg_mem_diffFibre
+#print axioms Erdos142Lean.CapSet.BigJump.selfOverlap_eq_sum_fibre
+#print axioms Erdos142Lean.CapSet.BigJump.sum_cosetCount_mul
+#print axioms Erdos142Lean.CapSet.BigJump.threeAPFree_diffFibre
+-- Erdos142Lean.CapSet.BigJumpRelative
+#print axioms Erdos142Lean.CapSet.BigJump.card_filter_sub_mem_and'
+#print axioms Erdos142Lean.CapSet.BigJump.card_levelSet_mul_add_ge
+#print axioms Erdos142Lean.CapSet.BigJump.card_mul_cosetCount_sq_le
+#print axioms Erdos142Lean.CapSet.BigJump.card_mul_selfOverlap_eq_sum
+#print axioms Erdos142Lean.CapSet.BigJump.card_mul_translateOverlap_eq
+#print axioms Erdos142Lean.CapSet.BigJump.relative_step_of_local
+#print axioms Erdos142Lean.CapSet.BigJump.relative_step_of_local_avg
+#print axioms Erdos142Lean.CapSet.BigJump.repCount.congr_simp
+#print axioms Erdos142Lean.CapSet.BigJump.repCount_le
+#print axioms Erdos142Lean.CapSet.BigJump.selfOverlap_eq_sum_repCount
+#print axioms Erdos142Lean.CapSet.BigJump.selfOverlap_restrict_eq
+#print axioms Erdos142Lean.CapSet.BigJump.sum_cosetCount
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sq_conv_le_l1
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sq_cosetCount_light_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_weight_translateOverlap_le
+#print axioms Erdos142Lean.CapSet.BigJump.translateOverlap.congr_simp
+#print axioms Erdos142Lean.CapSet.BigJump.translateOverlap_le_selfOverlap
+#print axioms Erdos142Lean.CapSet.BigJump.two_mul_sum_sq_light_le
+-- Erdos142Lean.CapSet.CapturedDeficiency
+#print axioms Erdos142Lean.Captured.card_filter_sub_mem_K
+#print axioms Erdos142Lean.Captured.sum_sum_mul_neg_add
+#print axioms Erdos142Lean.Captured.sum_sum_mul_neg_add'
+#print axioms Erdos142Lean.Captured.sum_sum_neg_add
+-- Erdos142Lean.CapSet.ChevalleyQuad
+#print axioms Erdos142Lean.Isotropic.eval_coordPoly
+#print axioms Erdos142Lean.Isotropic.totalDegree_coordPoly
+-- Erdos142Lean.CapSet.CovariantPeriods
+#print axioms Erdos142Lean.CapSet.BigJump.PieceSupply.cov
+-- Erdos142Lean.CapSet.DichotomyD
+#print axioms Erdos142Lean.CapSet.BigJump.card_energy_ge_mul_le
+#print axioms Erdos142Lean.CapSet.BigJump.corr_det_le_one
+#print axioms Erdos142Lean.CapSet.BigJump.exists_piece_ge_add
+#print axioms Erdos142Lean.CapSet.BigJump.exists_piece_mul_sub_ge
+#print axioms Erdos142Lean.CapSet.BigJump.exists_second_diff_nonpos
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_invariant_eq_avg
+#print axioms Erdos142Lean.CapSet.BigJump.sum_second_diff_eq_zero
+-- Erdos142Lean.CapSet.FourierIncrement
+#print axioms Erdos142Lean.CapSet.BigJump.exists_phase_increment
+#print axioms Erdos142Lean.CapSet.BigJump.exists_phase_increment_zmod
+#print axioms Erdos142Lean.CapSet.BigJump.normaliser_sub_one_le
+#print axioms Erdos142Lean.CapSet.BigJump.normaliser_sub_one_le_theta
+#print axioms Erdos142Lean.CapSet.BigJump.one_ne_neg_one_zmod
+#print axioms Erdos142Lean.CapSet.BigJump.sum_char_mul
+#print axioms Erdos142Lean.CapSet.BigJump.sum_char_mulShift
+#print axioms Erdos142Lean.CapSet.BigJump.sum_norm_sq_charSum
+#print axioms Erdos142Lean.CapSet.BigJump.sum_norm_sq_charSum_ge
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sub_shift
+#print axioms Erdos142Lean.CapSet.BigJump.sum_subgroup_char
+#print axioms Erdos142Lean.CapSet.BigJump.twisted_periodization_pos
+-- Erdos142Lean.CapSet.GaussianChang
+#print axioms Erdos142Lean.CapSet.BigJump.avg_le_log_sum_exp_add
+#print axioms Erdos142Lean.CapSet.BigJump.card_narrow_le
+#print axioms Erdos142Lean.CapSet.BigJump.card_weight_le_of_sum
+#print axioms Erdos142Lean.CapSet.BigJump.exp_avg_le_avg_exp
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sum_mul_kernel_le
+-- Erdos142Lean.CapSet.GaussianChangIter
+#print axioms Erdos142Lean.CapSet.BigJump.avg_period_le
+#print axioms Erdos142Lean.CapSet.BigJump.card_good_ge
+#print axioms Erdos142Lean.CapSet.BigJump.exists_phase_gain
+#print axioms Erdos142Lean.CapSet.BigJump.exists_short_of_mass
+#print axioms Erdos142Lean.CapSet.BigJump.exists_terminal_reachIn
+#print axioms Erdos142Lean.CapSet.BigJump.isPeriodSet_mono
+#print axioms Erdos142Lean.CapSet.BigJump.iter_count_le
+#print axioms Erdos142Lean.CapSet.BigJump.one_sub_le_exp_neg
+#print axioms Erdos142Lean.CapSet.BigJump.prod_const_shrink_ge
+-- Erdos142Lean.CapSet.GaussianWidth
+#print axioms Erdos142Lean.CapSet.BigJump.exists_translate_ge
+#print axioms Erdos142Lean.CapSet.BigJump.gaussianReal_conv_list
+#print axioms Erdos142Lean.CapSet.BigJump.gaussianReal_eq_conv_of_le
+#print axioms Erdos142Lean.CapSet.BigJump.prod_one_add_inv_sq_le
+#print axioms Erdos142Lean.CapSet.BigJump.sq_add_sum_sq_div_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_inv_sq_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_conv_eq
+-- Erdos142Lean.CapSet.GraphIncrement
+#print axioms Erdos142Lean.NormGraph.card_filter_graph
+#print axioms Erdos142Lean.NormGraph.normMap_add
+#print axioms Erdos142Lean.NormGraph.normMap_smul
+-- Erdos142Lean.CapSet.Isotropic
+#print axioms Erdos142Lean.Isotropic.exists_extend
+#print axioms Erdos142Lean.Isotropic.exists_zero_of_three_le
+#print axioms Erdos142Lean.Isotropic.map_add'
+#print axioms Erdos142Lean.Isotropic.map_three
+-- Erdos142Lean.CapSet.LevelSetIncrement
+#print axioms Erdos142Lean.Isotropic.card_filter_rsub_mem
+#print axioms Erdos142Lean.Isotropic.card_filter_sub_mem
+#print axioms Erdos142Lean.Isotropic.finrank_le_inf_ker_add_one
+-- Erdos142Lean.CapSet.Meshulam
+#print axioms Erdos142Lean.Meshulam.cap_triple
+#print axioms Erdos142Lean.Meshulam.exists_cap_in_ker
+#print axioms Erdos142Lean.Meshulam.exists_increment
+#print axioms Erdos142Lean.Meshulam.fiber_sum
+#print axioms Erdos142Lean.Meshulam.meshulam
+#print axioms Erdos142Lean.Meshulam.meshulam_finrank
+#print axioms Erdos142Lean.Meshulam.meshulam_iter_arith
+#print axioms Erdos142Lean.Meshulam.meshulam_nat_div
+#print axioms Erdos142Lean.Meshulam.meshulam_real
+#print axioms Erdos142Lean.Meshulam.neg_three_mul_prod_le
+#print axioms Erdos142Lean.Meshulam.pair_fiber
+#print axioms Erdos142Lean.Meshulam.sum_dual_pair
+#print axioms Erdos142Lean.Meshulam.sum_dual_triple
+#print axioms Erdos142Lean.Meshulam.sum_fiberCard
+#print axioms Erdos142Lean.Meshulam.three_mul_mul_add_le
+#print axioms Erdos142Lean.Meshulam.three_pow_ge
+#print axioms Erdos142Lean.Meshulam.triple_fiber
+#print axioms Erdos142Lean.Meshulam.zmod_three_facts
+-- Erdos142Lean.CapSet.NormGraph
+#print axioms Erdos142Lean.NormGraph.card_graph
+#print axioms Erdos142Lean.NormGraph.eq_zero_of_add_self
+#print axioms Erdos142Lean.NormGraph.fiberCard_graph
+#print axioms Erdos142Lean.NormGraph.sum_graph
+#print axioms Erdos142Lean.NormGraph.three_mul_card_fiber
+-- Erdos142Lean.CapSet.NormGraphGF
+#print axioms Erdos142Lean.NormGraph.card_roots_le
+#print axioms Erdos142Lean.NormGraph.frob_add
+#print axioms Erdos142Lean.NormGraph.frob_smul
+#print axioms Erdos142Lean.NormGraph.normMap.congr_simp
+#print axioms Erdos142Lean.NormGraph.normMap_anis
+#print axioms Erdos142Lean.NormGraph.normMap_flat
+#print axioms Erdos142Lean.NormGraph.normMap_poly
+#print axioms Erdos142Lean.NormGraph.pow_qq
+#print axioms Erdos142Lean.NormGraph.relTrace.congr_simp
+#print axioms Erdos142Lean.NormGraph.relTrace_surjective
+-- Erdos142Lean.CapSet.RouteB
+#print axioms Erdos142Lean.CapSet.BigJump.card_late_le
+#print axioms Erdos142Lean.CapSet.BigJump.sq_div_le_sub_log_one_add
+#print axioms Erdos142Lean.CapSet.BigJump.sub_log_one_add_le_sq
+-- Erdos142Lean.CapSet.StatementZ
+#print axioms Erdos142Lean.CapSet.BigJump.sum_cube_ge_add_var
+#print axioms Erdos142Lean.CapSet.BigJump.exists_piece_local_deficit
+#print axioms Erdos142Lean.CapSet.BigJump.exists_piece_local_deficit3
+#print axioms Erdos142Lean.CapSet.BigJump.sum_loss_le_of_paid

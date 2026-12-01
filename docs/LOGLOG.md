@@ -3,6 +3,261 @@
 *Written 2026-11-30. Lean: `Erdos142Lean/KelleyMeka/LogLog.lean`, `LogLogPaid.lean`.
 Numerics: `docs/experiments/e13_loglog_budget.py`.*
 
+## 0. Roadmap: the whole `log log`-removal picture (consolidated 2026-12-01)
+
+*This section sums up rounds 9–26: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§24 (cited as
+BJ §n). The older sections are kept as they were written. Where they disagree with this roadmap,
+the errata in §0.5 take precedence.*
+
+### 0.1 Plain-language summary
+
+The best proved bound for sets of integers with no three equally spaced elements loses an extra
+`log log N` factor in the exponent. That loss comes from bookkeeping. Each round of the
+Kelley–Meka argument zooms into a smaller "window" (a Bohr set). Each zoom shrinks every earlier
+window direction by a factor that grows slowly with the problem size, roughly `1/log(1/density)`,
+instead of by a fixed constant. In Lean we checked that this factor is the only source of the
+`log log`. If every zoom shrank old directions by a constant, or if every larger shrink came with a
+proportionally larger density gain (a *paid* step), the `log log` would disappear and give
+`r₃(N) ≤ N·exp(−c(log N)^{1/6})`.
+
+Rounds 13–26 then tried to build such a step. With Gaussian (theta) windows, most of the
+ingredients are now in place, rigorous on paper and partly in Lean:
+
+* relation control (Theorem Q);
+* a constant-shrink local Chang lemma (Theorem GLC);
+* a reduction of the step to "the set looks constant inside small Gaussian pieces"
+  (`PieceSupply`).
+
+What is still missing is one analytic statement, in two forms (§0.4):
+
+* show that the set looks constant inside the pieces, except when there is a cheap density gain;
+* or show that every expensive zoom at low density gains a power of the dimension.
+
+Many natural shortcuts have been ruled out, with proofs or counterexamples (§0.3).
+
+### 0.2 Dependency diagram
+
+Legend:
+* green: Lean (axiom-clean);
+* blue: rigorous on paper;
+* yellow: sketch, numerics or heuristic;
+* red: open;
+* grey: refuted (see §0.3).
+
+```mermaid
+flowchart TD
+  GOAL["r₃(N) ≤ 12N·exp(−c(log N)^(1/6))<br/>rothNumberNat_le_of_logLogFreePaidStep<br/>(LogLogPaid.lean)"]:::lean
+  PAIDSTEP["LogLogFreePaidStep / KmStepSupplyPaid<br/>step with ρ' ≥ λ₀(α/α')^C₀ ρ, M ≲ u⁴<br/>km_card_lt_exp_of_paid_supply (LogLogPaid.lean)"]:::lean
+  CRIT["Paid criterion: g^C₀ ≥ λ₀/x; amortised Σlog(1/x_j)=O(u)<br/>paid_iff, prod_shrink_ge_of_paid, prod_shrink_ge_sparse<br/>(AmbientPeriods.lean, BJ §16)"]:::lean
+  POLY["Polylog shrink (1+log u)^(−c) is not enough<br/>km_card_lt_exp_of_paid_supply_polylog,<br/>chain_cost_le, chain_cost_shrink_eq (RelationControl.lean, BJ §12)"]:::lean
+  Q["Theorem Q: quotient smoothing, relation control<br/>(BJ §12.2; pieces: theta_tail_le, normaliser_sub_one_le_theta)"]:::paper
+  GLC["Theorem GLC on ℤ/N: O(η⁻² log 1/ξ) births, constant shrink c<br/>(BJ §17; Lean pieces GaussianChangIter.lean,<br/>exists_phase_increment_zmod, twisted_periodization_pos; audited BJ §19)"]:::paper
+  PIECE["PieceSupply ⇒ gain on one piece (C₀ = 0)<br/>exists_piece_increment, PieceSupply.exists_increment<br/>(CovariantPeriods.lean, BJ §18)"]:::lean
+  POO["Dichotomy interface PieceOrPaid ⇒ paid with C₀ = 1<br/>PieceOrPaid.exists_paid (PieceSpectral.lean, BJ §21)"]:::lean
+  COV["Within-piece covariance = ⟨φ,(δ−σ∗σ̃)ψ⟩ = off-ball spectral mass<br/>sum_within_cov_eq_kernel, sum_spectral_tail_le (PieceSpectral.lean, BJ §21)"]:::lean
+  SSTAB["(S) ⇔ spectral invariance at level ε/k; single-step drop<br/>moment_sq_le, single_step_drop, sum_low_mul_le_drop,<br/>sum_high_mul_le_pow (KFoldStability.lean, BJ §23)"]:::lean
+  ANN["OPEN (O1): annulus case of (S)/PieceSupply"]:::open
+  SHELL["Thin/radial shells: moved-centre gain ≈ 0.7/x, d-free<br/>(e24, e30 B, e31 C)"]:::sketch
+  ROUTEB["Route (b): translate steps shrink d^(−1/4)<br/>ℓ⁴ budget: sub_log_one_add_le_sq, sq_div_le_sub_log_one_add;<br/>amortisation card_late_le (RouteB.lean, BJ §16, §20)"]:::lean
+  D["OPEN (O2): big-jump dichotomy (D), BJ §20.4"]:::open
+  Z["(Z), BJ §22.5 (⇔ D for zero-bias sets)<br/>reduced in BJ §24 to (Z′)"]:::sketch
+  ZP["OPEN (O3): (Z′) high-dimensional Roth-type count at scale σ, BJ §24.5"]:::open
+  SZ["Piece dichotomy: dilation mismatch (paid) or local deficit<br/>sum_cube_ge_add_var, exists_piece_local_deficit3,<br/>sum_loss_le_of_paid (StatementZ.lean, BJ §24)"]:::lean
+  RAD["Radial bias identity (BJ §22.3, paper) + DichotomyD.lean<br/>sum_second_diff_eq_zero, corr_det_le_one, exists_piece_mul_sub_ge"]:::paper
+  FP["𝔽_pⁿ energy-chain track (BJ §1–§13): exists_energy_ge_of_step,<br/>relative_step_of_local_avg, relative_step_of_cover, crossOverlap_sq_le, …"]:::lean
+  GAP1["Gap 1: common / constrained KM step at KM strength (BJ §8–§13)"]:::open
+  WP["Width-preserving step (BJ §12 target)"]:::refuted
+
+  PAIDSTEP --> GOAL
+  CRIT --> PAIDSTEP
+  POLY -.->|"rules out polylog shrinks"| PAIDSTEP
+  Q --> GLC
+  GLC --> PIECE
+  COV --> PIECE
+  SSTAB --> COV
+  ANN --> SSTAB
+  PIECE --> POO
+  SHELL --> POO
+  POO -->|"route a: C₀ ≤ 1, λ₀ = Θ(c·s)"| PAIDSTEP
+  ROUTEB --> D
+  RAD --> Z
+  SZ --> Z
+  ZP --> Z
+  Z --> D
+  D -->|"route b: C₀ = O(1)"| PAIDSTEP
+  FP --> GAP1
+  GAP1 --> WP
+  WP -.->|"false: shells, BJ §14"| CRIT
+
+  classDef lean fill:#c8f7c5,stroke:#2e7d32;
+  classDef paper fill:#cfe2ff,stroke:#1565c0;
+  classDef sketch fill:#fff3bf,stroke:#b8860b;
+  classDef open fill:#ffcdd2,stroke:#c62828;
+  classDef refuted fill:#e0e0e0,stroke:#616161;
+```
+
+**How the pieces fit (route (a), constant shrink).**
+1. Theorem Q keeps theta-Bohr measures smooth while relations are quotiented out (one-time cost
+   per dimension).
+2. Theorem GLC captures the large spectrum of the sifted set in a dual ball after
+   `O(η⁻² log 1/ξ)` births. The final measure `B′` is a constant shrink `c = √(ν/(4 log(4/η)))` of
+   every width.
+3. Kelley–Meka's spread gives an ambient gain `(1+2ε)` for the pairing `⟨1_{A₁}/α, μ_{A₂}∗1_F⟩`.
+   `exists_piece_increment` turns this into a gain `(1+ε)` on one Gaussian piece of `B′` (relative
+   width `s`), provided the within-piece covariance is `≤ ε·baseline` (`PieceSupply`).
+4. `PieceOrPaid.exists_paid` packages the alternative of a paid step with `C₀ = 1`, which thin
+   shells need.
+5. Plugged into `KmStepSupplyPaid`, this is a step with `C₀ ≤ 1` and `λ₀ = Θ(c·s)`.
+
+The missing link is the supply of `PieceSupply`, or of a paid step: (O1).
+
+**Route (b), translation steps.** Standard almost periodicity costs a shrink of `d^{−1/4}` per
+step (BJ §16, §20, three independent reasons). Such steps are affordable at density `≥ u^{−c}`
+(`card_late_le`: `O(log u)` steps of cost `O(log u)`). At lower density they must gain `d^{Ω(1)}`.
+That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and BJ §24 reduces
+(Z) to (Z′) = (O3).
+
+**Status of the main paper results.**
+
+| result | where | status |
+|---|---|---|
+| `log log` = per-step shrink `λ ≈ u^{−38}` | §1, `kmLamSix_le`, `kmLamW7` | Lean |
+| constant or paid shrink ⇒ `(log N)^{1/6}` bound | §2, LogLog.lean, LogLogPaid.lean | Lean (conditional theorems) |
+| polylog shrink gives only `log log log` | BJ §12, RelationControl.lean | Lean |
+| Theorem Q (relation control by quotienting) | BJ §12.2 | paper; audited BJ §19 (E13) |
+| regularity replaced by Gaussian divisibility | BJ §14 angle 2, GaussianWidth.lean | Lean on `ℝ^d` pieces; `ℤ/N` sketch |
+| Theorem GLC on `ℤ/N` | BJ §17, GaussianChangIter.lean, FourierIncrement.lean | paper; finite pieces in Lean; audited BJ §19 |
+| measure-level Mehler reduction (`PieceSupply`) | BJ §18, CovariantPeriods.lean | Lean |
+| within-piece covariance as spectral mass; `PieceOrPaid` | BJ §21, PieceSpectral.lean | Lean (real-space form); Fourier form checked numerically (e31 A) |
+| (S) ⇔ spectral invariance; single-step drop | BJ §23, KFoldStability.lean | Lean |
+| `d^{−1/4}` law for translation steps | BJ §16, §20, AmbientPeriods.lean, RouteB.lean | Lean (scalar bounds, counting barrier) + exact computation |
+| radial structure is paid (gain `≈ 0.7/x`) | BJ §14, §20 (e24, e30 B) | numerics, `d`-free |
+| radial bias identity; CLT-type sets are 3AP-normal | BJ §22.3, DichotomyD.lean | paper + Lean pieces; joint CLT assumed |
+| exact rank budget: `M ≤ 10¹⁶u^a` gives exponent `1/(a+2)`; log-volume form | BJ §24, `km_card_lt_exp_of_paid_supply`, `sum_loss_le_of_paid` | Lean |
+| piece dichotomy for (Z): dilation mismatch or local deficit | BJ §24, StatementZ.lean | Lean; "mismatch is paid" on paper + numerics |
+| full GLC iteration with quotient steps | BJ §19 "Not checked" | not tested numerically |
+| theta-Bohr data as one Lean statement | BJ §19.3 | not formalised |
+
+### 0.3 Refuted targets and shortcuts (do not retry)
+
+| # | target / shortcut | why it fails | where |
+|---|---|---|---|
+| R1 | "few 3APs (constant ratio `r₃ ≤ 1/2`) ⇒ `E_V ≥ L^δ` at codim `poly(L)`" | `A = ({0,1}^m × 𝔽₃^{n−m}) ∩ R`: `r₃ ≈ (3/4)^m` fixed, every gain `≤ (3/2)^m + o(1)` while `L → ∞` | BJ §2 |
+| R2 | same, for permutation-symmetric sets, `p ≥ 29` | `{Σxᵢ ∈ B} ∩ T`: `E_V ≤ p + p^r/(αn)` | §7.3 |
+| R3 | per-frequency (weighted) Bohr radii | AM–GM: cost `≥ n log(n/ε)`, same as uniform (`sum_log_inv_ge_of_sum_le`) | §3 angle 3 |
+| R4 | bookkeeping tweaks (age weighting, rank-tied `J`, fewer nested narrowings, wider-scale almost periods) | change constants only | §3 angles 4–8 |
+| R5 | batching `(1+c)` steps under one narrowing | paid only with `C₀ ≈ 76000 log u` (`kmStepSupplyPaid_of_supply_pow`) | §5 angle 5 |
+| R6 | `𝔽_pⁿ` targets with codimension `poly(L)` of degree `≥ 5` | trivial: `n = O(L⁵)` (Kelley–Meka) or `n = O_p(L)` (Ellenberg–Gijswijt), `V = {0}` works | BJ §7, §9 angle 10 |
+| R7 | mixture Croot–Sisask with one shift for all heavy cosets | sampling needs `#H·poly(L)` codimension, same as intersecting | BJ §7 |
+| R8 | quasi-polynomial affordable case | gives a weaker bound than the current one | BJ §10 angle 1 |
+| R9 | chains of radius-losing relative steps | never paid (`paid_chain_le`) | BJ §10 angle 2 |
+| R10 | constrained Kelley–Meka without the stopping rule `E_V < L^δ` | random-dilation twisted shears | BJ §11 angle 7 |
+| R11 | "confinement ⇒ `(1+c)` increment" as a paid step | `O(C₀δ)` per epoch allowed, `Θ(δ log L/ε)` needed | BJ §13 |
+| R12 | per-step shrink `(1+log u)^{−c}` | leaves `log log log N` (`km_card_lt_exp_of_paid_supply_polylog`) | BJ §12 |
+| R13 | width-preserving step (old widths exactly kept) | shells/Behrend sets carry structure in old directions | BJ §14 |
+| R14 | dimension-free isotropic Gaussian Croot–Sisask | the ambient itself: translate cost `KL = πdx²` | BJ §14 angle 5 |
+| R15 | containment-form Gaussian Chang with `ξ`-free radius | half-spaces force radius `√L` | BJ §15 |
+| R16 | translation almost periodicity relative to any ambient at constant shrink | `d^{−1/4}` from counting, Hölder `exp(d/4p²)` and posterior width; `ℓ⁴` budget `Σ sᵢ⁴ = O(1)` | BJ §16, §20 |
+| R17 | re-centring the ambient to escape the counting barrier | parallelogram identity about any centre (`sq_sub_le_of_shell`) | BJ §18 |
+| R18 | §17.4 per-element translation interface | fails on thin shells (period mass `e^{−Θ(d)}`) | BJ §18 angle 8 |
+| R19 | `L²` route to `PieceSupply` via GLC | sparse sets keep off-ball `L²` mass `≈ 1/α`, so `η ≲ ε√α` and `poly(1/α)` births (e31 B, e33 C) | BJ §21 angle 1, §23 |
+| R20 | spectral positivity alone | needs pieces of shrink `1/p`, `log L` per step | BJ §21 angle 2 |
+| R21 | martingale / OU square functions; hypercontractivity inside pieces | recover the `d^{−1/4}` law / act only on low Hermite levels | BJ §21 angles 3, 5 |
+| R22 | `k`-fold device `(μ∘μ)^{∗k}` as a weaker route than `L²` | (S) implies the `k = 1` (`L²`) condition (`sum_low_mul_le_drop`, `β = η²`) | BJ §23 |
+| R23 | Gaussian-smoothed `X` for (S) | `T_{k+1}/T₁` depends on `kc²`: shrink `k^{−1/2}`, or births `e^{2L/k}` | BJ §23 angle 5 |
+| R24 | first-step drop as a paid increment | `L²` energy gain `ε/k`; paid only with `C₀ ≳ k log k` | BJ §23 angles 2, 10 |
+| R25 | translates in `O(1)` cheap directions | silent directions must shrink to `0` | BJ §20 angle 6 |
+| R26 | explaining a local-count deficit by energy across pieces | the direction is reversed: variance *raises* the normal count (`sum_cube_ge_add_var`) | BJ §24 angle 2 |
+| R27 | recursing (Z) into pieces | cost-neutral: re-creates `(D/4) log d`, the `d^{−1/4}` loss | BJ §24 angle 4 |
+| R28 | "radial flatness ⇒ normal local count" | a rank-1 Salem–Spencer set is radially flat and 3AP-poor (handled by a rank-1 step) | BJ §24 angle 5, e34 B |
+| R29 | Kelley–Meka inside a `σ`-copy, or copy-relative Fourier | composite shrink `σu^{−38}`; gains `1 + O(α²)`; copy phases are incoherent | BJ §24 angles 1, 7 |
+
+*Not refuted but unestablished:* three-variable power increments in `𝔽₃ⁿ` (§5). The data cannot
+separate them from noise at `n ≤ 14`.
+
+### 0.4 Open statements
+
+Notation: `u = ℓ + 1 ≍ log(1/α)`, `L = log(1/α)`, `d` = rank of the current theta-Bohr measure.
+"Paid" means `KmStepSupplyPaid` with the given `C₀`, `M ≲ u⁴` new frequencies and constant `λ₀`.
+By `rothNumberNat_le_of_logLogFreePaidStep` (LogLogPaid.lean) any of the following gives
+`r₃(N) ≤ 12N·exp(−c(log N)^{1/6})`, with `c` depending on `λ₀` and `C₀`.
+
+**(O1) Annulus case of (S) / PieceSupply** (BJ §21, §23).
+
+*Setting.*
+* `B′` and the GLC-captured `X` are the output of Theorem GLC: `Δ_η(X) ⊆ {ν̂_{B′} ≥ 1 − ν}`.
+* `σ` is a Gaussian piece of relative width `s` on `B′`.
+* In the symmetric form (BJ §23 angle 7): `X = A_s` (sifted), `g = (μ_A∘μ_A)^q` (so `ĝ ≥ 0`),
+  `a = ĝ`, `b = |μ̂_X|²`, `T_j = Σ a bʲ`, `k ≍ L/log(1/η)`.
+
+*Statement.* If at least `ε T₁` of the `a·b` mass lies where `1 − b ≥ ε/k` (the annulus left by
+`sum_high_mul_le_pow`), then there is a paid step with `C₀ = O(1)` and `poly(L)` births.
+
+*Direct form.* For `(φ, ψ) = (1_{A₁}/α, μ_{A₂}∗1_F)` from the Kelley–Meka spread (with the
+§18 local-count setup), either `Σ_t τ_t Cov_t(φ, ψ) ≤ εM·baseline`, or some piece of shrink `c`
+gains `g` with `λ₀ ≤ c·g`. This is exactly `PieceOrPaid`.
+
+*Would give.* With Theorem Q, Theorem GLC and `PieceOrPaid.exists_paid`: a paid step with
+`C₀ ≤ 1`, `λ₀ = Θ(c·s)` and `M = O(η⁻² log 1/ξ) = poly(L)` births (`O(L²)` when
+`ξ = α^{O(L)}`). Hence the `(log N)^{1/6}` bound, modulo assembling Theorem GLC as one formal
+statement (BJ §19.3).
+
+**(O2) Big-jump dichotomy (D)** (BJ §20.4). Every translate-type step taken at density
+`α ≤ u^{−c}` either shrinks old widths only by a constant, or gains `d^{Ω(1)}`.
+
+*Would give.*
+* Steps gaining `d^κ` at shrink `d^{−1/4}` are paid with `C₀ = ⌈1/(4κ)⌉`.
+* Steps at density `≥ u^{−c}` number `O(log u)` (`card_late_le`), at cost `O(log u)` each, which
+  `prod_shrink_ge_sparse` absorbs.
+* So route (b) is paid with `C₀ = O(1)`, and the `(log N)^{1/6}` bound follows.
+
+**(O3) High-dimensional count (Z′)** (BJ §24.5; it refines (Z) of BJ §22.5). Suppose a set has
+no dilation mismatch about any piece centre at any depth, and no structure of dimension
+`≲ D/log D`. Then its local 3AP count at `σ = d^{−1/4}` is `≥ (1 − o(1))α³`.
+
+*Background.*
+* (Z) states: if `E[1_A | ‖x‖] ≈ α`, then either the local count is `≥ (1 − o(1))α³`, or a
+  constant-shrink or low-rank step gains `1 + Ω(1)`.
+* By BJ §24, (Z) follows from (Z′), given three things:
+  * mismatch is paid (moved-centre radial step; paper and numerics);
+  * low-dimensional structure is paid by anisotropic shrinks (`k log k = O(D)`, which needs
+    theta-Bohr widths in the iteration);
+  * Kelley–Meka in dimension `k`.
+
+*Would give.* (Z), hence (D) for zero-bias sets (BJ §22), hence (O2) with its consequence above.
+Radial-bias sets are already paid. BJ §24 notes that a proof seems to need either a phase-coherence
+principle across copies or a triple (midpoint) inequality for Gaussian-correlated non-monotone
+sets.
+
+*Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
+* `M ≤ 10¹⁶u⁴` new frequencies per step;
+* total rank `D = (2000u + 1)M`;
+* `J ≤ 72002D`;
+* gain `≥ 1 + 1/2000`.
+
+With `M ≤ 10¹⁶u^a` the exponent is `1/(a + 2)`. Each of (O1)–(O3) therefore gives the `1/6`
+statement when its step uses `M = O(u⁴)` frequencies, and a weaker `log log`-free exponent
+`1/(a+2)` for `poly(u)` frequencies of degree `a`.
+
+*Also open in the `𝔽_pⁿ` track* (superseded for the integer goal by route (a), kept for
+reference): gap 1, the common or constrained Kelley–Meka step at Kelley–Meka strength for
+3AP-rich heavy families (BJ §11.3, §13.3).
+
+### 0.5 Errata and corrections so far
+
+| # | where | what was wrong | status |
+|---|---|---|---|
+| X1 | BJ §17.2(a) (E1) | "No Kronecker step" wording: a translate shifts every phase, and for a unit `θ` the new phase alone is reachable. The real issue is keeping the old phases fixed. | Fixed in place (BJ §19); the proof never used a translate |
+| X2 | BJ §17.4 (E2) | Claimed `dμ′/dν₀ ≤ θ₁^m`; no bound in `m` holds (births up to `1.19` each, quotient components up to `T^{r′}`) | Fixed in place (BJ §19); the conclusion only gets stronger |
+| X3 | BJ §17.2(a) (E3), §17.1 (E5) | unstated strict inequality; redundant smoothness hypotheses | Tightened (BJ §19) |
+| X4 | BJ §21 angle 6 | Presented "PieceSupply ⇐ GLC + (S)" as a reduction to a weaker statement. In fact (S) implies the `k = 1` (`L²`) condition and is strictly stronger. | Corrected in BJ §23 (`sum_low_mul_le_drop`) |
+| X5 | BJ §8 angle 6 (caveat, BJ §9 angle 10) | The §8 dichotomy uses the polynomial method, which has no `ℤ/N` analogue. The transferable form is quasi-polynomial (`dim_lt_of_heavy_threeAPFree`), which by BJ §10 angle 1 is too weak for the paid accounting. | Caveat recorded in BJ §8; superseded |
+| X6 | BJ §6 "if that lemma holds" | Must be read with the per-round codimension cap `≲ L⁴`. Without it the `𝔽_pⁿ` target is trivial (R6). | Scope correction in BJ §7 |
+| X7 | BJ §14 angle 3 | The midpoint law `ν_{ρ/√2}` lives on a shell disjoint from the ambient bulk, so the `√2` dichotomy needs a radially aware count | Caveat in BJ §16.3 |
+| X8 | this file, §2 and §5–§6 | Theorem counts (`352`, `355`, `358`) are historical. `scripts/AxiomCheck.lean` now lists every public theorem of `Erdos142Lean/CapSet` (604 `#print axioms` lines in total). | Updated 2026-12-01 |
+
+---
+
 ## Summary
 
 * **Where the `log log` comes from (proved in Lean, pinned to one parameter).** Each zoom-in
