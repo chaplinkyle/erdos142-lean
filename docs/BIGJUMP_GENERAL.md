@@ -2921,7 +2921,7 @@ arguments prove (Z)?
 |---|---|
 | `sum_cube_ge_add_var` | `∑ w a³ ≥ α³ + 2α ∑ w (a − α)²` (probability `w`, `a ≥ 0`) |
 | `exists_piece_local_deficit` | `∑ w T < (1 − ε)α³` ⇒ some `Tᵢ < (1 − ε) aᵢ³` |
-| `exists_piece_local_deficit3` | `b,c ≥ (1−δ)a`, `∑ w T < (1−ε)(1−δ)²α³` ⇒ some `Tᵢ < (1−ε)aᵢbᵢcᵢ` |
+| `exists_piece_local_deficit3` | `b,c ≥ (1−δ)a`, `∑wT < (1−ε)(1−δ)²α³` ⇒ some `Tᵢ < (1−ε)aᵢbᵢcᵢ` |
 | `sum_loss_le_of_paid` | `ℓᵢ ≤ D(c + C₀ log gᵢ)` ⇒ `∑ ℓᵢ ≤ D(cK + C₀ ∑ log gᵢ)` |
 
 ### 24.2 Exact piece mixture
