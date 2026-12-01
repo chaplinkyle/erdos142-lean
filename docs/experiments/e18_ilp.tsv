@@ -1,0 +1,28 @@
+p=3	n=4	s=12	codim=1	cmax=6	gain=1.500	lb_gain=1.500	status=Optimization terminated successfully. (H	n3=1080	nflats=120
+p=3	n=4	s=18	codim=1	cmax=8	gain=1.333	lb_gain=1.333	status=Optimization terminated successfully. (H	n3=1080	nflats=120
+p=3	n=4	s=16	codim=2	cmax=4	gain=2.250	lb_gain=2.250	status=Optimization terminated successfully. (H	n3=1080	nflats=1170
+p=3	n=4	s=20	codim=2	cmax=4	gain=1.800	lb_gain=1.800	status=Optimization terminated successfully. (H	n3=1080	nflats=1170
+p=3	n=4	s=18	codim=2	cmax=4	gain=2.000	lb_gain=2.000	status=Optimization terminated successfully. (H	n3=1080	nflats=1170
+p=3	n=4	s=20	codim=1	cmax=9	gain=1.350	lb_gain=1.350	status=Optimization terminated successfully. (H	n3=1080	nflats=120
+p=3	n=4	s=14	codim=2	cmax=4	gain=2.571	lb_gain=2.571	status=Optimization terminated successfully. (H	n3=1080	nflats=1170
+p=3	n=4	s=12	codim=2	cmax=4	gain=3.000	lb_gain=3.000	status=Optimization terminated successfully. (H	n3=1080	nflats=1170
+p=3	n=4	s=14	codim=1	cmax=7	gain=1.500	lb_gain=1.500	status=Optimization terminated successfully. (H	n3=1080	nflats=120
+p=5	n=3	s=10	codim=1	cmax=4	gain=2.000	lb_gain=2.000	status=Optimization terminated successfully. (H	n3=7750	nflats=155
+p=5	n=3	s=10	codim=2	cmax=2	gain=5.000	lb_gain=5.000	status=Optimization terminated successfully. (H	n3=7750	nflats=775
+p=5	n=3	s=15	codim=1	cmax=5	gain=1.667	lb_gain=1.667	status=Optimization terminated successfully. (H	n3=7750	nflats=155
+p=5	n=3	s=15	codim=2	cmax=2	gain=3.333	lb_gain=3.333	status=Optimization terminated successfully. (H	n3=7750	nflats=775
+p=3	n=4	s=16	codim=1	cmax=8	gain=1.500	lb_gain=1.500	status=Optimization terminated successfully. (H	n3=1080	nflats=120
+p=5	n=3	s=20	codim=2	cmax=2	gain=2.500	lb_gain=2.500	status=Optimization terminated successfully. (H	n3=7750	nflats=775
+p=5	n=3	s=25	codim=1	cmax=6	gain=1.200	lb_gain=1.200	status=Optimization terminated successfully. (H	n3=7750	nflats=155
+p=5	n=3	s=25	codim=2	cmax=2	gain=2.000	lb_gain=2.000	status=Optimization terminated successfully. (H	n3=7750	nflats=775
+p=7	n=2	s=6	codim=1	cmax=2	gain=2.333	lb_gain=2.333	status=Optimization terminated successfully. (H	n3=1176	nflats=56
+p=7	n=2	s=8	codim=1	cmax=2	gain=1.750	lb_gain=1.750	status=Optimization terminated successfully. (H	n3=1176	nflats=56
+p=7	n=2	s=10	codim=1	cmax=3	gain=2.100	lb_gain=2.100	status=Optimization terminated successfully. (H	n3=1176	nflats=56
+p=7	n=2	s=12	codim=1	status=The problem is infeasible. (HiGHS Status	n3=1176	nflats=56
+p=3	n=5	s=27	codim=1	cmax=12	gain=1.333	lb_gain=1.222	status=Time limit reached. (HiGHS Status 13: Ti	n3=9801	nflats=363
+p=3	n=5	s=33	codim=1	cmax=15	gain=1.364	lb_gain=1.182	status=Time limit reached. (HiGHS Status 13: Ti	n3=9801	nflats=363
+p=3	n=5	s=39	codim=1	cmax=17	gain=1.308	lb_gain=1.154	status=Time limit reached. (HiGHS Status 13: Ti	n3=9801	nflats=363
+p=3	n=5	s=45	codim=1	status=Time limit reached. (HiGHS Status 13: mo	n3=9801	nflats=363
+p=3	n=5	s=27	codim=2	cmax=7	gain=2.333	lb_gain=1.667	status=Time limit reached. (HiGHS Status 13: Ti	n3=9801	nflats=10890
+p=3	n=5	s=39	codim=2	cmax=9	gain=2.077	lb_gain=1.385	status=Time limit reached. (HiGHS Status 13: Ti	n3=9801	nflats=10890
+p=5	n=3	s=20	codim=1	cmax=6	gain=1.500	lb_gain=1.250	status=Time limit reached. (HiGHS Status 13: Ti	n3=7750	nflats=155
