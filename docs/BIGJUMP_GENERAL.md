@@ -1754,3 +1754,165 @@ Chang.
   missing lemma 2 (§16) in its per-element form. Together these would give a step that shrinks
   every width by a constant. That is a paid step with `C₀ = 0` and `λ₀ = c(η,ν)`, which §12 says
   removes the `log log`.
+
+## 16. Round 21: missing lemma 2, almost periodicity relative to the ambient (2026-12-01)
+
+*Owner: general-set track (second worker). Lean: `Erdos142Lean/CapSet/AmbientPeriods.lean`.
+Numerics: `docs/experiments/e26_ambient_periods.py`. §15 (Gaussian local Chang) belongs to another
+worker and is only cited.*
+
+**Question.** Is there an almost-periodicity lemma whose translate cost is measured relative to
+the ambient (theta/Gaussian) measure, so that an ordinary `(1+c)` step keeps old widths up to a
+constant, or shrinks them by `x` only while gaining `x^{−1/C₀}`?
+
+**Short answer.**
+* **Exact requirement** (Lean). A shrink `x` with gain `g` is paid iff `g^{C₀} ≥ λ₀/x`.
+  Amortised, the old-width shrinks must multiply to `≥ λ₀^K Γ^{−C₀}`. Equivalently,
+  `Σ log(1/x_j) = O(u)` over the `K ≍ u` steps; `O(u/B)` steps of cost `B` are affordable.
+* **Every translation route found here shrinks by `d^{−1/4}` per step for Gaussian ambients**
+  (`d^{−1}` for Bohr boxes). Three separate costs land on the same exponent:
+  * the 3AP counting measure;
+  * the Hölder normalisation of a non-flat ambient;
+  * the posterior width of a common-shift Croot–Sisask.
+
+  So `log(1/x) ≍ ¼ log d = Θ(log u)` per step, which is the `log log` again. Gaussians improve
+  only the constant.
+* **The obstruction is the radial (quadratic) direction, and its structure is paid.**
+  * Ambient-relative invariance under translates fails at `x ≈ d^{−1/4}` only through the drift
+    `|t|² = x²ρ²d`.
+  * Covariant (Mehler) moves `z ↦ √(1−x²) z + x g` show no `d`-dependence (e26 A).
+  * Radial structure has paid moved-centre increments (e24).
+* **What is missing.** Either a *covariant* almost-periodicity lemma on `ℤ/N`, or translate-type
+  steps that are big jumps (`gain ≥ u^{Ω(1)}`). The first would give constant-shrink steps
+  together with §15 angle 8.
+
+### 16.1 New Lean: `Erdos142Lean/CapSet/AmbientPeriods.lean` (8 theorems, axiom-clean)
+
+| Theorem | Content |
+|---|---|
+| `overlap_le_of_shift` | If `w` has variance `≤ σ²` along `φ` and `w'` is centred `D` further along, then `Σ min(w,w') ≤ 4σ²/D²`. For any ambient with per-direction spread `ρ`, an isotropic translate of relative width `x` in rank `d` overlaps it by `≤ 4/(x²d)`. |
+| `exists_ratio_ge_of_le` | Averaging: `0 ≤ P ≤ Q` ⟹ some `a` has `Q a > 0` and `(ΣP)·Q a ≤ (ΣQ)·P a`. |
+| `sum_shift_eq` | A common shift `y ↦ y − (s,…,s)` permutes `G^k`. |
+| `exists_shift_posterior_ge` | **Weighted Croot–Sisask pigeonhole.** Some `y ∈ G^k` has posterior `s ↦ τ(s)∏ν(yᵢ−s)` giving the good shifts mass `≥ ν^k(Gd)`. No `|A+S| ≤ K|A|` hypothesis is used. |
+| `paid_iff` | `λ(1/g)^{C₀} ≤ x ⟺ λ/x ≤ g^{C₀}`. |
+| `paid_posterior_iff` | For `x = (k+1)^{−1/2}`: paid ⟺ `λ√(k+1) ≤ g^{C₀}`. |
+| `prod_shrink_ge_of_paid` | Paid steps with total gain `≤ Γ` keep `∏x_j ≥ λ^K Γ^{−C₀}`. |
+| `prod_shrink_ge_sparse` | Shrinks `≥ λ` except on `J`, where they are `≥ e^{−B}` ⟹ `∏x_j ≥ λ^K e^{−|J|B}`. |
+
+### 16.2 Numerics: `e26_ambient_periods.py` (`ρ = 1`, ambient `N(0,I_d)`, `w = N(0,2I_d)`)
+
+* **(A) Thin shell, `h = (μ_A∗μ_A)/w`.** The table gives `E_w|h(move z) − h(z)|` as
+  translate | Mehler.
+
+  | `d` | `x=0.02` | `0.05` | `0.1` | `0.2` | `0.4` |
+  |---|---|---|---|---|---|
+  | `10²` | 0.01 \| 0.01 | 0.02 \| 0.03 | 0.05 \| 0.06 | 0.11 \| 0.13 | 0.32 \| 0.24 |
+  | `10³` | 0.01 \| 0.01 | 0.03 \| 0.03 | 0.07 \| 0.06 | 0.25 \| 0.13 | 0.78 \| 0.24 |
+  | `10⁴` | 0.01 \| 0.01 | 0.05 \| 0.03 | 0.20 \| 0.06 | 0.68 \| 0.13 | 1.00 \| 0.24 |
+
+  Translates break down at `x ≈ d^{−1/4}`. The Mehler column is the same for every `d`.
+* **(B) Counting barrier.** `A` = the radial bulk window `||z| − √d| ≤ √2` of the ambient
+  (ambient density `≈ 0.95`). The table gives the fraction of 3APs `(x, x+e, x+2e)` with
+  `x ∈ A` and `e ~ N(0,s²I)` that stay in `A`, as Gaussian window | radially flat annulus
+  (`|x|²` uniform on `[d/2, 3d/2]`).
+
+  | `d` | `s=0.05` | `0.1` | `0.2` | `0.3` | `0.5` |
+  |---|---|---|---|---|---|
+  | `10²` | 0.99 \| 0.98 | 0.97 \| 0.95 | 0.82 \| 0.84 | 0.39 \| 0.65 | 0.00 \| 0.09 |
+  | `10³` | 0.98 \| 0.99 | 0.88 \| 0.96 | 0.07 \| 0.84 | 0.00 \| 0.64 | 0.00 \| 0.03 |
+  | `10⁴` | 0.92 \| 0.99 | 0.20 \| 0.96 | 0.00 \| 0.84 | 0.00 \| 0.64 | 0.00 \| 0.01 |
+
+### 16.3 Angles (13)
+
+1. **Exact gain law** (Lean, `paid_iff` and the three lemmas after it).
+   * `log g ≥ (log(1/x) − log(1/λ₀))/C₀`: gain must be polynomial in `1/x`.
+   * For `x = d^{−1/4}` this means `g ≥ d^{1/(4C₀)} = u^{Ω(1/C₀)}`, so each such step must be a
+     big jump (§6 sense).
+   * Alternatively, by `prod_shrink_ge_sparse`, only `O(u/log u)` steps may pay `Θ(log u)`.
+2. **Changing the ambient cannot make translates cheap** (Lean `overlap_le_of_shift`).
+   * Box, ball, Gaussian, annulus or any measure with spread `ρ` along `t̂` has
+     `TV(μ, μ+t) ≥ 1 − 4/(x²d)`. This is the measure-free form of §14 angle 5.
+   * *Translates inside the ambient's support* (the KL `|t|²/ρ²` budget) are the case `x²d ≲ 1`.
+3. **Anisotropic translates aligned with `A`'s spectrum** (negative).
+   * The same bound holds direction by direction, so `Σ_j x_j² ≲ 1`: translates can be wide in
+     only `O(1)` directions at relative width `Θ(1)`.
+   * Widening along spectral directions is §15's level-2 refit, which is a birth cost. In silent
+     directions nothing is gained.
+4. **Weighted Croot–Sisask by conditioning on the common shift** (Lean
+   `exists_shift_posterior_ge`; Gaussian computation on paper).
+   * Sample `a₁..a_k ~ ν_A`, shift by `s ~ ν_S = N(0,x²ρ²)`, and pigeonhole against the law
+     `Q_k` of `(aᵢ + s)`, not against `(A+S)^k`. The `K` of `|A+S| ≤ K|A|` disappears (it is
+     effectively `1/α`).
+   * For Gaussians the posterior is `N(m(y), ρ²/(k + x^{−2}))`, `m(y) = x²Σyᵢ/(1+kx²)`: a moved
+     centre at relative width `≤ k^{−1/2}`, free of `d`. In Bohr boxes the posterior box has width
+     `≍ ρ/k`.
+   * This supplies §15 angle 9's input: per-element almost periods in an ambient-shaped set with
+     `L(ξ) = k log(2/α)`. But the set is shrunk by `k^{−1/2}`, and the norm must be
+     translation-invariant (angle 5).
+5. **Croot–Sisask in `L^p(μ_ambient)`, `p ≍ log(1/α)`** (computation).
+   * Posterior-scale translates move the weight: overlap `≤ 4k/d` by angle 2. So weighted norms
+     do not survive, and the proof must use uniform `L^p(G)`.
+   * Then Hölder against the ambient costs `|F|^{1/p}‖ν‖_{p'}/ν(F)`. For a Gaussian and a
+     typical-set `F` this is `exp(d/(4p²))` (exact Gaussian `L^q` norms). That forces `p ≳ √d`,
+     hence `k ≳ √d`, and the posterior width becomes `d^{−1/4}`.
+   * For boxes the factor is `1`, but the counting needs width `1/d` (angle 6).
+6. **3AP counting measure** (rigorous computation; e26 B).
+   * Jointly Gaussian `x, y, z` with `x + z = 2y` and equal marginals forces `x = z`.
+   * With difference width `s` the marginals sit on shells `s²√d/2` radial s.d. apart. The radial
+     window set `A` has ambient density `≈ α`, no paid increment (it *is* the ambient's bulk), and
+     its 3AP fraction drops to `0` once `s ≫ d^{−1/4}`.
+   * *Caveat for §14 angle 3:* the midpoint law `ν_{ρ/√2}` lives on a shell disjoint from the
+     ambient's bulk, so the `√2` dichotomy needs a radially aware count.
+   * A radially flat ambient removes the barrier (e26 B, right columns, `d`-free). But its density
+     `∝ r^{2−d}` is `e^{Θ(d)}`-non-flat, so angle 5's Hölder cost becomes `e^{Θ(d/p)}`. This is a
+     flatness versus smoothness trade-off.
+7. **Ambient-relative invariance of `h = f/(ν∗ν)`** (e26 A).
+   * For radial structure, translates fail at `x ≈ d^{−1/4}`, because `|z+t|² − |z|²` has the
+     deterministic part `x²ρ²d`.
+   * Along a 3AP, `Q(x) − 2Q(y) + Q(z) = 2Q(e)` for `Q = |φ|²`. The same Behrend convexity is
+     behind angle 6.
+   * Shell structure is paid (e24: gain `≈ 0.7/c`).
+8. **Covariant (Mehler) moves** (sketch of the reduction; e26 A).
+   * Let `K` be the Mehler operator, reversible for `w`. If `‖Kψ − ψ‖_{L^p(w)} ≤ ε` for
+     `ψ = μ_{−A₁}∗1_F`, then reversibility gives
+     `⟨μ_{A₂}, ψ⟩ ≈ ⟨K*μ_{A₂}, ψ⟩`.
+   * So `A₂` gains on some `K(z,·)`, a moved-centre copy of `ν_{cρ}`, which *is* a group
+     translate. That is a paid step with `C₀ = 0` at constant `c`.
+   * *Missing:* proving the invariance. The sampling proof needs one common shift, and Mehler
+     moves are `z`-dependent. `ℤ/N` has no contraction `z ↦ √(1−c²)z` (unit dilations expand
+     phases).
+9. **Schoen–Sisask `L^∞` almost periodicity** (no change). It uses the same pigeonhole and Chang,
+   so it inherits angles 4–5.
+10. **Dichotomy "almost periods at ambient width or a paid increment"** (partial).
+    * True for radial structure (angles 6–7 with e24).
+    * True for level-1/2 structure (§15 refits).
+    * Open in general. The radial window set shows the count itself must be radially aware.
+11. **Gaussian-weighted dependent random choice / sifting** (no loss, no help). These are Hölder
+    arguments that never see widths.
+12. **Moved-centre translates as a guide** (link). The posterior centres `m(y)` are moved centres
+    like the shell increments and §15's level-1 translate (gain `e^{|m|²/2}`, zero shrink). But
+    by §15's Donsker–Varadhan count, isotropic narrowing in all `d` directions occurs only at
+    prior density `e^{−Θ(d)}`. The `k^{−1/2}` is intrinsic to common-shift sampling.
+13. **Big jumps** (bookkeeping, Lean `prod_shrink_ge_sparse`).
+    * A translate step costing `¼ log d` is affordable if it gains `u^{Ω(1)}`, or if at most
+      `O(u/log u)` steps use it.
+    * So the §6 big-jump target and the paid target coincide here.
+
+### 16.4 Status
+
+* **Proved (Lean, axiom-clean):**
+  * the translate overlap bound for every ambient;
+  * the weighted (posterior) Croot–Sisask pigeonhole;
+  * the exact paid gain law, with its amortised and sparse forms.
+* **Rigorous computation / numerics:**
+  * the Gaussian posterior width `(k + x^{−2})^{−1/2}`;
+  * the Gaussian Hölder factor `exp(d/(4p²))`;
+  * the 3AP counting barrier `d^{−1/4}` with the radial window set;
+  * translates versus Mehler moves for `h`.
+* **Remaining gap.** One of the following:
+  * (a) a covariant almost-periodicity lemma on `ℤ/N`: `‖Kψ − ψ‖_{L^p(w)} ≤ ε` for a Mehler-type
+    `K` at constant `c`, modulo `poly(L)` new frequencies (with §15 angle 8 this gives
+    `C₀ = 0`);
+  * (b) translate-type steps that gain `u^{Ω(1)}` each.
+
+  Plain translation-based almost periodicity, whatever the ambient, loses `Θ(log u)` per step.
