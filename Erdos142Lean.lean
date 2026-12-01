@@ -56,6 +56,8 @@ import Erdos142Lean.KelleyMeka.FullStep6
 import Erdos142Lean.KelleyMeka.GroupBound6
 import Erdos142Lean.KelleyMeka.Polylog6
 import Erdos142Lean.KelleyMeka.Exp3
+import Erdos142Lean.PrimeField.ExpP
+import Erdos142Lean.PrimeField.FiniteField
 import Erdos142Lean.KelleyMeka.StepSupply
 import Erdos142Lean.KelleyMeka.StepSupplyPow
 import Erdos142Lean.Bohr.Weighted

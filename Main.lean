@@ -10,6 +10,7 @@ import Erdos142Lean.KelleyMeka.Roth
 import Erdos142Lean.KelleyMeka.Roth7
 import Erdos142Lean.KelleyMeka.Roth6
 import Erdos142Lean.KelleyMeka.Exp3
+import Erdos142Lean.PrimeField.FiniteField
 
 /-!
 # Headline theorems
@@ -218,6 +219,26 @@ theorem kelley_meka_zmod3_5 (V : Type*) [AddCommGroup V] [Module (ZMod 3) V] [Fi
   have h : ((3 : ℕ) : ZMod 3) • x = 0 := by rw [ZMod.natCast_self, zero_smul]
   rw [Nat.cast_smul_eq_nsmul] at h
   rw [← h, succ_nsmul, succ_nsmul, one_nsmul]
+
+/-- **Kelley–Meka over finite fields of odd characteristic, exponent `5`** (the `𝔽_qⁿ` shape of
+Raghavan's argument, arXiv:2603.27045, Theorem 1.5, with the dimension in place of `log N`;
+much stronger bounds are known from the polynomial method). If `K` is a finite field with
+`ringChar K ≠ 2` and `A ⊆ V` is 3AP-free with `2^(-ℓ) |V| ≤ |A|`, then
+`dim_K V < 5·10¹⁹ (ℓ + 1)⁵`; equivalently a 3AP-free set has density `< 2^(-ℓ)` once
+`dim_K V ≥ 5·10¹⁹ (ℓ + 1)⁵`. -/
+theorem kelley_meka_finiteField_5 {K : Type*} [Field K] [Finite K] (hK : ringChar K ≠ 2)
+    (V : Type*) [AddCommGroup V] [Module K V] [Fintype V] (ℓ : ℕ) (A : Finset V)
+    (hA : ThreeAPFree (A : Set V)) (hdens : (1 / 2 : ℝ) ^ ℓ * Fintype.card V ≤ A.card) :
+    Module.finrank K V < 5 * 10 ^ 19 * (ℓ + 1) ^ 5 :=
+  PrimeField.finrank_lt_of_threeAPFree hK ℓ A hA hdens
+
+/-- **Kelley–Meka over `𝔽_pⁿ`, `p` an odd prime, exponent `5`.** A 3AP-free subset of
+`(ZMod p)ⁿ` of size at least `2^(-ℓ) pⁿ` forces `n < 5·10¹⁹ (ℓ + 1)⁵`. -/
+theorem kelley_meka_zmod_5 (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) (n ℓ : ℕ)
+    (A : Finset (Fin n → ZMod p)) (hA : ThreeAPFree (A : Set (Fin n → ZMod p)))
+    (hdens : (1 / 2 : ℝ) ^ ℓ * (p : ℝ) ^ n ≤ A.card) :
+    n < 5 * 10 ^ 19 * (ℓ + 1) ^ 5 :=
+  PrimeField.dim_lt_of_threeAPFree_zmod p hp n ℓ A hA hdens
 
 /-- **The Kelley–Meka bound with iterated sifting in a finite abelian group of odd order,
 exponent `7`.** If `A ⊆ G` is 3AP-free with `2^(-ℓ) |G| ≤ |A|`, then
