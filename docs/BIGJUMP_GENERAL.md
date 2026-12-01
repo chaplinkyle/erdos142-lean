@@ -1605,3 +1605,152 @@ keeping old widths fixed (or losing a bounded total)?
   * GLC (angle 4);
   * an almost-periodicity lemma whose translate cost is measured relative to the ambient
     (angle 11), so that plain `(1+c)` steps keep old widths up to a constant.
+
+## 15. Round 21: missing lemma 1, a Gaussian local Chang bound (2026-12-01)
+
+*Owner: general-set track. Lean: `Erdos142Lean/CapSet/GaussianChang.lean`. Numerics:
+`docs/experiments/e25_gaussian_chang.py`. Missing lemma 2 (ambient-relative almost
+periodicity, §16) belongs to another worker and is not touched here.*
+
+**Question (GLC, §14 angle 4).** Let `X` have `μ_X ≤ ν_W/ξ` for a Gaussian (theta) measure `ν_W`.
+Is the large spectrum `Δ_η(X)` captured by `O_η(L(ξ))` new frequencies plus a dual ball whose
+radius depends on neither `d` nor `ξ`? That is what a paid step with bounded `C₀` needs from
+Chang.
+
+**Short answer.**
+* **Containment form, by the classical proof** (Rudin/Riesz products; angle 3). It gives
+  `|Λ| = O(η⁻²L(ξ))`, independent of `d`, but a dual ball of radius `≍ √L(ξ)`. That is
+  `log log`-type (`λ ≈ L^{−1/2}`). Half-spaces show the `√L` is real for this form.
+* **The `√L` is all level-1/level-2 structure, and it is paid** (angles 5–6; Lean). The finite
+  Donsker–Varadhan inequality gives `|m_X|² ≤ 2 log(1/ξ)` and `Σ(λᵢ − 1 − log λᵢ) ≤ 2 log(1/ξ)`.
+  Refitting the ambient to `N(m_X, Σ_X)` gains `≥ e^{KL} ≥ 1` with no shrink of the wide
+  directions. In the numerics the spectral radius drops from `√(2L)` (or `1/w`) to `≈ 1.1–1.65`.
+* **Density-increment form of GLC** (angle 8; sketch, dimension-free). Iterating "large
+  spectral point outside the current dual ball ⇒ refine by that frequency at a *constant* birth
+  width and take the best phase" ends after `O(η⁻²L(ξ))` steps. At the end, a piece `X' ⊆ X` of
+  relative density `≥ ξ` has `Δ_η(X') ⊆ {ν̂_fin ≥ η/2}`, a dual ball of radius `O(√log(1/η))` in
+  the final quadratic form. Then `B' = ν_fin` shrunk by a constant `c(η,ν)` satisfies the Chang
+  conclusion. **No `d`, no `ξ` and no `L` reaches the old widths.**
+* **Does level 1 suffice?** No. Level 1 handles the barycentre (translate steps, gain
+  `e^{|m|²/2}`, zero shrink). The rest is level-2 refitting (anisotropic, a birth cost) and
+  lattice-type far spectrum (combs, two-sided tails), which needs the angle 8 iteration.
+
+### 15.1 New Lean: `Erdos142Lean/CapSet/GaussianChang.lean` (5 theorems, axiom-clean)
+
+| Theorem | Content |
+|---|---|
+| `sum_sum_mul_kernel_le` | Collision bound: `ξμ ≤ ν`, `K ≥ 0` ⟹ `ξ Σ_{x,y} μ(x)μ(y)K(x−y) ≤ (Σμ)·sup_y Σ_x ν(x)K(x−y)`. |
+| `card_weight_le_of_sum` | Weighted Markov: `t·Σ_{F≥t} w ≤ Σ wF`. |
+| `exp_avg_le_avg_exp` | Jensen: `Z·exp(avg_X h) ≤ Σ_X ν e^h`, where `Z = ν(X)`. |
+| `avg_le_log_sum_exp_add` | Finite Donsker–Varadhan: `E_{ν|X} h ≤ log Σ_s ν e^h + log(1/ν(X))` for any `h`. |
+| `card_narrow_le` | `#{i : λᵢ ≤ e⁻²} ≤ Σᵢ(λᵢ − 1 − log λᵢ)`. |
+
+### 15.2 Numerics: `e25_gaussian_chang.py` (1-D projections, relative to `N(0,1)`)
+
+| set | `log(1/ξ)` | `KL` | refit gain (`≥ e^{KL}`) | radius of `Δ_{1/2}` before → after refit | far spectrum |
+|---|---|---|---|---|---|
+| half-space `T = 1, 2, 3, 4` | 1.8, 3.8, 6.6, 10.4 | 1.6, 3.5, 6.3, 10.0 | 5.6, 38, 634, 26882 | 3.2, 4.5, 6.0, 7.6 → 1.4–1.65 | no |
+| slab `w = 0.5, 0.1, 0.02` | 1.0, 2.5, 4.1 | 0.8, 2.4, 4.0 | 2.4, 11.5, 57 | 3.9, 19, ≥60 → 1.10 | no |
+| two tails `T = 2, 3` | 3.1, 5.9 | 1.5, 3.7 | 8.9, 134 | 0.45, 0.35 → 1.1 | yes |
+| comb, density 0.2 | 1.6 | 0 | 1.0 | 1.2 → 1.2 | yes |
+
+* `KL ≤ log(1/ξ)` (Donsker–Varadhan) and gain `≥ e^{KL}` (Jensen) hold in every row.
+* The radius that grows with `L` (half-space `≈ √(2L)`, slab `≈ 1/w`) is entirely removed by the
+  refit.
+* What remains is lattice-type spectrum (combs, two-sided tails), which is a genuine new
+  frequency for `Λ`.
+
+### 15.3 Angles (12)
+
+1. **Second-moment "fat spectrum" bound** (rigorous; Lean `sum_sum_mul_kernel_le`,
+   `card_weight_le_of_sum`, plus one Gaussian integral).
+   * For `θ ~ N(0,R²I_V)` on any `k`-dimensional `V`:
+     `E|μ̂_X(θ)|² = E_{x,x'∼X} e^{−R²|P_V(x−x')|²/2} ≤ ξ⁻¹ sup_y E_γ e^{−R²|P_V x − y|²/2}
+     = ξ⁻¹(1+R²)^{−k/2}`.
+   * So `P_θ(θ ∈ Δ_η) ≤ η⁻²ξ⁻¹(1+R²)^{−k/2}`. A ball of radius `2R√k` inside `Δ_η` forces
+     `k ≤ 2 log(2/(η²ξ))/log(1+R²)`.
+   * *Dimension-free.* Large spectrum cannot be fat in many directions.
+2. **Bessel bound for separated spectral points** (rigorous). If `θ₁,…,θ_n ∈ Δ_η` are
+   `2C`-separated, then `|⟨e_{θ_j}, e_{θ_k}⟩_γ| = e^{−|θ_j−θ_k|²/2} ≤ e^{−2C²}`. Bessel with
+   `‖dμ_X/dγ‖₂² ≤ 1/ξ` gives `nη² ≤ ξ⁻¹(1 + n e^{−2C²})`, so `n ≤ 2/(η²ξ)` once
+   `C ≥ √(½ log(2/(η²ξ)))`. *A covering number of `e^{O(L)}`, but only at scale `√L`.*
+3. **Classical Chang with Gaussian Riesz products** (sketch).
+   * A maximal `R`-dissociated `Λ ⊆ Δ_η` gives `Δ_η ⊆ span_{±1}(Λ) + B(0,R)`.
+   * The Riesz product `∏(1 + Re(aⱼe_{θⱼ}))` has `γ`-mean `1 + O(e^{−R²/2}(3/2)^{|Λ|})`, so Rudin
+     holds once `R² ≳ |Λ|`. That gives `|Λ| = O(η⁻²L(ξ))`, `R ≍ √(L(ξ))/η`, with no `d`.
+   * *Not enough:* the old shrink would be `≈ 1/√L` per step.
+4. **The `√L` is forced in containment form** (exact). For a half-space at distance
+   `T = √(2L)`, `|μ̂_X(ru)| ≈ e^{−r²/(2T²)}`, so the segment `[−T,T]u` lies in `Δ_{1/2}`
+   (numerics: radius `3.2 → 7.6` as `L` grows). Containment with `C = O(1)` needs dyadic
+   multiples of `u` in `Λ`, which the Riesz-product proof cannot supply.
+5. **Level 1 (Talagrand type) from finite Donsker–Varadhan** (Lean `avg_le_log_sum_exp_add`;
+   rigorous).
+   * With `h = ⟨b,x⟩` and `log E_γ e^h = |b|²/2`, take `b = m_X` to get `|m_X|² ≤ 2 log(1/ξ)`.
+   * The same inequality on `ℤ/N` holds for any theta measure and any `h`.
+   * **Paid step from level 1:** moving the ambient to `γ_{m}` gives
+     `γ_m(X) ≥ ξ e^{|m|²/2}` (Jensen, Lean `exp_avg_le_avg_exp`). This is a translate with **no**
+     shrink, so it is paid for any `C₀`.
+6. **Level 2 / Gaussian refit** (Lean `card_narrow_le`; rigorous).
+   * Quadratic `h` gives `Σᵢ(λᵢ − 1 − log λᵢ) ≤ 2 log(1/ξ) − |m|²` for the eigenvalues `λᵢ` of
+     `Σ_X`. So at most `2 log(1/ξ)` directions have `λᵢ ≤ e⁻²`, independent of `d`.
+   * `N(m_X,Σ_X)(X) ≥ ξ·e^{KL}`, `KL = (|m|² + Σ(λ−1−log λ))/2` (numerics: always above).
+   * Narrowing happens only in the `O(L)` narrow directions, a birth cost (§12), so the step is
+     paid.
+7. **Hypercontractivity / log-Sobolev instead of Rudin** (negative for characters).
+   * `e^{iθ·x}` spreads over Hermite levels `k ≈ |θ|²`, so Ornstein–Uhlenbeck hypercontractivity
+     gives nothing at large `|θ|`.
+   * The dimension-free level-`k` inequality `‖f^{≤k}‖² ≤ (CL/k)^k ξ²` reproduces only the radius
+     `√L`, which is the level-1 obstruction of angle 4.
+8. **Density-increment GLC** (the main construction; sketch, dimension-free).
+   * State: a quadratic form `W` (old plus born frequencies) and a piece `X_j` of relative
+     density `ξ_j ≥ ξ` on a shifted theta measure `ν_j`.
+   * If some `θ` has `|μ̂_{X_j}(θ)| ≥ η` but `ν̂_j(θ) ≤ η/2`, refine `ν_j` by the periodic bump
+     `ψ(θ·x − a)` of *constant* width `β`. Averaging over `a` is exact (`∫ψ(·−a)da = 1`; Lean
+     `sum_mul_conv_eq` in spirit). The `L²` gap `|ψ̂(1)|²ξ²η²/4` gives some phase `a` with
+     `ξ_{j+1} ≥ (1 + cη²)ξ_j`.
+   * Old widths are untouched (block form `W ⊕ β²`, Theorem Q). Since `ξ_j ≤ 1`, there are at most
+     `O(η⁻²L(ξ))` steps.
+   * At the end, `Δ_η(X') ⊆ {ν̂_fin ≥ η/2}`, a ball of radius `O(√log(1/η))` in the final form. So
+     `B' = ν_fin` shrunk by `c ≍ √(ν/log(1/η))` in *all* directions has `ν̂_{B'} ≥ 1 − ν` on
+     `Δ_η(X')`.
+   * *Gaps:* on `ℤ/N` the phase shift `a` must be realised by a near-translate (Kronecker
+     under Theorem Q smoothness), and the wrap-around terms `ν̂_j(kθ)` need the same smoothing.
+     *Sketch, not formalised.*
+9. **Is the restricted form enough for Kelley–Meka?** Yes, if the almost periods are per
+   element. Raghavan's Lemma 4.10 is applied to the almost-period set `X`. Per-element
+   Croot–Sisask (`‖F(·+t) − F‖ ≤ ε` for `t ∈ X`) passes to subsets, so `X' ⊆ X` still consists of
+   almost periods. With angle 8 the Chang step then shrinks every width by a constant
+   `c(η, ν)`, and §12 says that removes the `log log` (exponent `1/6`). *Conditional on missing
+   lemma 2 (§16) producing per-element almost periods in an ambient-shaped set with
+   `L(ξ) = poly(L)`.* Bloom–Sisask's averaged form `μ_X^{(k)}` does not pass to subsets directly.
+10. **Bloom–Sisask spectral boosting with Gaussian weights** (reformulation). Boosting is a
+    density increment on spectral level sets. With Gaussian weights it is the angle 8 iteration
+    run on `|μ̂|²`-weighted mass, with the same count. *No new content.*
+11. **Random projection / dimension reduction** (limited). `μ̂_{P_V X}(θ) = μ̂_X(θ)` for
+    `θ ∈ V`, so a random `k`-dimensional `V` only tests the spectrum inside `V`, while GLC is about
+    all of `Ĝ`. It is useful only to *test* angle 1 numerically. *Not a proof route.*
+12. **Borell isoperimetry** (heuristic). `γ⊗γ` weighted by `e^{−R²|x−y|²/2}` is a correlated
+    Gaussian pair, and half-spaces maximise such collisions. A Borell-sharp angle 1 would replace
+    `ξ⁻¹` by `ξ^{−o(1)}`. The marginals here are not `γ`, so this is *not proved*. It is not
+    needed for angle 8.
+
+### 15.4 Status
+
+* **Proved (Lean, axiom-clean):** the collision bound and weighted Markov behind the
+  dimension-free fat-spectrum bound; Jensen; finite Donsker–Varadhan (which gives the
+  level-1 and level-2 inequalities for any measure on a finite group); the narrow-direction
+  count.
+* **Rigorous on paper:**
+  * the fat-spectrum bound `η⁻²ξ⁻¹(1+R²)^{−k/2}`;
+  * the Bessel covering at scale `√L`;
+  * the half-space lower bound for containment form;
+  * level-1 and level-2 paid refit steps (translate gain `e^{|m|²/2}`, anisotropic narrowing).
+* **Sketch:**
+  * Riesz-product Chang (radius `√L`);
+  * density-increment GLC: dimension-free, `ξ`-free radius, constant birth widths, constant
+    shrink.
+* **Remaining gap.** Write angle 8 rigorously on `ℤ/N`: the Kronecker near-translate for phase
+  shifts and the wrap-around terms, both under Theorem Q smoothness. Then combine it with
+  missing lemma 2 (§16) in its per-element form. Together these would give a step that shrinks
+  every width by a constant. That is a paid step with `C₀ = 0` and `λ₀ = c(η,ν)`, which §12 says
+  removes the `log log`.

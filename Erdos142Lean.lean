@@ -94,6 +94,7 @@ import Erdos142Lean.CapSet.BigJumpLabel
 import Erdos142Lean.CapSet.BigJumpBohr
 import Erdos142Lean.CapSet.BigJumpPair
 import Erdos142Lean.CapSet.BigJumpConfine
+import Erdos142Lean.CapSet.GaussianChang
 import Erdos142Lean.CapSet.GaussianWidth
 import Erdos142Lean.CapSet.RelationControl
 import Erdos142Lean.CapSet.SymmetricJump
