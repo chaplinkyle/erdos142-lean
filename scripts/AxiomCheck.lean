@@ -781,3 +781,14 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.div_one_add_le_log_one_add
 #print axioms Erdos142Lean.CapSet.BigJump.exp_sum_sub_sq_le_prod
 #print axioms Erdos142Lean.CapSet.BigJump.le_or_le_of_mul_ge
+#print axioms Erdos142Lean.CapSet.BigJump.final_radius_core
+#print axioms Erdos142Lean.CapSet.BigJump.theta_final_radius
+#print axioms Erdos142Lean.CapSet.BigJump.tbSmooth_phase_iff
+#print axioms Erdos142Lean.CapSet.BigJump.ThetaQ.reachIn_val
+#print axioms Erdos142Lean.CapSet.BigJump.glc_theta
+#print axioms Erdos142Lean.CapSet.BigJump.ThetaQMix.exists_good
+#print axioms Erdos142Lean.CapSet.BigJump.exists_relRatio_ge_of_tsum_mixture
+#print axioms Erdos142Lean.CapSet.BigJump.tbG_pos
+#print axioms Erdos142Lean.CapSet.BigJump.tbFac_eq_tbG
+#print axioms Erdos142Lean.CapSet.BigJump.gauss_mul_gauss
+#print axioms Erdos142Lean.CapSet.BigJump.tbG_mul_tbG

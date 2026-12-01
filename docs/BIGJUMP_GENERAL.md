@@ -4078,3 +4078,108 @@ Gaussian blobs of width `λρ` at random centres. Find a paid increment, or a co
     * a robust-count KM iteration for `[0,1]`-valued functions, with transference errors summed
       over `O(u)` steps;
     * a restriction estimate (`q < 3`) for majorants of the form `ν = (1_A ∗ β_λ)/mean`.
+
+## 32. Round 33: Theorem Q for theta-Bohr data in Lean (2026-12-01)
+
+*Owner: this section's worker. Lean: `Erdos142Lean/CapSet/ThetaBohrQuotient.lean`. Notation of
+§12, §17, §26, §30. §31 belongs to another worker.*
+
+**Question.** `glc_assembled_theta` (§30) is Theorem GLC for `ThetaData`. Its only remaining
+input is a re-smoothing map `requot : ThetaData N → ThetaData N` satisfying two conditions:
+* `hsm`: the output is `tbSmooth` (smooth at `W`, `W/2` and `c²W`);
+* `hratio`: the output's relative mass on `X` is at least the input's.
+
+Can Theorem Q be proved in Lean for this data, giving an unconditional `glc_theta`?
+
+**Short answer.**
+* **No unconditional `glc_theta`.** The remaining input is now stated more weakly and precisely
+  as one named structure, `ThetaQ`, or in mixture form `ThetaQMix`.
+* **Interface note on §30.** `hsm`/`hratio` ask for re-smoothing of *every* datum. That looks
+  unsatisfiable inside `ThetaData`; this is not proved in Lean. The evidence uses `X = {0}` and
+  one frequency `γ = 1` at width `w = s/N²`:
+  * the datum has `ν(0) = θ(N²/s)/(√s·θ(s))`, which tends to `1` as `s → 0`. At `N = 101` it is
+    `0.92` at `s = 1` and `0.9999` at `s = 0.3`;
+  * smooth data stay well below that. A random search (`N = 101`, `n ≤ 2`, `ε = 1/3`, `c = 1`)
+    found `max ν(0) = 0.82` among `tbSmooth` data;
+  * so for such `d` no smooth `requot d` can satisfy `hratio`.
+
+  The iteration only re-smooths births of smooth data, and `glc_theta` asks only that.
+* **Proved (Lean):**
+  * `glc_theta`, Theorem GLC conditional only on `ThetaQ`;
+  * the final radius for smooth theta-Bohr data;
+  * the mixture lemma in countable form;
+  * the real-variable theta `G_w` and its link to `g_w`;
+  * the exact rank-one quotient identity: two factors at one frequency merge into a non-negative
+    countable mixture at width `w₁w₂/(w₁+w₂)`;
+  * phase-independence of smoothness, so all components of a quotient mixture share smoothness.
+
+### 32.1 Lean (`ThetaBohrQuotient.lean`, axiom-clean, `--wfail`, 11 results in `scripts/AxiomCheck.lean`)
+
+| result | statement |
+|---|---|
+| `final_radius_core` | §17.2(d), unbundled: (P1)–(P3) for an explicit finite `F`, `q`, plus `0 ≤ ε ≤ ν/2` and the `c` condition, give `Re ν̂_{B′}(φ) ≥ 1 − ν` whenever `|ν̂(φ)| ≥ η/2` |
+| `theta_final_radius` | the same for `tbSmooth` theta-Bohr data, with `B′ = d.pf c²` (fields from `ThetaBohrSpectral`) |
+| `tbSmooth_phase_iff` | smoothness does not depend on the phases |
+| `ThetaQ.reachIn_val`, `glc_theta` | **Theorem GLC for `ThetaData`**, conditional only on `ThetaQ`. Conclusions: `m ≤ 2 log(1/ξ)/(κ₀η²)`, `ν(X) ≥ ξ(1+κ₀η²)^m`, the final datum is smooth, `Δ_η(μ′) ⊆ {|ν̂| ≥ η/2}`, and `Re ν̂_{B′} ≥ 1−ν` on `Δ_η(μ′)` |
+| `ThetaQMix.exists_good`, `ThetaQMix.toThetaQ` | Theorem Q in mixture form (each birth of a smooth datum is a finite non-negative combination of smooth data) gives `ThetaQ`; the ratio field is proved |
+| `exists_relRatio_ge_of_tsum_mixture` | mixture lemma for countable mixtures `f = Σ'_j p_j f_j` |
+| `tbG_pos`, `tbFac_eq_tbG` | `G_w(t) = w^{−1/2} Σ_n e^{−π(n−t)²/w} > 0`; `g_w(y) = G_w(y.val/N)` |
+| `gauss_mul_gauss`, `tbG_mul_tbG` | completing the square; **rank-one quotient identity** `G_{w₁}(t−a₁)G_{w₂}(t−a₂) = Σ_m (w₁+w₂)^{−1/2} e^{−π(a₁−a₂−m)²/(w₁+w₂)} G_{w′}(t−b_m)`, with `w′ = w₁w₂/(w₁+w₂)` and `b_m = (w₂a₁ + w₁(a₂+m))/(w₁+w₂)` |
+
+**The remaining named input** is `ThetaQ N X ε c`:
+* a map `requot d θ s`;
+* for every `tbSmooth` datum `d` and every birth `(θ, s)`, the output is `tbSmooth`;
+* and `relRatio X (d.birth θ s).wt ≤ relRatio X (requot d θ s).wt`.
+
+`ThetaQMix` is the stronger, Theorem-Q-shaped form: a finite non-negative decomposition of the
+birth into smooth data.
+
+### 32.2 Why Theorem Q does not close inside `ThetaData` (angles tried)
+
+1. **Merge equal frequencies.** This is the rank-one case, relation `eᵢ − eⱼ`. It is proved
+   exactly (`tbG_mul_tbG`). But the component phases `b_m` are real, not in `(1/N)ℤ`, so the
+   components are not `ThetaData` (phases there are in `ZMod N`).
+2. **Conjugate frequencies** (`θ′ = −θ`). They reduce to case 1 through `G_w(−t) = G_w(t)`, with
+   the same phase obstruction.
+3. **Harmonics and sums** (`2θ ≡ θ″`, `θ − θ′ + θ″ ≡ 0`; many of e38's quotients). After
+   quotienting, the form `|πk|²_W` is not diagonal, so `S ≠ 0` and `W` is not diagonal. That is
+   outside `ThetaData`.
+4. **Round the mixture phases to `(1/N)ℤ`.** This keeps the class but loses exactness, so the
+   ratio inequality holds only approximately. Rejected, because `ThetaQ` needs it exactly.
+5. **Re-express the mixture with `ZMod N` phases at width `w′`.** This needs a non-negative
+   deconvolution `f = Σ_j c_j G_{w′}(· − j/N)`. The coefficients `ĉ = f̂/Ψ_{w′}` are generally
+   not non-negative.
+6. **Translate mixture** `ν ∗ B = Σ_y ν(y) B(· − y)` with `B` smooth. Translates of `ThetaData`
+   are `ThetaData` and keep smoothness (`tbSmooth_phase_iff`). But it gives `(ν∗B)(X)`, not
+   `ν(X)`. Closing that gap is translation almost-periodicity, which this programme avoids (the `d^{−1/4}` law, §16, §20).
+7. **`requot = birth`.** This would need births to keep smoothness. A birth at width `1`
+   multiplies the lattice masses by up to `θ(1)`, `θ(1/2)` and `θ(c²)` at `W`, `W/2` and `c²W`,
+   so smoothness at fixed `ε` is lost.
+8. **Births at an adaptive width `w′ > 1`.** Keeping `ε` over `m` steps needs
+   `e^{−πw′} ≲ ε/m`. The gain is then `≍ e^{−2πw′}η² ≲ (ε/m)²η²`, too small for the step count.
+9. **Drop the newborn frequency, or project to a sub-datum.** Either one loses the birth gain,
+   so the ratio inequality fails.
+10. **A Lean no-go for the ∀-datum interface.** This would need the uniform bound "`tbSmooth` ⇒
+    `ν(0) ≤ 1 − δ₀`". The natural chains (`wt(0) ≤ Π θ(wᵢ)`, `Σ_x wt ≥ N(1−ε)`,
+    `Ψ_w ≤ Ψ_{w/2}²`, Parseval) lose the needed constant when `ε` is close to `1/3`. It needs
+    real Gaussian asymptotics. Not done; the numerical evidence is above.
+11. **Theorem Q via the finite residue-class sums of §30.** The quotient measure `ν_{W,S,a}`
+    with `S ≠ 0` has residue coefficients summed over `ℤⁿ/(L∩S)`. Its smoothness needs the
+    projected lattice `πL`, which has no diagonal residue product form, so `tbP`/`tbT` do not
+    extend directly.
+
+### 32.3 Status
+
+* **Proved:**
+  * Theorem GLC for theta-Bohr data, conditional only on `ThetaQ` (`glc_theta`);
+  * the countable mixture lemma;
+  * the exact rank-one quotient identity;
+  * phase-independence of smoothness.
+* **Still assumed:** `ThetaQ`, i.e. Theorem Q on births of smooth data.
+* **What closing it needs.** An enlarged data class: real phases, a quotient `S ≠ 0` and
+  non-diagonal `W`, i.e. §17.1's datum. On that class:
+  * the §30 spectral fields must be reproved for residue sums over `ℤⁿ/(L∩S)`;
+  * Theorem Q's decomposition must be proved, generalising `tbG_mul_tbG` from one relation to a
+    lattice of relations (Poisson summation over `L∩S`).
+* **Interface:** use `glc_theta`, which needs re-smoothing only on reached data, not
+  `glc_assembled_theta`, whose ∀-datum hypotheses appear unsatisfiable (32 short answer).
