@@ -943,3 +943,139 @@ Every theorem holds in any finite abelian group, so in particular in `ℤ/N`.
   * (ii) **Relation control:** Kelley–Meka frequencies whose relation lattice has no short
     vectors at scale `1/ρ'`, so that the theta series `S'(0) = O(1)` and refinements lose only
     a constant factor.
+
+## 11. Round 18: gap 1, constrained Kelley–Meka for the pair lift (2026-12-01)
+
+*Owner: general-set track. Lean: `Erdos142Lean/CapSet/BigJumpPair.lean`. Gap 2 (relation
+control) is handled in a separate section by another worker and is not touched here.*
+
+**Question.** For 3AP-free `A` and a subgroup (Bohr set) `V`, run Kelley–Meka on the 3AP-free
+pair lift `P = (A×A) ∩ Δ_V` (§10 angle 4). We want a `(1+ε)` increment on a subgroup that
+contains the diagonal `D`, at `poly(L)` rank, without localising to a coset of a smaller `U`.
+
+**Short answer.**
+* **The unconditional statement is false** (angle 7, rigorous). Random-dilation twisted shears
+  admit no constrained step at all when `E_V` is large. Any true version must use the stopping
+  rule `E_V < L^δ`.
+* **Under the stopping rule, that family is excluded** (angle 8).
+* **What Kelley–Meka on `P` does give** (angles 2, 4, 9; Lean for the key inequality) is a
+  `(1+c)` increment of the *pair density* `β = α²E`. The only remaining leak is localisation
+  of `A` to one coset of a subgroup `U`. Off-diagonal localisation is dominated by diagonal
+  localisation (Lean: `crossOverlap_sq_le`).
+* **Gap 1 is not closed.** It is now: *steer the `U`-component to contain `V`* (angle 10),
+  in the case where the heavy cosets are 3AP-rich.
+
+### 11.1 New Lean: `Erdos142Lean/CapSet/BigJumpPair.lean` (5 theorems, axiom-clean)
+
+| Theorem | Content |
+|---|---|
+| `sum_cosetCount_mul` | `Σ_g |X∩(g+V)|·|Y∩(g+V)| = |V|·cross_V(X,Y)`, where `cross_V(X,Y) = #{(x,y) ∈ X×Y : x−y ∈ V}`. |
+| `crossOverlap_sq_le` | `cross_V(X,Y)² ≤ count_V(X)·count_V(Y)`. |
+| `selfOverlap_eq_sum_fibre` | `count_V(A) = Σ_u #{(x,y) ∈ A² : x−y ∈ V, x+y = u}`. |
+| `threeAPFree_diffFibre` | `R_u = {x−y : x,y ∈ A, x+y = u}` is 3AP-free (doubling injective). |
+| `neg_mem_diffFibre` | `R_u = −R_u`. |
+
+### 11.2 Angles (12)
+
+1. **Every reformulation is the same statement** (rigorous; Poisson).
+   * The subgroups of `Δ_V` that contain `D` are exactly `Δ_{V'}`, `V' ≤ V`.
+   * Their annihilators are anti-diagonal frequency sets `{(ξ,−ξ)}`.
+   * `P̂(ξ,−ξ) = f̂(ξ)`, where `f = 1_A∘1_A` on `V`, and `f̂` is the pushforward of the global
+     spectral measure `|Â|²` under the restriction map `Ĝ → V̂`. That is the measure `ν` of
+     §9 angle 1.
+   * So constrained Kelley–Meka ⇔ relative step ⇔ `ν` has mass `≥ εE_V` off `0` on a subspace
+     of dimension `poly(L)`.
+2. **The endgame needs no coset** (rigorous; Lean `translateOverlap_le_selfOverlap` applied in
+   the group `Δ_V`).
+   * `μ_P∘μ_P` is positive definite on `Δ_V`. So the Kelley–Meka endgame's point with
+     `μ_P∘μ_P*μ_W ≥ 1+ε/2` can be moved to the origin.
+   * Result: an energy increment `E_W(P) ≥ 1+ε/2` on a subgroup `W` through `0`. The only
+     "localisation" left is the `x`-component of `W`.
+3. **Symmetrising `x ↔ y`.**
+   * `P` is swap-invariant, so one may replace `W` by `W ∩ swap(W)`. Swap-invariant subgroups
+     include `U×U`-type ones, so this does not force `D`.
+   * Whenever `A` has a density increment on a coset `g+U`, `P` has one on `(g+U)×(g+U)`. By
+     Kelley–Meka such increments always exist.
+   * *So localisation cannot be ruled out a priori; it can only be steered.* Rigorous.
+4. **Off-diagonal localisation is dominated** (Lean: `crossOverlap_sq_le`).
+   * Goursat (§10 angle 13) gives `W ⊇ U×V'`. A coset `(g₁+U)×(g₂+U)` pairs pieces `A_{g₁}`
+     and `A_{g₂}`, and its count is `cross_{V'}(A_{g₁}, A_{g₂})`.
+   * This is at most `√(count_{V'}(A_{g₁})·count_{V'}(A_{g₂}))`, so it is dominated by the
+     diagonal cosets.
+   * WLOG the leak is "restrict `A` to one `U`-coset, then take a relative step inside it."
+5. **Sifting restricted to diagonal-containing sets** (rigorous identity, then blocked).
+   * Kelley–Meka sifting of `P` gives `P ∩ ⋂(P − (s_i,t_i)) = (A_S × A_T) ∩ Δ_V`, with
+     `A_S = A ∩ ⋂(A − s_i)` and `A_T = A ∩ ⋂(A − t_i)`.
+   * Demanding almost periods only in anti-diagonal directions means pushing forward along
+     `x − y`, which samples the mixture of §10 angle 7.
+   * *Blocked by collision dilution.*
+6. **`u`-fibres** (Lean: `selfOverlap_eq_sum_fibre`, `threeAPFree_diffFibre`,
+   `neg_mem_diffFibre`).
+   * `f(v) = Σ_u 1_{R_u}(v)` is a sum of indicators of **symmetric 3AP-free** sets `R_u ⊆ V`.
+   * A relative step is an average density increment of the family `{R_u}` on a subgroup
+     through `0`. Since `f` is positive definite, a family-wide increment on any coset `v₀+V'`
+     moves to `V'` itself for free.
+   * The family is coherent: `R_u = V ∩ (S−u) ∩ (u−S)` with `S = 2·A`, so every `R_u` is cut
+     from translates of the single set `S`.
+   * Kelley–Meka per `R_u` still gives a `u`-dependent `V'_u`. *Partial: the sharing problem
+     moves to a family of translates of one set.*
+7. **3AP-freeness alone cannot forbid localisation: an exact computation** (rigorous).
+   * Take `G = 𝔽_p^m × 𝔽_p^r × ℤ/M` (`M` prime) and `A = {(c, q(c), w) : w ∈ t_c Q}`, with `q`
+     anisotropic, `Q` 3AP-free of density `β`, and `t_c` uniformly random units. Then `A` is
+     3AP-free (`threeAPFree_of_fibres`) and `E_V = p^r` for `V = 0×0×ℤ/M`.
+   * For any positive-definite `V`-measure `ν'` (for example a Bohr set `B'`), averaging over
+     `t` gives exactly
+     `E_t Σ_{ξ≠0} ν̂'(ξ)|Q̂(tξ)|²/|Q|² = (Mν'(0) − 1)(M/|Q| − 1)/(M − 1) ≈ 1/(β|B'|)`.
+   * A `(1+ε)` step needs `|B'| ≲ 1/(εβ)`. The Kelley–Meka framework requires
+     `|B'| ≥ 16/α² ≥ 16/β²`.
+   * With `p^m ≳ D log M/(εβ)²` cosets, concentration and a union bound over rank-`D` Bohr
+     sets rule out every admissible constrained step.
+   * This needs `E_V = p^r ≥ p^{m/2} ≳ 1/(εβ)`, which is far above `L^δ`. So **constrained
+     Kelley–Meka is false without the stopping rule**, and every correct version must use
+     `E_V < L^δ`.
+8. **Under the stopping rule, label-type obstructions disappear** (rigorous).
+   * The obstruction in angle 7 needs `#H ≳ β^{-2} ≥ e^{2L'}` heavy cosets carrying unrelated
+     pieces.
+   * But labels make the heavy set 3AP-free, and the transferable affordable bound
+     (`dim_lt_of_heavy_threeAPFree`, §9) gives `#H ≤ exp(C(log E_V)^5) ≤ exp(C(δ log L)^5)`.
+   * So under `E_V < L^δ`, any obstruction must come from 3AP-*rich* heavy sets. There the
+     §8 shared-frequency lemma applies.
+9. **Energy increments over both coordinates: a theorem for the potential `β`** (rigorous,
+   modulo the standard Kelley–Meka theorem applied to `P`).
+   * From angle 2, `E_{U×V'}(P) ≥ 1+ε/2`. By angle 4 and Cauchy–Schwarz,
+     `Σ_{a ∈ G/U} count_{V'}(A_a)² ≥ (1+ε/2)·(baseline)`.
+   * Since `Σ_a count(A_a)² ≤ max_a count(A_a)·Σ_a count(A_a)`, some `U`-coset `a` satisfies
+     `β(A_a; a+U, V'∩U) ≥ (1+ε/2)·β(A; G, V)`.
+   * So **the pair density `α²E` gains `(1+c)` per step at `poly(L)` rank, localised to one
+     `U`-coset.** If `U = G`, that is exactly the relative step.
+10. **Localising only to `U ⊇ V`** (partial).
+    * In the Bohr accounting, restricting to a translate of a *coarser* set `U ⊇ V` costs no
+      new narrowing.
+    * Replacing `U` by `U+V` in angle 9 loses the factor `[V : V∩U]` in the increment. That is
+      harmless if `V ⊆ U` and fatal otherwise.
+    * *Precise remaining step:* make Kelley–Meka on `P` return `W` whose `x`-component
+      contains `V`. Equivalently, sift and take almost periods only in the coordinates
+      `(x mod V, v)`.
+11. **Pre-uniformisation.** We could first iterate ordinary Kelley–Meka until `A` has no
+    density increment on any `U`-coset. But that never ends for 3AP-free `A`. A weaker
+    "energy-uniform" condition runs into the same problem. *Blocked.*
+12. **Tensor powers** `A^k ⊆ G^k`. Here `E_{V^k} = E_V^k` and `log(1/α^k) = kL`, so the
+    increments and localisations factor and nothing changes. *Closed.*
+
+### 11.3 Status
+
+* **Proved (Lean, axiom-clean):**
+  * the cross-overlap Cauchy–Schwarz inequality (off-diagonal localisation is dominated);
+  * the fibre decomposition of the energy along `x+y`;
+  * 3AP-freeness and symmetry of the difference fibres `R_u`.
+* **Rigorous on paper:**
+  * all formulations of gap 1 coincide;
+  * the endgame needs no coset;
+  * the potential `β = α²E` gains `(1+c)` per Kelley–Meka step on `P`, up to one-coset
+    localisation;
+  * random-dilation twisted shears refute constrained Kelley–Meka without the stopping rule;
+  * under `E_V < L^δ`, label-type obstructions are excluded.
+* **Remaining gap (sharpened).** Assume `E_V < L^δ` and the heavy cosets are 3AP-rich.
+  Show that Kelley–Meka on the pair lift can be run with its `x`-component containing `V`.
+  Equivalently: sifting and almost periodicity carried out in the coordinates
+  `(x mod V, x−y)` must avoid collision dilution.
