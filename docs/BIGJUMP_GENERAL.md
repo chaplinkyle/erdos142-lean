@@ -2878,3 +2878,164 @@ periodicity?
   `1` of the GLC ball. KM's machinery gives there either an `L²` energy gain of size `ε/k` (not
   paid) or, through translation almost periods, the §16/§20 `d^{−1/4}` cost. A paid step needs an
   `L^p` (not `L²`) gain from annulus mass. No such step was found here.
+
+## 24. Round 26: statement (Z) for radially flat sets (2026-12-01)
+
+*Owner: this section's worker. Lean: `Erdos142Lean/CapSet/StatementZ.lean`. Numerics:
+`docs/experiments/e34_statement_z.py`. §23 belongs to the other worker and is not touched.*
+
+**Question.** (Z) from §22: if `A` is radially flat, then either the local count at
+`σ = d^{−1/4}` is `≥ (1 − o(1))α³`, or a constant-shrink / low-rank step gains `1 + Ω(1)`. What
+rank is allowed exactly? Do local Kelley–Meka, piece averaging, Cameron–Martin or copy-Fourier
+arguments prove (Z)?
+
+**Short answer.**
+* **Allowed rank (exact, read off the Lean statements).**
+  * `LogLogFreePaidStep` asks, per step, for:
+    * `M ≤ 10¹⁶ u⁴` new frequencies, with `u = ℓ + 1` and `α ≥ 2^{−ℓ}`;
+    * total rank `D = (2000u + 1)M`;
+    * regularity `J ≤ 72002 D`;
+    * gain `≥ 1 + 1/2000`;
+    * radius `ρ′ ≥ λ₀ (α/α′)^{C₀} ρ`, with `λ₀` and `C₀` constant.
+  * This gives `r₃(N) ≤ 12N exp(−c (log N)^{1/6})` (`rothNumberNat_le_of_logLogFreePaidStep`).
+  * For `M ≤ 10¹⁶ u^a`, `km_card_lt_exp_of_paid_supply` gives exponent `1/(a + 2)`.
+  * So `poly(L)` rank suffices for the paid criterion at every degree `a`. Degree `≤ 4` is needed
+    for the `1/6` statement, and `≤ 6` to improve on `1/9`. `O(L)` rank (`a = 1`) is well inside.
+* **Log-volume form.** The iteration only uses Bohr-set volume. A step may lose
+  `O(D (1 + C₀ log g))` in log-volume (Lean `sum_loss_le_of_paid` is the bookkeeping):
+  * isotropic `d^{−1/4}` on `D` directions loses `(D/4) log D`, over budget by `(log D)/4`;
+  * the same shrink on `k` directions loses `(k/4) log k`, affordable iff `k log k = O(D)`.
+
+  Using anisotropic shrinks needs theta-Bohr widths (§17) in the iteration. The Lean KM iteration
+  has a single radius.
+* **(Z) is not proved.**
+  * Piece averaging gives an exact dichotomy at constant shrink (Lean): **dilation mismatch**
+    (radial structure about a piece centre, paid) **or a deficit inside a piece**.
+  * Iterating this into pieces is cost-neutral: it re-creates exactly the `d^{−1/4}` loss.
+  * Radial flatness alone does not give the count. A rank-1 Salem–Spencer set is radially flat
+    and 3AP-poor, and is handled by a rank-1 step (e34 B).
+
+### 24.1 Lean (`StatementZ.lean`, axiom-clean, `--wfail`)
+
+| result | statement |
+|---|---|
+| `sum_cube_ge_add_var` | `∑ w a³ ≥ α³ + 2α ∑ w (a − α)²` (probability `w`, `a ≥ 0`) |
+| `exists_piece_local_deficit` | `∑ w T < (1 − ε)α³` ⇒ some `Tᵢ < (1 − ε) aᵢ³` |
+| `exists_piece_local_deficit3` | `b,c ≥ (1−δ)a`, `∑ w T < (1−ε)(1−δ)²α³` ⇒ some `Tᵢ < (1−ε)aᵢbᵢcᵢ` |
+| `sum_loss_le_of_paid` | `ℓᵢ ≤ D(c + C₀ log gᵢ)` ⇒ `∑ ℓᵢ ≤ D(cK + C₀ ∑ log gᵢ)` |
+
+### 24.2 Exact piece mixture
+
+Write `x = t + Xz` with `t ~ N(0, (1 − X²)I)` and `z ~ N(0, I)`. The local count
+`T = E 1_A(x)1_A(x+e)1_A(x+2e)` is exactly `E_t T_t`, where `T_t` is the count with `x ~ N(t, X²I)`
+(total expectation, no error term).
+
+Inside a piece the three points have laws `N(t, X²)`, `N(t, X² + σ²)` and `N(t, X² + 4σ²)`
+(per coordinate). These are dilations about `t`, with `KL ≈ dσ⁴/(4X⁴) = 1/(4X⁴)`. So the normal
+value of `T_t` is `a_t b_t c_t` (the three dilated densities), not `a_t³`.
+
+### 24.3 Numerics (e34)
+
+* **A** (radial shell, `d = 64`, `X = 1/2`): `T = E_t T_t = 4.2·10⁻⁴`.
+  * The Jensen gap `E a³ − α³ − 2αV = 4.0·10⁻³ ≥ 0`.
+  * `T/α³ = 0.014`, and `99%` of pieces have `T_t < a_t³/2`.
+* **C** (`d = 256`, `X = 1/2`, `a³`-weighted relative mismatch):
+
+  | candidate | mismatch `b` / `c` | `E abc/α³` | `T/α³` |
+  |---|---|---|---|
+  | radial shell | 0.39 / 0.98 | 0.04 | 0.00 |
+  | lattice shells `h = d^{−1/4}` | 0.05 / 0.05 | 1.01 | 1.01 |
+
+  The radial deficit is entirely dilation mismatch; the radially flat set has neither.
+* **B** (rank-1 Salem–Spencer set). `A = {x₁ ∈ B}`, where `B` is a union of intervals of width
+  `0.45u` at `−4 + u n`, `n < 3²²` with base-3 digits in `{0, 1}` (3AP-free).
+  * Every 3AP of `A` lies in one interval. The count is computed in closed form.
+  * At `d = 256 / 4096`: `β = 7.3·10⁻⁵`, `T/β³ = 0.017 / 0.034` (3AP-poor), radial
+    correlation `≤ 2.3·10⁻⁴` (flat).
+  * A rank-1 window (narrowing `x₁` only) of width `y = 0.5, 0.1, 0.0025` gains
+    `3.3, 4.4, 20.6`. The log-volume cost is `log(1/y)`, against `d log(1/y)` for an isotropic
+    shrink.
+  * Much of the gain at `y = 0.5` comes from large-scale inhomogeneity of `B`.
+
+### 24.4 Angles
+
+1. **Local Kelley–Meka in a `σ`-copy.**
+   * The copy already shrinks every old width by `σ`, and KM inside it adds its own `u^{−38}`. So
+     the composite shrink on old widths is `σ u^{−38}`, not constant.
+   * It would lift to a global step only if the copy-local increments were phase-coherent
+     (common new frequencies and phases on a positive fraction of copies). Then the union is a
+     Bohr set with old widths kept.
+   * Generic phases vary with `t`, and pigeonholing over them loses the phase count.
+   * `exists_piece_ge_add` needs global piece variance, which incoherent local increments do not
+     create (C2b-type sets: `V = 0`). **Blocked**, except in the coherent case.
+2. **Averaging the deficit over copies** (Lean). The proposed direction is reversed:
+   * variance across pieces *raises* the normal value (`sum_cube_ge_add_var`);
+   * so a deficit is never explained by energy. Either dilation mismatch occurs
+     (`b < (1 − δ)a` or `c < (1 − δ)a` in some piece), or a piece has a local deficit
+     (`exists_piece_local_deficit3`);
+   * radial flatness removes only the global mismatch, not mismatch about piece centres.
+3. **Mismatch is paid** (paper, numerics C). Mismatch in piece `t` means radial structure about
+   `t` of relative size `δ`. The moved-centre radial step (§20 angle 3, e30 B, `d`-free) gains
+   `1 + Ω(δ)` at constant shrink `X·x`.
+   * Caveat: a mismatch piece needs density `≳ α` for this to be a global increment, which the
+     `a³` weighting supplies only on average.
+4. **Recursion is cost-neutral.**
+   * In the other branch the deficit sits in a piece, where the relative count scale is `σ/X`.
+   * Recursing `k` times costs `k D log(1/X)` and stops when `σ/X^k ≍ 1`, i.e. after
+     `k* = log(1/σ)/log(1/X)` levels.
+   * The total is `(D/4) log d`: exactly the §20 `d^{−1/4}` loss. Recursion moves the cost; it
+     does not remove it.
+5. **Cameron–Martin beyond CLT.** The identity of §22.3 is exact for every `A`, but only for
+   linear functionals (the bias). The count is trilinear: its second-order part sees gradients
+   and perimeter, not just the radial profile. Radial flatness does not control it, by the rank-1
+   example (B).
+6. **Rank-1 / low-rank structure.** `A = {Pₖx ∈ B}` is radially flat, and 3AP-poor when `B` is.
+   * The step narrows only the `k` structured directions: log-volume `k log(1/y)`, in budget for
+     `k log k = O(D)`.
+   * For `k = 1` it is just KM in dimension 1, where `d^{−1/4} = 1`.
+   * So (Z) holds for structure of dimension `k ≲ D/log D`, given KM in dimension `k` and
+     anisotropic widths.
+7. **Roth in the copy via Fourier.**
+   * A copy deficit gives a copy-relative Fourier coefficient `η ≳ α` (Meshulam-type), so the
+     GLC gain is `1 + κ₀η² ≈ 1 + 4·10⁻⁴α²`. That is not `1 + Ω(1)`.
+   * Constant gain needs Chang plus almost periodicity, which is the costly part.
+   * Globally, the copy coefficients add with `t`-dependent phases (same coherence obstacle as
+     angle 1).
+8. **Exact allowed rank** (summary above). `M ≤ 10¹⁶u⁴`, `D ≈ 2·10³ u M`. The criterion is on
+   radius; in log-volume form the loss per step is `O(D(1 + C₀ log g))`.
+9. **Anisotropic budget.** Shrinking `k` directions by `k^{−1/4}` costs `(k/4) log k`. The
+   obstruction to (Z) must therefore be genuinely `≳ D/log D`-dimensional. Lower-dimensional
+   structure fits the budget, given theta-Bohr widths.
+10. **Dilation-invariant normalisation.** Replace `α³` by the product of the three dilated
+    densities. For radially flat `A` they agree globally (`α`), so (Z) is equivalent to a lower
+    bound for `E_t T_t` against `E_t a_t b_t c_t`. By angles 2 and 4 this is (Z) at relative scale
+    `σ/X` in each piece.
+11. **Pitt / positive association.** For monotone sets in positively correlated Gaussians the
+    triple count is `≥` the product, which handles half-space-like pieces. Spheres, slabs and
+    Behrend-type sets are not monotone. **Partial.**
+12. **Hypercontractivity at the bottom level** (`X ≍ σ`). The three laws have correlations
+    `1/√2, 1/√5, 3/√10`. Pair bounds `E f(u)f(v) ≥ α²` hold (Hermite positivity), but there is no
+    triple lower bound for non-monotone `f`. A triple bound of this kind would itself be a
+    Roth-type statement. **Blocked.**
+
+### 24.5 Status
+
+* **Proved (Lean):**
+  * variance raises the normal value;
+  * deficit ⇒ local deficit, also with dilated marginals;
+  * log-volume bookkeeping.
+* **Determined:** the exact rank budget, `M ≤ 10¹⁶u⁴` per step for `1/6` and degree `≤ 6` to beat
+  `1/9`, and its log-volume form.
+* **Numerics:**
+  * the exact mixture;
+  * the radial deficit equals dilation mismatch;
+  * radially flat lattice shells are 3AP-normal;
+  * a radially flat 3AP-poor rank-1 set, handled by a rank-1 step.
+* **Remaining gap.** (Z) reduces to the following.
+  **(Z′):** a set with no dilation mismatch about any piece centre at any depth, and no
+  structure of dimension `≲ D/log D`, has local count `≥ (1 − o(1))α³`.
+  * Piece recursion re-creates the `d^{−1/4}` cost (angle 4).
+  * Local KM and copy-Fourier fail on phase coherence (angles 1 and 7).
+  * (Z′) is a high-dimensional Roth-type statement at scale `σ`. It is not proved here. A proof
+    needs either a phase-coherence principle across copies, or a triple (midpoint) inequality for
+    Gaussian-correlated non-monotone sets.
