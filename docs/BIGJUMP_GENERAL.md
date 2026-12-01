@@ -1,6 +1,6 @@
 # Big jumps for general sets (round 12, general-set track)
 
-*Written 2026-11-30. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`, `BigJumpRelative.lean` (§6), `BigJumpMixture.lean` (§7), `BigJumpCoherence.lean` (§8). Numerics:
+*Written 2026-11-30. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`, `BigJumpRelative.lean` (§6), `BigJumpMixture.lean` (§7), `BigJumpCoherence.lean` (§8), `BigJumpLabel.lean` (§9). Numerics:
 `docs/experiments/bigjump_general_energy.py`, `docs/experiments/bigjump_cylinder_random.py`.
 Companion to `docs/LOGLOG.md` rounds 9–11 (not edited here); a separate track handles
 coordinate-symmetric sets.*
@@ -603,7 +603,8 @@ of `q` is essential here.
    * Otherwise `|G/V| ≤ (8E_V)^{1/c_p}`. During the iteration `E_V < L^δ`, so `|G/V|` is
      `poly(L)`, and brute intersection (`relative_step_of_cover`) costs `poly(L)·L⁴`.
    * For `p = 3`, `c_3 ≈ 0.078`, so the exponents are large but fixed.
-   * *Rigorous on paper; not in Lean* (the cap-set bound is not in this repo).
+   * *Rigorous on paper; not in Lean.* **Caveat (§9, angle 10):** this uses the polynomial method,
+     which has no `ℤ/N` analogue; the transferable form is quasi-polynomial (`dim_lt_of_heavy_threeAPFree`).
 7. **Trilinear Kelley–Meka per coset triple** (paper). The three-set form of the Kelley–Meka
    argument applied to `(X,Y,Z)` gives a subspace of codimension `poly(L)` with a density
    increment for one of the three pieces.
@@ -661,3 +662,135 @@ strength. It does not improve any bound.
   they give a common `V'` for all heavy cosets at Meshulam strength, independent of `#H`.
 * **Remaining gap:** Kelley–Meka strength for a common `V'` (angle 7), i.e. sharing
   structure that is spread over `~L⁴` weak frequencies rather than one strong one.
+
+## 9. Round 16: towards Kelley–Meka strength for the common step (2026-12-01)
+
+**Question.** Can the common `V'` of §8 (one frequency, Meshulam strength) be upgraded to
+codimension `≲ L⁴` with a `(1+ε)` relative energy gain, when there are many heavy cosets?
+
+**Short answer.**
+* **Not yet.** All five suggested routes reduce to the same obstruction. The obstruction is now
+  stated precisely (angles 4–6, 13).
+* **Scope correction (angle 10).** In `𝔽_pⁿ`, Ellenberg–Gijswijt already forces `n = O_p(L)`
+  for 3AP-free sets. So *every* `𝔽_pⁿ` target is trivial (take `V' = {0}`), and formalizing
+  Ellenberg–Gijswijt would unlock nothing that transfers to `ℤ/N`. The model is meaningful only
+  for Fourier-analytic arguments. The transferable form of the §8 dichotomy is
+  quasi-polynomial, and it is now in Lean.
+* **New rigorous structure:**
+  * a reduction of the common step to one spectral measure (angle 1);
+  * a Chang bound for that measure with no `#H` loss (angle 2);
+  * the "label" mechanism (Lean). This shows that fully incoherent pieces do occur, but only
+    when the heavy cosets themselves are 3AP-free, which is the affordable case (angles 7–8).
+
+### 9.1 New Lean: `Erdos142Lean/CapSet/BigJumpLabel.lean` (4 theorems, axiom-clean)
+
+| Theorem | Content |
+|---|---|
+| `threeAPFree_of_fibres` | If `π(A)` is 3AP-free (`π` additive) and every fibre of `A` is 3AP-free, then `A` is 3AP-free. The fibres may be unrelated. |
+| `threeAPFree_graph` | `{(u, q u)}` is 3AP-free if `q u + q(u+2e) ≠ 2 q(u+e)` for all `e ≠ 0`. |
+| `sq_sum_le_four_mul_card_heavy` | Cauchy–Schwarz: the indices with `f ≥ (Σf)/(2|s|)` number at least `(Σf)²/(4Σf²)`. |
+| `dim_lt_of_heavy_threeAPFree` | **Affordable case, transferable form.** If the heavy cosets of a weight on `(ZMod p)^m` with energy `≤ 2^ℓ/4` are 3AP-free, then `m < 5·10¹⁹(ℓ+1)⁵`. Uses the repository's Kelley–Meka bound `dim_lt_of_threeAPFree_zmod`. |
+
+### 9.2 Angles (13)
+
+1. **The common step is a global spectral question** (rigorous; Pythagoras, §1).
+   * For `V' ≤ V`, the weighted relative gain equals `Σ_{ξ̄ ∈ Λ∖0} ν(ξ̄)`.
+     Here `Λ = (V')^⊥/V^⊥` and `ν(ξ̄) = Σ_c |Â_c(ξ̄)|² / Σ_c |A_c|²`.
+   * Equivalently, it is the global increment `E_{V'}/E_V − 1`.
+   * So the "spectral cloud" is the single measure `ν`, and the question is whether `ν` has
+     mass `≥ ε` on a subspace of dimension `≲ L⁴`. *Done.*
+2. **Averaged Chang bound** (paper, rigorous).
+   * Chang's inequality is linear in the weights. For each coset and each dissociated `Δ`,
+     `Σ_{ξ∈Δ} |Â_c(ξ)/|A_c||² ≤ C log(1/α_c)`.
+   * Weighting by `|A_c|²` and using Jensen (`Σ w_c log(1/α_c) ≤ log(1/(αE_V)) ≤ L`) gives
+     `dim span{ν ≥ η²} ≤ C η^{-2} L`, **with no dependence on `#H`**.
+   * So a common `V'` of codimension `η^{-2}L` captures all of `ν`'s large spectrum. *Proved.*
+   * *Limitation:* Kelley–Meka gains live in many small coefficients (mass `~p^{-d}` each on a
+     `d`-dimensional `Λ`), which this bound cannot see.
+3. **Amortising the one-frequency step (spectral boosting).**
+   * Each step of §8 gains `α^{O(1)}ρ`. Amortising would need `ν`-coefficients
+     `≥ L^{-O(1)}`, but the shared-frequency lemma only guarantees `α²`.
+   * Bloom–Sisask boosting works with coefficients that are large *relative to a sifted set*,
+     which leads to angle 4. *Blocked there.*
+4. **Global sifting** (dependent random choice on `A`).
+   * The sifted set `A_s = A ∩ ⋂(A+s_i)` is global. Its pieces
+     `A_c ∩ ⋂(A_{c−s̄_i}+s_i)` mix cosets in a coherent way, and sifting costs nothing in `#H`.
+   * But the next step, Croot–Sisask in `L^p`, has absolute error `ε μ(S)^{1/p}`, against a
+     relative target of size `μ(S) ≈ 1/|G/V|`. So it needs `ε ≲ |G/V|^{-(1−1/p)}`.
+   * *Blocked: cost `|G/V|²`.*
+5. **Global Croot–Sisask with `p ≈ log|G/V|`.** Restricting an `L^p(G)` bound to `V` loses
+   only `|G/V|^{1/p} = O(1)`. But the normalisation loss of angle 4 remains, because
+   estimating a mass `μ(S)` by sampling needs `≳ 1/μ(S)` samples. *Blocked (same obstruction).*
+6. **Almost periods shared via dependent random choice** (round-16 suggestion).
+   * Per-coset Croot–Sisask sets have density `σ ≥ exp(−O(L²))`.
+   * Intersecting random choices keeps points that serve a `σ/2` fraction of cosets, so the
+     step gain is weighted by `σ`.
+   * The `L²` version (`σ = poly(α)`) is again Meshulam strength. *Blocked.*
+7. **Label mechanism** (Lean: `threeAPFree_of_fibres`, `threeAPFree_graph`).
+   * Take `A = {(c, q(c), w) : w ∈ M_c Q}` with `q` anisotropic, `Q` 3AP-free, and `M_c`
+     **arbitrary** linear maps. This set is 3AP-free, so fully incoherent pieces exist.
+   * But then the heavy cosets over `V = 0×0×W` form the graph of `q`, which is 3AP-free. That
+     is the affordable case, and the label subgroup `W` is itself a common `V'` with energy jump
+     `p^r`.
+   * So incoherence is possible exactly through labels. *Done.*
+8. **Labels are expensive** (Chevalley–Warning, rigorous).
+   * An anisotropic quadratic map `𝔽_p^m → 𝔽_p^r` needs `m ≤ 2r`. Norm forms attain `m = 2r`.
+   * So `#H = p^m ≤ (p^r)² = E_V²`, consistent with the affordable bound.
+9. **Incoherence-cost numerics** (`docs/experiments/bigjump_incoherence_cost.py`).
+   * Setup: `G/V = 𝔽_p²`. Each coset's allowed set is a codimension-`r` subspace, either the
+     same for all cosets ("coherent") or independent random ones ("incoherent"). Then fill
+     greedily with a 3AP-free set.
+   * Mean `|A|`:
+
+     | `p, k, r` | coherent | incoherent | unrestricted |
+     |---|---|---|---|
+     | 3, 6, 1 | 137 | 210 | 259 |
+     | 3, 7, 2 | 141 | 275 | 479 |
+     | 5, 4, 1 | 108 | 206 | 262 |
+
+   * Incoherent supports allow *larger* 3AP-free sets, because they have a factor `p^{-r}` fewer
+     cross-coset 3APs.
+   * So 3AP-freeness alone does not push the supports towards coherence. Any coherence must come
+     from density-level (Fourier) constraints, which are Meshulam strength (§8 angle 4).
+   * *Done; this is evidence against a naive "3AP-free ⇒ coherent" principle.*
+10. **Scope correction: Ellenberg–Gijswijt trivialises the `𝔽_pⁿ` model.**
+    * A 3AP-free `A ⊆ 𝔽₃ⁿ` of density `α` has `α ≤ 0.919ⁿ`, so `n ≤ 11.8 L` (and
+      `n = O_p(L)` for every `p`). Then `V' = {0}` has codimension `O(L)` and energy `1/α`.
+    * Hence: (a) formalizing Ellenberg–Gijswijt is feasible in principle (roughly 1–2k lines:
+      a slice-rank or Croot–Lev–Pach argument plus a monomial count) but **not recommended**;
+      (b) the `poly(E_V)` dichotomy of §8 is `𝔽_p`-specific.
+    * The transferable dichotomy uses the Kelley–Meka bound (Lean:
+      `dim_lt_of_heavy_threeAPFree`). Either `codim V ≤ C(log E_V)^5`, so brute intersection
+      costs `p^{C(log L)^5}·L⁴`, which is quasi-polynomial in `L`; or the heavy cosets are
+      3AP-rich.
+11. **Arithmetic regularity on the coset-3AP hypergraph.**
+    * Green's arithmetic regularity has tower-type bounds.
+    * The polynomial Fox–Lovász removal bounds come from the polynomial method, so they do not
+      transfer.
+    * *Closed for the `L⁴` target.*
+12. **Conjecture C16 (labels or a cloud).**
+    * Statement: for 3AP-free `A` whose heavy cosets are 3AP-rich, either there is a common
+      label subgroup `W ≤ V` with `E_W ≥ 2E_V` and codimension `≲ L`, or `ν` has mass
+      `≥ L^{-O(1)}` on a subspace of dimension `≲ L⁴`.
+    * The §8 shared-frequency lemma is the Meshulam-strength case: a label is a frequency with
+      bias 1.
+    * The quadratic shears (§8) and twisted shears (angle 7) satisfy C16. *Open.*
+13. **Why per-triple Kelley–Meka does not share** (rigorous).
+    * By Hölder on the Fourier side,
+      `‖μ_X*μ_Z − 1‖_{2m}^{2m} ≤ ‖μ_X∘μ_X − 1‖_{2m}^m · ‖μ_Z∘μ_Z − 1‖_{2m}^m`.
+    * So the Kelley–Meka lifting from `T(X,Y,Z) = 0` yields "`X` **or** `Z`" has a large
+      moment, never a joint one.
+    * The only joint quantity it produces is `⟨μ_X∘μ_X, μ_Z∘μ_Z⟩` (the `m = 1` level), which is
+      Meshulam strength.
+    * *This pins down the gap:* a joint higher-moment inequality across coset triples is what
+      is missing.
+
+### 9.3 Status
+
+* **Proved (Lean, axiom-clean):** the label mechanism, 3AP-freeness of graphs, the heavy-index
+  count, and the transferable affordable case.
+* **Rigorous on paper:** the common step as a single spectral measure, the averaged Chang bound
+  without `#H` loss, Chevalley–Warning for labels, and the "or, not and" inequality.
+* **Remaining gap (sharper than §8):** a *joint* higher-moment (Kelley–Meka) inequality for
+  pieces on coset 3APs, or Conjecture C16.
+* **Not recommended:** formalizing Ellenberg–Gijswijt, because it trivialises the `𝔽_pⁿ` model.
