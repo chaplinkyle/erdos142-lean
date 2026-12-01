@@ -19,6 +19,7 @@ costs `D (K log (1/λ) + C₀ ℓ)`, linear in `u` per frequency. Sphere-like st
 * `kmStepSupplyPaid_of_supply`: a constant-ratio step is a paid step with `C₀ = 0`.
 * `km_group_bound_of_paid_supply`: the iteration for a paid step.
 * `km_card_lt_exp_of_paid_supply`: `|G| < exp(10⁶⁰ (a+1)(1 + log (1/λ₀) + C₀) u^(a+2))`.
+* `rothNumberNat_le_of_logLogFreePaidStep`: the resulting `r₃(N) ≤ 12 N exp(-c (log N)^(1/6))`.
 
 These are conditional: no paid step with constant `λ₀` and `M ≲ u⁴` is proved here.
 -/
@@ -373,5 +374,91 @@ theorem km_card_lt_exp_of_paid_supply (a ℓ M J C₀ : ℕ) (hJ0 : 0 < J) {lam 
         (exp_log hY0).symm
     _ ≤ _ := by rw [hlogY]; exact exp_le_exp.2 hbound
 
+
+/-- **The weaker missing hypothesis.** A paid step (`KmStepSupplyPaid`, radius loss
+`λ₀ (α/α')^C₀`) with the rank and regularity budgets of the `1/6` proof, in every finite abelian
+group of odd order. `LogLogFreeStep λ₀` is the case `C₀ = 0`. -/
+def LogLogFreePaidStep (C₀ : ℕ) (lam₀ : ℝ) : Prop :=
+  ∀ (G : Type) [AddCommGroup G] [Fintype G], Function.Injective (fun x : G => x + x) →
+    ∀ ℓ : ℕ, ∃ (M J : ℕ) (lam : ℝ), 0 < J ∧ (M : ℝ) ≤ 10 ^ 16 * ((ℓ : ℝ) + 1) ^ 4 ∧
+      (J : ℝ) ≤ 72002 * (((kmIt ℓ + 1) * M : ℕ) : ℝ) ∧ lam₀ ≤ lam ∧ lam ≤ 1 ∧
+      KmStepSupplyPaid (G := G) ℓ M ((kmIt ℓ + 1) * M) J C₀ lam
+
+/-- **Conditional `r₃` bound with no `log log`, from a paid step.** If
+`LogLogFreePaidStep C₀ λ₀` holds for some `λ₀ > 0`, then for `N ≥ 1`,
+`r₃(N) ≤ 12 N exp(-log 2 · (log N / B)^(1/6))` with `B = 5·10⁶⁰ (1 + log (1/λ₀) + C₀)`. -/
+theorem rothNumberNat_le_of_logLogFreePaidStep {C₀ : ℕ} {lam₀ : ℝ} (hlam₀ : 0 < lam₀)
+    (hstep : LogLogFreePaidStep C₀ lam₀) (N : ℕ) (hN : 1 ≤ N) :
+    (rothNumberNat N : ℝ) ≤ 12 * N *
+      exp (-(log 2 * (log N / (5 * 10 ^ 60 * (1 + log (1 / lam₀) + C₀))) ^ (1 / 6 : ℝ))) := by
+  rcases Nat.eq_zero_or_pos (rothNumberNat N) with h0 | hpos
+  · rw [h0]; push_cast; positivity
+  obtain ⟨A, hfree, hdens, hodd⟩ := Erdos142Lean.Bourgain.exists_zmod_data N
+  have hM : (0 : ℝ) < 2 * N + 1 := by positivity
+  have hNle : (rothNumberNat N : ℝ) ≤ N := by exact_mod_cast rothNumberNat_le N
+  have hpR : (0 : ℝ) < rothNumberNat N := by exact_mod_cast hpos
+  obtain ⟨δ, hδ⟩ : ∃ δ : ℝ, δ = rothNumberNat N / (2 * N + 1) := ⟨_, rfl⟩
+  have hδ0 : 0 < δ := by rw [hδ]; positivity
+  have hδ1 : δ < 1 := by rw [hδ, div_lt_one hM]; linarith
+  rw [← hδ] at hdens
+  have hex : ∃ ℓ : ℕ, (1 / 2 : ℝ) ^ ℓ ≤ δ := by
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hδ0 (by norm_num : (1 / 2 : ℝ) < 1)
+    exact ⟨n, hn.le⟩
+  classical
+  set ℓ := Nat.find hex with hℓdef
+  have hℓ : (1 / 2 : ℝ) ^ ℓ ≤ δ := Nat.find_spec hex
+  have hmin : δ < 2 * (1 / 2 : ℝ) ^ ℓ := by
+    rcases Nat.eq_zero_or_pos ℓ with h0 | h0
+    · rw [h0]; linarith
+    · have := Nat.find_min hex (show ℓ - 1 < ℓ by omega)
+      push Not at this
+      have e : (1 / 2 : ℝ) ^ (ℓ - 1) = 2 * (1 / 2 : ℝ) ^ ℓ := by
+        conv_rhs => rw [show ℓ = ℓ - 1 + 1 by omega, pow_succ]
+        ring
+      linarith
+  have hd' : (1 / 2 : ℝ) ^ ℓ * Fintype.card (ZMod (2 * N + 1)) ≤ A.card :=
+    le_trans (mul_le_mul_of_nonneg_right hℓ (Nat.cast_nonneg _)) hdens
+  have hinj := double_injective_of_odd_card hodd
+  obtain ⟨M, J, lam, hJ0, hMb, hJb, hlam, hlam1, hsup⟩ := hstep (ZMod (2 * N + 1)) hinj ℓ
+  have key := km_card_lt_exp_of_paid_supply 4 ℓ M J C₀ hJ0 hlam₀ hMb hJb hlam hlam1 hsup A hfree hd'
+  rw [ZMod.card] at key
+  push_cast at key
+  set L : ℝ := log (1 / lam₀) with hL
+  set u : ℝ := (ℓ : ℝ) + 1 with hu
+  set B : ℝ := 5 * 10 ^ 60 * (1 + L + C₀) with hB
+  have hlam₀1 : lam₀ ≤ 1 := hlam.trans hlam1
+  have hL0 : 0 ≤ L := log_nonneg (by rw [le_div_iff₀ hlam₀]; linarith)
+  have hB0 : 0 < B := by rw [hB]; positivity
+  have hu1 : (1 : ℝ) ≤ u := one_le_u ℓ
+  have hNr : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hlog : log N < B * u ^ 6 := by
+    have h1 : log (2 * N + 1) < B * u ^ 6 := by
+      rw [← exp_lt_exp, exp_log hM]
+      calc (2 * (N : ℝ) + 1) < _ := key
+        _ = exp (B * u ^ 6) := by rw [hB]; ring_nf
+    exact lt_of_le_of_lt (log_le_log (by linarith) (by linarith)) h1
+  have hx0 : 0 ≤ log N / B := div_nonneg (log_nonneg hNr) hB0.le
+  have hxu : log N / B < u ^ 6 := by
+    rw [div_lt_iff₀ hB0]; linarith
+  have hroot : (log N / B) ^ (1 / 6 : ℝ) < u := by
+    have h := rpow_lt_rpow hx0 hxu (by norm_num : (0 : ℝ) < 1 / 6)
+    have e : (u ^ 6) ^ (1 / 6 : ℝ) = u := by
+      rw [one_div]
+      exact pow_rpow_inv_natCast (by linarith) (by norm_num)
+    rwa [e] at h
+  have hexp : (1 / 2 : ℝ) ^ (ℓ + 1) ≤ exp (-(log 2 * (log N / B) ^ (1 / 6 : ℝ))) := by
+    rw [show (1 / 2 : ℝ) ^ (ℓ + 1) = exp (-(log 2 * (ℓ + 1))) by
+      rw [one_div, inv_pow, ← exp_log (by positivity : (0 : ℝ) < 2 ^ (ℓ + 1)), ← exp_neg,
+        log_pow]; push_cast; ring_nf]
+    refine exp_le_exp.2 (neg_le_neg ?_)
+    have hl2 : 0 < log 2 := log_pos (by norm_num)
+    exact mul_le_mul_of_nonneg_left hroot.le hl2.le
+  have hr : (rothNumberNat N : ℝ) = δ * (2 * N + 1) := by rw [hδ]; field_simp
+  rw [hr]
+  calc δ * (2 * N + 1) ≤ 2 * (1 / 2 : ℝ) ^ ℓ * (2 * N + 1) := by
+        exact mul_le_mul_of_nonneg_right hmin.le hM.le
+    _ = 4 * (2 * N + 1) * (1 / 2 : ℝ) ^ (ℓ + 1) := by rw [pow_succ]; ring
+    _ ≤ 12 * N * exp (-(log 2 * (log N / B) ^ (1 / 6 : ℝ))) :=
+        mul_le_mul (by linarith) hexp (by positivity) (by positivity)
 
 end Erdos142Lean.KelleyMeka

@@ -1,0 +1,126 @@
+# Removing the `log log` from the integer bound (angles 1 + 2 of `docs/ANGLES_50.md`)
+
+*Written 2026-11-30. Lean: `Erdos142Lean/KelleyMeka/LogLog.lean`, `LogLogPaid.lean`.
+Numerics: `docs/experiments/e13_loglog_budget.py`.*
+
+## Summary
+
+* **Where the `log log` comes from (proved in Lean, pinned to one parameter).** Each zoom-in
+  step shrinks the Bohr radius by a ratio `λ`. In the proved `1/6` step this ratio is
+  `λ ≤ 1/u` (`kmLamSix_le`, `u = ℓ + 1 ≈ log(1/density)`); it is also `≥ (16384u)^(-44)`
+  (`kmLam6_ge`). There are `K ≈ 2000u` steps and `D ≈ u⁵` frequencies, and the final Bohr set
+  has size about `λ^(K·D)`, so `log N ≳ D·K·log(1/λ) ≈ u⁶·log u`. Solving for `u` gives
+  `u ≈ (log N / log log N)^(1/6)`. **That `log u` is the `log log N`.**
+* **A constant ratio would remove it (proved, conditional).** `km_card_lt_exp_of_const_supply`:
+  if every step has `λ ≥ λ₀` (an absolute constant), with the same frequency budget, then
+  `|G| < exp(C(1 + log(1/λ₀)) u⁶)`. `rothNumberNat_le_of_logLogFreeStep` turns this into
+  `r₃(N) ≤ 12 N exp(-log 2 · (log N / B)^(1/6))`, i.e. `N exp(-c (log N)^(1/6))`, no `log log`.
+* **A weaker hypothesis also suffices (proved, conditional).** `KmStepSupplyPaid`: a step may
+  shrink the radius by any amount as long as the density gain pays for it,
+  `ρ' ≥ λ₀ (α/α')^C₀ ρ`. Then the total radius loss is `≤ λ₀^K · 2^(-C₀ ℓ)`, linear in `u`,
+  and `rothNumberNat_le_of_logLogFreePaidStep` gives the same `log log`-free bound.
+* **One natural route is closed (proved).** `sum_log_inv_ge_of_sum_le`: giving each frequency
+  its own narrowing factor `κᵢ` under an additive regularity budget `∑ κᵢ ≤ ε` costs at least
+  `n log(n/ε)`, exactly the cost of uniform narrowing. Weighted Bohr sets alone cannot remove
+  the factor.
+* **Status: the `log log` is not removed unconditionally.** It is reduced to one precise
+  missing step (`LogLogFreeStep` or the weaker `LogLogFreePaidStep`). The obstruction is the
+  regularity scale `J ∝ D` and its relatives. Raghavan (arXiv:2603.27045, end of §2) explains
+  that naive radius control loses `α^{O(1)}` per step; his careful control brings this to
+  `poly(d)`, which is the remaining `log log`.
+
+## 1. The accounting, line by line
+
+`km_group_bound_of_supply` (StepSupply.lean) gives, for a step with `M` new frequencies,
+regularity parameter `J` and radius ratio `λ`:
+
+```
+|G| < 16·4^ℓ / ((λ^K / (4J)) / 11)^(2D),   K = kmIt ℓ = 2000u,  D = (K+1)M.
+log |G| < log(16·4^ℓ) + 2D·(K·log(1/λ) + log(44J)).
+```
+
+With `M ≈ u⁴`, the `K·log(1/λ)` term is everything (share of `log|G|` is `1.0000` to four
+digits for every `ℓ` tested in e13). The ratio is `λ = r / (65536 · J⁴ · 12 · J₀)`
+(`kmLamW7`, FullStep7.lean), and `log(1/λ) / log u` splits as (e13, `ℓ = 10⁹`):
+
+| factor | where it comes from | asymptotic share of `log(1/λ)` |
+|---|---|---|
+| `J⁴`, `J = 2(36000 D + 1)` | four nested narrowings to the regularity scale `ρ/(2J)`; Lean needs `9D ≤ κJ` (`km_full_step_of7`, hypothesis `hJD`) | `20 log u` |
+| `J₀ = 4·J₁₇·M·J₂₆` | local Chang / almost-periodicity scales, each `∝ D` | `14 log u` |
+| `1/r = 1600 M` | Chang radius | `4 log u` |
+| `65536·12` | constants | `O(1)` |
+
+Total `≈ 38 log u` (e13 prints 57.2 at `ℓ = 10⁹`, still converging). The deep reason for the
+`D` factors: a regular Bohr set of rank `d` grows like `(1+κ)^d` when dilated by `1+κ`, so a
+narrower set `B'` with `B + B' ≈ B` (error `ε`) needs `κ ≈ ε/d`. Every factor above is a
+version of this.
+
+## 2. What is proved in Lean (all axiom-clean)
+
+| name | file | statement (plain) |
+|---|---|---|
+| `km_card_lt_exp_of_const_supply` | LogLog.lean | constant ratio `λ ≥ λ₀` ⟹ `|G| < exp(10⁶⁰(a+1)(1+log(1/λ₀))u^(a+2))` |
+| `LogLogFreeStep` | LogLog.lean | the missing step: the `1/6` budgets with `λ ≥ λ₀` |
+| `rothNumberNat_le_of_logLogFreeStep` | LogLog.lean | ⟹ `r₃(N) ≤ 12N exp(-log 2·(log N / B)^(1/6))`, `B = 5·10⁶⁰(1+log(1/λ₀))` |
+| `kmLamSix_le` | LogLog.lean | the proved step has `λ ≤ 1/u` (so it is not an instance) |
+| `sum_log_inv_ge_of_sum_le` | LogLog.lean | weighted narrowing cannot beat uniform narrowing |
+| `KmStepSupplyPaid`, `kmStepSupplyPaid_of_supply` | LogLogPaid.lean | paid step; constant ratio is the case `C₀ = 0` |
+| `km_group_bound_of_paid_supply` | LogLogPaid.lean | the density iteration for paid steps |
+| `km_card_lt_exp_of_paid_supply` | LogLogPaid.lean | paid ⟹ `|G| < exp(10⁶⁰(a+1)(1+log(1/λ₀)+C₀)u^(a+2))` |
+| `LogLogFreePaidStep`, `rothNumberNat_le_of_logLogFreePaidStep` | LogLogPaid.lean | ⟹ `log log`-free `r₃` bound |
+
+`scripts/check_axioms.py`: 352 theorems, only `propext`, `Classical.choice`, `Quot.sound`.
+
+## 3. Angles tried (12)
+
+1. **Constant ratio per step.** Formalized as the hypothesis `LogLogFreeStep`; it gives the
+   `log log`-free bound. It is blocked by the regularity scale: narrowing by a constant factor
+   multiplies `|B|` by `e^{Θ(d)}` and breaks `B + B' ≈ B`. *Open; this is the target.*
+2. **Pay-as-you-gain (`KmStepSupplyPaid`).** Proved sufficient, and strictly weaker than (1).
+   Sphere states (`docs/ROUTE_TO_1_5.md`: narrowing by `t` gains `t^{-2}`) satisfy the paid
+   shape with `C₀ = 1`, so **the sphere barrier is not an obstruction to removing the
+   `log log`**. The proved step gains only `1 + 1/2000` while losing `≈ u^{-38}`, so it would
+   need gains `≥ u^{38/C₀}` per step, i.e. power-of-`log(1/α)` increments. *Open.*
+3. **Per-frequency (weighted) radii.** Closed by `sum_log_inv_ge_of_sum_le` (AM–GM): under an
+   additive budget the uniform choice is optimal. Constants only.
+4. **Age-weighted bookkeeping** (frequencies added late suffer fewer shrinks). The cost becomes
+   `∑_j (rank before step j)·log(1/λ) ≈ K²M log(1/λ)/2` instead of `2K·D·log(1/λ) ≈ 2K²M
+   log(1/λ)`: a factor `4`, not the `log`.
+5. **Regularity scale tied to the current rank** (`J_k ∝ kM` instead of the final `D`).
+   `∑_k kM log(kM) ≈ (K²M/2) log(KM)`: constants only.
+6. **Smooth (Gaussian) Bohr measures (angle 3 of ANGLES_50).** A shift by `κ` per coordinate
+   moves a `d`-dimensional Gaussian by about `κ√d` in total variation, against `κd` for a sharp
+   box. That halves the `J` share (`20 log u → 10 log u`) but every product-type smoothing
+   still needs `κ ≲ ε/√d`. Heuristic, not formalized. Constants only.
+7. **Fewer nested narrowings** (`J⁴ → J`). Saves `15 log u` of `38 log u`. Constants only.
+8. **Local almost-periodicity at a wider scale (Sanders-style, angle 6).** Targets the `J₀`
+   share (`14 log u`). Even with `J₀ = O(1)` the `J` share remains. Constants only.
+9. **Batching `m` increments under one narrowing.** Each nested increment lands on a translate
+   of a narrower Bohr set, so the KM step re-narrows each time (Raghavan §2: `A_{2j-1}` and
+   `A_{2j}` must sit on different Bohr sets, one narrower). Batching works only if the `m`
+   increments come out of one sifting round, which is exactly a paid step (angle 2).
+10. **Bigger jumps (Schoen-style power increments, arXiv:2310.09584).** Schoen gets
+    `α → α^{1-1/h}` increments for `x+y+z = 3w` (four variables) via `L^∞` almost-periodicity.
+    A 3AP analogue with `M` unchanged would be a paid step and remove the `log log`. For three
+    variables only `(1+c)`-increments are known in this framework. *Open; most promising.*
+11. **Doubling dimension instead of rank.** Regularity and size bounds could use
+    `log₂(|B_{2ρ}|/|B_ρ|)` instead of the rank. Worst-case inputs (generic frequencies, sphere
+    states) have dimension `≈` rank, so this does not help in the worst case.
+12. **Validate in `𝔽₃ⁿ`.** There the "radius" is a subspace and `λ = 1` exactly, so no `log log`
+    appears (the repo's `𝔽₃ⁿ` exponent `1/5` has none). This confirms the factor is purely
+    Bohr-set geometry, not combinatorics.
+
+## 4. What is missing, and the best next attack
+
+**Missing step.** A density-increment step on regular Bohr sets with `M ≲ u⁴` new frequencies
+whose radius loss is either an absolute constant (`LogLogFreeStep`) or paid for by its
+density gain (`LogLogFreePaidStep`, any fixed `C₀`). Either one, plugged into the Lean
+theorems above, gives `r₃(N) ≤ N exp(-c (log N)^(1/6))`.
+
+**Best next attack: angle 10 → angle 2.** Look for a 3AP step that produces an increment of
+size `(log 1/α)^δ` at once, by running sifting at a higher threshold or several rounds without
+re-regularizing in between, so that a single `1/d` narrowing is paid for by a polylog gain.
+A first test can be done in `𝔽₃ⁿ`, where there is no radius at all. There, such a step would
+cut the number of iterations from `≈ u` to `≈ u / log u`, which is directly measurable on our
+threshold and Lev examples. As Raghavan notes, any Bohr-set density increment loses one power
+of `log(1/α)` between `𝔽_qⁿ` and the integers. This plan targets only the extra `log log`.
