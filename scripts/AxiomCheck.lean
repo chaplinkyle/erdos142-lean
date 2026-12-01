@@ -424,3 +424,14 @@ run_cmd do
 #print axioms Erdos142Lean.PrimeField.dim_lt_of_threeAPFree_zmod
 #print axioms Erdos142Lean.kelley_meka_finiteField_5
 #print axioms Erdos142Lean.kelley_meka_zmod_5
+#print axioms Erdos142Lean.CapSet.BigJump.exp_tail_le_halving
+#print axioms Erdos142Lean.CapSet.BigJump.sum_exp_pos_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_exp_neg_sq_int_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_piFinset_exp_eq_prod
+#print axioms Erdos142Lean.CapSet.BigJump.theta_tail_le
+#print axioms Erdos142Lean.CapSet.BigJump.relation_dilate_iff
+#print axioms Erdos142Lean.CapSet.BigJump.selfCorr_indicator
+#print axioms Erdos142Lean.CapSet.BigJump.sum_coset_selfCorr_le
+#print axioms Erdos142Lean.CapSet.BigJump.chain_cost_le
+#print axioms Erdos142Lean.CapSet.BigJump.chain_cost_shrink_eq
+#print axioms Erdos142Lean.CapSet.BigJump.km_card_lt_exp_of_paid_supply_polylog
