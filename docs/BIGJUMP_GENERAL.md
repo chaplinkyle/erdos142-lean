@@ -3912,3 +3912,169 @@ joint-peak gain.
 
   (D) reduces to showing that a 3AP-free set cannot be in this blob-field regime at every step,
   or that the regime itself yields a paid increment.
+
+## 31. Round 32: the blob-field regime (D_blob) (2026-12-01)
+
+*Owner: this section's worker (§32 is the other worker's). Lean:
+`Erdos142Lean/CapSet/BlobTransfer.lean`. Numerics: `docs/experiments/e41_blob_transfer.py`.
+Notation of §29, §30. Nothing in R1–R44 is retried.*
+
+**Question.** (D_blob) from §30.4: `A` is non-flat between KM's radius `λρ` and `ρ`, but its
+non-flat mass is spread over `F ≫ εM²` frequencies, with coefficients `≲ 1/log F`, no radial bias,
+and drift `1 + O(1/J)` per dyadic level. The model is `μ′ = 1 + cψ`, with `ψ` a field of `K`
+Gaussian blobs of width `λρ` at random centres. Find a paid increment, or a contradiction with
+3AP-freeness.
+
+**Short answer.**
+* **3AP-freeness does not see the blob field.** The field is count-neutral (e41: ratio `1.003`).
+  3AP-free blob-modulated sets exist: any subset of a 3AP-free set is one (e41). KM's `L^p`
+  unbalancing does not see it either. The 3AP deficit and KM's step are carried by the
+  remainder `1_A/ν`, where `ν` is `A`'s own density at scale `λρ`.
+* **Best angle: transference with `A`'s own scale-`λρ` density as majorant.** Put
+  `ν = (1_A ∗ β_λ)/mean` and `f = 1_A ν ≤ ν`. A dense model `0 ≤ g ≤ 1` on the *unchanged*
+  ambient has `Λ(g) ≈ Λ(f) = 0` (trivial terms aside) and density `α E_A ν = α(1 + V)`, with
+  `V ≥ 0` the relative variance at scale `λρ` (Lean `sum_mul_selfConv_ge`). This is an increment
+  with *no* shrink of old widths. It needs `ν` to be `η`-pseudorandom with `η ≤ α^{O(1)}`, plus a
+  restriction estimate. For random blob centres, `max ‖ν̂‖ ≈ 0.29√(log K/K)` (e41), and
+  `K ≈ λ^{−d}`. So `η ≤ α^C` once `d log(1/λ) ≳ Cu`, which is the high-rank regime where KM's
+  shrink costs the most.
+* **Slow drift is amortised in one step.** Tilting the majorant to `ν_θ ∝ D_λ^θ` with
+  `θ ≍ J/c²` turns the per-level drift `1 + O(1/J)` into a constant gain. The cost is a
+  `u^{O(1/c²)}` factor in the majorant's `L²` norm, which transference absorbs when `η` is
+  super-polynomially small.
+* **Precise remaining gap (D_mid).** The scale-`λρ` density `ν` of `A` has non-flat Fourier mass
+  on coefficients in the middle window `α^{C} ≲ ‖ν̂(ξ)‖ ≲ 1/poly(u)`. Coefficients there are too
+  small for births, GLC or joint peaks within `M ≲ u⁴` frequencies, and too large for
+  transference. Two technical inputs are also needed: a robust-count (`Λ(g) ≤ κα³`) KM iteration
+  for `[0,1]`-valued functions, with transference errors summed over `O(u)` steps, and a
+  restriction estimate (`q < 3`) for `ν`.
+
+### 31.1 Lean (`BlobTransfer.lean`, axiom-clean, `--wfail`, in `scripts/AxiomCheck.lean`)
+
+| result | statement |
+|---|---|
+| `sum_mul_selfConv_eq` | `Σ_{x,y} a(x)a(y) Σ_z k(z−x)k(z−y) = Σ_z (a ∗ k)(z)²` on a finite abelian group |
+| `sum_mul_selfConv_ge` | `(Σa)²(Σk)² ≤ ‖G‖ Σ_{x,y} a(x)a(y) Σ_z k(z−x)k(z−y)`, i.e. `E_A ν ≥ 1` for `β = k ∗ k̃` |
+| `div_one_add_le_log_one_add` | `a/(1+a) ≤ log(1+a)` for `a ≥ 0` |
+| `exp_sum_sub_sq_le_prod` | `exp(Σaᵢ − Σaᵢ²) ≤ ∏(1+aᵢ)` for `aᵢ ≥ 0` |
+| `le_or_le_of_mul_ge` | `mH ≥ 1+c`, `0 ≤ c ≤ 1` ⇒ `m ≥ 1+c/3` or `H ≥ 1+c/3` |
+
+### 31.2 Numerics (e41)
+
+* **Sets.** `A₀` is a random-greedy 3AP-free set in `[0, 2¹⁷)` (`‖A₀‖ = 1203`), embedded in
+  `ℤ/N`, `N = 262147 > 2n`, so it stays 3AP-free. The blob set has `K = 128` blobs of width `512`
+  covering half; it keeps all of `A₀` on the blobs and half of `A₀` off them (contrast `2`).
+  `ν = (1_A ∗ β_w)/mean`.
+
+| set | `α` | nontrivial 3APs | `V = E_A ν − 1` | max annulus coefficient of `ν` | `α²/2` |
+|---|---|---|---|---|---|
+| greedy 3AP-free `A₀` | .0092 | 0 | .162 | .046 | .00004 |
+| `A₀` with blob contrast `2` | .0068 | 0 | .242 | .066 | .00002 |
+| random, same density | .0089 | 5762 | .088 | .075 | .00004 |
+| random with blob contrast `2` | .0066 | 2390 | .181 | .111 | .00002 |
+
+* The blob raises `V` by `≈ 0.08–0.09` for both base sets. At this size the `V` of the plain
+  sets is mostly sampling noise (`α w ≈ 5` points per window).
+* **Count neutrality.** `Λ(φ)/Λ(1_{[0,n)}) = 1.0034` for the smooth density
+  `φ ∝ 1 + 1_U`.
+* **Pure blob fields** (`N = 2²⁰ + 7`). The largest nonzero coefficient of `ν`, times
+  `√(K/log K)`, is:
+
+  | `K` | 64 | 256 | 1024 | 4096 |
+  |---|---|---|---|---|
+  | rescaled max coefficient | .292 | .311 | .287 | .243 |
+
+  So `max ‖ν̂‖ ≈ 0.29√(log K/K)`.
+* In one dimension `K` is small, so the coefficients stay far above `α²`. In rank `d`,
+  `K ≈ λ^{−d}`, and the same law gives `e^{−Ω(d log(1/λ))}`.
+
+### 31.3 Angles
+
+1. **3AP-freeness on the blob field (count).** For `φ = 1 + cψ`, `E_{x,h} φ(x)φ(x+h)φ(x+2h) = 1 +
+   O(c²ω)`, with `ω ≈ vol(B_λ)/vol(B)` the share of differences inside one blob. This is the
+   only place the blob correlates (e41: `1.0034` in one dimension, and `ω = λ^d` in rank `d`).
+   There is no contradiction: subsets of 3AP-free sets are 3AP-free, and e41 builds blob-modulated
+   ones. The count deficit `α³` is carried by the remainder `1_A/ν` (R45).
+2. **KM sifting of the blob indicator** (second moment and `L^p`). The blob raises
+   `(μ_A∘μ_A)(h)` by `1 + Θ(c²)` only for `‖h‖ ≲ λρ`, a set of relative measure `λ^d`. Its share of
+   `‖μ_A∘μ_A‖_p^p` is `λ^d(1+Θ(c²))^p`, which is `≪ 1` when `d log(1/λ) ≫ c²p`, and `p ≍ u`. So
+   the blob cannot produce KM's `9/8` unbalancing; KM's step is driven by the remainder (R46).
+3. **Joint peaks with many weak terms** (Lean `exp_sum_sub_sq_le_prod`). Weak coefficients are
+   harmless at second order: `exp(Σa − Σa²)`, with `Σa²` the `L²` mass. Let the factors be
+   `1 + aξ cos(·)`, `aξ = 2t‖cξ‖`, over the whole spread spectrum. Then `R ≈ e^{2tcψ}` is an
+   exponential tilt by `ψ`, and as `t` grows it becomes restriction to the blob union `U`. That
+   step has gain `1 + c` and only `O(1)` volume or Rényi-2 cost, but its ambient is invariant
+   only under translates `≲ λρ`. **The binding currency is the ambient's almost-invariance
+   radius, not its volume** (R47).
+4. **Gaussian chaos and hypercontractivity.** For overlapping blobs `ψ` is close to a Gaussian
+   field (degree-1 chaos), so `‖ψ‖_p ≤ √(p−1)‖ψ‖₂`. The blob part of the `L^p` density at
+   `p ≍ u` is `e^{O(c²u)}`, against `λ^{−d}` needed to steer KM's step. This is angle 2 in chaos
+   form, and agrees with it.
+5. **Physical-space location.** With random centres, a Bohr translate `P` of radius
+   `≥ const·ρ` holds `K_P ≈ K·vol(P)/vol(B)` blobs, and its density is
+   `α(1 + O(c K_P^{−1/2}))`. There is no dense Bohr translate at constant shrink, and the dense sets
+   are unions of `λ`-translates. Angle 6 avoids needing one.
+6. **Transference with `ν = (1_A ∗ β_λ)/mean` as majorant** (best angle; Lean
+   `sum_mul_selfConv_ge`, e41).
+   * `f = 1_A ν ≤ ν` trivially, and `Λ(f)` has only trivial terms for 3AP-free `A`.
+   * If `‖ν̂ − δ₀‖_∞ ≤ η` and `ν` satisfies a restriction estimate, the Fourier-analytic dense
+     model (Green's transference for Roth) gives `0 ≤ g ≤ 1` on the *same* theta-Bohr ambient,
+     with `Λ(g) ≤ Λ(f) + O(η^{c′})` and `E g = α E_A ν = α(1 + V)`.
+   * `V ≥ 0` always (Lean: `E_A ν ≥ 1`). `V ≥ c₀` exactly when `A` is `L²`-non-flat at scale `λρ`.
+   * So the iteration continues with `g` at density `α(1 + V)` and no width change: a paid step
+     with `C₀ = 0`, provided `η^{c′} ≪ α³` (robust count).
+   * Random blob centres give `η ≈ 0.29√(log K/K)` (e41), with `K = λ^{−d}`.
+7. **Amortising the drift across the `J` levels.** For drift `1 + O(1/J)` per level the `L²`
+   variance is only `V ≈ c²/J`. Tilting the majorant to `ν_θ = D_λ^θ/E D_λ^θ` with `θ = J/c²` gives
+   `E_A ν_θ ≈ e^{θ·c²/J} = e`, a constant gain over all levels in one step. The price is
+   `E ν_θ² ≈ e^{θ²c²/J} = e^{J/c²} = u^{O(1/c²)}`, a polynomial loss in the transference constants.
+   This is the amortised potential: all `J` levels are paid once.
+8. **e41: does a 3AP-free blob field exist?** Yes, trivially (subsets), with contrast `2` and
+   zero 3APs. In one dimension its annulus coefficients (`0.066`) are far above `α²/2`, so
+   transference does not apply there. In rank `d` the law `√(log K/K)` makes them
+   `e^{−Ω(d log 1/λ)}`.
+9. **Flatten and transfer** (Lean `le_or_le_of_mul_ge`). Thinning `A` with probability `∝ 1/ν`
+   gives a 3AP-free `A′ ⊆ A` that is flat at all scales `≥ λρ`. A paid increment of `A′` on a
+   coarse piece `P` reads `m_P H_P ≥ 1 + c`, with `m_P` the density ratio of `A` on `P` and
+   `H_P = E_{A∩P}[1/ν]`. So either `A` gains `1 + c/3` on `P` (paid), or `H_P ≥ 1 + c/3`, i.e. the
+   law of the fine density varies at coarse scale. For random blobs `H_P → 1` by the law of
+   large numbers, which is a second route for the model case. Thinning itself costs `min ν`, so
+   this route is used only for transfer and never iterated.
+10. **Correction to §30 angle 3.** A one-level ratio is paid only at constant depth. At depth `j`
+    the descent costs a shrink `2^{−j}` unless the gain is `≥ 2^{j/C₀}`. §30's "one-level ratios
+    are paid" holds for levels at constant depth. Deeper single-level jumps fall under (D_blob)
+    and are covered by angles 6 and 9.
+11. **What transference needs, as one statement.** Combine angle 6 with GLC (§17, Lean §30) for
+    coefficients `≥ 1/poly(u)` and joint peaks (§30) for `≲ εM²` dissociated ones. Then the step
+    is paid unless `ν`'s non-flat mass lies in the window `α^C ≲ ‖ν̂‖ ≲ 1/poly(u)`, which is
+    (D_mid).
+
+### 31.4 Status
+
+* **Proved (Lean):**
+  * the self-correlation identity, and size bias `E_A ν ≥ 1`;
+  * the weak-term joint-peak bound `exp(Σa − Σa²) ≤ ∏(1+a)`;
+  * the transfer dichotomy.
+* **Paper:**
+  * the blob field is count-neutral and invisible to KM's `L^p` unbalancing;
+  * transference with `A`'s own scale-`λρ` density as majorant gives a paid increment
+    `1 + V` at zero shrink when `ν` is `α^{O(1)}`-pseudorandom;
+  * the tilted majorant amortises a `1 + O(1/J)` drift at polynomial cost;
+  * random-centre blob fields in rank `d` meet the pseudorandomness requirement once
+    `d log(1/λ) ≳ Cu`.
+* **Numerics (e41):**
+  * 3AP-free blob-modulated sets exist;
+  * count neutrality `1.0034`;
+  * blob coefficient law `≈ 0.29√(log K/K)`;
+  * the blob raises `V` by `≈ 0.085`.
+* **Refuted** (`docs/LOGLOG.md` R45–R47):
+  * a 3AP-count contradiction from a blob field;
+  * the blob field as the driver of KM's unbalancing;
+  * restriction to the blob union as a cheap step (it loses translation invariance beyond `λρ`).
+* **Remaining gap (D_mid):**
+  * **Main.** Non-flat mass of the scale-`λρ` density `ν` on coefficients in
+    `α^C ≲ ‖ν̂‖ ≲ 1/poly(u)`.
+  * **Technical inputs:**
+    * a robust-count KM iteration for `[0,1]`-valued functions, with transference errors summed
+      over `O(u)` steps;
+    * a restriction estimate (`q < 3`) for majorants of the form `ν = (1_A ∗ β_λ)/mean`.

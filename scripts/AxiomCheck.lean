@@ -774,3 +774,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.prod_range_ratio
 #print axioms Erdos142Lean.CapSet.BigJump.exists_level_ratio_ge
 #print axioms Erdos142Lean.CapSet.BigJump.one_add_sum_le_prod
+
+-- Erdos142Lean.CapSet.BlobTransfer
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_selfConv_eq
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_selfConv_ge
+#print axioms Erdos142Lean.CapSet.BigJump.div_one_add_le_log_one_add
+#print axioms Erdos142Lean.CapSet.BigJump.exp_sum_sub_sq_le_prod
+#print axioms Erdos142Lean.CapSet.BigJump.le_or_le_of_mul_ge
