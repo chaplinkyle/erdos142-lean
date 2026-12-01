@@ -443,3 +443,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.paid_posterior_iff
 #print axioms Erdos142Lean.CapSet.BigJump.prod_shrink_ge_of_paid
 #print axioms Erdos142Lean.CapSet.BigJump.prod_shrink_ge_sparse
+#print axioms Erdos142Lean.CapSet.BigJump.sum_conv_mul_eq
+#print axioms Erdos142Lean.CapSet.BigJump.piece_mean_mul_add_cov
+#print axioms Erdos142Lean.CapSet.BigJump.exists_piece_mean_ge
+#print axioms Erdos142Lean.CapSet.BigJump.exists_piece_increment
+#print axioms Erdos142Lean.CapSet.BigJump.mehler_exponent_symm
+#print axioms Erdos142Lean.CapSet.BigJump.sq_sub_le_of_shell
+#print axioms Erdos142Lean.CapSet.BigJump.PieceSupply.exists_increment
