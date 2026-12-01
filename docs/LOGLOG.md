@@ -342,3 +342,144 @@ piece.
 `≥ L^δ` on some codimension-`poly(L)` subgroup. Start with sets that are symmetric under
 coordinate permutations, where e16's dynamic program gives exact answers, and then test
 non-symmetric perturbations with e17.
+
+## 7. Round 12: permutation-symmetric sets in `𝔽_pⁿ` (2026-11-30)
+
+**Question.** For `A ⊆ 𝔽_pⁿ` invariant under permuting coordinates (a union of composition
+classes), do few 3APs force a subgroup `V` of codimension `poly(L)` with average self-overlap
+`E_V μ_A∘μ_A ≥ L^δ` (so, by `exists_coset_card_mul_ge`, a coset of `V` with density `≥ L^δ·α`)?
+Here `α = |A|/pⁿ` and `L = ln(e/α)`. Following the parallel round-12 note
+(`docs/BIGJUMP_GENERAL.md`), "few" must mean `r3 ≤ α^c` or 3AP-free: the constant-ratio version is
+false in general, and §7.3 shows it is false even for symmetric sets once `p ≥ 29`.
+
+**Answer: yes, for symmetric sets, for every odd prime `p`. The reason is blunt: few 3APs force the
+dimension itself to be small.** Theorem S below gives `n ≤ C_p L³`, so `V = {0}` (codimension
+`n = O_p(L³)`) has average self-overlap `1/α = e^{L-1} ≥ L^δ`. Equivalently, a symmetric set with
+`r3 ≤ α^c` has density `α ≤ exp(-c_p n^{1/3})`. This is a statement about symmetric sets only and
+says nothing new about general sets (§7.5).
+
+### 7.1 Theorem S
+
+Write `f = 1_A`, `f̂(ξ) = E_x f(x) ω^{-ξ·x}`, `Λ = E_{x,d} f(x)f(x+d)f(x+2d) = Σ_ξ f̂(ξ)² f̂(-2ξ)`,
+and `r3 = Λ/α³`. Let `ν` be the law of `Σᵢ xᵢ mod p` for `x` uniform in `A`, and
+`r3_diag = diagMass p ν = p·Σ_{s,e} ν(s)ν(s+e)ν(s+2e)` (Lean `diagMass`).
+
+**Theorem S.** Let `p` be an odd prime and `A` symmetric, with `n ≥ pL` and
+`β := (2epL)^{3/2}/√n ≤ 1/2`. Then `|r3 − r3_diag| ≤ 6pβ + p(e³L/n)^{L/2}`.
+
+*Proof.* For each frequency `ξ`, let `a(ξ)` be its most frequent coordinate value (smallest on ties)
+and `w(ξ) = n − #{i : ξᵢ = a}`. Write `class(a, w)` for the set of such `ξ`.
+1. *Diagonal.* `w = 0` means `ξ = a·𝟏`, and `f̂(a𝟏) = α ν̂(a)`. So these terms sum to
+   `α³ Σ_a ν̂(a)² ν̂(-2a) = α³ r3_diag`.
+2. *Orbits.* `A` is symmetric, so `|f̂|` is constant on `Sₙ`-orbits of frequencies (Lean
+   `sum_dot_perm`). The orbit of `ξ` stays in `class(a, w)` and has at least `C(n, w)` elements.
+   Put `g_a = f·ω^{-aΣx}`; then `f̂(a𝟏 + η) = ĝ_a(η)`, and `η` has exactly `w` nonzero coordinates.
+   So `Σ_{class(a,w)} |f̂|² ≤ W_w(g_a)`, the level-`w` Fourier weight of `g_a`. Orbit averaging
+   (Lean `card_orbit_mul_le_sum`) then gives `max_{class(a,w)} |f̂|² ≤ W_w(g_a)/C(n, w)`.
+   Multiplication by `−2` maps `class(a, w)` onto `class(−2a, w)`.
+3. *Level-`k` inequality.* For `|g| = f` and `1 ≤ k ≤ L`: `W_k(g) ≤ 2α²(2epL/k)^k`.
+   Use `W_k = ⟨g, g^{=k}⟩ ≤ ‖g‖_{q'}‖g^{=k}‖_q` with `‖g‖_{q'} = α^{1−1/q}`. The
+   general-product-space hypercontractivity theorem (O'Donnell, *Analysis of Boolean Functions*,
+   Thm 10.21, minimum probability `λ = 1/p`; applied to real and imaginary parts, hence the
+   factor `2`) gives `‖g^{=k}‖_q ≤ √2 ρ^{-k}‖g^{=k}‖₂` with `ρ^{-2} ≤ (q−1)p`. Take `q = 2L/k`.
+4. *Off-diagonal, `1 ≤ w ≤ L`.* Bound by `Σ_a (W_w(g_{−2a})/C(n,w))^{1/2} W_w(g_a)
+   ≤ 2^{3/2}pα³(β/w)^w`, using `C(n,w) ≥ (n/w)^w`. Summing over `w ≥ 1` gives `≤ 6pα³β`.
+5. *Off-diagonal, `w > L`.* Here `w ≤ n − n/p` and `n/p ≥ L`, so `C(n,w) ≥ C(n,⌈L⌉) ≥ (n/L)^L`.
+   Combined with Parseval (`Σ_w W_w(g_a) ≤ α`), these terms total at most
+   `pα^{3/2}(L/n)^{L/2} ≤ pα³(e³L/n)^{L/2}`. Divide by `α³`. ∎
+
+**Corollary (big jump for symmetric sets).** Lean `diagMass_ge_inv` gives `r3_diag ≥ 1/p` for every
+`ν`. Suppose `r3 ≤ α^c ≤ 1/(2p)`. A 3AP-free `A` has `r3 = 1/(α²pⁿ)`, which satisfies this unless
+`α²pⁿ < 2p`, and in that case `n = O(L)` directly. Then Theorem S forces `6pβ + p(e³L/n)^{L/2} ≥ 1/(2p)`,
+so `n ≤ C p⁷ L³`. Hence `V = {0}` has codimension `O(p⁷L³)` and gain `1/α ≥ L^δ`. For `p = 3` the
+floor is `3/4`, attained at `ν = (½, ½, 0)` (Lean `diagMass_three_ge`, `diagMass_three_half`), so
+`r3 ≤ 1/2` already suffices.
+
+### 7.2 Diagonal floors `δ_p = min_ν r3_diag`
+
+Computed by exhaustive search over uniform weights on subsets, plus 300 multiplicative-weights
+restarts:
+- `δ_3 = 3/4` (proved in Lean).
+- `δ_5 ≈ 25/27` (uniform on `{0,1,2}`).
+- `δ_7 ≈ 7/9` (`{0,1,3}`).
+- `δ_11 ≈ 11/16` (`{0,1,3,4}`).
+- `δ_13 ≈ 0.695` (non-uniform).
+
+These are numerical except for `p = 3`. A maximal 3AP-free `B ⊂ ℤ_p` gives `δ_p ≤ p/|B|²`, which
+falls below `1/2` at `p = 29` (`|B| = 8`, `0.453`) and `p = 37` (`|B| = 10`, `0.370`). By Behrend,
+`δ_p → 0`.
+
+### 7.3 Limits of the symmetric statement (the constant-ratio version fails)
+
+Take `A = {x : Σxᵢ ∈ B} ∩ T`, with `B` attaining `δ_p` and `T` a symmetric threshold set in
+huge `n`. Then `r3 → δ_p·r3(T)` and `r3(T) → 1`. Steps 2 and 5 give, for any `V` of codimension
+`r`, `E_V μ_A∘μ_A ≤ p + p^r/(αn)`: at most `p` from `span(𝟏)`, and every other normalized
+coefficient is `≤ 1/(α·C(n,w)) ≤ 1/(αn)`. So `L^δ` needs `r ≥ log_p(αn)`, which is unbounded as
+`n → ∞` at fixed `α`.
+
+For `p ≥ 29`, symmetric sets with `r3 < 1/2` therefore have no `poly(L)` jump; the constant-ratio
+target fails even among symmetric sets. Under `r3 ≤ α^c` these sets are excluded, because
+`r3 ≥ δ_p/2`.
+
+### 7.4 Exact checks (e22) and non-symmetric perturbations (e17 `perturb`)
+
+`e22_symmetric.py` uses an exact DP over (clamped zero counts of `x`, `x+d`, `x+2d`; `Σx`, `Σd`).
+- *Threshold sets at fixed `u ≈ 4`.* The gap `1 − r3` shrinks with `n`:
+  - `p=5`: `0.48 → 0.25` as `n` goes `10 → 160`.
+  - `p=3`: `0.73 → 0.46` as `n` goes `10 → 80`.
+  
+  The scaled gap `|r3 − r3_diag|·√n/L^{3/2}` stays within `0.30–0.50` for `p=5` and `0.46–0.67`
+  for `p=3`. It creeps up slowly, which is consistent with Theorem S up to that slow drift; the
+  constants are not optimized. The coordinates needed to double the density grow like `√n`
+  (`p=5`: `4 → 11`).
+- *Diagonal family (`p=7`, `B={0,1,3}`, `u ≈ 3`).* `r3` rises `0.59 → 0.72` toward `7/9` as `n`
+  goes `10 → 160`. The coordinates needed to double the density grow `5 → 20`, while the
+  hyperplane `Σx = s` gives a fixed gain of `7/3`.
+
+`e17_planted_fp.py p n seed perturb` (`𝔽₅⁸`, `𝔽₇⁷`) tests:
+- weighted thresholds `Σ wᵢ[yᵢ=0] ≤ t`;
+- 5% point swaps;
+- the diagonal family, and the same with `Σyᵢ` replaced by a random linear form with half its
+  coefficients zero.
+
+All perturbations track their symmetric parents closely:
+- `r3` within `0.04`.
+- One-round gains equal adaptive gains to 2 decimals at `r ≤ 2`.
+- `E_V h` lower-bounds the gain.
+- Diagonal families gain `log₂(p/|B|)` at codimension 1 (`1.22` bits for `p=7`, `0.74` for
+  `p=5`).
+- The non-symmetric `diag-lin` gains slightly more at `r = 3, 4`.
+
+At these sizes `th ∈ {0,1}`, so the weighted perturbation barely changes the set (identical for
+`p=7`).
+
+### 7.5 Angles tried (12)
+
+1. Type-class / multinomial counting of 3APs: this gives `r3_diag` as the main term.
+2. Symmetric Fourier analysis by orbit (`card_orbit_mul_le_sum`, `sum_dot_perm`).
+3. Krawtchouk / level decomposition around `a·𝟏`, with the shifted functions `g_a`.
+4. Hypercontractive level-`k` inequality on `𝔽_pⁿ` (step 3).
+5. Fixing coordinates to a common value: gains grow only like `√n` per doubling (e22), so this is
+   useless as `n → ∞`, but Theorem S makes `n` small anyway.
+6. Entropy / concentration of types: an Edgeworth heuristic predicts that deficiency needs
+   `n ≲ u³`, matching Theorem S.
+7. Reduction to 3AP-poor weights on the simplex: `δ_p`, Schur for `p=3`, power mean for all `p`.
+8. 3AP-free `B ⊂ ℤ_p` diagonal sets: the counterexample to the constant-ratio version (§7.3).
+9. A Lean-checkable bound on the self-overlap ceiling `p + p^r/(αn)` (pen-and-paper only).
+10. A Schoen-type count for symmetric sets: no advantage over the direct diagonal term.
+11. Partial symmetry (invariance under a large subgroup of `Sₙ`): steps 2–5 need only orbits of
+    size `≥ C(n,w)`, so a subgroup acting transitively on `w`-subsets for `w ≤ L` suffices. This
+    is not pursued further.
+12. Non-symmetric perturbations (e17): no qualitative change at testable sizes.
+
+### 7.6 What remains
+
+- **General sets in `𝔽_pⁿ`.** The proof uses symmetry twice: to bound single coefficients via orbit
+  size, and to collapse all large coefficients onto `span(𝟏)`. General sets have no orbits, and
+  the parallel note's counterexample (`({0,1}^m × 𝔽₃^{n−m}) ∩ random`) shows the right statement
+  must use `r3 ≤ α^c`. A general proof would need a structural replacement for orbits, for example
+  an almost-periodicity or sifting argument producing the subgroup.
+- **Integer transfer.** There is no analogue: `ℤ/N` has no coordinate permutations. The nearest
+  integer models are "sphere states" (functions of a Bohr-set type), which already have the paid
+  shape. The missing piece is unchanged: a one-round self-correlation (paid) step on Bohr sets
+  giving `ρ' ≥ λ₀(α/α')^{C₀}ρ` with `C₀ = O(1)`. Theorem S does not supply it.

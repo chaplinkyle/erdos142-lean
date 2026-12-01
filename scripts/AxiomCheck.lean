@@ -406,6 +406,7 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.diag_floor_three_aux
 #print axioms Erdos142Lean.CapSet.diagMass_three_ge
 #print axioms Erdos142Lean.CapSet.diagMass_three_half
+#print axioms Erdos142Lean.CapSet.diagMass_ge_inv
 #print axioms Erdos142Lean.CapSet.card_orbit_mul_le_sum
 #print axioms Erdos142Lean.CapSet.sum_dot_perm
 #print axioms Erdos142Lean.KelleyMeka.double_injective_of_odd_exponent

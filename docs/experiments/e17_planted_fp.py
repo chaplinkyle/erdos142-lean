@@ -9,7 +9,19 @@ Families (u = log2(1/alpha) well below n log2 p):
 For each: r3 = 3AP density / alpha^3 and r4 = (x+y+z=3w) density / alpha^4 (exact, by FFT), then log2 gains
 at codim 1..R for adaptive (nested best hyperplane coset) and one-round (top-r global spectrum), and the
 self-overlap criterion E_V h (Lean `exists_coset_card_mul_ge`: one-round gain >= E_V h) for the
-one-round V.  Usage: e17_planted_fp.py [p] [n] [seed]"""
+one-round V.  Usage: e17_planted_fp.py [p] [n] [seed] [perturb]
+
+Round 12 (`perturb`): non-symmetric perturbations of permutation-symmetric sets, all in coordinates
+y = Lx for a random invertible L (so "symmetric" means invariant under permuting the y_i):
+  threshold : symmetric baseline as above;
+  threshold : here with density cutoff 0.55 (so th >= 1 and the perturbations differ);
+  weighted  : {sum_i w_i [y_i = 0] <= t}, w_i uniform in [0.5, 1.5] (breaks the symmetry);
+  noisy     : threshold with 5% of its points swapped for random outside points;
+  diag      : {#zeros(y) <= th'} intersected with {sum_i y_i in B}, B the minimiser of r3_diag over uniform
+              weights ({0,1,2} for p=5, 3AP-free {0,1,3} for p=7; symmetric,
+              the Theorem-S diagonal family, r3 ~ p/|B|^2 * r3(threshold part));
+  diag-lin  : the same with a random linear form l(y) with half its coefficients zero in place of sum_i y_i
+              (not symmetric; all-nonzero coefficients would be a linear image of diag)."""
 import sys, itertools, numpy as np
 p = int(sys.argv[1]) if len(sys.argv) > 1 else 5
 n = int(sys.argv[2]) if len(sys.argv) > 2 else 7
@@ -80,8 +92,26 @@ def families():
     rnd = np.zeros(N); rnd[rng.choice(N, int(thr.sum()), replace=False)] = 1
     return [("threshold", thr), ("thinned", thin), ("behrend", beh), ("random", rnd)]
 
+B3 = {3: [0, 1], 5: [0, 1, 2], 7: [0, 1, 3], 11: [0, 1, 3, 4]}
+
+def perturbed():
+    Y = (D @ rand_inv().T) % p; Z = (Y == 0).sum(1)
+    cut = lambda score, dens: (score <= np.quantile(score, dens)).astype(float)
+    th = max(t for t in range(n + 1) if (Z <= t).mean() <= 0.55); thr = (Z <= th).astype(float)
+    w = rng.uniform(0.5, 1.5, n); wt = cut(((Y == 0) * w).sum(1), thr.mean())
+    noisy = thr.copy(); ins = np.flatnonzero(thr); out = np.flatnonzero(thr == 0)
+    k = int(0.05 * len(ins)); noisy[rng.choice(ins, k, replace=False)] = 0
+    noisy[rng.choice(out, k, replace=False)] = 1
+    B = B3[p]; th2 = max(t for t in range(n + 1) if (Z <= t).mean() <= 0.6)
+    dg = (Z <= th2) & np.isin(Y.sum(1) % p, B)
+    lin = rng.integers(1, p, n); lin[rng.choice(n, n // 2, replace=False)] = 0; dl = (Z <= th2) & np.isin((Y @ lin) % p, B)
+    return [("threshold", thr), ("weighted", wt), ("noisy", noisy), ("diag", dg.astype(float)),
+            ("diag-lin", dl.astype(float))]
+
 if __name__ == "__main__":
     R = 4
+    if len(sys.argv) > 4 and sys.argv[4] == "perturb":
+        families = perturbed
     print(f"p={p} n={n}: name a u r3 r4 | adaptive log2 gain r=1..{R} | one-round | E_V h (one-round V)")
     for name, f in families():
         a = f.mean(); r3, r4 = ratios(f); ad = adaptive(f, R); os_, eh = oneround(f, R)

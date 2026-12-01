@@ -16,6 +16,8 @@ set force the ambient dimension to be `O_p(L³)`):
   relative 3AP density of `A`.
 * `diagMass_three_ge`: the diagonal floor for `p = 3`: `diagMass ν ≥ 3/4` for every probability
   vector `ν` on `ZMod 3` (Schur's inequality), and `diagMass_three_half` shows `3/4` is attained.
+* `diagMass_ge_inv`: the floor `diagMass p ν ≥ 1/p` for every `p` (trivial progressions plus the
+  power-mean inequality). With Theorem S this handles the corrected hypothesis `r3 ≤ α^c`.
 * `card_orbit_mul_le_sum`: orbit averaging. A nonnegative function constant on the orbits of a
   group action satisfies `#orbit(x) · F x ≤ Σ_y F y`. Applied to `|Â|²` (constant on
   `Sₙ`-orbits of frequencies when `A` is symmetric, see `sum_dot_perm`) it bounds a single Fourier
@@ -91,6 +93,27 @@ theorem diagMass_three_half :
   have h21 : (1 : ZMod 3) ≠ 2 := by decide
   simp only [h20, h21, if_false, if_true]
   norm_num
+
+/-- **Diagonal floor for every `p`.** The trivial progressions (`d = 0`) alone give
+`diagMass p ν ≥ p · Σ ν(x)³ ≥ 1/p` for every probability vector `ν` on `ZMod p` (power mean).
+So `r3 ≤ α^c` (the corrected big-jump hypothesis) is far below the diagonal term once
+`α^c < 1/p`. -/
+theorem diagMass_ge_inv (p : ℕ) [NeZero p] (ν : ZMod p → ℝ) (hν : ∀ x, 0 ≤ ν x)
+    (hsum : ∑ x, ν x = 1) : 1 / (p : ℝ) ≤ diagMass p ν := by
+  have hp : (0 : ℝ) < p := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne p)
+  have hcube : ∑ x : ZMod p, ν x ^ 3 ≤
+      ∑ x : ZMod p, ∑ d : ZMod p, ν x * ν (x + d) * ν (x + 2 * d) := by
+    refine sum_le_sum fun x _ => ?_
+    have h0 := single_le_sum (f := fun d : ZMod p => ν x * ν (x + d) * ν (x + 2 * d))
+      (fun d _ => mul_nonneg (mul_nonneg (hν _) (hν _)) (hν _)) (mem_univ 0)
+    simpa [pow_succ, mul_assoc] using h0
+  have hpm := pow_sum_div_card_le_sum_pow (s := (univ : Finset (ZMod p))) (f := ν)
+    (fun x _ => hν x) 2
+  rw [hsum, card_univ, ZMod.card] at hpm
+  have hp3 : 1 / (p : ℝ) ^ 2 ≤ ∑ x : ZMod p, ν x ^ 3 := by simpa using hpm
+  calc 1 / (p : ℝ) = p * (1 / (p : ℝ) ^ 2) := by field_simp
+    _ ≤ p * ∑ x : ZMod p, ν x ^ 3 := by gcongr
+    _ ≤ diagMass p ν := by unfold diagMass; gcongr
 
 /-- **Orbit averaging.** A nonnegative function constant on orbits is at most the total sum divided
 by the orbit size, at every point. -/
