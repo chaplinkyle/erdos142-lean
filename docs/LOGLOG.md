@@ -124,3 +124,101 @@ A first test can be done in `𝔽₃ⁿ`, where there is no radius at all. There
 cut the number of iterations from `≈ u` to `≈ u / log u`, which is directly measurable on our
 threshold and Lev examples. As Raghavan notes, any Bohr-set density increment loses one power
 of `log(1/α)` between `𝔽_qⁿ` and the integers. This plan targets only the extra `log log`.
+
+---
+
+## 5. Round 10: big density jumps in `𝔽₃ⁿ` (2026-11-30)
+
+**Question.** Is there a 3AP density-increment step that multiplies the density by
+`(log 1/α)^δ` in one round (a *power increment*)? With a bounded number of narrowings per round,
+that is a paid step with bounded `C₀`, and `rothNumberNat_le_of_logLogFreePaidStep` then removes
+the `log log`. `𝔽₃ⁿ` has no radius, so "one round" means one subspace chosen from information
+available at the start (the global spectrum of `A`). "Adaptive" means nested choices, each made
+after restricting to the previous coset.
+
+**New Lean (axiom-clean, 355 theorems checked).**
+
+| name | file | statement (plain) |
+|---|---|---|
+| `threeAPFree_fibred` | CapSet/PowerIncrement.lean | `{(c, v) : c ∈ S, v ∈ C c}` is 3AP-free in `G × H` when `S` and every fibre are; the fibres can be rotated independently |
+| `exists_coset_card_mul_ge` | CapSet/PowerIncrement.lean | for a subgroup `V`, the best coset has gain `≥ E_{x∈V} μ_A∘μ_A(x)`; one-shot gain = self-correlation average, with no square-root loss |
+| `kmStepSupplyPaid_of_supply_pow` | KelleyMeka/LogLogPaid.lean | every `(1+1/2000)`-step with ratio `λ` is paid with `C₀` such that `(1+1/2000)^(-C₀) ≤ λ`; for the `1/6` step that is `C₀ ≈ 76000 log u`, which reproduces the `log log` |
+
+By Poisson summation, `E_{x∈V} μ_A∘μ_A = Σ_{ξ ∈ V^⊥} |Â(ξ)|² / |A|²`. So **a one-shot power
+increment at codimension `r` is exactly spectral energy `≳ (log 1/α)^δ · |A|²` on an
+`r`-dimensional subspace of frequencies**, out of a total energy of `|A|·N`.
+
+**Experiments** (`e14_power_increment.py`, `e15_selfcorr_energy.py`). The columns are log₂ of the
+gain at codimension `r` (adaptive | one-shot), at `n = 14`:
+
+| family | α | u | adaptive r=1,2,3,4,7 | one-shot r=1,2,3,4,7 |
+|---|---|---|---|---|
+| greedy cap | .0019 | 9.0 | .09 .25 .50 .86 2.86 | .06 .15 .21 .37 1.72 |
+| random set, same size | .0019 | 9.0 | .12 .29 .54 .90 2.96 | .12 .23 .32 .47 1.72 |
+| product cap `C₇×C₇` | .0044 | 7.8 | .43 .99 1.57 2.33 3.90 | .43 .85 1.32 1.79 3.35 |
+| fibred cap | .0044 | 7.8 | .43 .99 1.57 2.33 3.91 | .43 .90 1.38 1.97 3.91 |
+| random set, same size | .0044 | 7.8 | .07 .19 .37 .65 2.26 | .07 .15 .20 .28 1.38 |
+| spherical cap | .0018 | 9.1 | .12 .27 .55 .90 2.90 | .11 .22 .35 .69 1.85 |
+
+The one-shot energy `E_V h` at `r = 6` (e15, `n = 14`) is 1.09 for the greedy cap and 1.10 for a
+random set. It is 2.25 for the product cap, 6.12 for the fibred cap and 1.15 for the spherical
+cap. The largest self-correlation off zero is 2.48 for the greedy cap and 2.43 for a random set;
+the product cap reaches 36.8. At `n = 8` the fibred cap shows the hiding effect: one-shot
+stalls at 2.17 bits while adaptive reaches 4.34.
+
+**Angles (12).**
+1. *Gain = self-correlation = spectral energy* (Lean + Poisson). This is an exact reformulation:
+   a power increment needs `(log 1/α)^δ|A|²` of energy on a `poly(L)`-dimensional frequency
+   subspace.
+2. *Reduce 3AP to a 4-variable equation by averaging or Cauchy–Schwarz.* Cauchy–Schwarz bounds
+   3AP counts *above* by additive energy (`x+y = z+w`, which is symmetric, not convex). It does not
+   turn 3AP-freeness into deficiency for `x+y+z = 3w`. In `𝔽₃ⁿ`, Schoen's equation degenerates
+   (`3w = 0`, so `(x,x,x,w)` is a nontrivial solution). No transfer found.
+3. *KM sifting at higher thresholds.* After almost-periodicity, the gain is set by the height of
+   the level set of `μ_A∘μ_A` that sifting sees. Hölder lifting forces only `‖μ_A∘μ_A‖_p ≥ 1+ε`
+   at `p ≈ L`, not larger heights. Data: the greedy cap's heights match random.
+4. *Spectral positivity / dependent random choice.* This gives `⟨μ_{A₁}∘μ_{A₂}, 1_S⟩ ≥ 1−ε` with
+   `S` a level set of height `1+ε`. Bigger gains again need bigger heights, as in (3).
+5. *Iterate several `(1+c)` steps on a common subspace.* `kmStepSupplyPaid_of_supply_pow`: nested
+   batching is paid only with `C₀ ≈ 76000 log u`, which brings back the `log log`. A batch helps
+   only if one global subspace carries all the sub-steps. That is the one-shot question.
+6. *Fibred (hierarchical) caps.* Second-level structure can be hidden from the global spectrum
+   (n = 8). But the first level already gives gain `1/α_S`, which is huge. These sets obstruct
+   "one round sees everything", not paid steps.
+7. *Product caps.* One-shot keeps pace with adaptive (log-gain linear in codimension). Structured
+   sets give power increments easily.
+8. *Greedy and spherical caps.* Their gains, energies and self-correlation heights are within
+   noise of random sets of the same size for `n ≤ 14`. This is the same statistical limit as
+   rounds 6–9.
+9. *Hamming-ball (threshold) states.* They are 3AP-*rich*, not deficient (`T/α³` = 1.6 to 31 at
+   `n ≤ 14`), so they do not model the hard case in `𝔽₃ⁿ`.
+10. *The Ellenberg–Gijswijt degeneracy.* A genuine cap has `L ≥ c·n`, so "codimension `poly(L)`"
+    is already `≥ n`, and any cap trivially has power increments within that budget. The regime
+    that matters is 3AP-*deficient* sets with `u ≪ n`. Apart from products, we have no natural
+    examples of these at testable `n`.
+11. *Amortized paid shape.* The paid hypothesis only needs
+    `Σ log(1/λ_k) ≤ C·K + C₀·log(total gain)`, so occasional big jumps can pay for many small
+    steps. No family tested here produced big jumps beyond the structured (product/fibred) ones.
+12. *Consequence in `𝔽_qⁿ`.* With `M` unchanged, a polylog power increment cuts the number of
+    rounds from `≈ u` to `≈ u/log u`. That is itself a `log log` improvement of the KM-type
+    `𝔽_qⁿ` iteration (Raghavan's Theorem 1.5 is stated without one). A power-increment lemma is
+    at least as strong as that improvement.
+
+**Verdict.** Power increments for three variables in `𝔽₃ⁿ` are **not established**. The
+experiments cannot separate them from noise at `n ≤ 14`, and the known tools (Hölder lifting,
+sifting, dependent random choice) give only `(1+ε)` gains. The problem now has an exact form,
+backed by Lean: find `(log 1/α)^δ|A|²` of spectral energy on a `poly(L)`-dimensional frequency
+subspace (equivalently, a large self-correlation average on a subgroup) for 3AP-deficient `A`.
+
+**What transfers to the integers.** `exists_coset_card_mul_ge` holds in any finite abelian group,
+and Bohr-set versions follow the same pigeonhole. A KM round whose single Bohr narrowing comes
+with a self-correlation average `≥ u^{38/C₀}` on that Bohr set is a paid step with that `C₀`.
+Plugged into `rothNumberNat_le_of_logLogFreePaidStep`, it would give
+`r₃(N) ≤ 12 N exp(-c (log N)^(1/6))`. Nested batching alone does not do this
+(`kmStepSupplyPaid_of_supply_pow`).
+
+**Best next attack.** Look for a 4-variable *convex* consequence of 3AP-deficiency in `𝔽₅ⁿ` or
+`𝔽₇ⁿ`, where `x+y+z = 3w` does not degenerate. For example, test whether 3AP-deficient sets are
+forced to be deficient (or structured) for `x+y+z = 3w`, which would let Schoen's `L^∞`
+almost-periodicity run. Then build 3AP-deficient test sets with `u ≪ n` (planted or
+product-perturbed) so that step counts vs `u` can be measured outside the noise regime.
