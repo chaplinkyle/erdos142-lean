@@ -97,6 +97,7 @@ import Erdos142Lean.CapSet.BigJumpConfine
 import Erdos142Lean.CapSet.GaussianChang
 import Erdos142Lean.CapSet.GaussianWidth
 import Erdos142Lean.CapSet.RelationControl
+import Erdos142Lean.CapSet.AmbientPeriods
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound
 import Erdos142Lean.CapSet.Deficiency

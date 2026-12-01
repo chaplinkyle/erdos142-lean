@@ -435,3 +435,11 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.chain_cost_le
 #print axioms Erdos142Lean.CapSet.BigJump.chain_cost_shrink_eq
 #print axioms Erdos142Lean.CapSet.BigJump.km_card_lt_exp_of_paid_supply_polylog
+#print axioms Erdos142Lean.CapSet.BigJump.overlap_le_of_shift
+#print axioms Erdos142Lean.CapSet.BigJump.exists_ratio_ge_of_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_shift_eq
+#print axioms Erdos142Lean.CapSet.BigJump.exists_shift_posterior_ge
+#print axioms Erdos142Lean.CapSet.BigJump.paid_iff
+#print axioms Erdos142Lean.CapSet.BigJump.paid_posterior_iff
+#print axioms Erdos142Lean.CapSet.BigJump.prod_shrink_ge_of_paid
+#print axioms Erdos142Lean.CapSet.BigJump.prod_shrink_ge_sparse
