@@ -458,3 +458,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.abs_sum_within_cov_le
 #print axioms Erdos142Lean.CapSet.BigJump.sum_spectral_tail_le
 #print axioms Erdos142Lean.CapSet.BigJump.PieceOrPaid.exists_paid
+#print axioms Erdos142Lean.CapSet.BigJump.sq_sum_wmul_le
+#print axioms Erdos142Lean.CapSet.BigJump.moment_sq_le
+#print axioms Erdos142Lean.CapSet.BigJump.ratio_chain
+#print axioms Erdos142Lean.CapSet.BigJump.pow_ratio_le
+#print axioms Erdos142Lean.CapSet.BigJump.single_step_drop
+#print axioms Erdos142Lean.CapSet.BigJump.sum_low_mul_le_drop
+#print axioms Erdos142Lean.CapSet.BigJump.sum_high_mul_le_pow

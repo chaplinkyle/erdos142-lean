@@ -2756,3 +2756,125 @@ radial part. The joint CLT is used, not proved.
   `1 + Ω(1)`. (Z) holds for CLT-type sets. In general it is a Roth-type statement at the finer
   scale `σ`, and is not proved here. Proving it may need an ingredient beyond those of
   §15–§21, for example an induction on scales that feeds (Z) back into the main iteration.
+
+## 23. Round 26: `k`-fold stability (S) from Kelley–Meka machinery (2026-12-01)
+
+*Owner: this section's worker. Lean: `Erdos142Lean/CapSet/KFoldStability.lean`. Numerics:
+`docs/experiments/e33_kfold_stability.py`. §22 (isotropic small-scale case) is the other worker's.*
+
+**Question.** For `T_j = ⟨(μ_X∘μ_X)^{∗j}, g⟩`, does (S) `T_{k+1} ≥ (1−ε)T₁` hold with
+`k ≳ log(1/α)/log(1/η)`, or else is there a paid increment, without translation almost
+periodicity?
+
+**Short answer.**
+* **(S) is spectral invariance (Lean).** With `ĝ ≥ 0`, `T_j = Σ a bʲ` with `a = ĝ` and
+  `b = |μ̂_X|² ∈ [0,1]`. Up to constants in `ε`, (S) holds iff the `b`-weighted spectral mass sits
+  where `|μ̂_X|² ≥ 1 − O(ε/k)` (`sum_low_mul_le_drop`, `sum_high_mul_le_pow`).
+* **Correction to §21 angle 6.** Taking `β = η²` in `sum_low_mul_le_drop`, (S) implies that the
+  off-ball part of `T₁` is at most `≈ ε T₁`. That is the `k = 1` (`L²`) piece condition of §21
+  angle 1. So (S) is **not weaker** than the `L²` route; it is stronger, since it also needs
+  invariance at level `ε/k` on the ball. The `k`-fold device moves the difficulty into (S) and does
+  not remove it.
+* **Dichotomy (Lean `single_step_drop`).** By log-convexity, if (S) fails then
+  `T₂ ≤ (1 − ε/k) T₁`. For `g = μ_{A₂}∘μ_{A₂}` this first-step drop is the within-`X` variance of
+  `f = μ_{A₂} ∗ μ_X` (§21 `sum_within_cov_eq_kernel` with `φ = ψ = f`). That is an `L²` energy
+  increment of relative size `ε/k`. Energy is bounded by `‖μ_{A₂}‖² = 1/α₂`, so the count is
+  `poly(1/α)·k/ε`. **Not paid.**
+* **Shrink law (e33 B).** For a Gaussian `X` of relative width `c`, `T_{k+1}/T₁` depends on `kc²`.
+  So (S) at `k ≍ L/log(1/η)` costs `log(1/x) ≥ ½ log k` per step. That is the `log log` loss, unless
+  `η = e^{−Θ(L/k)}`, which costs `η⁻² = e^{Θ(L/k)}` births.
+
+### 23.1 Lean (`KFoldStability.lean`, axiom-clean, `--wfail`)
+
+| result | statement |
+|---|---|
+| `sq_sum_wmul_le` | `(Σ w v)² ≤ (Σ w)(Σ w v²)`, `w ≥ 0` |
+| `moment_sq_le` | `T_{j+1}² ≤ T_j T_{j+2}` for `T_j = Σ a bʲ`, `a, b ≥ 0` (log-convexity) |
+| `ratio_chain` | positive log-convex `T`: `T_j T₁ ≤ T_{j+1} T₀` |
+| `pow_ratio_le` | `T₀ T₁ᵏ ≤ T₀ᵏ T_k` |
+| `single_step_drop` | `T_k ≤ (1−ε)T₀`, `ε ≤ 1`, `k > 0` ⇒ `T₁ ≤ (1 − ε/k)T₀` |
+| `sum_low_mul_le_drop` | `0 ≤ b ≤ 1` ⇒ `(1−βᵏ) Σ_{b≤β} a b ≤ Σ a b − Σ a b^{k+1}` |
+| `sum_high_mul_le_pow` | `(1−δ)ᵏ Σ_{b≥1−δ} a b ≤ Σ a b^{k+1}` |
+
+(`single_step_drop` is applied to the shifted sequence `T_{j+1}`.)
+
+### 23.2 Numerics (e33)
+
+* **A.** Over 2000 random nonnegative spectra, `max(T_{j+1}² − T_jT_{j+2}) = −1e−31` and
+  `max(T₁ − (1−ε/k)T₀) = 9e−16`. Both are `≤ 0` up to rounding.
+* **B.** `A` an interval of length `αN` (`N = 40009`, `α = 0.05`), `g = μ_A∘μ_A`, `X` a Gaussian of
+  width `c|A|`. `T_{k+1}/T₁` for `k = 1, 4, 16, 64`:
+  * `c = 0.2`: `0.88, 0.68, 0.42, 0.22`;
+  * `c = 0.1`: `0.95, 0.84, 0.63, 0.37`;
+  * `c = 0.05`: `0.98, 0.93, 0.81, 0.60`;
+  * `c = 0.025`: `0.99, 0.96, 0.91, 0.80`.
+
+  At `kc² = 0.16` the ratio is `0.68, 0.63, 0.60` along the diagonal, so it depends on `kc²`.
+* **C.** `A` random, `X = A` (flat spectrum off `0`, as for a GLC-captured set). `T_{k+1}/T₁` is
+  constant in `k ≥ 1` and equals the `ξ = 0` share of `T₁`: `0.999, 0.981, 0.700` for
+  `α = 0.2, 0.05, 0.01`. (S) fails exactly by the off-zero mass, which grows as `α` falls.
+
+### 23.3 Angles
+
+1. **Sifting / dependent random choice (KM spread).** The spread condition bounds the moments of
+   the *values* of `μ_A∘μ_A`. It says nothing about the spectrum of `X = A_s`. The only general
+   inequality relating the `T_j` is log-convexity. Lyapunov gives `T_{k+1} ≥ T₁ (T₁/T₀)^k` with
+   `T₀ = g(0) ≈ 1/α`, which is useless. Sifted sets are again `α^{O(p)}`-dense with flat spectrum,
+   as in e33 C, and (S) fails for them by the off-zero mass. **No.**
+2. **Dichotomy via positivity.** With `ĝ ≥ 0` the `T_j` are log-convex (Lean), so a drop over `k`
+   steps forces a first-step drop `≥ ε/k` (Lean). For `g = μ_{A₂}∘μ_{A₂}` the drop is the within-`X`
+   variance of `μ_{A₂} ∗ μ_X`, an `L²` energy gain at a finer scale. Its size is `ε/k ≈ 1/L`. It
+   converts to density gain `1 + O(1/L)` per step on a copy narrower by `k^{−1/2}`, so it is paid
+   only if `C₀ ≳ k log k`. With constant shrink it costs `≈ L²` steps (an extra `u` in the
+   exponent). **Not paid.**
+3. **`X` = GLC output `μ′`.** `|μ̂′| ≤ η` off the ball, so (S) forces `Σ_off a b ≤ ε T₁/(1−η^{2k})`
+   (Lean, `β = η²`): the `L²` condition of §21 angle 1. On the ball GLC gives only `|μ̂′| ≥ η`,
+   whereas (S) needs `|μ̂′|² ≥ 1 − ε/k`. **(S) is stronger than the `k = 1` piece condition.**
+4. **Log-convexity / Hölder in `j`.** Log-convexity is the whole constraint: any positive measure
+   on `[0,1]` gives a moment sequence. It yields the single-step reduction but no lower bound,
+   since the moments of `δ_{1−ε/k}`-type measures realise every admissible drop.
+5. **Bohr- or Gaussian-smoothed `X`.** For `X = ν_c`, `1 − |ν̂_c|² ≈ c²|ξ|²`, so (S) needs
+   `c ≲ √(ε/k)` relative to the `g`-spectrum (e33 B, collapse in `kc²`). **Trade-off:** taking
+   `η = e^{−L/k}` in GLC costs births `η⁻² = e^{2L/k}` and shrink `½ log k`. No `k` makes both
+   `O(1)` and `poly(L)`. `k ≍ L/log L` gives `poly(L)` births and `½ log L` shrink, the `log log`
+   loss.
+6. **Croot–Sisask inside the measure.** The sampling half (`m = O(p/ε²)` samples approximate
+   `μ_{A₁} ∗ 1_F` in `L^p(μ_{A₂})`) is translation-free. It is what DRC already provides. The
+   almost-period half pigeonholes good tuples under the diagonal action `a ↦ a + t`. A Mehler
+   (shared-centre) coupling is not a group action on tuples, so that pigeonhole has no analogue.
+   **No (S) from sampling alone.**
+7. **Positivity in the actual pairing.** `⟨1_{A₁}/α, μ_{A₂} ∗ 1_F⟩ = Σ μ̂_{A₁} μ̂_{A₂}^* F̂^*` is
+   not positive. Cauchy–Schwarz symmetrisation bounds it from above only. Positivity holds in the
+   symmetric form `A₁ = A₂ = A_s` (DRC sets `A ∩ ⋂(A + sᵢ)`) with `g = h^q`, `h = μ_A∘μ_A`, since
+   then `ĝ ≥ 0`. It fails for KM's indicator `g = 1_S` of the large-value set. So the
+   log-convexity of angles 2–4 applies only after this Bloom–Sisask-type symmetrisation.
+8. **Smoothing `g` instead of `X`.** `⟨μ_X∘μ_X, g ∗ σ^{∗m}⟩` has a small off-ball part for
+   `m ≳ L/ν`, but stability now needs `g` smooth at the wider scale `s√m`. That is the wrong
+   direction.
+9. **Dyadic iteration** `k = 2^m`, asking `T_{2j} ≥ (1 − ε/m) T_j`. Log-convexity gives
+   `T_{2j}/T_j ≥ (T₂/T₁)^j`, the same first-step condition. No gain.
+10. **Paid increment from the annulus.** If (S) fails, Lean `sum_low_mul_le_drop` puts `b·a` mass
+    `≳ ε T₁` where `1 − b ≥ ε/k`, i.e. at frequencies between radius `√(ε/k)·R` and `R`. Turning
+    this into density gives `1 + O(ε/k)` at shrink `√(ε/k)`. That is the angle-2 accounting:
+    paid only with `C₀ ≍ k log k`. **No.**
+11. **High-spectrum branch.** If instead the mass sits at `1 − b ≤ ε/k`, Lean
+    `sum_high_mul_le_pow` gives (S) and §21 angle 6 gives `PieceSupply`. The dichotomy is exact
+    (both directions in Lean). The open case is the annulus of angle 10.
+12. **`L²` obstruction (e33 C).** For a flat-spectrum `X`, (S) holds iff the off-zero part of `T₁`
+    is `≤ ε T₁`. For random sparse `A` that part is `0.3 T₁` at `α = 0.01`, so this is the same
+    `poly(1/α)` cost as §21 angle 1.
+
+### 23.4 Status
+
+* **Proved (Lean):**
+  * log-convexity of spectral moments, and monotone ratios;
+  * the single-step drop lemma;
+  * the two-sided characterisation of (S) as spectral invariance at level `ε/k`.
+* **Numerics:** log-convexity and drop checks; the `kc²` shrink law; the flat-spectrum failure of
+  (S).
+* **Correction:** (S) implies the `k = 1` (`L²`) piece condition and is strictly stronger, so §21's
+  reduction "PieceSupply ⇐ GLC + (S)" holds but is not progress over the `L²` route.
+* **Remaining gap.** The annulus case: `g`-spectral mass at relative radius between `√(ε/k)` and
+  `1` of the GLC ball. KM's machinery gives there either an `L²` energy gain of size `ε/k` (not
+  paid) or, through translation almost periods, the §16/§20 `d^{−1/4}` cost. A paid step needs an
+  `L^p` (not `L²`) gain from annulus mass. No such step was found here.
