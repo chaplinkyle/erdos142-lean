@@ -3039,3 +3039,127 @@ value of `T_t` is `a_t b_t c_t` (the three dilated densities), not `a_t³`.
   * (Z′) is a high-dimensional Roth-type statement at scale `σ`. It is not proved here. A proof
     needs either a phase-coherence principle across copies, or a triple (midpoint) inequality for
     Gaussian-correlated non-monotone sets.
+
+## 25. Round 27: the annulus case (O1) and anisotropic shrinks (2026-12-01)
+
+*Owner: this section's worker. Lean: `Erdos142Lean/CapSet/AnnulusCost.lean`. Numerics:
+`docs/experiments/e35_annulus_cost.py`. Notation of §21, §23 and `docs/LOGLOG.md` §0.4 (O1). Nothing
+in R1–R29 of `LOGLOG.md` §0.3 is retried. Where an angle meets one of them, this is said.*
+
+**Question.** (O1): if at least `εT₁` of the `a·b` mass sits where `1 − b ≥ ε/k`, is there a paid
+step (`C₀ ≤ 1`, constant `λ₀`, `≤ 10¹⁶u⁴` new frequencies)? First check: §24 allows anisotropic
+shrinks counted in log-volume. Does shrinking only the annulus directions make the step
+affordable?
+
+**Short answer.**
+* **Anisotropic check: yes for coherent annulus mass, no for diffuse mass.**
+  * The per-step log-volume budget is `O(D)` (§24). Moving annulus mass to the high branch needs
+    a shrink to `√(ε/k)` in the directions carrying it, at cost `(r/2) log(k/ε)` for `r`
+    directions.
+  * **Coherent part:** mass on frequencies with `ĝ(ξ) ≥ θ ĝ(0)`. By Chang's lemma it spans
+    `r ≲ θ⁻² log(‖g‖_∞/‖g‖₁) ≲ θ⁻² qL` directions. This is affordable when `r log(k/ε) ≲ D`, i.e.
+    `θ ≳ θ* ≍ √(qL log(k/ε)/D)`, about `u^{−3/2}` for `q = O(L)` and `D ≍ 10¹⁹u⁵`.
+    * After the shrink that part satisfies (S), and §21/§18 give the `C₀ = 0` piece gain.
+    * This needs theta-Bohr widths (§17 uses a quadratic form `W`, so they are native there). The
+      Lean KM iteration has a single radius.
+  * **Diffuse part:** mass spread as a tight frame over the `d` directions. Every `S` with
+    `⟪u, Su⟫ ≤ τ` on the frame has `tr S ≤ dτ`, so the cost is `≥ (d/2) log(1/τ)` (Lean). This is
+    exactly R3 (AM–GM), now forced by the frame. Capturing a fraction `φ` needs `r ≥ φ(1 − δ)d`
+    directions (Lean).
+* **O1 is not closed.** It reduces to **(O1′), the diffuse annulus case**: `≥ (ε/2)T₁` of the
+  annulus mass lies on frequencies with `ĝ < θ*ĝ(0)`, with effective dimension `≳ D/log(k/ε)`.
+  No paid step was found there. It is the isotropic intermediate-scale regime of (O2)/(O3).
+
+### 25.1 Lean (`AnnulusCost.lean`, axiom-clean, `--wfail`, in `scripts/AxiomCheck.lean`)
+
+| result | statement |
+|---|---|
+| `sum_frame_quad_eq` | tight frame `∑ w u(i)u(i′) = c[i = i′]` ⇒ `∑ w ⟪u, Su⟫ = c·tr S` (any `S`) |
+| `captured_weight_le` | `q ≥ 0`, `∑ w q = ρW` ⇒ weight with `q ≥ 1 − δ` is `≤ ρW/(1 − δ)` |
+| `trace_le_of_frame` | frame, `∑ w = cd`, all `⟪u, Su⟫ ≤ τ` ⇒ `tr S ≤ dτ` |
+| `sum_log_inv_diag_ge_of_frame` | and `Sᵢᵢ > 0` ⇒ `∑ log(1/Sᵢᵢ) ≥ d log(1/τ)` |
+| `exists_shell_mass_ge` | `∑_{j<J} m_j ≥ M` ⇒ some `m_j ≥ M/J` |
+
+With Hadamard's inequality (`det S ≤ ∏ Sᵢᵢ`, paper), the diagonal bound also bounds
+`−log det S`, the log-volume cost.
+
+### 25.2 Numerics (e35)
+
+Least log-volume cost to move a fraction `φ` of annulus mass (at `c²|ξ|² = t = 1`,
+`k/ε = 1000`) to the high branch, divided by the isotropic cost `(d/2) log(tk/ε)`:
+
+| mass model | `φ = ½` (`d = 64 / 256 / 1024`) | `φ = 0.9` |
+|---|---|---|
+| rank-5 subspace (coherent) | 0.079 / 0.020 / 0.005 | 0.079 / 0.020 / 0.005 |
+| axis frame (lattice shells) | 0.508 / 0.508 / 0.509 | 0.920 / 0.916 / 0.917 |
+| isotropic | 1.015 / 1.015 / 1.015 | 1.015 / 1.015 / 1.015 |
+| half rank-5, half isotropic | 0.086 / 0.020 / 0.005 | 1.015 / 1.015 / 1.015 |
+
+The coherent cost is `≈ (5/d)`× isotropic. Frames cost `≈ φ`× isotropic (`captured_weight_le`).
+A mixture costs the coherent price only while the diffuse part can be left behind.
+
+### 25.3 Angles
+
+1. **Anisotropic shrink (the check).** Coherent part: paid with `C₀ = 0` (via (S) and §21/§18),
+   given theta-Bohr widths. Diffuse part: R3, as above.
+2. **Partial capture.** Capturing only part of the mass needs proportionally many directions for
+   a frame (`captured_weight_le`, e35). There is no cheap fractional capture.
+3. **GLC refit at intermediate width.** A birth at frequency `ξ` gains at most
+   `1 + a(ξ)(1 − b(ξ))`. Diffuse mass has `a < θ*ĝ(0)` per frequency, so births are useful only in
+   groups, and a group of `r` births in independent directions is angle 1's shrink. Outer shells
+   (`1 − b ≍ 1`) are captured by the constant shrink already in the step. Inner shells carry
+   energy only `(1 − b)·mass`.
+4. **Hölder lifting of the band-passed function.** `⟨g, μ_X∘μ_X⟩` restricted to the annulus is a
+   band-pass `ν̂_a − ν̂_b`. With `ĝ ≥ 0` it is an `L²` energy difference between two scales (R24).
+   Turning an `L^p` gain into a Bohr-set increment needs translation almost periods (R16, R29).
+   Diffuse isotropic sets show no `L^∞`-type piece gain at any tested shrink (§22 e32: C2b, C5b,
+   top-5% gain `≈ 1`). **No.**
+5. **Dyadic pigeonhole on `1 − b`** (`exists_shell_mass_ge`, `J = log₂(k/ε)`). Some shell
+   `t = 2^{−j}` carries `≥ εT₁/J`.
+   * Isotropically: shrink `2^{−j/2}` (log-volume `(d/2) j log 2`) for energy `2^{−j}εT₁/J`. Paid
+     only for `j = O(1)`.
+   * The hoped-for "`O(1/t)·poly(L)` directions at scale `t`" holds for the coherent part, whose
+     Chang dimension does not depend on `t`. It fails for diffuse mass: the axis frame puts
+     shell mass on all `d` axes at every `t` (e35).
+6. **Symmetrised `g = h^q`.** `q ↦ ⟨h^q, μ_X∘μ_X⟩` is log-convex: §23 `moment_sq_le` with `b = h`.
+   Larger `q` sharpens `g` and moves spectral mass outward, the wrong direction. `q` is fixed by the
+   spread. **No.**
+7. **Chang threshold.** With `log(‖g‖_∞/‖g‖₁) ≤ q log(1/α)` (since `h ≤ 1/α`), the coherent
+   dimension at threshold `θ` is `≲ θ⁻² qL`. The affordable threshold is `θ* ≍ √(qL log(k/ε)/D)`,
+   so a larger rank budget `D` widens the coherent part. With `M ≤ 10¹⁶u⁴`, `θ* ≍ u^{−3/2}`
+   (constants rough).
+8. **Amortisation.** A diffuse-annulus step costs an extra `≈ (d/2) log(k/ε) ≤ (D/2) log L`. This
+   is affordable if it happens `O(u/log L)` times (`sum_loss_le_of_paid`,
+   `prod_shrink_ge_sparse`). After the capture the gain is the ordinary `1 + ε`, so there is
+   nothing extra to amortise against. No potential bounding the number of such steps was found.
+9. **Anisotropic pieces.** `PieceSupply`'s pieces must be narrowed in the same directions. That is
+   included in the cost above (relative width `s` on top). No extra loss, and no saving.
+10. **Mixed mass** (e35, last row). Coherent plus diffuse costs the coherent price while the
+    diffuse part is below threshold. So (O1′) can take threshold `ε/2`, at the price of
+    constants in (S).
+11. **Relation to (O2)/(O3).** Diffuse annulus mass is isotropic structure at scales between
+    `c√(ε/k)` and `c` relative to `B′`. That is the regime of (D) and (Z′). The diffuse
+    lattice-shell sets of §22 are 3AP-normal with no piece gain. Whether they can trigger (O1′)
+    inside a Kelley–Meka step is not decided here.
+12. **Outer vs inner annulus.** With `1 − b ≥ t₀` (constant), the constant shrink of the step
+    already captures the mass, so it is paid. The open part is `ε/k ≤ 1 − b ≪ 1`, where the
+    energy is `(1 − b)·mass`.
+
+### 25.4 Status
+
+* **Proved (Lean):**
+  * the frame identity;
+  * partial-capture (Markov) bound;
+  * the trace bound and the diagonal log-volume bound, from which R3 follows for frames;
+  * the dyadic pigeonhole.
+* **Paper:** the coherent annulus case is paid with `C₀ = 0` given theta-Bohr widths. The
+  threshold is `θ* ≍ √(qL log(k/ε)/D)`.
+* **Numerics (e35):** coherent mass costs `≈ r/d` of isotropic; frames cost `≈ φ`; isotropic
+  costs `1`.
+* **Remaining gap (O1′).** The diffuse annulus: `≥ (ε/2)T₁` of the `a·b` mass at
+  `ε/k ≤ 1 − b ≪ 1` on frequencies with `ĝ < θ*ĝ(0)`, with effective dimension
+  `≳ D/log(k/ε)`. A paid step there needs either:
+  * an energy potential that bounds how often this case occurs (`O(u/log L)` times); or
+  * a gain larger than the `L²` energy `(1 − b)·mass` from diffuse isotropic structure.
+
+  Neither was found.

@@ -105,6 +105,7 @@ import Erdos142Lean.CapSet.RouteB
 import Erdos142Lean.CapSet.PieceSpectral
 import Erdos142Lean.CapSet.DichotomyD
 import Erdos142Lean.CapSet.StatementZ
+import Erdos142Lean.CapSet.AnnulusCost
 import Erdos142Lean.CapSet.KFoldStability
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound

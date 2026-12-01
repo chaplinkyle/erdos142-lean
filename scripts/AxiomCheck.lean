@@ -674,3 +674,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.exists_piece_local_deficit
 #print axioms Erdos142Lean.CapSet.BigJump.exists_piece_local_deficit3
 #print axioms Erdos142Lean.CapSet.BigJump.sum_loss_le_of_paid
+
+-- Erdos142Lean.CapSet.AnnulusCost
+#print axioms Erdos142Lean.CapSet.BigJump.sum_frame_quad_eq
+#print axioms Erdos142Lean.CapSet.BigJump.captured_weight_le
+#print axioms Erdos142Lean.CapSet.BigJump.trace_le_of_frame
+#print axioms Erdos142Lean.CapSet.BigJump.sum_log_inv_diag_ge_of_frame
+#print axioms Erdos142Lean.CapSet.BigJump.exists_shell_mass_ge

@@ -5,7 +5,7 @@ Numerics: `docs/experiments/e13_loglog_budget.py`.*
 
 ## 0. Roadmap: the whole `log log`-removal picture (consolidated 2026-12-01)
 
-*This section sums up rounds 9–26: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§24 (cited as
+*This section sums up rounds 9–27: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§25 (cited as
 BJ §n). The older sections are kept as they were written. Where they disagree with this roadmap,
 the errata in §0.5 take precedence.*
 
@@ -56,7 +56,7 @@ flowchart TD
   POO["Dichotomy interface PieceOrPaid ⇒ paid with C₀ = 1<br/>PieceOrPaid.exists_paid (PieceSpectral.lean, BJ §21)"]:::lean
   COV["Within-piece covariance = ⟨φ,(δ−σ∗σ̃)ψ⟩ = off-ball spectral mass<br/>sum_within_cov_eq_kernel, sum_spectral_tail_le (PieceSpectral.lean, BJ §21)"]:::lean
   SSTAB["(S) ⇔ spectral invariance at level ε/k; single-step drop<br/>moment_sq_le, single_step_drop, sum_low_mul_le_drop,<br/>sum_high_mul_le_pow (KFoldStability.lean, BJ §23)"]:::lean
-  ANN["OPEN (O1): annulus case of (S)/PieceSupply"]:::open
+  ANN["(O1) annulus case of (S)/PieceSupply: coherent part paid by anisotropic shrink<br/>(AnnulusCost.lean, BJ §25); OPEN (O1′): diffuse annulus"]:::open
   SHELL["Thin/radial shells: moved-centre gain ≈ 0.7/x, d-free<br/>(e24, e30 B, e31 C)"]:::sketch
   ROUTEB["Route (b): translate steps shrink d^(−1/4)<br/>ℓ⁴ budget: sub_log_one_add_le_sq, sq_div_le_sub_log_one_add;<br/>amortisation card_late_le (RouteB.lean, BJ §16, §20)"]:::lean
   D["OPEN (O2): big-jump dichotomy (D), BJ §20.4"]:::open
@@ -135,6 +135,7 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | radial bias identity; CLT-type sets are 3AP-normal | BJ §22.3, DichotomyD.lean | paper + Lean pieces; joint CLT assumed |
 | exact rank budget: `M ≤ 10¹⁶u^a` gives exponent `1/(a+2)`; log-volume form | BJ §24, `km_card_lt_exp_of_paid_supply`, `sum_loss_le_of_paid` | Lean |
 | piece dichotomy for (Z): dilation mismatch or local deficit | BJ §24, StatementZ.lean | Lean; "mismatch is paid" on paper + numerics |
+| annulus (O1): coherent part paid by anisotropic shrink; frame (diffuse) mass costs `(d/2) log(k/ε)` | BJ §25, AnnulusCost.lean | Lean (frame, trace, Markov, log-volume); coherent step on paper, needs theta-Bohr widths |
 | full GLC iteration with quotient steps | BJ §19 "Not checked" | not tested numerically |
 | theta-Bohr data as one Lean statement | BJ §19.3 | not formalised |
 
@@ -171,6 +172,9 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | R27 | recursing (Z) into pieces | cost-neutral: re-creates `(D/4) log d`, the `d^{−1/4}` loss | BJ §24 angle 4 |
 | R28 | "radial flatness ⇒ normal local count" | a rank-1 Salem–Spencer set is radially flat and 3AP-poor (handled by a rank-1 step) | BJ §24 angle 5, e34 B |
 | R29 | Kelley–Meka inside a `σ`-copy, or copy-relative Fourier | composite shrink `σu^{−38}`; gains `1 + O(α²)`; copy phases are incoherent | BJ §24 angles 1, 7 |
+| R30 | anisotropic (per-direction) shrink for diffuse annulus mass | a tight frame forces `tr S ≤ dτ`, so cost `≥ (d/2) log(1/τ)`: R3 again (`trace_le_of_frame`, `sum_log_inv_diag_ge_of_frame`); partial capture needs `≥ φ(1−δ)d` directions (`captured_weight_le`) | BJ §25 angles 1, 2 |
+| R31 | dyadic shells of `1 − b` with "`O(1/t)·poly(L)` directions at scale `t`" | true only for Chang-coherent mass; diffuse (axis-frame) mass sits on all `d` axes at every `t` | BJ §25 angle 5 |
+| R32 | Hölder / `L^p` lifting of the annulus band-pass; larger `q` in `g = h^q` | band-pass with `ĝ ≥ 0` is an `L²` energy difference (R24), lifting to Bohr sets needs translates (R16); larger `q` moves mass outward | BJ §25 angles 4, 6 |
 
 *Not refuted but unestablished:* three-variable power increments in `𝔽₃ⁿ` (§5). The data cannot
 separate them from noise at `n ≤ 14`.
@@ -201,6 +205,19 @@ gains `g` with `λ₀ ≤ c·g`. This is exactly `PieceOrPaid`.
 `C₀ ≤ 1`, `λ₀ = Θ(c·s)` and `M = O(η⁻² log 1/ξ) = poly(L)` births (`O(L²)` when
 `ξ = α^{O(L)}`). Hence the `(log N)^{1/6}` bound, modulo assembling Theorem GLC as one formal
 statement (BJ §19.3).
+
+*Status (round 27, BJ §25).* Split the annulus mass at the Chang threshold
+`θ* ≍ √(qL log(k/ε)/D)` (about `u^{−3/2}`).
+* **Coherent part** (`ĝ ≥ θ*ĝ(0)`): it spans `≲ D/log(k/ε)` directions. Shrinking only those to
+  `√(ε/k)` fits the `O(D)` log-volume budget, after which (S) and §21/§18 give a `C₀ = 0` piece
+  gain. Paper; it needs theta-Bohr (anisotropic) widths in the iteration, while the Lean KM
+  iteration has one radius.
+* **Diffuse part**: frame-like mass costs `(d/2) log(k/ε)` (Lean `trace_le_of_frame`,
+  `sum_log_inv_diag_ge_of_frame`; this is R3). It remains open as:
+
+**(O1′) Diffuse annulus.** At least `(ε/2)T₁` of the `a·b` mass lies at `ε/k ≤ 1 − b ≪ 1`, on
+frequencies with `ĝ < θ*ĝ(0)` and with effective dimension `≳ D/log(k/ε)`. Find a paid step, or a
+potential showing this case occurs only `O(u/log L)` times.
 
 **(O2) Big-jump dichotomy (D)** (BJ §20.4). Every translate-type step taken at density
 `α ≤ u^{−c}` either shrinks old widths only by a constant, or gains `d^{Ω(1)}`.
