@@ -133,6 +133,10 @@ detector (`docs/experiments/e11_derivative_detector.py`) recovers planted quadri
 `n − 1` with 40% outliers when `α²3ⁿ` is in the hundreds. Power tests show that neither detector
 can see gains near `D/L` at cap density for `n ≤ 16`, so the null results on caps are uninformative
 at that scale.
+Round 9: a shift-averaged detector also fails at cap density (gains up to 0.5 invisible at
+`n = 10, 12`), and the bottleneck is statistical, not compute. The deficiency captured by
+low-codimension subspaces in greedy caps matches the random-subspace average. `CapSet/Bookkeeping.lean`
+adds the averaging lemmas that keep densities in a band when the dichotomy is iterated.
 
 The [`board/`](board) package restates these for `Erdos142.r` from
 [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures)

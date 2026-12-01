@@ -1226,7 +1226,7 @@ best coset gain of the chosen `K` is `≥ √D_K`, as the theorem says.
 | greedy cap n=15 | 0.948 | 0.001 / 0.006 / 0.039 / 0.111 | 0.001 / 0.001 / 0.002 |
 | 3AP-killed n=12 / 13 / 14 | 0.61 | 0.014 / 0.005 / 0.002 at codim 8; 0.081 / 0.028 / 0.010 at codim 10 | ≤ 0.006 |
 
-Greedy caps and 3AP-killed sets capture deficiency well above random from codimension about 8 on,
+(Round 9 correction: these values match the random-subspace average `D(3^r−1)/(3ⁿ−1)`; see ninth round, section 3.) Greedy caps and 3AP-killed sets capture deficiency well above random *sets* from codimension about 8 on,
 growing about ×2.5–3 per extra codimension, but substantial capture (`D_K ≳ 0.1`) appears only
 within 2–3 of `n` (and `n ≈ 1.3–1.5 L` for these sets). That is consistent with E‴, but at sizes
 where `n` and `L` are too close to separate "codim `O(L)`" from "codim `n`".
@@ -1400,7 +1400,7 @@ statistic is the z-score of the true column `±Ge` among all `3ⁿ` values of `�
 
 **Greedy-cap density** (`n = 10`, `α²3ⁿ = 13`, `m ≤ 64`): z between −2 and 2 for every
 `η₀ ∈ {0.05, 0.1, 0.2, 0.3, 0.5}`, and the same for the null; the true column never ranks
-near the top (best rank 1191 of 59049). `n = 12` results: see part 2 below.
+near the top (best rank 1191 of 59049). `n = 12`: below.
 
 Reading:
 * The averaging works when the per-shift signal is moderate: for `η₀ = 1`, z grows from 20 to
@@ -1440,6 +1440,73 @@ total weight is `(1−D_K)` relative). So a coset triple
 can be chosen with **all three densities in `[(1−β)α, (1+δ)α]`** and relative 3AP density
 `≤ ((1−D)/(1−D_K))/θ`, where `θ = 1 − 3(1+δ)³δ/((δ+β)(1−D_K))`. This answers the "three different densities"
 concern for the branch-2 step, up to the loss `θ`. The composed statement is not yet in Lean.
+
+**Greedy-cap density, `n = 12`** (`α²3ⁿ = 16`, `m` up to 256): null z = 0.1 at `m = 256`; planted
+`η₀ = 0.5 / 0.3`: z = 0.5 / 0.2 at `m = 256`; `η₀ = 0.2`: z = −0.6 at `m = 64`. The true column's
+best rank is 68,301 of 531,441. No sensitivity at all at cap density, for gains up to 0.5. (The
+`η₀ = 0.1, 0.05` runs were stopped; they cannot do better.)
+
+### (3) Correction to round 7: captured deficiency in caps is what a random subspace gives
+
+A random subspace `K` of codimension `r` contains each non-zero frequency of `K^⊥` with probability
+`(3^r − 1)/(3ⁿ − 1)`, so **on average `D_K = D · (3^r − 1)/(3ⁿ − 1)`** (by the Fourier formula for `D_K`;
+standard, not formalized). The round-7 maxima for greedy caps sit right on this average:
+
+| greedy cap | codim 8: average / found | codim 10 | codim 12 | codim 13 |
+|---|---|---|---|---|
+| n = 12 | 0.012 / 0.021 | 0.104 / 0.123 | | |
+| n = 13 | 0.004 / 0.008 | 0.035 / 0.044 | | |
+| n = 14 | 0.0013 / 0.003 | 0.012 / 0.015 | 0.105 / 0.113 | 0.315 / 0.326 |
+| n = 15 | 0.0004 / 0.001 | 0.004 / 0.006 | 0.035 / 0.039 | 0.105 / 0.111 |
+
+So the "×2.5–3 per codimension" growth reported in round 7 is just the ×3 of the random average.
+The comparison with random *sets* was misleading, because those have `D ≈ 0`. Greedy search beats a
+random subspace by at most about 2× at codim 8 and by under 10% near `n`. **Greedy caps show no
+concentration of deficiency on low-codimension subspaces beyond the trivial average.** Lev's sets
+are the same (`D_K = D·3^{e−6}` in `𝔽₃⁶` is exactly the average). This does not refute the linear
+form of E‴, since at these `n` the codimension `n − O(log L)` that the average needs is still
+`≈ 1.3L`. But it removes the round-7 "consistent with E‴" signal: there is no signal.
+
+### (4) Angles on bounding repeats of the "no denser slice" (localization) branch
+
+1. *Codimension only.* Each localization costs `codim K` and gives no density gain. By itself
+   this is bounded only by `n / codim K`, which is useless.
+2. *Deficiency monotonicity.* Branch 2 gives `D′ ≥ (D − D_K)/(1 − D_K)`. When `D_K < 0`, the
+   deficiency goes **up**: `1 − D′ ≤ (1 − D)/(1 + |D_K|)`. When `D_K > 0` it drops by at most `D_K`. So
+   `1 − D` is a potential that falls geometrically on negative-capture steps. But it can go to 0
+   (asymmetric triples with no solutions exist), so it does not bound the number of steps.
+3. *Random-subspace average* (section 3). Some `K` always has `D_K ≥ D(3^r − 1)/(3ⁿ − 1)`, so the
+   increment branch is available at codim `r = n − O(log(L/D))`. That beats nothing unless
+   `n = O(L)`, i.e. it is the trivial regime.
+4. *Energy increment.* The coset energy `∑ (density)²` never decreases under refinement and is at
+   most `α`. In branch 2 the densities stay in `[(1−β)α, (1+δ)α]` (bookkeeping lemmas), so the
+   energy changes by `O(δ α²)` per step. That gives no bound better than `1/δ` steps, and `δ = √D_K`
+   can be tiny.
+5. *Relative-density bookkeeping* (Lean pieces, round 9). Densities stay in a band at a cost
+   `θ = 1 − O(δ/β)` per step. Over `s` steps the product of the `θ`s must stay bounded below,
+   so `∑ δᵢ/βᵢ = O(1)`. This is compatible with many steps only if the captures `D_K` are summable.
+6. *Spectral counting (Chang/Bohr).* With `K^⊥` = span of the `ρ`-large spectrum, `ρ = αD/4`,
+   `D_K ≥ D/2` (Parseval tail bound). Chang bounds that span by `O(ρ^{-2} L)`, so one step at
+   codim `O(L/(αD)²)` always takes branch 1. The issue is the `α^{-2}`; in the Bohr-set literature
+   it is reduced only via Kelley–Meka-type almost-periodicity, which yields codim `poly(L)` with a
+   constant gain (the known benchmark), not `O(L)`.
+7. *Lev/threshold extremes.* Lev's sets capture at exactly the average rate, yet have a factor-3
+   coset increment at codim `≈ 0.63L` (via quadrics, not via `D_K`). So `D_K` can be tiny while
+   large increments exist: the √D_K branch is a lossy certificate (round 7, angle 6).
+   **A proof of the linear form of E‴ cannot come from `D_K` alone on such sets.** Any bound on
+   repeats must use more than captured deficiency.
+8. *Cubic vs quadratic certificate.* Since `D_K` is the signed cubic mass on `K^⊥`, a quadratic
+   certificate (energy `∑_{K^⊥} |μ̂|²`) is always larger. Combining `D_K` with energy (e.g.
+   `max(√D_K, energy-based gain)`) avoids the Lev failure, but the energy branch is the classical
+   Meshulam/Chang route, with its `α^{-2}`.
+9. *Asymmetric iteration closes* (Lean, rounds 8–9). The class "triples of sets with densities in
+   a band and relative deficiency `D`" is mapped to itself by both branches. So the iteration is
+   well defined; only the step count is missing.
+10. *Detector evidence.* None of the three detectors can test gains `≈ D/L` at `n ≤ 16`; the
+    bottleneck is statistical (15–20 points per shifted overlap at cap density), so more compute
+    (including a GPU) does not help.
+11. *Integer side.* Unchanged, exponent **1/6**. The linear form of E‴ is **open**. Angle 7 shows
+    that `D_K` by itself is the wrong potential for Lev-type sets.
 
 ## Concrete next steps
 
