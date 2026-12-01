@@ -1,6 +1,6 @@
 # Big jumps for general sets (round 12, general-set track)
 
-*Written 2026-11-30. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`, `BigJumpRelative.lean` (§6), `BigJumpMixture.lean` (§7), `BigJumpCoherence.lean` (§8), `BigJumpLabel.lean` (§9). Numerics:
+*Written 2026-11-30. Lean: `Erdos142Lean/CapSet/BigJumpGeneral.lean`, `BigJumpRelative.lean` (§6), `BigJumpMixture.lean` (§7), `BigJumpCoherence.lean` (§8), `BigJumpLabel.lean` (§9), `BigJumpBohr.lean` (§10). Numerics:
 `docs/experiments/bigjump_general_energy.py`, `docs/experiments/bigjump_cylinder_random.py`.
 Companion to `docs/LOGLOG.md` rounds 9–11 (not edited here); a separate track handles
 coordinate-symmetric sets.*
@@ -794,3 +794,152 @@ codimension `≲ L⁴` with a `(1+ε)` relative energy gain, when there are many
 * **Remaining gap (sharper than §8):** a *joint* higher-moment (Kelley–Meka) inequality for
   pieces on coset 3APs, or Conjecture C16.
 * **Not recommended:** formalizing Ellenberg–Gijswijt, because it trivialises the `𝔽_pⁿ` model.
+
+## 10. Round 17: the integer setting (`ℤ/N`, Bohr and theta-Bohr measures) (2026-12-01)
+
+**Question.** Attack Conjecture C16 in a form that transfers to `ℤ/N`. Also check whether the
+quasi-polynomial affordable case is enough to remove the `log log`.
+
+**Short answer.**
+* **The quasi-polynomial affordable case is not enough** (angle 1). The paid-step accounting
+  needs `poly(u)` new frequencies per step. A quasi-polynomial count gives a far weaker
+  bound than the current one.
+* **Chaining ordinary relative steps cannot remove the `log log` in `ℤ/N`** (angle 2, Lean). So
+  the integer version of this track needs two things:
+  * (i) C16, a common step; and
+  * (ii) refinements that lose no radius.
+* **New rigorous handles:**
+  * for (ii), a lossless-refinement inequality (Lean). The loss of theta-Bohr refinements is
+    exactly a theta series of the *relation lattice* of the frequencies, which is where the
+    `log log` now sits (angle 3);
+  * for (i), the *pair lift* (Lean). It turns C16 into "Kelley–Meka for one 3AP-free set,
+    with the subgroup constrained to contain the diagonal" (angle 4).
+* **C16 itself: still open.** The obstruction is stated precisely as "collision dilution"
+  (angle 7) and the "localisation leak" (angle 4).
+
+### 10.1 New Lean: `Erdos142Lean/CapSet/BigJumpBohr.lean` (7 theorems, axiom-clean)
+
+Every theorem holds in any finite abelian group, so in particular in `ℤ/N`.
+
+| Theorem | Content |
+|---|---|
+| `sum_selfCorr_mul_eq` | `Σ_x (g∘g)(x)(τ∘τ)(x−s) = Σ_d H(d) H(d−s)`, with `H(d) = Σ_y g(y) τ(y+d)`. |
+| `sum_selfCorr_mul_shift_le` | Pairing `g∘g` with a translate of `τ∘τ` never beats the untranslated pairing. |
+| `sum_selfCorr_mul_smooth_le` | **Lossless refinement.** If `ν = σ * (τ∘τ)` with `σ` a probability, then `⟨g∘g, ν⟩ ≤ ⟨g∘g, τ∘τ⟩`. |
+| `threeAPFree_pairSet` | `P = {(x,y) ∈ A×A : x−y ∈ V}` is 3AP-free. |
+| `card_pairDomain` | `Δ_V = {(x,y) : x−y ∈ V}` has `|G|·|V|` elements. |
+| `selfOverlap_div_eq` | The density of `P` in `Δ_V` is `α² E_V`. |
+| `paid_chain_le` | If each of `s` steps has radius ratio `≤ 1/u` and the chain is paid, `λ₀ ∏ g_i^{−C₀} ≤ ∏ λ_i`, then `λ₀ u^s ≤ (∏ g_i)^{C₀}`. |
+
+### 10.2 Angles (14)
+
+1. **Is the quasi-polynomial affordable case enough? No** (paper, precise).
+   * The paid-step bound `km_card_lt_exp_of_paid_supply` allows `M ≤ 10¹⁶ u^a` new frequencies
+     per step and gives `log|G| < 10⁶⁰(a+1)(1+log(1/λ₀)+C₀) u^{a+2}`. The exponent of `u`
+     grows linearly with the frequency budget's exponent, and `log|G|` grows linearly with
+     `M`.
+   * Brute intersection in the affordable case costs `M ≈ #H·L⁴` with
+     `#H ≤ p^{C(log E)^5} = exp(C'(log u)^5)` (`dim_lt_of_heavy_threeAPFree`, §9).
+   * Then `log N ≲ exp(C''(log u)^5)`, i.e. `u ≳ exp(c(log log N)^{1/5})`. That is far weaker
+     than the existing `N exp(−c(log N)^{1/9})`.
+   * Removing the `log log` needs `M = poly(u)`. **So the reduction does not go through, and
+     there is nothing to formalize on that route.** Its useful byproduct is angle 2.
+2. **Chains of radius-losing relative steps are never paid** (Lean: `paid_chain_le`).
+   * In `ℤ/N` every refinement shrinks a Bohr radius. The repo's Kelley–Meka steps have ratio
+     `λ ≤ 1/u` (`kmLamSix_le`).
+   * Reaching `E ≥ L^δ` by `(1+ε)` relative steps takes `s ≈ δ log L/ε` steps. Being paid
+     forces `s(log u − C₀ log(1+ε)) ≤ log(1/λ₀)`, i.e. `s = O(1)` as `u → ∞`.
+   * So the `𝔽_pⁿ` energy chain (rounds 12–16) transfers only if each relative refinement loses
+     at most a constant factor of radius. `𝔽_pⁿ` hid this because it has no radius. *Proved.*
+3. **Lossless refinement; the relation lattice** (Lean `sum_selfCorr_mul_smooth_le`; the rest
+   rigorous on paper).
+   * *Exact factorisation is lossless.* If `ν = σ * (τ∘τ)`, refining from `ν` to `τ∘τ` never
+     loses energy. Example: binomial GAP measures `τ = law(Σ b_i g_i)` with widths shrunk
+     factor by factor.
+   * *Theta-Bohr measures.* Let `ν_{Γ,ρ} ∝ ∏_{γ∈Γ} θ_ρ(γ·x)`. Its Fourier transform is
+     `S^Γ_ρ(ξ)/S^Γ_ρ(0)`, with `S^Γ_ρ(ξ) = Σ_{k∈ℤ^Γ, Σk_γγ=ξ} ∏ θ̂_ρ(k_γ) ≥ 0`.
+   * Since `θ̂_ρ ≤ θ̂_{ρ'}` for `ρ' ≤ ρ`, and `S(0) ≥ 1`, comparing term by term gives
+     `ν̂_{Γ,ρ}(ξ) ≤ S^{Γ∪Γ'}_{ρ'}(0) · ν̂_{Γ∪Γ',ρ'}(ξ)`.
+   * Hence `E_{ν_{Γ,ρ}} ≤ S^{Γ∪Γ'}_{ρ'}(0) · E_{ν_{Γ∪Γ',ρ'}}`, for **any** `ρ' ≤ ρ`: there is no
+     regularity condition and no `1/d` ratio.
+   * The loss is `S'(0) = Σ_{k∈R'} e^{−πρ'²|k|²}`, the theta series of the relation lattice
+     `R' = {k : Σ k_γ γ = 0}`. It is `≤ 2` when `ρ'` exceeds the smoothing parameter of `R'`,
+     which is about `√(log d)/λ₁(R')`.
+   * **Where the `log log` sits now.** Kelley–Meka frequencies can have short relations, and
+     standard lattice reduction or Minkowski conversions cost `d^{O(d)}`. That is the
+     `d log d` term again.
+   * A frequency choice that keeps `λ₁(R')` within `poly(d)` of Minkowski's bound would make
+     the chain lossless up to `√(log d)` factors. *Rigorous reduction; the frequency control
+     is open.*
+4. **Pair lift** (Lean: `threeAPFree_pairSet`, `card_pairDomain`, `selfOverlap_div_eq`).
+   * The set `P = (A×A) ∩ Δ_V` is 3AP-free, with density `β = α²E_V` in `Δ_V ≅ G×V`.
+   * Its density on the subgroup `Δ_{V'}` is `α²E_{V'}`. So **a relative step is exactly a
+     `(1+ε)` density increment of `P` on a subgroup that contains the diagonal**.
+   * Running Kelley–Meka on `P` (which transfers to Bohr sets in `G×G`) gives an increment on a
+     coset of some `W` of codimension `poly(L)`, since `log(1/β) ≤ 2L`.
+   * Goursat (angle 13) lets us take `W = U×V'`. Cauchy–Schwarz over `V'`-cosets then gives
+     `(1+ε)α²E_V ≤ √(α_g² E^U_{V'∩U}(A_g) · α² E_{V'})`, localised to a `U`-coset.
+   * *The localisation leak:* if `U = G`, this is exactly C16's common step. If `U ≠ G`, the
+     gain may come from `A`'s density on a `U`-coset (an ordinary Kelley–Meka step, with a
+     radius loss).
+   * So C16 becomes **"Kelley–Meka for `P` with the subgroup forced to contain the diagonal"**,
+     and `β = α²E` is a single potential covering both kinds of step. *Reformulation proved;
+     the constrained version is open.*
+5. **Averaged Chang in `ℤ/N`.** The §9 angle-2 argument uses only Chang's inequality and
+   dissociativity, both of which hold in any finite abelian group. So
+   `rank Spec_η(ν) ≤ Cη^{-2}L` with no dependence on `#H`. *Transfers.*
+6. **Joint Hölder lifting with a product measure over coset triples** (rigorous).
+   * Hölder on (triples × `V`) gives `E_t ‖μ_{X_t}*μ_{Z_t} − 1‖_{2m}^{2m} ≥ 2^{−2m}`.
+   * The "or" inequality (§9 angle 13) plus AM–GM turns this into averaged *per-piece*
+     moments.
+   * The mixture moment expands as `‖Σ_c w_c g_c‖_{2m}^{2m} = Σ_{c₁…c_{2m}} ∏ w_{c_i} E_x ∏ g_{c_i}(x)`.
+     The joint terms are high-order correlations between different pieces' difference
+     functions, and the diagonal carries only `Σ w^{2m}`.
+   * *Blocked: the lifting never produces the joint terms.*
+7. **Almost periodicity for the weighted sum of convolutions** (rigorous).
+   * With an exact subgroup, the cross terms vanish: `⟨μ_mix, μ_mix * 1_S⟩` with
+     `μ_mix = Σ w_c μ_{A_c}` and `S ⊆ V` equals `Σ_c w_c² ⟨μ_{A_c}, μ_{A_c}*1_S⟩`. So it is a
+     single convolution, and Croot–Sisask sampling from `μ_mix` costs nothing in `#H`.
+   * But the main term is the coset collision probability `Σ w_c² = E_V/|G/V|`, while the
+     errors are absolute. So the cost is `≈ (|G/V|/E_V)²`.
+   * In `ℤ/N`, `|G/V|` becomes `1/μ(B) ≈ ρ^{−d}`. **This "collision dilution" is the common
+     obstruction** behind §7, §8 angle 10 and §9 angles 4–6. *Blocked.*
+8. **Sanders-style spectral-to-Bohr with averaged measures.** Converting almost periods to
+   spectrum uses `Spec(μ_{T_c}^{(k)})` per piece, and the sets `T_c` differ. Averaged Chang
+   (angle 5) controls only the large coefficients of `ν`. *Blocked at the same point as §9
+   angle 2.*
+9. **Entropy and density increments on pairs.** This is angle 4: `β = α²E` is the pair
+   density, and increments of `P` are the natural combined potential. *Partial (angle 4).*
+10. **Bloom–Sisask spectral boosting with dependent random choice on the mixture.** The sifted
+    mixture sets inherit the collision dilution of angle 7. *Blocked.*
+11. **Smoothing `P` along the diagonal.** Averaging `P` over diagonal translates gives the
+    difference function `1_A∘1_A` restricted to `V`. That is a function, not a 3AP-free set, so
+    Kelley–Meka has nothing to grip. *Closed.*
+12. **Gaussian lattice measures** (heuristic). Discrete Gaussians on the relation lattice above
+    its smoothing parameter factorise up to `ε`. This *suggests* the per-step loss could
+    drop from `d^{O(d)}` to `(log d)^{O(d)}`, i.e. `log log log N` in place of `log log N`.
+    *Not rigorous; recorded as a lead.*
+13. **Goursat reduction** (rigorous). Every `W ≤ G×V` contains `U×V'` with
+    `codim(U×V') ≤ 2 codim W`, and some sub-coset keeps the density. In Bohr form, each
+    frequency `(γ,η)` splits into `γ` and `η` at half radius: the rank at most doubles and the
+    radius ratio is constant. *Done (paper).*
+14. **Energy iteration with quasi-polynomial cost.** See angle 1: any per-step budget beyond
+    `poly(u)` frequencies loses more than the `log log`. *Closed.*
+
+### 10.3 Status
+
+* **Proved (Lean, axiom-clean):** lossless refinement along exact factorisations, the pair lift
+  (3AP-free, ambient size, density `α²E_V`), and the paid-chain accounting.
+* **Rigorous on paper:**
+  * the quasi-polynomial check (negative);
+  * theta-Bohr refinement loss equals the relation-lattice theta series;
+  * the averaged Chang bound in `ℤ/N`;
+  * collision dilution;
+  * the Goursat reduction.
+* **Precise remaining gap.** Two things are needed, and both are open:
+  * (i) **Constrained Kelley–Meka:** for the 3AP-free pair lift `P ⊆ Δ_V`, a `(1+ε)` increment
+    on a subgroup (Bohr set) *containing the diagonal*, at `poly(L)` rank. This is C16's
+    common step.
+  * (ii) **Relation control:** Kelley–Meka frequencies whose relation lattice has no short
+    vectors at scale `1/ρ'`, so that the theta series `S'(0) = O(1)` and refinements lose only
+    a constant factor.
