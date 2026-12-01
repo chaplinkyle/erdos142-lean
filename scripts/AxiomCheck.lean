@@ -792,3 +792,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.tbFac_eq_tbG
 #print axioms Erdos142Lean.CapSet.BigJump.gauss_mul_gauss
 #print axioms Erdos142Lean.CapSet.BigJump.tbG_mul_tbG
+
+-- Erdos142Lean.CapSet.MidTransfer
+#print axioms Erdos142Lean.CapSet.BigJump.apCount_sub_eq
+#print axioms Erdos142Lean.CapSet.BigJump.apCount_eq_sum_sum
+#print axioms Erdos142Lean.CapSet.BigJump.abs_apCount_le
+#print axioms Erdos142Lean.CapSet.BigJump.sum_sq_le_of_le_majorant
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_conv_eq_sum_sift

@@ -4079,6 +4079,10 @@ Gaussian blobs of width `λρ` at random centres. Find a paid increment, or a co
       over `O(u)` steps;
     * a restriction estimate (`q < 3`) for majorants of the form `ν = (1_A ∗ β_λ)/mean`.
 
+*Amended in §33.* The `α^{O(1)}` requirement above is for the count error. Building the dense
+model needs `exp(−Õ(α^{−6}))` (§33.3 angle 3). The restriction estimate holds at `q = 2`. §33
+replaces the dense model by a moment condition on `ν` (target (T-rel)).
+
 ## 32. Round 33: Theorem Q for theta-Bohr data in Lean (2026-12-01)
 
 *Owner: this section's worker. Lean: `Erdos142Lean/CapSet/ThetaBohrQuotient.lean`. Notation of
@@ -4183,3 +4187,171 @@ birth into smooth data.
     lattice of relations (Poisson summation over `L∩S`).
 * **Interface:** use `glc_theta`, which needs re-smoothing only on reached data, not
   `glc_assembled_theta`, whose ∀-datum hypotheses appear unsatisfiable (32 short answer).
+
+## 33. Round 33: the middle window (D_mid) (2026-12-01)
+
+*Owner: this section's worker (§32 and `ThetaBohrQuotient.lean` belong to the Theorem Q worker).
+Lean: `Erdos142Lean/CapSet/MidTransfer.lean`. Numerics: `docs/experiments/e42_mid_window.py`.
+Notation of §31: `ν = (1_A ∗ β_λ)/mean = 1 + ψ`, `V = E_A ν − 1`, `f = 1_A ν ≤ ν`,
+`u = log(1/α)`, and `p ≍ u`. Nothing in R1–R47 is retried.*
+
+**Question.** (D_mid): `ν`'s non-flat mass sits on coefficients `α^C ≲ ‖ν̂‖ ≲ 1/poly(u)`. Also
+state and attempt the two technical inputs of §31: the robust-count iteration for `[0,1]`-valued
+functions, and a `q < 3` restriction estimate for majorants `ν`.
+
+**Short answer.**
+* **Restriction is settled at `q = 2`.** For `0 ≤ f ≤ ν`, `Σ_ξ ‖f̂(ξ)‖² = E f² ≤ E ν² = 1 + V`
+  (Lean `sum_sq_le_of_le_majorant` plus Parseval). Own-density majorants have bounded `L²`
+  norm, unlike prime majorants, so no `q > 2` is needed. The count error is then *linear* in the
+  Fourier distance: `‖Λ(f) − Λ(g)‖ ≤ 3(1+V)‖f̂ − ĝ‖_∞` (Lean `apCount_sub_eq`; physical form
+  `abs_apCount_le`).
+* **Correction to §31 (precision).** "`α^{O(1)}`-pseudorandom suffices" holds for the count
+  error. Building the dense model `0 ≤ g ≤ 1` is a separate cost.
+  * Smoothing `f` by the Bohr set of `Spec_{η′}(f)`, `η′ ≍ α³/(1+V)`, has rank
+    `≤ (1+V)α^{−6}`.
+  * Keeping `g ≤ 1 + δ` then needs `‖ν̂ − δ₀‖_∞ ≤ exp(−Õ(α^{−6}))`, or `ν`'s `L²` mass on that Bohr
+    set's dual `≤ δ²`.
+  * For random blob fields in rank `d` this holds once `d log(1/λ) ≳ α^{−6}`, not `≳ Cu`. The
+    §31 statements are amended accordingly.
+* **Best angle: KM needs a moment condition on `ν`, not sup-norm pseudorandomness.**
+  * KM's robust step tests `f` only through `Λ`, Bohr-piece densities and the unbalancing moment
+    `E_h(E_x f(x)f(x+h))^p`.
+  * For the majorant itself, `E_h(E_x ν(x)ν(x+h))^p = 1 + O(p² max‖ψ̂‖² V + λ^d e^{pV} + m_c)`,
+    with `m_c` the coarse spectral mass of `ψ`.
+  * So coefficients `‖ψ̂‖ ≲ 1/(u√V)` are harmless. For `V ≤ u` that is the *whole* middle window
+    below Chang's threshold `u^{−3/2}`, and the near-diagonal term is small in the high-rank
+    regime `d log(1/λ) ≫ uV`.
+  * Higher correlations at coarse configurations reduce (Wick-type) to the additive energy of
+    `ψ`'s mid spectrum. Low energy satisfies the `2p`-linear-forms condition at a level
+    polynomial in `u`. High energy gives a Bogolyubov/BSG Bohr set of rank `poly(u)` carrying the
+    mass, which is coherent and paid by GLC or joint peaks (§17, §30).
+* **Remaining gap (T-rel).** The paid-step machinery (KM's unbalancing, sifting and lifting,
+  plus the transference gain `1 + V`) must run for majorised functions `0 ≤ f ≤ ν`, where `ν`
+  satisfies the `(2p, u^{−O(1)})`-linear-forms condition at coarse configurations, keeping old
+  widths constant relative to `ν`. This replaces the dense-model step, which is what forces
+  `exp(−α^{−O(1)})`.
+
+### 33.1 Lean (`MidTransfer.lean`, axiom-clean, `--wfail`, in `scripts/AxiomCheck.lean`)
+
+`apCount a b c = Σ_{x,h} a(x) b(x+h) c(x+2h)` on a finite abelian group.
+
+| result | statement |
+|---|---|
+| `apCount_sub_eq` | `Λ(f,f,f) − Λ(g,g,g) = Λ(f−g,f,f) + Λ(g,f−g,f) + Λ(g,g,f−g)` |
+| `apCount_eq_sum_sum` | `Λ(a,b,c) = Σ_y b(y) Σ_x a(x) c(2y − x)` |
+| `abs_apCount_le` | `‖Λ(a,b,c)‖ ≤ ‖b‖₁ √(‖a‖₂² ‖c‖₂²)` (count stability in `L²`) |
+| `sum_sq_le_of_le_majorant` | `0 ≤ f ≤ ν` ⇒ `Σ f² ≤ Σ ν²` (`q = 2` restriction, with Parseval) |
+| `sum_mul_conv_eq_sum_sift` | `Σ_x a(x)(a ∗ k)(x) = Σ_h k(h) Σ_x a(x)a(x−h)`: `f` is a `k`-mixture of sifts |
+
+With truncation `g′ = min(g, 1)`, `abs_apCount_le` bounds the count change by
+`3 E ν² ‖g − g′‖₂` in normalised form, which is the `L²` route of the correction above.
+
+### 33.2 Numerics (e42)
+
+`ℤ/2²⁰`, `w = 1024`. `V` is split by coefficient size: large `‖ν̂‖ ≥ u^{−3/2}`, mid
+`α³ ≤ ‖ν̂‖ < u^{−3/2}`, small `< α³`. Sifts `A_s = A ∩ (A+s)` use 16 shifts `‖s‖ ≤ w`.
+`z = max‖μ̂‖ · √(size)` is the peak in noise units over `0 < ‖ξ‖ < 1/w`.
+
+| family | `α` | `V` | large | mid | small | `z(A)` | median `z(A_s)` |
+|---|---|---|---|---|---|---|---|
+| random | .020 | .020 | 0 | .020 | 0 | 2.4 | 2.7 |
+| random, blob contrast 2 | .015 | .073 | 0 | .073 | 0 | 4.1 | 2.7 |
+| cosine potential (diffuse) | .043 | 2.30 | 1.33 | .97 | 0 | 99.2 | 45.2 |
+| multiscale diffuse (6 levels) | .047 | .153 | 0 | .153 | 0 | 21.9 | 7.7 |
+| greedy 3AP-free (`2¹⁷` in `2²⁰`) | .0012 | 10.3 | 8.0 | 2.3 | 0 | 33.9 | 3.5 |
+
+* The blob and multiscale families sit entirely in the middle window.
+* Single-shift sifts *lower* the noise-normalised peak in every structured family. KM's
+  amplification needs order-`p` sifts after dependent random choice (§29), at density
+  `α^{O(p)}`, and that is where the almost-period cost enters.
+
+### 33.3 Angles
+
+1. **`q = 2` restriction for own-density majorants** (Lean `sum_sq_le_of_le_majorant`).
+   `Σ‖f̂‖² ≤ 1 + V`, so the `Spec_η(f)` count is `≤ (1+V)η^{−2}` and Green's `q < 3` input holds at
+   `q = 2`. Technical input (ii) of §31 is settled.
+2. **Linear count error** (Lean `apCount_sub_eq`, `abs_apCount_le`). By the telescoping identity
+   and Hölder on the Fourier side, `‖Λ(f) − Λ(g)‖ ≤ 3(1+V)‖f̂ − ĝ‖_∞`. So a count tolerance `κα³`
+   needs only `‖f̂ − ĝ‖_∞ ≤ κα³/(3(1+V))`, which is polynomial.
+3. **Dense-model cost** (correction to §31). The standard construction `g = f ∗ μ_{B*}` with
+   `B* = B(Spec_{η′}(f) ∪ Γ₀, ε₀)` has rank `(1+V)α^{−6}`. Then `g ≤ ν ∗ μ_{B*}`, which is
+   `≤ 1 + η/μ(B*)` in sup norm, or `1 + O(‖ν ∗ μ_{B*} − 1‖₂)` after truncation. Either way `ν`
+   must be uncorrelated with a Bohr set of rank `α^{−6}`. That is `exp(−Õ(α^{−6}))` for
+   sup-norm pseudorandomness, beyond the KM regime (R48).
+4. **Partial transference** (remove large coefficients first). The large part of `ν` (Chang
+   dimension `≤ u⁴`) is captured by GLC births, and on pieces `ν ≈ const · ν_rest`. This cleans
+   `ν`, but the dense-model rank in angle 3 comes from `f`'s spectrum, not `ν`'s. So it reduces
+   (D_mid) to `ν` with no large coefficients and changes nothing else.
+5. **Bohr-local dense model.** The test class can be cut down to what KM uses: the count,
+   Bohr-piece densities of the next ambient (rank `d + O(u⁴)`) and the unbalancing moment. The
+   count and the moment are polynomial forms in `f`. Testing them directly (angle 7) is cheaper
+   than a dense model that fools every Bohr set of rank `α^{−6}`.
+6. **Adaptive threshold over the `O(u)` steps.** Robust iteration on `g_k` with densities
+   `α_k ↑` needs `Σ_k e_k/α_k³ ≤ κ/2`. Later steps tolerate `e_k ≤ κα_k³/(2u)`, which is larger,
+   but the first step still needs `e_0 ≲ κα_0³/u`. Amortisation lowers the total but not the
+   first-step requirement.
+   * **Statement (RKM).** For `g : B → [0,1]` with `E_B g = α` and `Λ_B(g) ≤ (1 − κ)α³`, KM's
+     step gives `B′` of rank `d + O(u⁴)`, old widths `× λ`, with `E_{B′} g ≥ (1 + c(κ))α`.
+   * KM's proof (Hölder unbalancing, weighted sifting, dependent random choice, Chang,
+     Croot–Sisask) uses only `0 ≤ g ≤ 1` and the count, so (RKM) holds as stated. The summed
+     condition is `Σ_k e_k ≤ (κ/2)α_0³`.
+7. **The unbalancing moment as the test** (best angle). Write `κ_ν(h) = E_x ν(x)ν(x+h) − 1 =
+   Σ_ξ ‖ψ̂(ξ)‖² e(ξh)`. Over a coarse `h`, the mean of `κ_ν` is the coarse mass `m_c` and
+   `Var_h κ_ν ≲ max‖ψ̂‖² V`. Near `h = 0` (`‖h‖ ≲ λρ`, measure `λ^d`) we have `κ_ν ≤ V`. Hence
+   `E_h(1 + κ_ν)^p ≤ exp(p m_c + O(p² max‖ψ̂‖² V)) + λ^d e^{pV}`.
+   * With `p ≍ u` the majorant passes KM's moment test whenever `max‖ψ̂‖ ≲ 1/(u√V)`, i.e.
+     throughout the middle window for `V ≤ u`, in the high-rank regime.
+8. **KM sifting as an `L^p` boost** (Lean `sum_mul_conv_eq_sum_sift`, e42). `f` is a
+   `β_λ`-mixture of sifts. Single-shift sifts do not amplify mid coefficients (e42: noise-units
+   peak `21.9 → 7.7`, `4.1 → 2.7`). Amplification to Chang's `1/2` needs order-`p` sifts, whose
+   almost periods cost R16 (R49).
+9. **Spectral-energy increments through `Σ‖c‖²`.** Transference converts the scale-`λ` energy
+   `V = Σ‖c‖²/β̂` into density `α(1 + V)` at zero shrink. Without a dense model, energy converts
+   to density only at scale `λ` (R33). So energy pays exactly when a model `g` (or a relative
+   iteration, angle 11) is available.
+10. **Bohr-set Chang for the mid spectrum.** Mid frequencies lie in the dual ball of `B_λ`, i.e.
+    old directions at fine resolution. Local Chang gives dimension `≤ min(d, η^{−2}u)`, which is
+    `d` throughout the window, so capture means a full anisotropic shrink (R30). The middle
+    window is exactly where Chang is unaffordable, which is why angle 7 avoids capture
+    altogether.
+11. **Higher correlations and additive energy.** The `2p`-linear-forms condition for `ν` at
+    coarse configurations expands into sums of `∏ ψ̂(ξ_i)` over `Σξ_i = 0` and `Σℓ_iξ_i ∈` coarse
+    dual.
+    * Pair terms vanish (they need coarse frequencies).
+    * Triple terms are `≤ max‖ψ̂‖ · V`.
+    * Non-pairing quadruples and higher are additive-energy sums of the mid spectrum.
+    * Gaussian-like (Wick) fields, such as random blobs, have only pairings.
+    * High additive energy gives, by BSG and Bogolyubov–Chang, a Bohr set of rank `poly(u)`
+      carrying `≳ energy` of the mass, which is coherent and paid by §17 or §30.
+
+    So (D_mid) splits: high energy is paid, and low energy leads to the moment condition, hence
+    to (T-rel).
+
+### 33.4 Status
+
+* **Proved (Lean):**
+  * the telescoping count identity and `L²` count stability;
+  * `q = 2` restriction for majorants;
+  * the mixture-of-sifts identity.
+* **Paper:**
+  * technical input (ii) of §31 is settled at `q = 2`;
+  * the count error is linear in `‖f̂ − ĝ‖_∞`;
+  * (RKM) is stated, with its summed error budget;
+  * the dense-model cost is identified, as a correction to §31;
+  * KM's moment test is passed by the whole middle window when `V ≤ u` (high rank);
+  * (D_mid) splits by additive energy: high energy is coherent and paid.
+* **Numerics (e42):** the blob and multiscale families are entirely mid-window. Single-shift
+  sifts do not boost.
+* **Refuted** (`docs/LOGLOG.md` R48–R50):
+  * a generic dense model at `α^{O(1)}` pseudorandomness;
+  * single-shift sifting as a mid-coefficient boost;
+  * an adaptive threshold relaxing the first step.
+* **Remaining gap (T-rel).** The paid-step machinery has to run for majorised `0 ≤ f ≤ ν`, with
+  `ν` satisfying the `(2p, u^{−O(1)})`-linear-forms condition at coarse configurations, keeping
+  old widths constant relative to `ν`. This consists of:
+  * relative unbalancing (angle 7 gives the majorant side);
+  * relative sifting and dependent random choice;
+  * relative Croot–Sisask with constant old-width shrink;
+  * the lift of §29.
+
+  With (T-rel), low-energy (D_mid) is paid, and high-energy (D_mid) is paid by §17 or §30.
