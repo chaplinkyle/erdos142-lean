@@ -355,9 +355,13 @@ def thetaGLCSpectral (X : Finset (ZMod N)) {ε c : ℝ} (requot : ThetaData N �
   half d hd φ := (sum_exp_half_tbQ_le d φ).trans hd.2.1
   capture d hd φ v hv := capture_pf d hc0 hc1 hd.2.2 φ v hv
 
-/-- **Theorem GLC for theta-Bohr data, conditional only on Theorem Q.** With the spectral
-fields discharged by `thetaGLCSpectral`, the only remaining inputs are the re-smoothing map
-`requot` and its two properties (smoothness of the output, and no loss of relative mass). -/
+/-- **Theorem GLC for theta-Bohr data, conditional on a global re-smoothing.** With the
+spectral fields discharged by `thetaGLCSpectral`, the remaining inputs are the re-smoothing map
+`requot` and its two properties (smoothness of the output, and no loss of relative mass).
+
+*Superseded* by `glc_theta` (`ThetaBohrQuotient`, §32) and `glc_general` (`ThetaBohrGeneral`,
+§34): the hypotheses here ask for re-smoothing of *every* datum, which appears unsatisfiable
+within `ThetaData` (§32); `glc_theta` only asks it on births of smooth data. -/
 theorem glc_assembled_theta (hN : 2 < N) (X : Finset (ZMod N)) {ε c ν η ξ : ℝ}
     (requot : ThetaData N → ThetaData N) (hsm : ∀ d, tbSmooth N ε c (requot d))
     (hratio : ∀ d, relRatio X d.wt ≤ relRatio X (requot d).wt)

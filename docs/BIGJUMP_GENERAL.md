@@ -3784,7 +3784,7 @@ Which non-flat configurations already carry a paid increment, and what is left?
 | `sum_exp_half_tbQ_le` | `Σ_F e^{−q/2} ≤ T_{w/2}(0)` with `q = −log P_w` (field `half`) |
 | `capture_pf` | `Re ν̂_{B′}(φ) ≥ e^{−c²q(ζ)}/(1+ε)`, `B′` phase-free at widths `c²w` (field `capture`) |
 | `thetaGLCSpectral` | the `GLCSpectral` structure for `ThetaData` under `tbSmooth` (`0 < c ≤ 1`, `ε < 1`) |
-| `glc_assembled_theta` | Theorem GLC for theta-Bohr data, conditional only on `requot` (Theorem Q) |
+| `glc_assembled_theta` | Theorem GLC for theta-Bohr data, conditional only on `requot` (Theorem Q). *Superseded* by `glc_theta` (§32) and `glc_general` (§34): its ∀-datum hypothesis appears unsatisfiable |
 
 `tbSmooth ε c d` says `T_w(0)`, `T_{w/2}(0)` and `T_{c²w}(0)` are all `≤ 1+ε`, which is §17's
 `ε`-smoothness at `W`, `W/2` and `c²W`. The index type of `F` is `ℕ → ZMod N` (`tbEmb` extends
@@ -4355,6 +4355,87 @@ With truncation `g′ = min(g, 1)`, `abs_apCount_le` bounds the count change by
   * the lift of §29.
 
   With (T-rel), low-energy (D_mid) is paid, and high-energy (D_mid) is paid by §17 or §30.
+
+## 34. Round 35: general theta-Bohr data in Lean; Theorem Q needs a size field (2026-12-01)
+
+**Question.** Introduce the general §17.1 datum in Lean (real phases, quotient directions, widths
+from a positive semidefinite form). Reprove the spectral facts for it. Extend `tbG_mul_tbG` to a
+lattice of relations, so that `ThetaQ` is discharged and `glc_theta` becomes unconditional.
+
+**Short answer.** The datum and its spectral facts are in Lean (`ThetaBohrGeneral.lean`), along
+with `glc_general` (GLC on the general type, conditional only on `GQ`) and a merge identity for
+any finite family of equal frequencies.
+
+`GQ` turns out to be dischargeable for a trivial reason. Point masses `N·1_{x₀}` (`x₀ ∈ X`) are
+smooth general data with relative mass `1`, so `gqPoint` is a valid re-smoothing and
+`glc_general_point` is unconditional. This exposes a gap in the GLC statement (§26, §32): it
+carries no size conclusion. The content of Theorem Q is its size bound, §12(iv). That bound is
+now the single remaining field, `GQSized` (`size : K · gColl d ≤ gColl (requot d θ s)`), and
+`glc_general_sized` propagates it as `K^m · gColl d₀ ≤ gColl d`. `GQSized` is not discharged.
+
+### 34.1 What is in Lean (`Erdos142Lean/CapSet/ThetaBohrGeneral.lean`, all in `AxiomCheck`)
+
+| result | content |
+|---|---|
+| `GData` | Datum `wt(x) = Σ_ζ c(ζ) e(ζ·γx)` over residue classes, with phase-free masses `P t ζ` and weights `pfwt t`. Invariants: `wt, pfwt ≥ 0`, `P > 0`, `‖c‖ ≤ P₁`, `Re c(0) ≥ 2 − P₁(0)`, `P₁^t ≤ P_t` (`t ≤ 1`). Real phases and non-diagonal forms enter only through `c` and `P` |
+| `sum_char_of_expansion`, `GData.sum_wt_char`, `sum_wt_ge`, `gT_le_zero`, `nrmHat_pfwt` | Fourier expansion to coset sums; denominator `Σ wt ≥ N(2 − T₁(0))`; coset mass ≤ lattice mass |
+| `GData.norm_nrmHat_wt_le`, `sum_exp_half_gQ_le`, `capture`, `final_radius` | Poisson, half and capture fields, and the final radius, for general data |
+| `gSmooth`, `GQ`, `glc_general` | GLC on `GData`, conditional only on `GQ` (re-smoothing of births of smooth data) |
+| `GData.ofTheta`, `ofTheta_smooth_iff`, `ThetaData.wt_expand` | `ThetaData` is a `GData` with the same weight and the same smoothness |
+| `gPoint`, `gPoint_smooth`, `relRatio_gPoint`, `gqPoint`, `glc_general_point` | Point masses are smooth `GData`, and `GQ` is discharged by them |
+| `gColl`, `gColl_gPoint`, `GQSized`, `GQSized.reachIn_size`, `glc_general_sized` | Effective support `(Σwt)²/(NΣwt²)` (`= 1/N` at a point mass), the size field, and its propagation along the run |
+| `summable_tbG_merge`, `tbG_prod_mixture` | `∏_{i≤k} G_{wᵢ}(t−aᵢ) = Σ'_j p_j G_W(t−b_j)`, with `p ≥ 0`, real `b`, `W⁻¹ = Σ wᵢ⁻¹`, summable. This is the merge for the relation lattice spanned by `eᵢ − eⱼ` |
+
+### 34.2 Assumed or open
+
+* The `GData` invariants for genuine §17.1 data (non-diagonal form, `S ≠ 0`) need
+  multi-dimensional Gaussian Poisson summation for `wt ≥ 0` and for the coefficient formula.
+  Mathlib has only the 1-D statement. Lean proves the invariants for `ThetaData` and for point
+  masses.
+* `GQSized` with a useful `K` (§12(iv): `c^{n+m} T^{-r}`). Two pieces are not formalised:
+  * the general lattice merge (relations other than duplicates);
+  * the packing count that restores smoothness after a merge narrows the widths (`W < min wᵢ`
+    raises `T_W(0)`).
+
+### 34.3 Angles tried
+
+1. **Fourier-majorant datum** (`GData`, adopted). The spectral facts need only the invariants, so
+   the §30 proofs carry over verbatim.
+2. **`x`-space periodised Gaussian with a positive semidefinite form `A`.** Positivity is free,
+   but the coefficients `c`, `P` need n-dimensional Poisson summation (not in Mathlib).
+3. **Iterated 1-D Poisson, one coordinate at a time.** Each step leaves a Gaussian with a complex
+   linear term in the remaining variables, so the induction needs complex quadratic forms. Deferred.
+4. **Cholesky or diagonalisation of `A`.** The ℤⁿ-periodisation does not factor unless `A` is
+   diagonal in a lattice basis. Rejected.
+5. **Diagonal data with real phases.** Positivity follows from `tbG_pos`, and the class is closed
+   under births and duplicate merges. Relations such as `eᵢ − 2eⱼ` or three-term relations
+   produce non-diagonal forms, so the class is not closed under Theorem Q.
+6. **Duplicate-relation lattice.** `tbG_prod_mixture`, by induction on `tbG_mul_tbG` with a
+   product-summability argument (`summable_prod_of_nonneg`). Proved.
+7. **General relation lattice.** Fibre decomposition of `Σ_{m∈ℤⁿ}` by `Bm = j`, Hermite normal
+   form parametrisation of fibres, and completing the square on affine sublattices. This needs
+   the n-dimensional machinery of angles 2–3. Not done.
+8. **Point masses** (`gqPoint`). Discharges `GQ` outright, which shows `GQ` alone is not the
+   content of Theorem Q.
+9. **Excluding point masses qualitatively** (`S = 0`, saturated quotients only, `P_t(0)` bounds).
+   Any exclusion that blocks angle 8 is quantitative, so a size field is needed. `gColl` was chosen
+   because it is phase-free and computable from `wt`.
+10. **Mixture route** (`ThetaQMix` for `GData`). The ratio is the mixture lemma, and component
+    smoothness is phase-free. What remains is the same as in `GQSized`: smoothness after
+    narrowing, and size.
+11. **Re-widening after a merge.** Dropping the merged frequency or widening it back to `1` keeps
+    `gSmooth` but changes `wt`. The resulting ratio loss is controlled by the packing count,
+    which is not formalised.
+12. **The ∀-datum hypothesis of `glc_assembled_theta`.** Marked superseded by `glc_theta` and
+    `glc_general` in its docstring (§30 table).
+
+### 34.4 Plain summary
+
+The general datum, the three spectral facts and GLC for it are machine-checked. GLC as stated
+can be satisfied trivially by collapsing onto a single point of `X`. A meaningful Theorem Q must
+therefore say that re-smoothing keeps the measure spread out. That statement is the one
+remaining named field, `GQSized`. Its proof needs multi-dimensional Poisson summation, the
+general lattice merge and a packing count. Of these, only the duplicate-frequency merge is done.
 
 ## 35. Round 34: the relative paid step (T-rel) (2026-12-01)
 

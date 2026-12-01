@@ -793,6 +793,40 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.gauss_mul_gauss
 #print axioms Erdos142Lean.CapSet.BigJump.tbG_mul_tbG
 
+-- Erdos142Lean.CapSet.ThetaBohrGeneral
+#print axioms Erdos142Lean.CapSet.BigJump.sum_char_of_expansion
+#print axioms Erdos142Lean.CapSet.BigJump.GData.sum_wt_char
+#print axioms Erdos142Lean.CapSet.BigJump.GData.norm_sum_wt_char_le
+#print axioms Erdos142Lean.CapSet.BigJump.GData.sum_wt_ge
+#print axioms Erdos142Lean.CapSet.BigJump.GData.gT_nonneg
+#print axioms Erdos142Lean.CapSet.BigJump.GData.gT_zero_pos
+#print axioms Erdos142Lean.CapSet.BigJump.GData.sum_pfwt_char
+#print axioms Erdos142Lean.CapSet.BigJump.GData.sum_pfwt
+#print axioms Erdos142Lean.CapSet.BigJump.GData.gT_le_zero
+#print axioms Erdos142Lean.CapSet.BigJump.GData.nrmHat_pfwt
+#print axioms Erdos142Lean.CapSet.BigJump.GData.exp_mul_gQ
+#print axioms Erdos142Lean.CapSet.BigJump.GData.sum_exp_gQ
+#print axioms Erdos142Lean.CapSet.BigJump.GData.norm_nrmHat_wt_le
+#print axioms Erdos142Lean.CapSet.BigJump.GData.sum_exp_half_gQ_le
+#print axioms Erdos142Lean.CapSet.BigJump.GData.capture
+#print axioms Erdos142Lean.CapSet.BigJump.GData.sum_wt_pos
+#print axioms Erdos142Lean.CapSet.BigJump.GData.final_radius
+#print axioms Erdos142Lean.CapSet.BigJump.GQ.reachIn_val
+#print axioms Erdos142Lean.CapSet.BigJump.glc_general
+#print axioms Erdos142Lean.CapSet.BigJump.ThetaData.wt_expand
+#print axioms Erdos142Lean.CapSet.BigJump.GData.ofTheta_wt
+#print axioms Erdos142Lean.CapSet.BigJump.GData.ofTheta_smooth_iff
+#print axioms Erdos142Lean.CapSet.BigJump.point_expansion
+#print axioms Erdos142Lean.CapSet.BigJump.gPoint_smooth
+#print axioms Erdos142Lean.CapSet.BigJump.relRatio_gPoint
+#print axioms Erdos142Lean.CapSet.BigJump.relRatio_le_one'
+#print axioms Erdos142Lean.CapSet.BigJump.glc_general_point
+#print axioms Erdos142Lean.CapSet.BigJump.gColl_gPoint
+#print axioms Erdos142Lean.CapSet.BigJump.GQSized.reachIn_size
+#print axioms Erdos142Lean.CapSet.BigJump.glc_general_sized
+#print axioms Erdos142Lean.CapSet.BigJump.summable_tbG_merge
+#print axioms Erdos142Lean.CapSet.BigJump.tbG_prod_mixture
+
 -- Erdos142Lean.CapSet.MidTransfer
 #print axioms Erdos142Lean.CapSet.BigJump.apCount_sub_eq
 #print axioms Erdos142Lean.CapSet.BigJump.apCount_eq_sum_sum
