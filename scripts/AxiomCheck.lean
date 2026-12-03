@@ -827,6 +827,20 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.summable_tbG_merge
 #print axioms Erdos142Lean.CapSet.BigJump.tbG_prod_mixture
 
+-- Erdos142Lean.CapSet.ThetaBohrForm
+#print axioms Erdos142Lean.CapSet.BigJump.summable_gauss_shift
+#print axioms Erdos142Lean.CapSet.BigJump.cexp_gauss_split
+#print axioms Erdos142Lean.CapSet.BigJump.cexp_gauss_dual
+#print axioms Erdos142Lean.CapSet.BigJump.norm_cexp_real
+#print axioms Erdos142Lean.CapSet.BigJump.re_cexp_real
+#print axioms Erdos142Lean.CapSet.BigJump.gauss_poisson_cos
+#print axioms Erdos142Lean.CapSet.BigJump.gauss_shift_le
+#print axioms Erdos142Lean.CapSet.BigJump.gq_cons
+#print axioms Erdos142Lean.CapSet.BigJump.sum_cons_mul
+#print axioms Erdos142Lean.CapSet.BigJump.summable_gq
+#print axioms Erdos142Lean.CapSet.BigJump.norm_exp_mul_cos_le
+#print axioms Erdos142Lean.CapSet.BigJump.tsum_gq_cos_nonneg
+
 -- Erdos142Lean.CapSet.MidTransfer
 #print axioms Erdos142Lean.CapSet.BigJump.apCount_sub_eq
 #print axioms Erdos142Lean.CapSet.BigJump.apCount_eq_sum_sum
