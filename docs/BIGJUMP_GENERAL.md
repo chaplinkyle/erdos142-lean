@@ -5966,3 +5966,62 @@ No assembled log-log-free `1/6` statement is recorded. The bookkeeping of `volum
 * **Proved (Lean):** the conversion from `log K` to `ℒ(ξ)`, the large-`K` and small-`K` rank recurrences, the `exp(O(ℒ log ℒ))` growth of a `1+O(ℒ²)` factor, the counterfactual `exp(O(ℒ^8))` volume, and the general `1/p` density shape.
 * **Paper.** Every route that stays with translate-based Croot–Sisask at constant shrink either keeps a `1/poly(d)` radius shrink or pays an `e^{−Θ(d)}` density that explodes the rank. This is R16, not a new obstruction.
 * **Remaining obligation.** Condition (3) in the strong form above, or a paid increment that avoids Theorem 4.9. (D_full) remains on the project's other path.
+
+## 47. Round 43: twelve angles on condition (3) = R16 (2026-12-03)
+
+Both remaining routes for a log-log-free `1/6` bound reduce to condition (3) of §44, which is R16: plentiful translation almost-periods (`ξ ≥ exp(−O(poly ℒ))`) of a convolution `1_A ∗ μ_B` at constant shrink of an isotropic ambient. This section tries twelve angles that are not among R1–R66. Several are adjacent to earlier ones; the distinction is recorded in each case. (If a concurrent Lean section is later numbered §47, this section keeps the number it had when written.)
+
+The accounting uses the power-law model `|B_ρ| ≍ ρ^d` of Proposition A.4, formalised in `RaghavanVolume.lean`. It does not formalise Bohr sets, Croot–Sisask, or an increment.
+
+### 47.1 Lean (extended `RaghavanVolume.lean`, axiom-clean)
+
+| theorem | content |
+|---|---|
+| `pow_dilate_ratio` | `(C ρ)^d / ρ^d = C^d` |
+| `pow_dilate_ratio_exp` | the same ratio is `exp(d log C)` for `C > 0` |
+| `pow_dilate_ratio_independent` | the ratio is independent of the current radius |
+| `pow_product_dilate_ratio` | widening only `r` of `d` directions by `C` costs `C^r` |
+| `volume_exp_le_of_spectral_rank` | `n ≤ N₀ ℓ` steps, each of log-volume `C r` with `r ≤ M ℓ^4`, give `exp(O(ℓ^5))` |
+| `volume_exp_le_of_full_rank_const` | the same with `r` replaced by `d ≤ M ℓ^5` and `C` constant gives `exp(O(ℓ^6))` |
+
+A *constant* width shrink, or a constant-`C` volume factor `C^d` at full rank `d = O(ℒ^5)` over `O(ℒ)` steps, is already the log-log-free `1/6` shape (`volume_exp_le_of_const_radius`, `volume_exp_le_of_full_rank_const`, `two_pow_neg_le_of_exp_rpow`). The log log in Theorem 1.4 comes from a width ratio `1/poly(d)`, whose logarithm is `Θ(log ℒ)`, because `(poly d)^d = exp(Θ(d log d))` and the radius product is `exp(−O(ℒ log ℒ))`. A genuine constant-shrink or poly(ℒ)-rank product-doubling lemma would change the exponent bookkeeping; the angles below test whether one is available.
+
+### 47.2 Angles (12)
+
+1. **Anisotropic / product doubling, only in the directions Croot–Sisask uses.** Adjacent to §14 angle 9 and §16 angle 3 (anisotropic *translates*), but asked here of the *doubling hypothesis*. If `S` is a product of a narrow set in `r` spectral directions and a full-width set in the other `d−r` directions, `pow_product_dilate_ratio` says a constant widening costs `C^r`, not `C^d`. If `r = O(ℒ^4)` (the Chang budget for `A`), then `volume_exp_le_of_spectral_rank` gives `exp(O(ℒ^5))` and a log-log-free exponent `1/5`. The obstruction is that a set `A` of relative density `≍ α` in a Bohr set `B` of rank `d` already has those `d` frequencies as essential spectrum: if some old frequency were inessential, it could be dropped and the rank reduced. So the effective dimension for doubling is `d`, not a proper subset. Silent-direction widening of two full-width Gaussians or Bohr boxes is a factor `√2` or `2` in each such direction and costs `exp(Θ(d_silent))` with `d_silent ≈ d` (`pow_dilate_ratio_exp`). This does not give condition (3).
+
+2. **Tilted-covariance Gaussians, with effective dimension equal to the rank of the spectral part.** The Cameron–Martin cost of a shift is `π |t|_{W^{-1}}^2`, so a covariance that is already wide in silent directions makes those directions cheap to leave unshifted. This is the Gaussian form of angle 1, and it meets the same obstruction: for `A` dense in the current ambient, the old directions are spectral, and the effective dimension is `d`.
+
+3. **Multiplicative or dilation almost-periods.** Adjacent to unit dilations and Mehler moves (§16 angle 8, §18 angle 7), but as a different group action: almost-invariance of `1_A ∗ μ_B` under `x ↦ u x` for a large set of units `u ∈ (ℤ/N)*`. A 3AP is preserved by such maps, so the count is formally compatible. On `ℤ/N`, `γ_k(u x) = γ_{uk}(x)`, so a multiplicative move sends a Bohr set to one with dilated frequencies; it does not preserve a fixed additive Bohr set at constant width (unit dilations expand phases). Converting a large set of multiplicative almost-periods into an additive Bohr set at constant old-width shrink is a different lemma from Theorem 4.9, and is not known. This does not supply condition (3).
+
+4. **Re-widening after an increment on the narrow set.** After a density increment on `B^8` (the `1/poly(d)`-narrow dilate, plus any new Chang frequencies), one might try to spread the increment back to a wider old set `B_{\mathrm{old,wide}} ∩ B_{\mathrm{new}}`. In the power-law model, the volume ratio of a constant re-widening is `C^d`, independent of how narrow `B^8` already is (`pow_dilate_ratio_independent`). A constant-factor density increment is then diluted by `exp(−Θ(d))` and disappears. Re-widening would preserve a constant increment only if the increment were already uniform in the old directions, i.e. if it were a new-frequency increment at constant old-width — which is the conclusion of condition (3) together with `FormCoordQ`, not a route to it.
+
+5. **Amortising the `1/poly(d)` shrink against a cumulative-energy potential.** Adjacent to the (O1′) potentials of §27, but asked here of Raghavan's CS shrink. Each of the `Θ(ℒ(α))` density steps has gain `σ = 1+Θ(1)` (or is a bounded power of `α`), and each uses Theorem 4.9. The paid law allows only `O(u/\log u)` steps of cost `Θ(\log d) = Θ(\log u)` (`prod_shrink_ge_sparse`). A potential built from `1/α`, `log(1/α)`, or a bounded energy increment of size `Θ(1)` per step has budget `Θ(ℒ)`, which is not enough to pay `Θ(ℒ \log ℒ)` total width cost. The potential would help only if most steps could avoid the shrink, which is the original question.
+
+6. **Shrink only once; Bourgain's pre-chosen regular radii.** For a *fixed* frequency set, a nested regular chain chosen in advance avoids a regularity search at each later radius. That does not apply to the CS doubling shrink, for two reasons recorded by the Lean identities. First, the frequency set grows, and a relative widening of the *current* Bohr set of rank `d_j` by a constant `C` costs `C^{d_j}` independently of how narrow the current radii already are (`pow_dilate_ratio_independent`): pre-narrowing does not make a later constant dilate have small doubling. To keep `|B+B'| ≤ 2|B|` one still needs a relative shrink `1/O(d_j)` of current widths at each step. Second, shrinking once at the start by the *product* of all later `1/poly(d)` factors yields the same final radius `exp(−O(ℒ \log ℒ))` and the same volume `exp(−O(ℒ^6 \log ℒ))`. Pre-choosing regular radii is a constant-factor device for a fixed `Λ`, not a substitute for condition (3).
+
+7. **Croot–Sisask on `A−A` (or on `1_A ∘ 1_A`), using 3AP-freeness.** Adjacent to R44 (constant-shrink smoothing of a 3AP-free *set*), but asked of the difference set or the energy. 3AP-freeness bounds a trilinear form, not the doubling of `A−A`. For Behrend-type examples, `A−A` is a thick shell, and translation almost-periods of that shell at constant shrink have the same Cameron–Martin / radial cost as R16 and R44. Popular differences may be dense in the ambient, which makes a local doubling constant large rather than small. This does not produce `ξ ≥ exp(−O(poly ℒ))` at constant shrink.
+
+8. **Bypass Theorem 4.9: convert the `L^p` bump of Proposition 4.2 directly to a GLC / Fourier increment on `A`.** Hölder lifting and sifting do not see widths (§16 angle 11). If the resulting bump of `μ_{A'} ∘ μ_{A'}` is carried by `O(poly ℒ)` frequencies, `FormCoordQ` / GLC would add those frequencies at constant old-width, and the bookkeeping of `volume_exp_le_of_spectral_rank` or `volume_exp_le_of_const_radius` would give a log-log-free `1/5` or `1/6` bound. This is available only when the bump is low-rank or has a large coefficient. When the energy is spread over the old dual of a rank-`d` Bohr set, the increment is an old-width shrink or a faint high-rank cascade, which is the (D) / R16 residual, not a new-frequency increment. Croot–Sisask is used in Proposition 4.2 precisely in the case where a single-frequency increment is not already in hand.
+
+9. **One-direction-at-a-time local Croot–Sisask.** A relative shrink `O(1)` in a single direction has doubling cost `O(1)` in that direction (`pow_product_dilate_ratio` with `r = 1`). Repeating this in all `d` directions is a constant shrink of the isotropic ambient, which returns `|B_{1/2} + B_{1/2}| / |B_{1/2}| ≍ 2^d` (`pow_dilate_ratio`). It is the large-`K` problem of §46, not a reduction of the effective rank.
+
+10. **Freiman modelling of the current Bohr set as a box in `ℝ^d`.** The continuous model is the setting in which the Cameron–Martin obstruction of §14 angle 5 was already computed, and in which a dimension-free isotropic Gaussian Croot–Sisask is false. Modelling does not remove R16.
+
+11. **Random low-dimensional families of translates.** If only an `r`-dimensional space of translates were needed, a random or spectral `r`-plane with `r = O(poly ℒ)` would make the KL cost independent of `d`. As in angle 1, invariance of `1_A ∗ μ_B` for `A` dense in a rank-`d` ambient uses all `d` old phases, so a low-dimensional family leaves the complementary directions unstabilised.
+
+12. **A one-shot volume charge `C^d` without width compounding.** If each step could pay a factor `C^{d_j}` in the 3AP count and then continue on a set of the original widths, `volume_exp_le_of_full_rank_const` would give `exp(O(ℒ^6))` and a log-log-free `1/6` bound even at full rank. There is no such mechanism: the next increment starts from the Bohr set just produced, so a volume factor that comes from a dilate compounds in the radius. This accounting distinguishes a (non-existent) one-shot charge from the width product that actually occurs.
+
+### 47.3 Verdict, best angle, and the exact remaining gap
+
+None of the twelve angles establishes condition (3).
+
+The most promising accounting is angle 1 (with angle 2 and the low-rank case of angle 8): if doubling, or the `L^p` bump, could be confined to `r = O(poly ℒ)` directions *other than the old frequencies of a dense ambient*, the Lean identities would give a log-log-free exponent `1/5` or `1/6`. The exact remaining gap is that those old frequencies are essential. Equivalently, one still needs plentiful translation almost-periods of `1_A ∗ μ_B` at constant *old-width* shrink, with `ξ ≥ exp(−O(poly ℒ))`, or a conversion of the `L^p` bump to a GLC increment that does not route through Theorem 4.9 when the energy is spread on the old dual.
+
+The named conditions are unchanged: `FormCoordQ`, Gaussian divisibility on `ℤ/N`, and that strong form of condition (3), which is not known. No assembled log-log-free `1/6` statement is recorded.
+
+### 47.4 Status
+
+* **Proved (Lean):** power-law dilate ratios, including independence of the current radius and the product-direction cost `C^r`; the `exp(O(ℒ^5))` and constant-`C` `exp(O(ℒ^6))` volume products.
+* **Paper.** Twelve angles on condition (3), not among R1–R66. All either fail outright or reduce to the same gap: effective dimension `d` for a set dense in a rank-`d` ambient.
+* **Remaining obligation.** Condition (3) in the strong form above, or a paid increment that avoids Theorem 4.9 when energy is spread on the old dual. (D_full) remains on the project's other path.
