@@ -998,6 +998,15 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.highpass_moment_ge
 #print axioms Erdos142Lean.CapSet.BigJump.box_case_increment
 
+-- Erdos142Lean.CapSet.HarmonicComb
+#print axioms Erdos142Lean.CapSet.HarmonicComb.exp_tail_le
+#print axioms Erdos142Lean.CapSet.HarmonicComb.comb_mass_le
+#print axioms Erdos142Lean.CapSet.HarmonicComb.comb_numerator_ge
+#print axioms Erdos142Lean.CapSet.HarmonicComb.comb_ratio_ge
+#print axioms Erdos142Lean.CapSet.HarmonicComb.product_births
+#print axioms Erdos142Lean.CapSet.HarmonicComb.exists_comb_births
+#print axioms Erdos142Lean.CapSet.HarmonicComb.births_threshold_eq
+
 -- Erdos142Lean.CapSet.ThetaBohrPlace
 #print axioms Erdos142Lean.CapSet.BigJump.gqUpper_isUpperTriangular
 #print axioms Erdos142Lean.CapSet.BigJump.gqUpper_diag

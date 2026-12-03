@@ -127,6 +127,7 @@ import Erdos142Lean.CapSet.CascadeRank
 import Erdos142Lean.CapSet.DFullPaid
 import Erdos142Lean.CapSet.RaghavanVolume
 import Erdos142Lean.CapSet.SuperlevelBox
+import Erdos142Lean.CapSet.HarmonicComb
 import Erdos142Lean.CapSet.KFoldStability
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound

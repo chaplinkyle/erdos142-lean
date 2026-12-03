@@ -6320,7 +6320,7 @@ Suppose `ω` puts mass `≤ η` outside `E_τ`. Since `h ≥ 0` everywhere and `
 | one-direction comb `A ⊆ {‖kγx‖ ≤ c}` | `≈ kρ` teeth in one direction | box | one tooth is a box with `r = 1`, holding `c ≍ 1/(kρ)` of `E`: cost `log(kρ) + pℒ` |
 | union of `m` random translates of a fine window `W_s` | diagonal box at `0` plus `m²` random blobs | box (paid form) | the diagonal window has `⟨h,ω⟩ ≍ 1/α` at cost `d log(1/s)`; paid if `log(1/s) ≤ C₁ + C₀ℒ` |
 | Behrend shell of thickness `w`, radius `R` | `E ⊇` ball of radius `≍ w√d` about `0` | box (paid form) | gain `≍ 1/α` at cost `d log(R/(w√d))`, paid since `log(R/w) ≲ ℒ` (consistent with R44 and §24) |
-| product comb, harmonics in all `d` directions | lattice of cells of width `1/k` in every direction | dust | a cell costs `d log k` at gain `1+O(1)`; the comb itself is Path 2 (cost `O(d)` but `d` births) |
+| product comb, harmonics in all `d` directions | lattice of cells of width `1/k` in every direction | dust for old-direction windows; **box via a comb window (§52.5)** | a cell costs `d log k` at gain `1+O(1)`. Corrected in §52: a comb on `O(√(pd))` single-direction harmonics (not `d`) gives gain `1+ε/4` at cost `O(d)` |
 | "random-wave" superlevel sets (high-frequency, aperiodic, all directions) | porous, no cheap full window | dust | candidate core for Path 4 |
 | random `A` | no bump | — | `h ≈ 1` off `0`, so `‖h‖_p ≈ 1` |
 
@@ -6422,3 +6422,245 @@ theta-Bohr window or the Gaussian product rule.
   * (D5).
 * **Remaining obligation:** the dust case, i.e. condition (3) on porous superlevel sets
   (D1)–(D6). Next: Path 2 (periodic dust) and Path 4 (aperiodic dust).
+
+## 52. Path 2: harmonic combs, and the periodic part of the dust case (2026-12-03)
+
+This section develops Path 2 of `docs/PATHS_FORWARD.md` against the dust case (D1)–(D6) of §51.
+Notation is §51.1. Claims are marked **(Lean)**, **(paper)** or **(example / heuristic)**.
+Nothing here is claimed as new. The mechanism (a Fourier coefficient at a character `ξ` gives a
+density increment on a Bohr set with `ξ` added at constant width) is the classical Roth/Bourgain
+Bohr-set increment; the spectral positivity used is the Kelley–Meka / Bloom–Sisask positivity
+`ĥ ≥ 0`, `ν̂ ≥ 0`; the moment bound in §52.6 is Rudin's inequality. What §52 does is price that
+mechanism in theta-Bohr terms and count births against the `L^p` bump.
+
+### 52.1 Setting: fine harmonics and their correlations
+
+* `ν` is the Kelley–Meka test measure. In Raghavan's form `ν = ψ∘ψ` with
+  `ψ = μ_{B³}∗μ_{B⁴}`, so `ν̂ = |ψ̂|² ≥ 0`. In theta form `ν` is a Gaussian form, `ν̂ ≥ 0`.
+* `h = |B|·μ_A∘μ_A` (§51.1), so `ĥ = |B|·|μ̂_A|² ≥ 0`.
+* For a character `ξ` put `c_ξ = ⟨h, cos(2πξ·) ν⟩`. By Parseval
+  `⟨h, e_ξ ν⟩ = Σ_γ ĥ(γ) ν̂(ξ−γ)`, a sum of nonnegative terms. So `⟨h, e_ξ ν⟩` is real,
+  `≥ 0`, and symmetric in `±ξ`: **`c_ξ ≥ 0` for every `ξ`** (paper; standard positivity).
+* `β₀ = ⟨h, ν⟩` is the baseline. In the group model (`B` the whole group) the `γ = 0` term
+  alone gives `β₀ ≥ 1`. In Bohr / theta form, `β₀ ≥ 1 − 2^{-8}` is a regularity statement
+  of the kind supplied by items 1–6 of §44.2. **(B0)** below is that assumption. It is not
+  checked here (open item, paper).
+* A character `ξ` is **fine** for `ν` if `ν̂(mξ) ≤ e^{-T}` for all `m ≠ 0`, with `T` fixed below.
+  For a harmonic `ξ = kλ_j` of an old frequency of width `ρ_j`, Gaussian `ν` gives
+  `ν̂(mkλ_j) = exp(−2π² m² k² ρ_j²)` in the independent-direction case. So `kλ_j` is fine
+  once `kρ_j ≥ √(T/(2π²))`. These are exactly the characters that (D5) says carry the dust's
+  high-pass mass.
+* A family `J` of fine characters is **ν-dissociated** if `ν̂(m·ξ_J)` is small for every
+  `m ∈ ℤ^J ∖ 0`, where `m·ξ_J = Σ_j m_jξ_j`. Quantitatively the comb error `E_J` of §52.2 must
+  be small. Distinct directions `k_jλ_j` with all `k_jρ_j` large are ν-dissociated: every
+  nonzero `m·ξ_J` has old-coefficient vector `(m_jk_j)` of form-length `≥ min_j k_jρ_j`.
+  Short relations are handed to Theorem Q (§48 placement), as for any birth.
+
+### 52.2 (a) Pricing a comb window
+
+Let `g_c(u) = θ_c(u)/c` with `θ_c(u) = Σ_n e^{-π(u−n)²/c²}` (the periodic Gaussian of width
+`c`). Then `ĝ_c(m) = e^{-πc²m²}`: `ĝ_c(0) = 1`, `ĝ_c ≥ 0`, and `γ_c := ĝ_c(1) = e^{-πc²}`.
+The **comb window** on a fine ν-dissociated family `J` is
+
+    ω_J = ν · Π_{j∈J} g_c(ξ_j ·) / Z_J ,     Z_J = ⟨1, ν · Π_j g_c(ξ_j ·)⟩ .
+
+It is a theta-Bohr window, namely `ν` with `|J|` new frequencies `ξ_j` at constant width `c`
+(FormData with `|J|` extra rows). Old widths are untouched.
+
+**Lemma 52.2 (comb mass).**
+
+* `Z_J = Σ_{m∈ℤ^J} Π_j e^{-πc²m_j²} ν̂(m·ξ_J) = 1 + E_J` with `E_J ≥ 0` (paper; Fourier
+  expansion of each `g_c`).
+* One direction, Gaussian `ν` of width `ρ`, `ξ = kλ`:
+  `Z = 1 + 2Σ_{m≥1} e^{-βm²}` with `β = πc² + 2π²k²ρ²`. Hence
+  `1 ≤ Z ≤ 1 + 2e^{-β}/(1−e^{-β})` **(Lean `exp_tail_le`, `comb_mass_le`; the latter is stated
+  with the factor `c`, i.e. for the unnormalised comb `θ_c`)**.
+* Independent directions: `Z_J = Π_j Z_j`, so `E_J ≤ exp(Σ_j 2e^{-β_j}/(1−e^{-β_j})) − 1`.
+  With `β_j ≥ log(8|J|/δ)` each term is `≤ δ/(3.5|J|)`, so `E_J ≤ e^{δ/3.5} − 1 ≤ δ` for
+  `δ ≤ 1` (paper).
+* The unnormalised comb `ν·Πθ_c(ξ_j·)` has relative mass `c^{|J|}(1+E_J)`.
+
+**Cost.** `‖ω_J‖_∞ ≤ ‖ν‖_∞ · (θ_c(0)/c)^{|J|}/(1+E_J)` and `θ_c(0) = 1 + O(e^{-π/c²})`, so
+
+    κ(ω_J) ≤ κ(ν) + |J| (log(1/c) + O(e^{-π/c²}))          (paper)
+
+The cost is `O(1)` log-volume per harmonic, i.e. the price of a GLC birth at constant width
+(BJ §17, §30). It is not the price of a `k`-fold dilate, which is how `harmonic_all_dir_cost`
+(§50.2) priced a harmonic. Periodic Gaussians convolve exactly (`θ_c ∗ θ_{c′} ∝ θ_{√(c²+c′²)}`),
+so Gaussian divisibility (condition 2) holds for the new rows.
+
+### 52.3 The comb increment (positivity)
+
+**Theorem 52.3 (paper; Lean skeleton `comb_numerator_ge`, `comb_ratio_ge`,
+`box_case_increment`).** Let `J` be fine and ν-dissociated, `G_J = Σ_{j∈J} c_{ξ_j}`. Then
+
+    ⟨h, ω_J⟩ ≥ (β₀ + 2γ_c G_J) / (1 + E_J) .
+
+*Proof.* `Z_J ⟨h, ω_J⟩ = Σ_m Π_j ĝ_c(m_j) ⟨h, e_{m·ξ_J} ν⟩`. Every term is `≥ 0` (52.1).
+Keep `m = 0` (giving `β₀`) and `m = ±e_j` (giving `γ_c(⟨h,e_{ξ_j}ν⟩ + ⟨h,e_{−ξ_j}ν⟩) = 2γ_c c_{ξ_j}`),
+and drop the rest (`comb_numerator_ge`). Divide by `Z_J = 1+E_J` (`comb_ratio_ge`). ∎
+
+So if `2γ_c G_J ≥ (1+ε/4)(1+E_J) − β₀`, then `⟨h, ω_J⟩ ≥ 1+ε/4`, and averaging
+(`box_case_increment`, §51.4) gives a translate of `ω_J` on which `A` has density `≥ (1+ε/4)α`.
+
+**Step cost.** `κ(ν) + O(|J|)`, i.e. `O(d) + O(|J|)` under conditions 1–2, with `|J|` births at
+constant width. With `|J| ≤ M_new = O(ℒ⁴)` this is a constant-shrink step with in-budget births,
+hence log-log-free in the sense of `LogLogFreePaidStep` (exponent bookkeeping as in §24).
+No Croot–Sisask, no Chang, no item 7.
+
+Notes:
+* Multiples come for free. The comb on `kλ` also collects every `m·kλ` (the dropped terms
+  are `≥ 0`), so one harmonic per direction suffices.
+* Centring is optimal. With `ĥ, ν̂, ĝ_c ≥ 0`, the translate `x = 0` maximises
+  `x ↦ ⟨h, ω_J(·−x)⟩`.
+* Width. `c = 1/4` gives `γ_c = e^{-π/16} ≈ 0.822` at cost `log 4` per birth.
+
+### 52.4 How many harmonics are needed: the linear-versus-quadratic gap
+
+The gain in 52.3 is **linear** in the coefficients (an `ℓ¹` sum). The `L^p` bump is
+**quadratic** in them (sub-Gaussian). In the flat product model this gap is a factor `√(dp)`,
+which is why `O(√(pd))` harmonics suffice rather than `d`.
+
+### 52.5 (b) Product combs in all `d` directions
+
+**Product model** (the bad example of §51.5). Under `ν` the fine phases `φ_j = k_jλ_j x` are
+independent and equidistributed (fine harmonics), and
+
+    h = Π_{j=1}^{d} f_j(φ_j),   f_j = 1 + a_j cos(2πφ_j),   0 ≤ a_j ≤ 1 .
+
+Then `c_{ξ_j} = a_j/2` (and `β₀ = 1`).
+
+*The `L^p` constraint (paper).* `E f_j^p ≤ min(I₀(p a_j), (1+a_j)^p) ≤ exp(p·min(p a_j²/4, a_j))`,
+using `I₀(x) ≤ e^{x²/4}`. So `‖h‖_p ≥ 1+ε` forces
+
+    Σ_j min((p/4) a_j², a_j) ≥ L := log(1+ε).
+
+*Births (Lean `product_births`, `exists_comb_births`, `births_threshold_eq`).* If
+`Σ_S min(q a_j², a_j) ≥ L` with `q = p/4`, `|S| = d`, then for `θ = √(L/(2qd))` and
+`k = ⌈√(Lqd/2)⌉ = ⌈√(Lpd/8)⌉` there is `J ⊆ S` with `|J| ≤ k` and `Σ_J a_j ≥ L/2`. (The
+directions with `a_j > θ` carry `ℓ¹ ≥ L − qdθ² = L/2`; either they are at most `k`, or any `k`
+of them already sum to `≥ kθ ≥ L/2`.)
+
+*Gain.* `2γ_c G_J = γ_c Σ_J a_j ≥ γ_c L/2`. With `ε = 2^{-5}`, `c = 1/4`:
+`γ_c L/2 ≥ 0.822 · 0.0308/2 ≥ 0.0126 ≥ ε/4 + 0.0048`. So `⟨h, ω_J⟩ ≥ 1+ε/4` once
+`E_J ≤ 0.004` (choose `T` accordingly), with
+
+    |J| ≤ ⌈√(log(1+ε) p d / 8)⌉ = O(√(pd)) = O(ℒ³)   for p = O(ℒ), d ≤ O(ℒ⁵) .
+
+That is within `M_new = O(ℒ⁴)`. **The product comb is in the box case** (paid form, 51.3)
+once comb windows are admissible. This corrects the §51.5 table entry. The flat case
+`a_j ≡ 2√(L/(dp))` shows `Θ(√(pd))` single-direction harmonics are also necessary for this
+kind of comb (example / heuristic).
+
+**Single combined harmonic.** `ζ = Σ_j k_jλ_j` has `c_ζ = Π_j (a_j/2) ≤ 2^{-d}` in the product
+model, so a comb on `ζ` gains nothing. Rejected.
+
+**Random projection to `O(ℒ²)` combined harmonics.** `ζ_i = Σ_j s_{ij} k_jλ_j` (random signs or
+Gaussian coefficients): each `ζ_i` touches `≍ d` coordinates, so `c_{ζ_i} ≤ (max a/2)^{≍d}`.
+Rejected. The comb is not linear in the characters: it sees `ĥ` only on `ℤ`-combinations of
+its own characters, and a product's spectrum lives on low-weight characters. Johnson–
+Lindenstrauss-type compression creates high-weight characters.
+
+**Random coordinate sampling.** In the flat case any `⌈√(Lpd/8)⌉` coordinates work. In general
+the greedy top-`k` set of `exists_comb_births` works. Adopted.
+
+### 52.6 Beyond products: dissociated fine spectrum
+
+Suppose the fine part of `h` is `Σ_{ξ∈Ξ} a_ξ cos(2πξ·)` with `a_ξ ≥ 0` (positivity) on a
+ν-dissociated set `Ξ` of size `n`. Rudin's inequality, in ν-weighted form (paper sketch, constant
+`C_R` absolute), gives `‖Σ a_ξ cos‖_p ≤ C_R √p ‖a‖₂`. Split `Ξ` into the top `R` coefficients
+and the tail. Then `‖a_tail‖₂² ≤ n·a_(R)² ≤ n (‖a_top‖₁/R)²`, so
+
+    ε ≤ ‖a_top‖₁ (1 + C_R √(pn)/R) .
+
+With `R = ⌈C_R√(pn)⌉`, `‖a_top‖₁ ≥ ε/2`. So **`O(√(pn))` births suffice when the fine spectrum
+is dissociated of size `n`** (paper). This is within `M_new = O(ℒ⁴)` whenever
+`n ≲ ℒ⁸/p ≍ ℒ⁷`. Products (`n = d`) are the case `n ≤ ℒ⁵`.
+
+### 52.7 (c) Doubling and Croot–Sisask relative to combs
+
+* A comb window is a Bohr set of rank `d + |J|`. Its sumset doubling obeys the same
+  rank–scale law, `(1+δ)^{d+|J|}`. Combs do not improve Croot–Sisask, and they do not need it:
+  the comb increment is pure averaging (52.3).
+* The next step's preparation runs on rank `d + |J|`, at constant cost per row under
+  conditions 1–2. Births per step stay `O(ℒ³)` to `O(ℒ⁴)`.
+* Later old-width shrinks reduce `k_jρ_j`. When `k_jρ_j ≲ √T` the harmonic stops being fine.
+  The row `‖k_jλ_jx‖ ≤ c` then becomes a short relation with the old row `λ_j` and is merged
+  by Theorem Q (§48 placement), at no log-volume cost beyond the placement bound.
+* Comb rows themselves shrink like any row (`θ_c → θ_{c′}`, exact on the circle).
+
+### 52.8 (d) Periodic versus aperiodic dust, precisely
+
+Fix `R₀ = M_new = O(ℒ⁴)`, comb width `c = 1/4`, and fineness `T` with `E_J ≤ δ₀ = 2^{-9}` for
+all `|J| ≤ R₀` (e.g. `T = log(8R₀/δ₀)`). Define the **harmonic profile**
+
+    H(R₀) = max { Σ_{ξ∈J} c_ξ : J fine, ν-dissociated, |J| ≤ R₀ } .
+
+**Definition 52.8.** (If (B0) only gives `β₀ ≥ 1 − 2^{-8}`, take `δ₀ = 2^{-11}` and `c = 1/8`;
+the threshold changes by constants.) Dust (Def. 51.3″) is **periodic** if
+`2γ_c H(R₀) ≥ (1+ε/4)(1+δ₀) − β₀`. Otherwise it is **aperiodic**.
+
+* Periodic dust is not dust once comb windows are counted. Theorem 52.3 gives
+  `⟨h, ω_J⟩ ≥ 1+ε/4` at cost `κ(ν) + O(R₀)`. Under conditions 1–2 and (B0) that is box case
+  (paid form). **Path 2 handles it** (paper, Lean skeleton).
+* **Aperiodic dust** = (D1)–(D6), and in addition every fine ν-dissociated family of
+  `≤ ℒ⁴` characters has `ℓ¹` correlation `< ((1+ε/4)(1+δ₀) − β₀)/(2γ_c) ≈ 0.006` (with
+  `β₀ = 1`; the product model has `G_J ≥ L/4 ≈ 0.0077`). By §52.5–52.6 this forces one of the following:
+  * **(AP1) spread spectrum:** the fine positive spectrum is (close to) dissociated but of
+    effective size `n ≫ ℒ⁷`, as in random waves on `≫ ℒ⁷` characters;
+  * **(AP2) structured, non-product spectrum:** the fine `L^p` mass sits on non-dissociated
+    families (short `ℤ`-relations among fine characters) whose dissociated subfamilies all
+    carry small `ℓ¹`, as in fine Bohr structure and the (D_full) cell box.
+  This is what Path 4 inherits.
+
+### 52.9 Angles (12)
+
+1. **Comb as a dilate** (old pricing, §50.2). Cost `log k` per direction. Superseded by 52.2.
+2. **Gaussian comb, Poisson mass** (52.2). Adopted. Lean for the 1-D tail; paper for the product.
+3. **Fejér or indicator combs.** `ĝ ≥ 0` holds for Fejér, but exact divisibility fails.
+   Gaussian chosen.
+4. **Positivity drop-terms** (52.3). Adopted. It turns the comb average into
+   `β₀ + 2γΣc`, linear in the correlations.
+5. **Multiple harmonics of one direction.** Automatic (dropped terms `≥ 0`). One comb per
+   direction suffices.
+6. **Comb width trade-off.** `c → 0` sends `γ_c → 1` but cost `log(1/c) → ∞`. `c = 1/4` suffices.
+7. **Single combined harmonic.** Coefficient `Π(a_j/2)`. Rejected (52.5).
+8. **Random projection to `O(ℒ²)` harmonics.** High-weight characters. Rejected (52.5).
+9. **Greedy / random coordinate sampling.** `O(√(pd))` births (Lean `exists_comb_births`).
+   Adopted.
+10. **Dissociated spectra via Rudin.** `O(√(pn))` births (52.6). Adopted (paper).
+11. **Off-centre combs.** Never better under positivity (52.3, notes).
+12. **Interaction with later shrinks.** Fine harmonics may become coarse. Theorem Q merges
+    them (52.7).
+
+### 52.10 Lean (`HarmonicComb.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `exp_tail_le` | `Σ_{m=1}^{n} e^{-βm²} ≤ e^{-β}/(1−e^{-β})` for `β > 0` |
+| `comb_mass_le` | `c ≤ c(1 + 2Σ_{m≥1} e^{-βm²}) ≤ c(1 + 2e^{-β}/(1−e^{-β}))` |
+| `comb_numerator_ge` | with nonnegative weights and correlations, the sum over a subfamily is at most the full sum |
+| `comb_ratio_ge` | numerator `≥ W₀β₀ + G`, mass `≤ W₀(1+E)` give average `≥ (β₀ + G/W₀)/(1+E)` |
+| `product_births` | `Σ min(qa², a) ≥ L` gives `Σ_{a>θ} a ≥ L − q|S|θ²` |
+| `exists_comb_births` | `≤ k` directions carry `ℓ¹ ≥ L/2` when `q|S|θ² ≤ L/2 ≤ kθ` |
+| `births_threshold_eq` | `θ = √(L/(2qd))` gives `qdθ² = L/2` and `(L/2)/θ = √(Lqd/2)` |
+
+Not formalised: theta windows on `ℤ/N`, the Fourier identity of 52.3, positivity, the
+`L^p` constraint (`I₀` bound), Rudin's inequality, and (B0).
+
+### 52.11 Status
+
+* **Proved (Lean):** the 1-D comb mass tail; the positivity and ratio skeleton of the comb
+  increment; the births count in the product model.
+* **Paper:**
+  * comb pricing `κ(ν) + |J|log(1/c)`;
+  * Theorem 52.3;
+  * the product-model `L^p` constraint;
+  * the `O(√(pn))` dissociated count;
+  * the periodic/aperiodic definition.
+* **Corrected:** product combs in all `d` directions are box case via `O(√(pd)) = O(ℒ³)`
+  harmonics, not `d`.
+* **Open items:** (B0) `β₀ ≥ 1 − 2^{-8}` in Bohr / theta form; ν-dissociation and `E_J` for
+  general (non-independent) old directions, i.e. the lattice Poisson bound of §37 applied to
+  comb rows.
+* **Remaining gap:** aperiodic dust (AP1)/(AP2), for Path 4.

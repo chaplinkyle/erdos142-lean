@@ -182,6 +182,21 @@ covariance rank and volume ratio. Finally, state the trichotomy with explicit th
 
 ### Path 2. Harmonic combs (seed 1)
 
+*Status (2026-12-03, BJ §52).* Developed. A comb window (`ν` plus `|J|` harmonics at constant
+width `c`) has relative mass `c^{|J|}(1+E_J)` and costs `κ(ν) + |J|·log(1/c)`: `O(1)` per harmonic,
+like a birth (Lean `exp_tail_le`, `comb_mass_le` for the 1-D Poisson tail; product form paper).
+Spectral positivity (`ĥ ≥ 0`, `ν̂ ≥ 0`) makes the comb average at least `(β₀ + 2γ_c Σ_J c_ξ)/(1+E_J)`.
+That gain is linear in the harmonic correlations (Lean skeleton `comb_numerator_ge`,
+`comb_ratio_ge`). The main risk below is resolved for products. A product-like fine bump in all `d`
+directions needs only `⌈√(log(1+ε)·pd/8)⌉ = O(ℒ³)` harmonics, not `d`, because the `L^p` bump is
+quadratic in the amplitudes while the comb gain is linear (Lean `exists_comb_births`). So product
+combs are box case. A single combined harmonic and random projections fail (high-weight characters).
+Dissociated fine spectra of size `n` need `O(√(pn))` births (Rudin; paper). Dust is split into
+*periodic* (some fine, ν-dissociated family of `≤ ℒ⁴` harmonics carries `ℓ¹` correlation above
+threshold; handled here) and *aperiodic*: (AP1) spread spectrum of effective size `≫ ℒ⁷`, or (AP2)
+structured non-dissociated fine spectrum. Aperiodic dust goes to Path 4. Open items: the baseline
+(B0) `β₀ ≥ 1 − 2^{-8}` in Bohr/theta form, and `E_J` for non-independent old directions.
+
 *Plain language.* Asking "is the phase close to a multiple of 1/k" picks out evenly spaced teeth
 that cover a constant fraction of the window. That is cheap. The previous accounting priced it
 as "make the window k times narrower", which is expensive.
@@ -203,8 +218,8 @@ gives a `1+Ω(η)` increment on the comb.
 *In the repo.* ThetaBohrForm n-dim Poisson (BJ §37), GLC births (BJ §17, §30), Theorem Q placement
 (BJ §48), `harmonic_one_dir_ratio`.
 
-*Main risk.* A product-like fine bump in all `d` directions needs `d` births per step, so the
-rank doubles each step. Combs pay only when the fine energy sits on `poly(ℒ)` harmonics.
+*Main risk.* (Original; resolved for products in BJ §52.5.) A product-like fine bump in all `d`
+directions needs `d` births per step, so the rank doubles each step. Combs pay only when the fine energy sits on `poly(ℒ)` harmonics.
 
 *Next round.* This is round 46 as planned. Prove comb mass. Then test, on the torus model, how
 often the fine-scale `L^p` energy of 3AP-poor sets concentrates on few harmonics.

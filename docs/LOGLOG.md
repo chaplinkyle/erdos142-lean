@@ -546,6 +546,15 @@ constant-shrink scale, (D3) flat cheap smoothings, and (D4) high-pass mass
 condition (3) on porous superlevel sets, attacked next by Paths 2 (periodic dust) and 4
 (aperiodic dust).
 
+*Status (Path 2, BJ §52).* Harmonic combs are priced as births: a comb on `|J|` fine harmonics at
+constant width costs `κ(ν) + |J|log(1/c)` (Lean `exp_tail_le`, `comb_mass_le`). By spectral
+positivity it averages `h` to at least `(β₀ + 2γ_cΣ_J c_ξ)/(1+E_J)` (Lean skeleton
+`comb_numerator_ge`, `comb_ratio_ge`). A product bump in all `d` directions needs only
+`O(√(pd)) = O(ℒ³)` harmonics (Lean `exists_comb_births`), so it is box case. Dust splits into
+periodic (handled) and aperiodic: (AP1) spread dissociated spectrum of size `≫ ℒ⁷`, or (AP2)
+structured fine spectrum. Aperiodic dust is left to Path 4. Open: baseline (B0) and `E_J` for
+dependent directions.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
