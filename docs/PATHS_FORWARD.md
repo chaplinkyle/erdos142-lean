@@ -416,6 +416,37 @@ chain. (Whether a Lean formalisation of Kelley–Meka already exists elsewhere w
 
 *Next round.* Only if formal verification becomes the goal.
 
+*Status (BJ §60).* Every `θ < 1/6` without `log log` is in Lean as an immediate corollary of the
+Raghavan-shape bound (`kelley_meka_explicit_lt_sixth`). `1/7` was already there, and `5/41 < 1/7`.
+So the trade-off stepping stone is complete, and only `1/6` itself remains, conditional on
+`LogLogFreePaidStep` (Lean) or, on paper, on (BH″) + F5 + F6 (+ the §51 box conditions), or on
+(MA1)–(MA3). Lean: `ExponentTradeoff.lean` (also the gauge interpolation
+`volume_exp_le_of_partial_saving`).
+
+## 4b. Where we stand after all ten paths (2026-12-03)
+
+* **Proved in Lean:**
+  * the unconditional bounds `1/12`, `1/9`, `1/7`, `1/6`·`log log`, and every `θ < 1/6`;
+  * the conditional wrappers for `log log`-free `1/6`;
+  * the volume levers;
+  * the per-path skeletons (BJ §§51–60).
+* **Paper only:**
+  * the box-case `O(d)` cost (conditions 1–2);
+  * the deficit transfer;
+  * (AP1);
+  * the moment ladder;
+  * the spectral-window assembly;
+  * Theorem 59.4's assembly;
+  * the spread-ambient `(d/2)log d` count.
+* **Conditional:** (AP2a) and half-ladders (Theorem Q / (Q_s)).
+* **Open mathematics:** (BH″) on the spectral route, or (MA1)–(MA3) on the measured route. Both
+  are refinements of R16.
+* **Next three rounds:**
+  1. (BH″) construct-or-exclude: does a (BH″) carrier contain a dissociated set of mass `≥ ε`?
+  2. Formal plumbing F2 + F4, so that `LogLogFreePaidStep ⇐ (BH″) ∧ F5 ∧ F6` is a single Lean
+     implication.
+  3. (MA1) forgetting ambients, by numerics and Theorem 59.4 across several steps.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

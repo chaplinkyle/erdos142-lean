@@ -643,6 +643,20 @@ almost-periods at all (e52). Remaining gap: (MA1) forgetting ambients, (MA2) a d
 bound on one-scale linear-term increments, or (MA3) non-translational almost-periodicity. (BH″)
 is unchanged for the Bohr route.
 
+*Status (Path 10, BJ §60; end of the ten-path campaign).* The best `log log`-free exponent from
+what is known is every `θ < 1/6`: an immediate corollary of the Raghavan-shape bound, now in Lean
+(`kelley_meka_explicit_lt_sixth`, `ExponentTradeoff.lean`). `log log`-free `1/7` was already in
+Lean (`kelley_meka_explicit_7`), and `5/41 < 1/7`. Only `1/6` itself remains, and it is
+conditional:
+* in Lean via `LogLogFreePaidStep`;
+* on paper via (BH″) plus the relative versions (F6), the deficit transfer (F5) and the §51 box
+  conditions; or, on the measured route, (MA1)–(MA3).
+
+Gauge interpolation (Lean `volume_exp_le_of_partial_saving`): a births saving `(log ℒ)^γ` on the
+small steps gives `ℒ⁶(log ℒ)^{1−γ}`, i.e. a gauge `(log log N)^{−(1−γ)/6}`. No such saving is
+proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathematics), then F2–F7
+(Lean engineering or paper-to-Lean), listed in BJ §60.5.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

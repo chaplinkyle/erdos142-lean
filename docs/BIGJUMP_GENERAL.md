@@ -8226,3 +8226,184 @@ the shifts cost at least the room's dimension (proved in Lean). In spread-out ro
 same `d log d` that produces the `log log`. So the `log log` is not an artefact of using Bohr sets.
 It would go away only if the rooms could forget old directions, if the count could be done at one
 scale, or if a different kind of almost-periodicity were available.
+
+## 60. Path 10: exponent trade-off, and the end of the ten-path campaign (2026-12-03)
+
+This section develops Path 10 of `docs/PATHS_FORWARD.md` and closes the ten-path campaign
+(§§51–60). Claims are marked **(Lean)**, **(paper)**, **(conditional)** or **(literature,
+record only)**. Nothing here is claimed as new. The corollary in 60.2 is immediate from
+Raghavan's Theorem 1.4, which itself states `exp(−log(N)^{1/6−o(1)})`.
+
+**Short answer.**
+* **The best `log log`-free exponent from what is known is every `θ < 1/6`.** It follows at once
+  from the Raghavan-shape bound, and it is now in Lean as `kelley_meka_explicit_lt_sixth`:
+  `r₃(N) ≤ 12N exp(−(1−6θ)^{1/6}(log N)^θ/24000)` for `N ≥ 16`.
+* **So "above `5/41`, toward `1/7`" is already done unconditionally.** The repo also had a
+  direct `log log`-free `1/7` (`kelley_meka_explicit_7`). `5/41 ≈ 0.122 < 1/7 ≈ 0.143 < 1/6`.
+* **The only `log log`-free exponent not covered is `1/6` itself.** Our pieces from §§51–59
+  matter only there, or for a better gauge `exp(−c(log N)^{1/6}(log log N)^{−β})` with `β < 1/6`.
+* **At `1/6` everything is conditional.** In Lean the condition is `LogLogFreePaidStep`. On paper
+  it reduces to the named items of 60.4, with (BH″) the one open piece of mathematics on the
+  spectral route.
+
+### 60.1 The exponent table
+
+| bound | `log log`? | literature | Lean in this repo |
+|---|---|---|---|
+| Kelley–Meka `1/12` | no | arXiv:2302.05537 | `kelley_meka_explicit_12` |
+| Bloom–Sisask `1/9` | no | arXiv:2309.02353 | `kelley_meka_explicit_9` |
+| Bloom–Sisask `5/41` (remark, "with more work") | no | arXiv:2309.02353 | not formalised |
+| iterated sifting, no radius control, `1/7` | no | via Raghavan's iterated sifting | `kelley_meka_explicit_7` (`Roth7.lean`) |
+| every `θ < 1/6` | no | corollary of Raghavan Thm 1.4 | **new** `kelley_meka_explicit_lt_sixth` |
+| Raghavan `(log N/log log N)^{1/6}` | yes | arXiv:2603.27045 Thm 1.4 | `kelley_meka_explicit_6` |
+| `1/6` | no | open | conditional: `rothNumberNat_le_of_logLogFreeStep`, `rothNumberNat_le_of_logLogFreePaidStep` |
+
+Raghavan's abstract shows `log log(N)^{−1}`, while Theorem 1.4 displays `log log(N)^{−1/6}`. The
+repo's bound has the Theorem 1.4 shape.
+
+### 60.2 Lean (`KelleyMeka/ExponentTradeoff.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `rpow_le_div_log_rpow` | `x > 1`, `θ < 1/6` ⇒ `(1−6θ)^{1/6} x^θ ≤ (x/log x)^{1/6}` (from `log x ≤ x^s/s`, `s = 1−6θ`) |
+| `rothNumberNat_le_of_lt_sixth`, Main `kelley_meka_explicit_lt_sixth` | `r₃(N) ≤ 12N exp(−(1−6θ)^{1/6}(log N)^θ/24000)` for `N ≥ 16` |
+| `volume_exp_le_of_partial_saving` | Raghavan radius `ρ ≥ e^{−Cℓlog(ℓ+1)}` and rank `d(1+log(ℓ+1))^γ ≤ Mℓ⁵` ⇒ `(4/ρ)^{2d} ≤ exp(2M(log 4 + C)ℓ⁶(1+log(ℓ+1))^{1−γ})` |
+
+The constant degrades like `(1−6θ)^{1/6}` as `θ → 1/6`, so the exponent `1/6` itself is not
+reached. That is the precise sense in which only `1/6` remains.
+
+### 60.3 Exact accounting
+
+The iteration bound (`LogLog.lean`) is
+`log|G| ≲ (steps K ≍ u)·(rank D = KM)·log(1/λ)`, with `u = ℒ`. Each row below is read off a Lean
+statement.
+
+| births `M` | `log(1/λ)` per step | `log|G|` | exponent | Lean |
+|---|---|---|---|---|
+| `u⁸` | `u²` | `u¹²` | `1/12` | `km_card_lt_exp_12` |
+| `u⁶` | `u` | `u⁹` | `1/9` | `km_card_lt_exp_9` |
+| `u⁴` | `u` | `u⁷` | `1/7` | `km_card_lt_exp_7` |
+| `u⁴` | `log u` | `u⁶ log u` | `1/6` with `log log` | `km_card_lt_exp_6` |
+| `u^a` | `O(1)` (paid) | `u^{a+2}` | `1/(a+2)`, no `log log` | `km_card_lt_exp_of_paid_supply` (conditional) |
+| `u⁴/(1+log)` on small steps | `log u` | `u⁶` | `1/6`, no `log log` | `volume_exp_le_of_mixed_births` (volume only) |
+| `u⁴/(1+log)^γ` | `log u` | `u⁶(log u)^{1−γ}` | gauge `β = (1−γ)/6` | **new** `volume_exp_le_of_partial_saving` (volume only) |
+
+The last two rows bound the volume only. The `r₃` inversion would follow the pattern of
+`rpow_div_log_le_of_lt` in `Roth6.lean`, which is the `γ = 0` case. A general `γ` is missing (item
+F7 below).
+
+**(paper)** With `log N ≍ T⁶(log T)^{1−γ}` one gets
+`T ≍ (log N)^{1/6}(log log N)^{−(1−γ)/6}`. So any partial births saving `γ > 0` on the small-gain
+steps would already improve on Raghavan's gauge.
+
+### 60.4 Do §§51–59 push a `log log`-free exponent to `1/6`? (conditional)
+
+Not unconditionally. The paid cases established so far are:
+
+| case | status | where |
+|---|---|---|
+| big jumps `σ ≥ ℒ^{c′}` pay item 7, `≤ ℒ/(c′ log ℒ)` of them | Lean (accounting) + paper (moment ladder) | §55 |
+| box case: increment on a translate of a low-cost window, no CS | Lean skeleton + paper `O(d)` cost (conditions 1–2) | §51 |
+| product combs: `O(ℒ³)` harmonics | Lean (`exists_comb_births`) + paper | §52 |
+| (AP1) periodic dust | paper (group model) | §54 |
+| (AP2a), half-ladders | conditional on a Theorem Q quotient / (Q_s) | §54, §56 |
+| low-dimensional (BH′) carriers: spectral-window big jump | Lean core + paper | §58 |
+| raised Chang level: paid sub-cases fit `ℒ⁴/(1+log)` births | Lean arithmetic | §58 |
+| measured step: `O(ℒ²)` for every `A` | Lean (§51) | §59 |
+
+**Conditional statement (paper).** In the group model, `log log`-free `1/6` follows, via
+`rothNumberNat_le_of_logLogFreePaidStep` or via the mixed-births volume bound, from:
+* **(BH″)** (open mathematics, §58.9);
+* the **relative (TG-d) versions** of the spectral window (58.6) and of (Q_s);
+* the **deficit transfer** of §54 (paper, group model) in relative form;
+* conditions 1–2 of the §51 box case;
+* the `FormCoordQ` fields (F1) slack ladder and (F2) short-relation branch (§53), where Theorem Q
+  is used.
+
+R16 (the Croot–Sisask doubling shrink `1/poly(d)`, condition (3)) is what each paid case
+bypasses. It is not a separate item once every step is paid.
+
+On the measured-ambient route (§59), any one of (MA1)–(MA3) replaces the Bohr-specific items.
+
+For a better gauge (`β < 1/6`) the same items are needed only for a `γ`-fraction of the saving
+(`volume_exp_le_of_partial_saving`). None of them is proved, so no gauge improvement is claimed.
+
+### 60.5 End-to-end formalisation map
+
+**What exists (Lean, axiom-clean):**
+* the unconditional chain to `1/12`, `1/9`, `1/7`, `1/6`·`log log`, and every `θ < 1/6`;
+* the conditional wrappers `LogLogFreeStep` / `rothNumberNat_le_of_logLogFreeStep` (constant
+  radius ratio) and `LogLogFreePaidStep` / `rothNumberNat_le_of_logLogFreePaidStep` (paid shrink,
+  any births exponent `a` via `km_card_lt_exp_of_paid_supply`);
+* the volume levers (`RaghavanVolume.lean`, `BirthBudget.lean`, `ExponentTradeoff.lean`);
+* the per-case skeletons (`SuperlevelBox`, `HarmonicComb`, `DustNeutral`, `BigJumpLadder`,
+  `DoublingLadder`, `WeakPairs`, `BirthBudget`, `SiftedAmbient`).
+
+**Missing pieces for `log log`-free `1/6` end-to-end:**
+
+| # | piece | kind |
+|---|---|---|
+| F1 | (BH″): weak carriers of `{0,±1}`-dimension `> ℒ⁴` give a paid step, or are excluded | open mathematics |
+| F2 | each paid case as a `KmStepSupplyPaid` instance on sharp Bohr sets: `Γ'`, `ρ'`, regularity `IsRegularRadius Γ' ρ' …`, 3AP-free `A' ⊆ bohr Γ' ρ'`, gain `≥ 1 + 1/2000` | Lean engineering, given the paper cases |
+| F3 | theta/Gaussian windows (§51 box case, §52 combs) to sharp Bohr sets, or a theta-Bohr version of `km_group_bound_of_paid_supply` | Lean engineering + some paper |
+| F4 | the §51 dichotomy (box vs dust, paid curve) as one Lean case split | Lean |
+| F5 | deficit transfer (§54) and its relative form | paper → Lean |
+| F6 | relative (TG-d) spectral window and (Q_s) / Theorem Q fields (F1)–(F2) of §53 | paper + Lean |
+| F7 | `r₃` wrappers for the rank lever (`ℒ⁴/(1+log)` births with Raghavan's radius) and for general `γ` (inversion of `T⁶(log T)^{1−γ}`) | Lean engineering |
+
+F2–F7 are formalisation or paper-to-Lean work once F1 is settled. F1 is the open mathematics.
+
+### 60.6 Prior-art check (literature, record only)
+
+* Raghavan, arXiv:2603.27045, Theorem 1.4: `exp(−log(N)^{1/6−o(1)})`. So `log log`-free
+  `θ < 1/6` is an immediate corollary, not new.
+* Bloom–Sisask, arXiv:2309.02353: `1/9`, with the `5/41` remark.
+* Lean formalisations found (search not exhaustive):
+  * plby/lean-proofs (`1/12`);
+  * LeanAPAP (targets `1/9`);
+  * a Prove2Me entry for the Kelley–Meka `1/12` statement (Zexuan Liu, Sep 2026), marked "Proved"
+    but displaying a `sorry` statement. Not checked further.
+* No Lean formalisation of a `log log`-free `1/6`, or of Raghavan's bound, was found outside this
+  repo. A placeholder file in jaredwilder/erdos411 states a "strengthened Raghavan" bound with a
+  non-proof.
+
+### 60.7 Where we stand after all ten paths
+
+| path | outcome | remaining |
+|---|---|---|
+| 1 superlevel-shape split (§51) | box case: increment by averaging, no CS (Lean skeleton + paper) | dust case |
+| 2 harmonic combs (§52) | product combs cost `O(ℒ³)` harmonics (Lean) | dependent directions, (Q_s) |
+| 3 plumbing (§53) | `E_J`, (B0)→(REG_ν), `FormCoordQ` ratio/size (Lean) | (F1), (F2), theta-ambient bias |
+| 4 aperiodic dust (§54) | high-pass carries the deficit; (AP1) periodic (paper) | (AP2b) |
+| 5 big jumps (§55) | `σ ≥ ℒ^{c′}` paid (Lean); moment ladder (paper) | (BH) |
+| 6 doubling ladders (§56) | edges not chains; half-ladders paid (conditional) | (BH′) |
+| 7 sandbox (§57) | TG-0/TG-d; several carrier classes excluded (Lean) | intermediate-complexity carriers |
+| 8 births (§58) | mixed budget (Lean); low-dimensional carriers paid | **(BH″)** |
+| 9 measured ambients (§59) | cheap step; companion cost `≥ dim/8` in any ambient (Lean core) | **(MA1)–(MA3)** |
+| 10 exponent trade-off (§60) | every `θ < 1/6` without `log log` (Lean) | `1/6` itself = F1 + F2–F7 |
+
+**The refined remaining gap.**
+* **R16** is the root (§44, §47). On the spectral group-model route it is now localised to
+  **(BH″)** plus the relative versions (F6). On the measured-ambient route it is (MA1), (MA2) or
+  (MA3).
+* Everything else on the route to a `log log`-free `1/6` is either paper already (F5, the box-case
+  conditions) or Lean engineering (F2–F4, F7).
+
+**Recommended next three rounds.**
+1. **(BH″) construct-or-exclude** in TG-0 with `dim > ℒ⁴`. 59.7 left room for a cheap partial
+   window, and 59.8 needs a dissociated subset of mass `≥ ε`. So decide whether (BH″) carriers must
+   contain one, prove it, or build a counterexample with controlled height.
+2. **Formal plumbing F2 + F4** for the cases already on paper (big jumps via the moment ladder, the
+   box case). Then Lean states "`LogLogFreePaidStep` ⇐ (BH″) ∧ F5 ∧ F6" as one implication, and
+   the conditional chain becomes a single named `Prop`.
+3. **(MA1) forgetting**: track `dim_η(E_i)` over two or three measured steps (e52-style numerics
+   plus Theorem 59.4). Test whether a hybrid (Bohr for old directions at constant shrink, measured
+   for new ones) avoids the per-step recharge.
+
+*Plain language.* The ten-path campaign ends with the problem pinned down much more tightly than
+it started. Any exponent below `1/6` is already reachable without the `log log`, and this is now
+checked by Lean. Only the exact exponent `1/6` is hard. Everything that makes it hard has been
+traced to one kind of configuration: weak frequency patterns spread over more than `ℒ⁴`
+directions with no small concentrated piece. Equivalently, on the other route, ambients that cannot
+forget their old directions. The other missing pieces are bookkeeping and translation into Lean.
+We have neither an example of the bad configuration nor a proof that it can't occur.
