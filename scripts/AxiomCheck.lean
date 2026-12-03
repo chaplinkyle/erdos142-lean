@@ -1125,3 +1125,18 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.FormCoordQ.reachIn_val
 #print axioms Erdos142Lean.CapSet.BigJump.FormCoordQ.reachIn_size
 #print axioms Erdos142Lean.CapSet.BigJump.glc_form_sized
+
+-- Erdos142Lean.CapSet.DustNeutral
+#print axioms Erdos142Lean.CapSet.DustNeutral.odd_pow_eq_posPart_sub_negPart
+#print axioms Erdos142Lean.CapSet.DustNeutral.even_pow_eq_posPart_add_negPart
+#print axioms Erdos142Lean.CapSet.DustNeutral.posPart_le
+#print axioms Erdos142Lean.CapSet.DustNeutral.negPart_odd_moment_le
+#print axioms Erdos142Lean.CapSet.DustNeutral.pow_le_div_add
+#print axioms Erdos142Lean.CapSet.DustNeutral.coarse_even_moment_le
+#print axioms Erdos142Lean.CapSet.DustNeutral.deficit_transfer
+#print axioms Erdos142Lean.CapSet.DustNeutral.sum_Ico_inv_sq_le
+#print axioms Erdos142Lean.CapSet.DustNeutral.tail_sq_le
+#print axioms Erdos142Lean.CapSet.DustNeutral.tail_sq_le_of_level
+#print axioms Erdos142Lean.CapSet.DustNeutral.sum_shift
+#print axioms Erdos142Lean.CapSet.DustNeutral.sum_double_shift
+#print axioms Erdos142Lean.CapSet.DustNeutral.three_count_one_add

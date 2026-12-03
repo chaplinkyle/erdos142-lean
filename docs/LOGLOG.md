@@ -568,6 +568,18 @@ increment). (3) `FormCoordQ` for births: `ratio` and `size` (`K = birthCollK`) a
 short-relation branch. (4) Rank-one Gaussian divisibility on `ℤ/N` is in Lean (`ThetaDivisible`,
 `offdiag_le`); higher rank is stated on paper.
 
+*Status (Path 4, BJ §54).* In the dust case the fine (high-pass) part is not count-neutral: it
+carries the whole 3AP deficit. With `2k = 2⌈ℒ⌉`, the coarse part `h∗ω₀` has
+`‖h∗ω₀ − 1‖_{2k} ≤ 3^{1/(2k)}ε/4` (Lean `coarse_even_moment_le`, odd-moment positivity), so
+`‖h_f‖_{2k} ≥ 0.289` (deficit transfer, paper in the group model). R45 becomes an exact identity
+(Lean `three_count_one_add`). (AP1): Chang's profile `a_(j) ≤ C_Chℒ/j` plus Rudin puts `ℓ¹ ≥ 0.094`
+on the top `O(ℒ³)` characters for any spectrum size, so dissociated dust is periodic; no `ℒ⁷`
+threshold (paper, group model; Lean level count `tail_sq_le`). (AP2a), spectrum at levels
+`≥ C_Chℒ^{-3}`: a Chang-span / GAP comb at cost `½|Λ|log s + O(|Λ|)`, total `o(ℒ⁶)`, conditional
+on a Theorem Q quotient at scale `√s`. Remaining gap (AP2b): fine `L^{2k}` mass `≥ 0.099` on
+Fourier coefficients below `C_Chℒ^{-3}` with high additive energy; relative (theta) versions
+are also unchecked.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

@@ -276,6 +276,14 @@ It is not known whether they can carry the bump.
 *Next round.* Prove neutrality for blob fields. Then run e41-style numerics on random-wave
 superlevel sets.
 
+*Status (BJ §54).* Reframed: in the dust case the high-pass part carries the whole deficit
+(`‖h_f‖_{2k} ≥ 0.289`), so the target is "fine `L^{2k}` mass gives a paid window". (AP1) is
+periodic for any spectrum size (Chang plus Rudin, `O(ℒ³)` births; group model, paper). (AP2a) is
+handled by a Chang-span / GAP comb, conditional on a Theorem Q quotient at scale `√s`. Open:
+(AP2b), small Fourier coefficients (`< C_Chℒ^{-3}`) with high additive energy, and the relative
+versions. Lean: `DustNeutral.lean` (odd-moment coarse bound, deficit arithmetic, Chang level
+count, R45 identity).
+
 ### Path 5. Paid big jumps at item 7
 
 *Plain language.* A step that raises the density a lot pays for its own narrowing. Only the small

@@ -6936,3 +6936,239 @@ size `e^{-πuN²/4}`. That is divisibility on `ℤ/N` with an explicit aliasing 
 * **Remaining fields for an unconditional `glc_form_sized`:** (F1) the slack ladder and (F2) the
   short-relation branch.
 * **Higher-rank divisibility:** stated precisely (paper), not formalised.
+
+## 54. Path 4: aperiodic dust and the 3AP deficit (2026-12-03)
+
+This section develops Path 4 of `docs/PATHS_FORWARD.md` against the aperiodic dust cases (AP1)
+and (AP2) of §52.8. Claims are marked **(Lean)**, **(paper)** or **(example / heuristic)**.
+Nothing here is claimed as new. The ingredients are standard: Kelley–Meka's spectral positivity
+and the `∗`-versus-`∘` moment comparison (in the Bloom–Sisask exposition), Chang's lemma, Rudin's
+inequality, and Bourgain's use of dissociated spectrum. Section 54.2 is stated in the **group
+model** (`G = ℤ/N`, `N` odd, uniform measure). The relative (theta-Bohr) versions needed at later
+steps are listed in 54.8 and are not checked here.
+
+### 54.1 Setting
+
+* `A ⊆ G` has density `α`, `μ_A = 1_A/α`, `ℒ = log(1/α)`, `E` is the average over `G`.
+* `g = μ_A ∗ μ_A`, `h = μ_A ∘ μ_A`, so `ĝ = μ̂_A²` and `ĥ = |μ̂_A|² ≥ 0`, with `ĥ(0) = 1`.
+* The 3AP density is `Λ = E_{x,d} μ_A(x)μ_A(x+d)μ_A(x+2d) = ⟨g, μ_{2·A}⟩`. If `A` has only
+  trivial 3APs and `αN ≥ 2`, then `Λ ≤ 1/2`.
+* A cheap window from (D3): `ψ` with `ψ̂` real, `0 ≤ ψ̂ ≤ 1`, `ψ̂(0) = 1`, and `ω₀ = ψ∗ψ` of
+  cost `≤ K₀`. Put `φ̂ = (1 − ψ̂²)^{1/2}`, `F = μ_A − 1`, `F_c = F∗ψ`, `F_f = F∗φ`. Then, exactly,
+
+      g − 1 = F_c∗F_c + F_f∗F_f ,     h − 1 = F_c∘F_c + F_f∘F_f ,
+
+  with `h_c := 1 + F_c∘F_c = h∗ω₀` (the coarse part) and `h_f := F_f∘F_f` (the fine part),
+  `ĥ_f = |μ̂_A|²(1 − ψ̂²) ≤ |μ̂_A|²` on `γ ≠ 0`.
+
+### 54.2 The deficit sits in the fine part (deficit transfer)
+
+**Lemma 54.2a (`∗` versus `∘`; standard, paper).** For real `F` and `k ≥ 1`,
+`‖F∗F‖_{2k} ≤ ‖F∘F‖_{2k}`. Both `2k`-th moments expand as sums over
+`γ₁+…+γ_k = γ'₁+…+γ'_k`; the `∘` sum has the absolute values of the `∗` terms.
+
+**Lemma 54.2b (coarse part; Lean `coarse_even_moment_le`).** Put `X = h_c − 1`. In the dust case
+(D3) `X ≤ ε/4` pointwise. `X̂ ≥ 0` gives `E X^q = Σ_{γ₁+…+γ_q=0} Π X̂(γ_i) ≥ 0` for every `q`. The
+Lean lemma (any finite probability weight, `X ≤ b`, `E X^{2k+1} ≥ 0`) gives
+
+    E X^{2k} ≤ 3 (ε/4)^{2k} ,   i.e.   ‖h_c − 1‖_{2k} ≤ 3^{1/(2k)} ε/4 .
+
+The proof splits `X` into positive and negative parts (`negPart_odd_moment_le`): the odd moment
+of the negative part is at most `b^{2k+1}`, and `y^{2k} ≤ y^{2k+1}/b + b^{2k}` (`pow_le_div_add`).
+
+**Theorem 54.2 (deficit transfer; paper, Lean arithmetic `deficit_transfer`).** Suppose `A` has
+`Λ ≤ 1/2` and is in the dust case (D3) for the window `ω₀`. Let `2k = 2⌈ℒ⌉` and `ε = 2^{-5}`.
+Then
+
+    ‖h_f‖_{2k} ≥ ‖F_f∗F_f‖_{2k} ≥ α^{1/(2k)}/2 − 3^{1/(2k)} ε/4 ≥ e^{-1/2}/2 − √3/128 ≥ 0.289 .
+
+*Proof.* `⟨g − 1, μ_{2·A}⟩ = Λ − 1 ≤ −1/2`. By Hölder and `‖μ_{2·A}‖_{(2k)'} = α^{-1/(2k)}`, the
+coarse term is `|⟨F_c∗F_c, μ_{2·A}⟩| ≤ ‖F_c∘F_c‖_{2k} α^{-1/(2k)}` (Lemma 54.2a), which is at
+most `3^{1/(2k)}(ε/4)α^{-1/(2k)}` (Lemma 54.2b). `deficit_transfer` gives
+`|⟨F_f∗F_f, μ_{2·A}⟩| ≥ 1/2 − 3^{1/(2k)}(ε/4)α^{-1/(2k)}`. Hölder again, then Lemma 54.2a. ∎
+
+**Consequence for the goal of Path 4.** Path 4 was phrased as "the high-pass part is
+count-neutral". Theorem 54.2 shows that in the dust case this is false: the coarse part is
+count-neutral (its contribution is `O(ε)`), and the fine part carries the whole deficit, at the
+constant level `0.289` in `L^{2k}`, not at the bump level `ε/4` of (D4). The correct target is:
+
+> **(P4)** In the dust case, `‖h_f‖_{2k} ≥ 0.289` gives a paid window (a contradiction with
+> aperiodicity), or else a 3AP-poor `A` is never in the dust case.
+
+**R45 as an identity (Lean `three_count_one_add`).** On a finite group in which doubling is a
+bijection, if `Σψ = 0` then `Σ_{x,h} φ(x)φ(x+h)φ(x+2h) = |G|² + c³ Σ_{x,h} ψ(x)ψ(x+h)ψ(x+2h)` for
+`φ = 1 + cψ`. First- and second-order terms vanish exactly. The `c²ω` term seen in R45 / e41 comes
+from restricting `h` to a local window. This is the same message as Theorem 54.2: modulation by
+a blob field does not move the count; the deficit is in the remainder (R45, R46).
+
+### 54.3 (AP1) Spread dissociated spectrum is periodic
+
+**Theorem 54.3 (paper, group model; Lean for the level count `sum_Ico_inv_sq_le`, `tail_sq_le`,
+`tail_sq_le_of_level`).** In the setting of Theorem 54.2, suppose the fine spectrum is
+dissociated: `ĥ_f` is supported on `Ξ ∪ −Ξ` with `Ξ` dissociated (no relation
+`Σ ε_ξ ξ = 0`, `ε_ξ ∈ {−1,0,1}`, not all `0`). Write `a_ξ = ĥ_f(ξ)` and sort
+`a_(1) ≥ a_(2) ≥ …`. Then there is `m ≤ 400 C_R² C_Ch² ℒ²(2ℒ+2) + 1 = O(ℒ³)` with
+
+    Σ_{j ≤ m} a_(j) ≥ 0.094 ,
+
+where `C_R` is the constant in Rudin's inequality `‖Σ_Ξ c_ξ e_ξ‖_{2k} ≤ C_R √(2k) ‖c‖₂` and
+`C_Ch` the constant in Chang's lemma (`|Λ| ≤ C_Ch η^{-2} ℒ` for dissociated `Λ ⊆ Spec_η`;
+`C_Ch = 2` in the commonly quoted form). The size `n = |Ξ|` plays no role.
+
+*Proof.*
+
+1. **Chang.** `a_ξ ≤ |μ̂_A(ξ)|²`, so `{ξ ∈ Ξ : a_ξ ≥ u}` is a dissociated subset of the large
+   spectrum `Spec_{√u}(A)`. Chang's lemma gives `#{a_ξ ≥ u} ≤ C_Chℒ/u`. So `a_(j) ≤ C_Chℒ/j`.
+2. **Tail.** `Σ_{j > m} a_(j)² ≤ (C_Chℒ)² Σ_{j > m} 1/j² ≤ C_Ch²ℒ²/m` (`sum_Ico_inv_sq_le`).
+3. **Rudin.** `h_f = Σ_Ξ 2a_ξ cos(2πξ·)`. The tail has `‖·‖_{2k} ≤ 2C_R√(2k) · C_Chℒ/√m ≤ 0.1`
+   for the stated `m`. The top part has `‖·‖_∞ ≤ 2Σ_{j≤m} a_(j)`.
+4. With Theorem 54.2: `0.289 ≤ 2Σ_{j≤m} a_(j) + 0.1`. ∎
+
+**Corollary (AP1 is periodic).** The top `m` characters form a family `J` with `|J| = O(ℒ³)`,
+well inside `M_new = O(ℒ⁴)`. In the group model the comb of §52.3 gives
+
+    ⟨h, ω_J⟩ ≥ ĥ(0) + 2γ_c G_J/(1+E_J) ≥ 1 + 0.154/(1+E_J)        (c = 1/4, γ_c ≈ 0.822),
+
+using the sharper form of positivity in 54.5 (`ĥ(0) = 1` is not divided by `1+E_J`). This is
+`≥ 1+ε/4` whenever `E_J ≤ 18`, for instance when `J` is ν-dissociated in the sense of §52.1.
+That is periodic dust. So **(AP1) in the exact form of Theorem 54.3 (dissociated fine spectrum,
+ν-dissociated top family) is periodic in the group model**, for every spectrum size `n`. The
+"close to dissociated" remainder allowed in §52.8 belongs to (AP2).
+
+**On the `ℒ⁷` threshold.** §52.6 bounded the top family with Rudin alone, at the bump level
+`ε`, which needs `n ≲ ℒ⁷`. Chang's lemma bounds the coefficient profile `a_(j) ≤ C_Chℒ/j` whatever
+`n` is, so no threshold is needed. The §52.8 example "random waves on `≫ ℒ⁷` characters" is a
+model `h`, not a function of the form `μ_A∘μ_A`. A flat Riesz-type profile `a ≍ (np)^{-1/2}` on
+`n` dissociated characters satisfies Chang only if `n ≤ C_Ch²pℒ² = O(ℒ³)` (example / heuristic,
+from step 1). This corrects the §52.8 description of (AP1).
+
+### 54.4 The hypercontractive idea (AP1, as proposed), checked
+
+The brief proposed: a spread spectrum makes `h_f` Gaussian-like, so its `L^p` mass is controlled
+by its `L²` norm and is too small for (D4). The computation shows that this alone does not give
+a contradiction (paper, explicit):
+
+* Gaussian-like `h_f` with variance `σ²` has `‖h_f‖_p ≈ σ√p`. The bump needs `σ ≳ √(2L/p)`
+  with `L = log(1+ε)`.
+* (D4) needs `ν(h_f ≥ ε/4) ≥ α^p/2`. A Gaussian of that variance has
+  `P(G ≥ ε/4) ≈ exp(−ε²p/(64L)) ≈ e^{−εp/64}`, far above `α^p = e^{−pℒ}`.
+
+So Gaussian-like dust is compatible with (D4) and with the bump. What rules it out is not the
+`L^p`-versus-`L²` gap but the entropy bound in Chang's lemma: dissociated large spectrum has
+profile `a_(j) ≤ C_Chℒ/j` (54.3, step 1). Adopted in that form.
+
+### 54.5 Sharper positivity for combs and Chang-span windows (group model, paper)
+
+For any family `Λ` of characters, widths `c_j`, and the comb `ω = Π_j g_{c_j}(ξ_j·)/Z`:
+
+    Z⟨h, ω⟩ = Σ_{m∈ℤ^Λ} Π_j e^{-πc_j²m_j²} ĥ(m·ξ) ,     Z = Σ_{m : m·ξ = 0} Π_j e^{-πc_j²m_j²} .
+
+Every term is `≥ 0`. The `m` with `m·ξ = 0` contribute exactly `Z·ĥ(0) = Z`. So
+
+    ⟨h, ω⟩ ≥ 1 + (1/Z) Σ_{γ ≠ 0} ĥ(γ) · max_{m : m·ξ = γ} Π_j e^{-πc_j²m_j²} .
+
+The relation mass `Z = 1 + E` divides only the gain, not the baseline. In theta form the
+baseline is (B0), §53.
+
+### 54.6 (AP2) Structured spectrum: the level split
+
+Fix the level `u₀ = C_Chℒ^{-3}`. Chang's lemma gives a dissociated `Λ ⊆ S_{u₀}` with
+`|Λ| ≤ C_Chℒ/u₀ = ℒ⁴` and `S_{u₀} ⊆ ⟨Λ⟩_{±1}`, where `S_u = {γ ≠ 0 : ĥ_f(γ) ≥ u}`. Split
+`h_f = h_{≥} + h_{<}` by Fourier support. By Theorem 54.2 one of the following holds:
+
+* **(AP2a)** `‖h_{≥}‖_{2k} ≥ 0.19`. Then `Σ_{S_{u₀}} ĥ_f ≥ 0.19`, since `‖·‖_∞ ≤ ‖ĥ‖₁`.
+* **(AP2b)** `‖h_{<}‖_{2k} ≥ 0.099`: the fine `L^{2k}` mass is carried by Fourier coefficients
+  below `C_Chℒ^{-3}`.
+
+**(AP2a): Chang-span comb (paper sketch, conditional).** Each `γ ∈ S_{u₀}` is `m·ξ_Λ` with
+`m ∈ {−1,0,1}^Λ` of support size `s(γ) ≤ |Λ|`. Let `s = max s(γ)` and take the comb on `Λ` at
+width `c/√s`. By 54.5, `⟨h, ω⟩ ≥ 1 + e^{-πc²} · 0.19/Z`, which is `≥ 1+ε/4` once `Z ≤ 24e^{-πc²}`.
+
+* `Z` counts the relations `m·ξ_Λ = 0` of length `|m| ≲ √s`. The condition **(Q_s)** that `Z`
+  be `O(1)` asks that such relations be absorbed by a Theorem Q quotient (§48), which turns
+  `Λ` into GAP coordinates. A rank-`r` GAP `{Σ m_jζ_j : |m_j| ≤ M_j}` is handled the same way,
+  with widths `c/(M_j√s')`.
+* **Cost:** `κ(ω) ≤ κ(ν) + ½|Λ| log s + O(|Λ|)` with `|Λ| ≤ ℒ⁴` and `s ≤ ℒ⁴`.
+* **Bookkeeping:** per step there are `≤ ℒ⁴` births at width `≥ c/ℒ²`, so the extra cost is
+  `O(ℒ⁴ log ℒ)`. Over `O(ℒ/ε)` steps that is `O(ℒ⁵ log ℒ) = o(ℒ⁶)`, and total rank stays
+  `O(ℒ⁵)`. This is log-log-free in the sense of §24.
+* The `½ log s` per birth is the Bohr-set `r log r` phenomenon (a character in the `±1`-span of
+  `r` elements needs width `≍ 1/r` on an indicator Bohr set). Gaussian windows reduce it to
+  `1/√s`. It is affordable here only because births are counted once, not as a shrink of all
+  `d` old directions.
+
+**(AP2b): the exact remaining gap.** If the characters below `u₀` were dissociated, the Lean
+level count with Chang (`tail_sq_le_of_level`, `K = C_Chℒ`, `t = u₀`) and Rudin would give
+`‖h_{<}‖_{2k} ≤ 2C_R√(2k) · (2Ku₀ + u₀²)^{1/2} = O(C_R C_Ch ℒ^{-1/2})`, contradicting `0.099` for
+large `ℒ`. So (AP2b) needs small Fourier coefficients with high weighted additive energy:
+
+    E h_{<}^{2k} = Σ_{γ₁+…+γ_{2k} = 0} Π_i ĥ_{<}(γ_i) ≥ 0.099^{2k} ,    all ĥ_{<} < C_Chℒ^{-3}
+
+(exact identity, paper). This is the regime where spectral methods (Bourgain, Sanders, Bloom)
+lose polynomially and where Kelley–Meka use physical-space almost periodicity instead. We know
+no example of a 3AP-poor set in (AP2b). Its existence is not excluded.
+
+### 54.7 Angles (13)
+
+1. **High-pass count-neutrality** (the original Path 4 statement). Shown false in the dust case
+   (Theorem 54.2): the fine part carries `≥ 0.289`. Replaced by (P4).
+2. **Coarse count via odd moments.** Adopted. Lean `coarse_even_moment_le`.
+3. **`∗` versus `∘` even moments.** Adopted (standard, paper).
+4. **Gaussian / hypercontractive `L^p`-versus-`L²` gap.** Checked (54.4). Compatible with (D4)
+   and the bump; no contradiction by itself.
+5. **Rudin–Chang dichotomy.** Adopted (54.3): (AP1) is periodic with `O(ℒ³)` births.
+6. **The `ℒ⁷` threshold.** Superseded: Chang's profile `a_(j) ≤ C_Chℒ/j` removes it.
+7. **R45 numerics as a theorem.** Lean `three_count_one_add` (global count, exact). The local
+   `c²ω` term is the window effect, consistent with 54.2.
+8. **Sharper comb positivity** (`ĥ(0)` undivided). Adopted (54.5, group model).
+9. **Theorem Q quotient / comb in reshaped coordinates for (AP2).** Adopted for (AP2a) as the
+   Chang-span or GAP comb, conditional on (Q_s).
+10. **Width `1/√s` cost and bookkeeping.** Computed: `o(ℒ⁶)` total. Log-log-free if
+    `|Λ| ≤ ℒ⁴` per step on average.
+11. **Lowering the level `u₀`.** Below `ℒ^{-3}` the Chang dimension exceeds `M_new`, total rank
+    exceeds `ℒ⁵`, and the constant shrinks of later steps exceed the `O(ℒ⁶)` budget. So
+    `u₀ ≍ ℒ^{-3}` is the natural cut (bookkeeping, paper).
+12. **Decoupling / BSG–Freiman on the high-energy small spectrum (AP2b).** Gives structure with
+    polynomial losses in the energy ratio. The cost has not been computed. Not adopted, not
+    refuted.
+13. **KM sifting restricted to dust.** Sifting runs on `h ≥ 0`, not on `h_f`. Its output
+    (Croot–Sisask, then Chang) is the rank-`ℒ⁴` Bohr set with the item-7 narrowing, unchanged by
+    the restriction. No gain found.
+
+### 54.8 Relative versions (needed after the first step; not checked in theta form)
+
+The group-model statements use: (R1) Hölder against `μ_{2·A}` relative to a two-scale Bohr pair
+(standard in Bohr form); (R2) the coarse/fine split `ψ̂² + φ̂² = 1` in `ν`-weighted form;
+(R3) local Chang (Sanders; Bloom's relative form); (R4) Rudin's inequality relative to `ν`.
+The odd-moment positivity in 54.2b holds for `ν`-weighted moments when `ν̂ ≥ 0`. In theta form
+the baseline in 54.5 is (B0) (§53), and the outward-bias branch of (REG_ν) remains open there.
+
+### 54.9 Lean (`DustNeutral.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `odd_pow_eq_posPart_sub_negPart`, `even_pow_eq_posPart_add_negPart` | sign splits of powers |
+| `negPart_odd_moment_le` | `Σ w X^q ≥ 0`, `q` odd, `X ≤ b` give `Σ w (X⁻)^q ≤ Σ w b^q` |
+| `pow_le_div_add` | `y^{2k} ≤ y^{2k+1}/b + b^{2k}` |
+| `coarse_even_moment_le` | probability weight, `X ≤ b`, `Σ w X^{2k+1} ≥ 0` give `Σ w X^{2k} ≤ 3b^{2k}` |
+| `deficit_transfer` | `D ≤ \|c+f\|`, `\|c\| ≤ e` give `D − e ≤ \|f\|` |
+| `sum_Ico_inv_sq_le` | `Σ_{m≤j<n} 1/(j+1)² ≤ 1/m − 1/n` |
+| `tail_sq_le`, `tail_sq_le_of_level` | `a_j ≤ t` (`j<m`), `a_j ≤ K/(j+1)` give `Σ a_j² ≤ mt² + K²/m`, and `≤ 2Kt + t²` at `m ≈ K/t` |
+| `sum_shift`, `sum_double_shift`, `three_count_one_add` | the R45 identity for `1 + cψ` |
+
+Not formalised: Fourier analysis on `ℤ/N`, Lemma 54.2a, Hölder, Chang's lemma, Rudin's
+inequality, the comb positivity of 54.5, and all relative versions.
+
+### 54.10 Status
+
+* **Proved:**
+  * deficit transfer (Theorem 54.2): paper in the group model; Lean for the moment and
+    arithmetic steps;
+  * R45 identity: Lean.
+* **Closed in the group model (paper):** (AP1) is periodic, for any spectrum size, with
+  `O(ℒ³)` births. No `ℒ⁷` threshold.
+* **Handled conditionally (paper sketch):** (AP2a), large-spectrum structure at levels
+  `≥ C_Chℒ^{-3}`, by a Chang-span or GAP comb at cost `½|Λ|log s + O(|Λ|)`, given (Q_s). Total
+  `o(ℒ⁶)`.
+* **Exact remaining gap:** (AP2b): fine `L^{2k}` mass `≥ 0.099` carried by Fourier coefficients
+  below `C_Chℒ^{-3}` with high weighted additive energy. Relative versions (54.8) are also needed.
