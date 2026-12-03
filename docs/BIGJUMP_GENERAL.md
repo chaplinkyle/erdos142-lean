@@ -4807,3 +4807,134 @@ the moment cores of `RelativeHolder` / `RelativeAlmostPeriodic`, for `w = ν`, `
 * **Remaining gap (D_fine).** (C″) reduces to old-direction sub-`η` 4-energy of `X`, spread
   over `ω(1)` dyadic scales finer than ν's, with each per-level share too small for a one-level
   paid increment. This is the scale-profile form of (D) inside the almost-period set.
+
+*Analysed in §39.* Low-dimensional cascades are paid by shrinking those directions; the leftover is a full-rank faint cascade (D_full).
+
+## 39. Round 37: a uniform tool for the fine-scale cascade (D_fine) (2026-12-03)
+
+*Setting (§38.4).* `X` is KM's almost-period set, and (D_fine) is a faint cascade of
+old-direction sub-`η` 4-energy of `μ = 1_X γ` across `J = ω(1)` dyadic scales finer than ν's,
+with each per-level share `e_j` too small for a one-level paid increment, but `s = Σ e_j`
+large enough to break (C″). This is the same scale-profile shape as (D) in §20, §30, §31 and
+§38. The aim is a uniform tool that treats the cascade as one object.
+
+### 39.1 Lean (`CascadeCombine.lean`, axiom-clean, `--wfail`, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `apCount_add`, `apCount_sum` | `Λ` is linear in each slot, so a Littlewood–Paley split `f = Σ_j f_j` expands `Λ(f)` as `Σ_{j,k,ℓ} Λ(f_j, f_k, f_ℓ)` |
+| `one_add_le_one_add_div_pow` | `1 + s ≤ (1 + s/J)^J` for `s ≥ 0`, `J ≥ 1` (combining `J` equal increments) |
+| `prod_one_add_le_pow_card` | `∏(1 + a_i) ≤ (1 + (Σ a)/#s)^{#s}` (AM-GM): for a fixed total, the product of density factors is maximised when the mass is spread equally |
+| `sum_mul_weighted_eq` | `Σ_x f(x) (Σ_j w_j k_j)(x) = Σ_j w_j Σ_x f(x) k_j(x)`: a mixture of kernels sees the weighted average |
+| `sum_pow_filter_add` | 4-energy is additive over a partition of frequencies |
+
+### 39.2 Numerics (e46, `docs/experiments/e46_cascade_3ap.py`)
+
+`Z/N`, `N = 2²⁰`, `J = 8` lacunary frequencies `2^j f_0` with `f_0 = N/λ`, `λ = 16w`.
+`3AP = Λ/(α³ N²)` (FFT identity; random baseline `≈ 1`). `pk` is the mean of `‖Â(2^j f_0)‖/Â(0)`
+over the `J` tones; `share` is those tones' share of `Σ_{ξ≠0} ‖Â‖⁴`.
+
+| family, `ε` | `3AP` | `pk` | `share` |
+|---|---|---|---|
+| Riesz density, `0.10` / `0.25` / `0.40` | 1.002 / 1.041 / 1.233 | .052 / .140 / .242 | `.50 / .50 / .48` |
+| Riesz Bernoulli, same `ε` | 1.002 / 1.042 / 1.230 | .052 / .140 / .242 | `.013 / .29 / .45` |
+| random-phase Bernoulli, same `ε` | 1.000 / 1.001 / 0.999 | .019 / .044 / .070 | `.000 / .006 / .041` |
+| random `0.02` | 1.001 | .006 | .000 |
+| greedy 3AP-free | 0 | .029 | .000 |
+| greedy-on-riesz, `ε = 0.10` / `0.25` / `0.40` | 0 | .190 / .190 / .190 | .001 |
+
+* An aligned Riesz cascade carries equal mass at all `J` tones (`pk ≈ ε/2`) and a 3AP excess
+  that grows with `ε`. At the faint value `ε = 0.10` (`pk = 0.052`, under `η = 0.1`) the excess
+  is `0.2%`.
+* Random phases cancel both the 3AP excess and almost all of the 4-energy (`share ≤ 0.041`).
+  An uncorrelated cascade is not an `E_rest` obstruction.
+* A 3AP-free subset of the Riesz superlevel inherits a cascade at all eight tones, but the
+  `0`-`1` cut amplifies the coefficients to `pk ≈ 0.19`, above `η`. This is a 3AP-free cascade,
+  not a sub-`η` one. At this size, 3AP-free sets are too sparse for a sub-`η` construction to
+  rise above the noise floor `1/√‖A‖`.
+
+### 39.3 Angles (new; not R1–R59)
+
+1. **A mixture of dyadic kernels sees the average.** By `sum_mul_weighted_eq`, the test
+   `γ_* = Σ_j w_j β_{λ_j}` correlates as `Σ w_j V_j`. If each `V_j` is `s/J`, the mixture
+   sees `s/J`, not `s`. A sum of Gaussians does not aggregate the cascade into one increment
+   (R60).
+2. **A product (Riesz) majorant sees the cumulative gain.** `one_add_sum_le_prod` and
+   `prod_one_add_le_pow_card` give `1 + s ≤ ∏(1 + e_j) ≤ (1 + s/J)^J`. The product is
+   maximised when the mass is spread equally, and `one_add_le_one_add_div_pow` says this is
+   at least the total additive gain (and up to `e^s`). e46's Riesz density realises this:
+   equal `pk` at all tones, and a 3AP / spectral cascade. The catch is the cost: the product
+   is almost periodic only at the finest scale, so a step against it shrinks old widths by
+   `2^{−J}`, which is R59.
+3. **§31 power-`θ` tilt on the cascade.** Tilting a coarse blob field to `ν_θ ∝ D^θ` amortised
+   a `1 + O(1/J)` drift at polynomial `L²` cost (§31 angle 7). The same tilt of a lacunary
+   `J`-factor Riesz product has spectrum consisting of all sums `Σ ε_j ξ_j` with
+   `‖ε_j‖ ≤ O(θ)`, of size `(O(θ))^J`, exponential in `J` (R62). The polynomial-rank
+   amortisation does not carry over to a fine lacunary cascade.
+4. **Littlewood–Paley expansion of the count.** By `apCount_sum`,
+   `Λ(f) = Σ_{j,k,ℓ} Λ(f_j, f_k, f_ℓ)`. The doubling map sends annulus `j` to `j+1`, so the
+   resonant terms are the diagonals `(j,j,j)` and the adjacent triples `(j,j,j+1)`. A
+   3AP-free *function* would force these to cancel in the sum. e46 shows that a 3AP-free
+   *set* can sit inside a cascading density and keep the tones (greedy-on-riesz), so the
+   expansion does not forbid a cascade. At sub-`η` the same construction is inconclusive
+   (the `0`-`1` cut leaves the faint regime).
+5. **A square-function lower bound from 3AP-freeness?** The strong form — that a large
+   Littlewood–Paley square function in old directions forces many 3APs — is not borne out:
+   greedy-on-riesz is 3AP-free and has `pk ≈ 0.19` at all eight tones. There is no such
+   obstruction to use as a tool (R63).
+6. **Heath-Brown / Szemerédi combination.** `one_add_le_one_add_div_pow` turns `J` increments
+   of size `s/J` into a gain of at least `1 + s`. Taken as a single compound step this is the
+   one-shot shrink to the finest annulus, at log-volume cost `D J` (R59 again). Combination
+   improves the gain bookkeeping, not the shrink cost.
+7. **Arithmetic regularity / energy increment across scales.** `sum_pow_filter_add` says
+   4-energy is strictly additive over a frequency partition: `E_4 = Σ_j E_{4,j}`. A `U²`
+   energy-increment lemma therefore cannot bound the number of faint levels by anything
+   stronger than `Σ e_j` itself (R61). A definite-threshold regularity lemma is already
+   `card_filter_mul_log_le` in §38, and it leaves the faint cascade untouched.
+8. **Dimensional reduction of the cascade** (best angle). The constructed cascade, and any
+   cascade whose 4-energy lies in a low-dimensional subspan of the old dual (a few rays
+   `2^j ξ_i`), is paid by shrinking *those* `r` old directions to the finest energetic
+   width, at log-volume cost `r J`. This is affordable whenever `r J = O(D)`, in particular
+   for `r = O(1)` or `r = O(D/J)`. Local Chang / BSG on the fine old spectrum of `X` is the
+   test: if the mass is concentrated on a low-rank subset of `span(Old)`, only those
+   directions are narrowed. e46 is one-dimensional, hence in the paid case.
+9. **Compatibility with 3AP-freeness, as a construction.** e46 does not rule out (D_fine),
+   and it does produce 3AP-free sets with a cascade of large coefficients (greedy-on-riesz,
+   `pk ≈ 0.19`). A sub-`η` 3AP-free cascade was not produced at this size (the superlevel
+   cut leaves the faint regime, and 3AP-free sets are too sparse for a soft tilt to clear
+   the noise floor). The low-dimensional large-coefficient examples are paid by angle 8.
+10. **Independent random phases.** e46's random-phase family has `3AP ≈ 1` and
+    `share ≤ 0.041`. Uncorrelated fine energy does not accumulate 4-energy, so it does not
+    break (C″). The dangerous cascade is a *coherent* one (aligned phases, or a common
+    subspan of the old dual).
+11. **Full-rank coherent cascade.** After angles 8–10, (D_fine) shrinks to a coherent
+    old-direction cascade whose fine spectrum spans a rank-`ω(D/J)` subset of the old
+    dual, with sub-`η` coefficients at `ω(1)` scales. This is the full-dimensional
+    scale-profile of (D), now written as (D_full).
+
+### 39.4 Status
+
+* **Proved (Lean):**
+  * multilinearity of the 3AP form, hence the Littlewood–Paley expansion of `Λ`;
+  * the equal-increment combination `1 + s ≤ (1 + s/J)^J`;
+  * the AM-GM bound on a product of density factors;
+  * the mixture identity for a sum of test kernels;
+  * additivity of 4-energy over a frequency partition.
+* **Paper:**
+  * a sum of dyadic kernels does not aggregate the cascade (angle 1);
+  * a Riesz product does, at the cost of the finest width (angle 2);
+  * the §31 tilt has exponential spectrum on a lacunary cascade (angle 3);
+  * low-dimensional cascades are paid by shrinking those directions (angle 8).
+* **Numerics (e46):**
+  * aligned Riesz cascades carry equal mass at all tones, with a 3AP excess that grows
+    with `ε` (`+0.2%` at faint `ε = 0.10`, `+23%` at `ε = 0.40`);
+  * random phases cancel 3APs and 4-energy;
+  * a 3AP-free superlevel subset inherits a large-coefficient cascade (`pk ≈ 0.19`).
+* **Refuted** (`docs/LOGLOG.md` R60–R63):
+  * aggregating the cascade by a sum of dyadic Gaussians;
+  * a `U²` energy-increment bound on the number of faint levels, stronger than `Σ e_j`;
+  * the §31 polynomial-rank tilt, on a lacunary cascade;
+  * a square-function lower bound from 3AP-freeness that would forbid the cascade.
+* **Remaining gap (D_full).** (D_fine) reduces to a coherent, full-rank (rank `ω(D/J)` in
+  the old dual) faint sub-`η` cascade of `X` across `ω(1)` dyadic scales finer than ν's.
+  Low-dimensional and uncorrelated cascades are paid or harmless.
