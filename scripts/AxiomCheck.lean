@@ -1140,3 +1140,11 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.DustNeutral.sum_shift
 #print axioms Erdos142Lean.CapSet.DustNeutral.sum_double_shift
 #print axioms Erdos142Lean.CapSet.DustNeutral.three_count_one_add
+
+-- Erdos142Lean.CapSet.BigJumpLadder
+#print axioms Erdos142Lean.CapSet.BigJumpLadder.card_big_mul_log_le
+#print axioms Erdos142Lean.CapSet.BigJumpLadder.small_steps_exist
+#print axioms Erdos142Lean.CapSet.BigJumpLadder.log_le_of_gain
+#print axioms Erdos142Lean.CapSet.BigJumpLadder.unpaid_sum_le
+#print axioms Erdos142Lean.CapSet.BigJumpLadder.high_level_moment_le
+#print axioms Erdos142Lean.CapSet.BigJumpLadder.ladder_tail_le

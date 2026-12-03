@@ -580,6 +580,16 @@ on a Theorem Q quotient at scale `√s`. Remaining gap (AP2b): fine `L^{2k}` mas
 Fourier coefficients below `C_Chℒ^{-3}` with high additive energy; relative (theta) versions
 are also unchecked.
 
+*Status (Path 5, BJ §55).* A step with gain `σ ≥ ℒ^{c′}` (any `c′ > 0`, equivalently `d^κ`) pays
+its item-7 shrink (Lean `log_le_of_gain`), and there are at most `ℒ/(c′ log ℒ)` such steps (Lean
+`card_big_mul_log_le`). The potential `Σ log σ ≤ ℒ` does not bound the small-gain steps (Lean
+`small_steps_exist`). The moment ladder at `3p` (Lean `high_level_moment_le`, `ladder_tail_le`)
+splits each step: if `‖h‖_{3p} ≥ ℒ^{c′}`, sifting at moment `3p` gives a paid big jump (paper);
+otherwise the bump lives at heights `< ℒ^{2c′}`. No argument found that (AP2b) forces a big
+jump; a blob-field model shows its spectral description is compatible with bounded height
+(heuristic). Remaining gap (BH): bounded-height (AP2b) dust steps must satisfy
+`Σ_U log(d_j/c) = O(ℒ)`, e.g. number `O(ℒ/log ℒ)`, or get a paid window.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

@@ -7172,3 +7172,184 @@ inequality, the comb positivity of 54.5, and all relative versions.
   `o(ℒ⁶)`.
 * **Exact remaining gap:** (AP2b): fine `L^{2k}` mass `≥ 0.099` carried by Fourier coefficients
   below `C_Chℒ^{-3}` with high weighted additive energy. Relative versions (54.8) are also needed.
+
+## 55. Path 5: big jumps at item 7, the moment ladder and the (AP2b) count (2026-12-03)
+
+This section develops Path 5 of `docs/PATHS_FORWARD.md` together with the §54 residual (AP2b).
+Claims are marked **(Lean)**, **(paper)** or **(example / heuristic)**. Nothing here is claimed
+as new. The sifting step is Kelley–Meka's dependent random choice. Its use at a higher moment
+is a parameter change, not a new method.
+
+### 55.1 Bookkeeping: what item 7 costs and when a step pays it
+
+Steps `j = 1, …, K` have gain `σ_j ≥ 1+ε/4`, rank `d_j ≤ Mℒ⁵` and `Π σ_j ≤ 1/α₀`, so
+`Σ_j log σ_j ≤ ℒ`. Each step shrinks old widths by a paid factor `λ₀ σ_j^{-C₀}`
+(`paid_radius_chain`). A step that uses item 7 unpaid shrinks them by a further `c/d_j`.
+
+* **Uniform form (repo Lean, `volume_exp_le_of_const_radius` / `_of_log_radius`).** Log-volume
+  is `O(d_K)·(K log(1/λ₀) + C₀ℒ + Σ_{j∈U} log(d_j/c))`. Here `U` is the set of steps whose
+  item-7 shrink is unpaid. It is log-log-free iff `Σ_{j∈U} log(d_j/c) = O(ℒ)`, for instance
+  `|U| = O(ℒ/log ℒ)`.
+* **Per-direction form (FormData widths, paper).** A direction born at step `i` only suffers
+  the shrinks of steps `j > i`, so log-volume is `Σ_j d_j log(1/shrink_j)`. The criterion
+  becomes `Σ_{j∈U} d_j log(d_j/c) = O(ℒ⁶)`. Lean `unpaid_sum_le` bounds this by
+  `|U|·D log(D/c)` with `D = Mℒ⁵`.
+* **When a step pays (Lean `log_le_of_gain`).** If `d_j/c ≤ σ_j^{C₀}` then
+  `log(d_j/c) ≤ C₀ log σ_j`, which is absorbed by `Σ log σ ≤ ℒ`. Since `d_j ≤ Mℒ⁵`, a gain
+  `σ_j ≥ ℒ^{c′}` pays for any fixed `c′ > 0`, with `C₀ = ⌈6/c′⌉` and `ℒ` large. So "big" means
+  `σ ≥ ℒ^{c′}`, which is the same as `σ ≥ d^κ` up to constants.
+
+### 55.2 The potential alone does not do the counting
+
+* **Big steps are few (Lean `card_big_mul_log_le`).** `#{j : σ_j ≥ T}·log T ≤ ℒ`. At
+  `T = ℒ^{c′}` there are at most `ℒ/(c′ log ℒ)` big steps, and they are paid.
+* **Small steps are not bounded by the potential (Lean `small_steps_exist`).**
+  `⌊ℒ/log(1+ε)⌋` steps of gain `1+ε` satisfy `Σ log σ ≤ ℒ`. So `Σ log σ ≤ ℒ` does **not**
+  force the small-gain steps down to `ℒ/log ℒ`. That count needs a structural reason: each such
+  step must either be paid by another route (§§51–54) or be shown to be rare.
+
+The small-gain steps that §§51–54 do not pay are:
+
+1. dust (D1)–(D6) with fine `L^{2k}` mass in (AP2b) (§54.6);
+2. any step where one of the conditions behind §§51–54 fails: the relative (theta) versions of
+   §54.8, (Q_s) for (AP2a), (B0) on the outward-bias branch of (REG_ν) (§53), and (F1)/(F2) for
+   FormCoordQ (§53).
+
+### 55.3 The moment ladder: big jumps are visible at moment `3p`
+
+Fix `Λ = ℒ^{c′}` and let `p` be the KM moment (`p = O(ℒ)`).
+
+**Theorem 55.3 (Lean `high_level_moment_le`, `ladder_tail_le`; sifting step paper).**
+
+* **(L-big)** If `‖h‖_{L^{3p}(ν)} ≥ Λ`, then the superlevel set `E_{Λ/2}` carries all but
+  `2^{-3p}` of the `3p`-th moment, and `ν(E_{Λ/2}) ≥ (αΛ)^{3p}/2` (§51.2 with `p → 3p`; Lean
+  `superlevel_weight_ge`). KM's sifting at moment `3p` with `S = E_{Λ/2}`, followed by
+  Raghavan's final case at level `σ′ = Λ/2`, gives a gain `≥ (1−2^{-10})Λ/2 ≥ ℒ^{c′}/3`. That
+  is a paid big jump. *Paper; the constants of Raghavan's Prop. 4.2 with `p` replaced by `3p`
+  are not re-derived here. Births and `ℒ(η)` grow by a factor `3`.*
+* **(L-small)** Otherwise `Σ_{h ≥ Λ²} ν h^p ≤ Λ^{-p}` (Lean `ladder_tail_le`). Since
+  `‖h‖_p^p ≥ (1+ε)^p ≥ 1`, the KM bump at moment `p` is carried by heights `h < Λ² = ℒ^{2c′}`,
+  up to `Λ^{-p}`. The same holds at the deficit moment `2k` of §54.2, with the ladder taken at
+  `6k`.
+
+*Proof of the Lean part.* On `{h ≥ λ}`, `h^q = h^p h^{q−p} ≥ λ^{q−p} h^p`. At `q = 3p`,
+`λ = Λ²` this gives `Λ^{4p} Σ_{h≥Λ²} ν h^p ≤ Λ^{3p}`. ∎
+
+So the unpaid small-gain set satisfies `U ⊆ {bounded-height (L-small) steps}`, intersected with
+55.2(1)–(2). The ladder costs nothing extra: moment `3p` is still `O(ℒ)`.
+
+### 55.4 Does (AP2b) force a big jump?
+
+The question is whether "fine `L^{2k}` mass `≥ 0.099` on Fourier coefficients `< C_Chℒ^{-3}`
+with high weighted additive energy" forces (L-big). Five checks:
+
+1. **KM sifting gain equals the sifting level.** KM's dependent random choice and Croot–Sisask
+   give a gain equal to the level of the set `S` on which they run, up to `1 − 2^{-10}`. That
+   level is fixed by the moment ladder (55.3), not by the size of Fourier coefficients. (AP2b)
+   is a statement about the spectrum of `h_f`. It does not by itself fix the ladder.
+2. **Interpolation (rigorous, negative).** If every coefficient of `h_<` is `≤ u` and
+   `‖h_<‖_{2k} = M`, then `M^{2k} ≤ ‖h_<‖_∞^{2k−2}‖h_<‖₂²` and
+   `‖h_<‖₂² ≤ u·h_<(0) ≤ u‖h_<‖_∞`, so `‖h_<‖_∞ ≥ M(M/u)^{1/(2k−1)}`. At `2k ≍ ℒ` and
+   `u = ℒ^{-3}` this is `M(1+o(1))`. No height forcing.
+3. **Blob-field model (example / heuristic).** Let `f = κΣ_i (μ_{x_i+B_f} − 1)`, with `M` fine
+   blobs `B_f` of measure `m` at spread centres. Its coefficients are `κ·(centre sum)·μ̂_{B_f}`.
+   These are small, and they have high energy, since each lives on the dual of `B_f`. With
+   `κ/m ≍ 0.1` and `Mm ≍ 1` the function has bounded height `≍ 0.1` and `L^{2k}` norm `≍ 0.1`.
+   So (AP2b)-type spectra with bounded height exist as functions. For a 3AP-poor `A` of this
+   shape, §31 (transference with `A`'s own blob-scale density `ν` as majorant) and R45 put the
+   deficit on the remainder `1_A/ν`, i.e. on `A` relative to its blob field. That is another
+   instance of the same problem, not a big jump.
+4. **`α`-power gain.** This needs `‖h‖_{3p} ≥ α^{-c}`. At most `1/c` steps can have it
+   (`card_big_mul_log_le` with `T = α^{-c}`). (AP2b) does not force it.
+5. **"1 + Ω(1)".** KM's gain is already `1+Ω(1)` (`ε = 2^{-5}` is absolute). That does not pay
+   `log(d/c) ≍ log ℒ`. A paid step needs `σ ≥ ℒ^{c′}`.
+
+**Verdict.** We found no argument that (AP2b) forces (L-big). The blob-field model (heuristic)
+shows that the spectral description of (AP2b) is compatible with bounded height.
+
+### 55.5 The BSG / Freiman angle, costed (paper estimate)
+
+* Pigeonhole the weighted `2k`-energy of `h_<` to one dyadic level `u` and a set `Γ` of
+  characters at that level. With `2k ≍ ℒ` the pigeonhole over level tuples loses
+  `(log(1/u_min))^{O(k)}`. Truncating coefficients below `α^{C}` makes this `e^{O(ℒ log ℒ)}`.
+* BSG for a `2k`-fold energy ratio `δ` gives `Γ′ ⊆ Γ` with doubling `δ^{-O(1)}` and
+  `|Γ′| ≥ δ^{O(1)}|Γ|`. Polynomial Freiman–Ruzsa / Sanders then covers `Γ′` by a GAP or
+  Bohr-dual of rank `O(log^{O(1)}(1/δ))`.
+* With `δ ≥ α^{O(1)}` the rank is `ℒ^{O(1)}` and the captured `ℓ¹` mass is `≥ α^{O(1)}·W_Γ`,
+  with `W_Γ = Σ_Γ ĥ`. The positivity gain of §54.5 is then `α^{O(1)}W_Γ/Z`. It reaches `ε/4`
+  only if `W_Γ ≥ α^{-C}` for an exponent `C` set by BSG. That is possible, since total fine
+  `ℓ¹` mass is `≈ 1/α`, but it is not established.
+* The window cost is the rank times the log of the GAP sides. That is paid only for sides
+  `poly(ℒ)`.
+
+Not adopted, not refuted. The `α^{O(1)}` losses are the obstruction.
+
+### 55.6 Exact remaining gap
+
+> **(BH)** Let `U` be the set of steps that are dust (D1)–(D6), aperiodic with (AP2b) fine mass,
+> and in the bounded-height case (L-small) at `Λ = ℒ^{c′}`. Show `Σ_{j∈U} log(d_j/c) = O(ℒ)`
+> (for instance `|U| = O(ℒ/log ℒ)`), or produce a paid window at such steps. Here `|U|` is the
+> number of steps in `U`.
+
+Together with the conditions listed in 55.2(2), this is everything left of the log log at
+exponent `1/6` in this framework. Equivalently, (BH) asks for a small-gain step in bounded-height
+(AP2b) dust that avoids the `c/d` doubling shrink, which is the R16 / condition (3) obstruction
+confined to that regime.
+
+### 55.7 Angles (13)
+
+1. **Potential `Σ log σ ≤ ℒ` as a counter.** Insufficient for small steps (Lean
+   `small_steps_exist`). Bounds big steps (Lean `card_big_mul_log_le`).
+2. **Threshold `d^κ` versus `ℒ^{c′}`.** Equivalent, since `d = poly(ℒ)`. Any `c′ > 0` pays with
+   `C₀ = O(1/c′)` (Lean `log_le_of_gain`).
+3. **Per-direction (rank-weighted) amortisation.** Criterion `Σ_U d_j log(d_j/c) = O(ℒ⁶)`. It
+   allows more unpaid steps early, when `d_j` is small, but still `O(ℒ/log ℒ)` late ones
+   (Lean `unpaid_sum_le`).
+4. **Moment ladder at `3p`.** Adopted (Theorem 55.3). Big jumps are detected at no change of
+   order in `p`. Reduces `U` to bounded height.
+5. **Higher moments `q ≫ ℒ`.** Not needed: `3p` suffices for the truncation. Larger `q` would
+   scale births and `ℒ(η)` by `q/p`.
+6. **KM sifting / DRC in (AP2b).** The gain is the sifting level. (AP2b) does not fix it
+   (55.4(1)).
+7. **Interpolation height bound.** Rigorous and trivial at `2k ≍ ℒ` (55.4(2)). Negative.
+8. **Blob-field model of (AP2b).** Bounded height is possible as a function. The deficit moves to
+   the remainder `1_A/ν` (§31, R45). Example / heuristic.
+9. **`α`-power gains.** At most `O(1)` such steps. Not forced.
+10. **BSG / Freiman on the high-energy spectrum.** Costed (55.5). The `α^{O(1)}` loss blocks it
+    unless `W_Γ ≥ α^{-C}`.
+11. **Deferred narrowing (several small steps under one item-7 shrink).** This would cut `|U|`
+    by the block length. It needs `|A₂ + B⁷|` to stay `≤ 2|B⁶|` across steps whose ambient
+    changes, which is condition (3) again. Not established.
+12. **Relative (theta) versions, cheap part.** Every Lean statement here is for an arbitrary
+    finite probability weight, so the ladder and the amortisation hold for `ν`-weighted moments
+    as they stand. The sifting step at `3p` in theta form is not checked.
+13. **Extremal examples.** Behrend shells and blob unions are box or paid with gain `≍ 1/α`
+    (§51.5), i.e. (L-big). No example of a bounded-height (AP2b) 3AP-poor step is known to us.
+
+### 55.8 Lean (`BigJumpLadder.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `card_big_mul_log_le` | `σ ≥ 1`, `Σ log σ ≤ L` give `#{σ ≥ T}·log T ≤ L` |
+| `small_steps_exist` | `⌊L/log(1+ε)⌋` steps of gain `1+ε` fit under `Σ log σ ≤ L` |
+| `log_le_of_gain` | `d/c ≤ σ^{C₀}` gives `log(d/c) ≤ C₀ log σ` |
+| `unpaid_sum_le` | `Σ_U d_j log(d_j/c) ≤ \|U\|·D log(D/c)` for `c ≤ d_j ≤ D` |
+| `high_level_moment_le` | `λ^{q−p} Σ_{h≥λ} w h^p ≤ Σ w h^q` for `h ≥ 0`, `p ≤ q` |
+| `ladder_tail_le` | `Σ w h^{3p} ≤ Λ^{3p}` gives `Σ_{h≥Λ²} w h^p ≤ Λ^{-p}` |
+
+Not formalised: the sifting step at moment `3p`, Raghavan's final case, the blob-field model,
+and the BSG / Freiman estimate.
+
+### 55.9 Status
+
+* **Proved (Lean):**
+  * the amortisation counts: big steps are few, small steps are not bounded by the potential,
+    a big jump pays, and the unpaid-sum bound;
+  * the moment-ladder truncation.
+* **Paper:** (L-big) gives a paid big jump via sifting at moment `3p` (constants not
+  re-derived). The criterion for log-log-freeness is `Σ_{j∈U} log(d_j/c) = O(ℒ)`.
+* **Answered:** `Σ log σ ≤ ℒ` does not force `ℒ/log ℒ` small steps. (AP2b) does not, by any
+  argument found, force a big jump. Its spectral description is compatible with bounded height
+  (heuristic).
+* **Exact remaining gap:** (BH), the bounded-height (AP2b) dust steps, plus the conditions of
+  55.2(2).

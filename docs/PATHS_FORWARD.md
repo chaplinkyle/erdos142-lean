@@ -306,6 +306,13 @@ unknown.
 
 *Next round.* Instrument the e-series to record `σ′` per step.
 
+*Status (BJ §55).* Big steps (`σ ≥ ℒ^{c′}`) pay item 7 and number `≤ ℒ/(c′ log ℒ)` (Lean).
+`Σ log σ ≤ ℒ` does not bound small steps (Lean counterexample). The moment ladder at `3p` (Lean
+truncation) turns every step with `‖h‖_{3p} ≥ ℒ^{c′}` into a paid big jump (paper) and leaves
+bounded-height steps. (AP2b) is not shown to force a big jump; the blob-field model is a
+bounded-height heuristic. BSG/Freiman costed: `α^{O(1)}` losses. Open: (BH), the count of
+bounded-height (AP2b) dust steps. Lean: `BigJumpLadder.lean`.
+
 ### Path 6. Dilation ladders
 
 *Plain language.* A 3-term progression links each frequency `ξ` to its double `2ξ`. So fine-scale
