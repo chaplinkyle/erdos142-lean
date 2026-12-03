@@ -4938,3 +4938,128 @@ over the `J` tones; `share` is those tones' share of `Σ_{ξ≠0} ‖Â‖⁴`.
 * **Remaining gap (D_full).** (D_fine) reduces to a coherent, full-rank (rank `ω(D/J)` in
   the old dual) faint sub-`η` cascade of `X` across `ω(1)` dyadic scales finer than ν's.
   Low-dimensional and uncorrelated cascades are paid or harmless.
+
+*Analysed in §40.* Coherence plus 4-energy makes the fine spectrum a Freiman object; (D_full) is a fine approximate Bohr set or GAP of rank `ω(D/J)`.
+
+## 40. Round 38: the full-rank coherent cascade (D_full) (2026-12-03)
+
+*Setting (§39.4).* (D_full) is a coherent old-direction sub-`η` 4-energy cascade of
+`μ = 1_X γ`, whose fine frequencies span a rank-`ω(D/J)` subset of the old dual, across
+`J = ω(1)` dyadic scales finer than ν's. Uncorrelated and low-dimensional cascades were
+paid or harmless in §39.
+
+### 40.1 Lean (`CascadeRank.lean`, axiom-clean, `--wfail`, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `exists_max_sum_card` | a heaviest `k`-element subset exists |
+| `sum_max_card_ge` | the heaviest `k` parts sum to at least `(k / n)` of the total |
+| `Dissociated.subset` | a subset of a dissociated set of characters is dissociated |
+| `exists_relation_of_not_dissociated` | a non-dissociated set of characters admits a nontrivial `{0, ±1}`-relation |
+
+### 40.2 Numerics (e47, `docs/experiments/e47_fullrank_cascade.py`)
+
+`Z/N`, `N = 2²⁰`, `R = 8` incommensurate rays, `J = 6` lacunary tones per ray
+(`2^j f_r`, `f_r ≈ N/λ`). `rays` is the number of rays whose mean `‖Â‖` is at least half
+the overall `pk` (an effective-rank count, meaningful once `pk` is above the noise floor).
+The table is for the faint amplitude `ε = 0.10`. (At `ε = 0.25` the 48-factor product is
+peaked and leaves the faint regime.)
+
+| family | `3AP` | `pk` | `share` | `rays` |
+|---|---|---|---|---|
+| multi-ray Riesz density | 1.050 | .075 | .45 | 8/8 |
+| Riesz Bernoulli | 1.036 | .071 | .18 | 8/8 |
+| random-phase Bernoulli | 1.000 | .010 | .000 | (noise) |
+| greedy-on-riesz | 0 | .100 | .001 | 8/8 |
+| random `0.02` | 1.000 | .007 | .000 | (noise) |
+| greedy 3AP-free | 0 | .031 | .000 | (noise) |
+
+* A coherent 8-ray cascade at `pk ≈ 0.07 < η = 0.1` exists as a density and as a Bernoulli
+  set, with a modest 3AP excess (`+3.6%` to `+5.0%`). All eight rays carry comparable mass:
+  the span has dimension `R = 8`, not `R J = 48`.
+* Random phases again cancel 3APs and 4-energy.
+* A 3AP-free subset of the Riesz superlevel keeps all eight rays at `pk ≈ 0.10`, at the
+  sub-`η` threshold rather than comfortably below it (the `0`-`1` cut amplifies, as in e46).
+  This does not rule out a sub-`η` 3AP-free full-rank cascade, and it does not construct one
+  with a margin.
+
+### 40.3 Angles (new; not R1–R63)
+
+1. **Freiman structure of the fine spectrum** (best angle). Coherence across many directions
+   and scales, together with a large `E_rest`, means the fine support `Σ` in the old dual has
+   high additive energy. If `Σ` is dissociated, `exists_relation_of_not_dissociated` fails and
+   Chang (`chang_card`, with `Dissociated.subset` for any subset of the union of levels)
+   bounds `‖Σ‖`. If `Σ` is not dissociated, it has a nontrivial `{0, ±1}`-relation, and
+   Balog–Szemerédi–Gowers plus the polynomial Freiman–Ruzsa theorem (Gowers–Green–Manners–Tao)
+   place a large piece of `Σ` in a generalized arithmetic progression of some rank `r`.
+   * If `r = O(D/J)`, the piece is paid by shrinking those directions (§39 angle 8).
+   * PFR finds the genuine rank: it does not collapse a rank-`r` box to a lower rank.
+   * So (D_full) is exactly the case that the fine spectrum is an approximate Bohr set or
+     GAP of rank `ω(D/J)` in the old dual.
+2. **Chang counts dimension once, not per level.** The lacunary tones `2^j ξ_i` all lie in
+   the `r`-dimensional real span of the `ξ_i`. A dissociated subset of the union of levels is
+   dissociated (`Dissociated.subset`), and `chang_card` applies to the union at a single
+   threshold. e47 confirms the effective rank is `R = 8`, not `R J = 48`. The unpaid currency
+   is the width cost `r J`, not a rank cost of `r J` new frequencies.
+3. **Almost-period closure does not force a low-rank fine spectrum.** `X ⊆ S` and
+   `X + X ⊆ S − S`, and `S − S` already sits in the coarse almost-period set of width `λ`.
+   Any subset of `S` satisfies the same inclusion, so the constraint does not restrict the
+   fine structure of `X` (R64).
+4. **Sum-over-directions pigeonhole.** By `sum_max_card_ge`, the heaviest `k` directions
+   carry at least `(k / D)` of the mass. A constant share on `O(D/J)` directions holds when
+   the mass is concentrated, which is the paid case. When the mass is equidistributed, a
+   constant share needs `k ≥ c D` directions, which is (D_full) itself whenever
+   `c D = ω(D/J)`. The pigeonhole isolates (D_full) as the equidistributed case; it does not
+   pay it.
+5. **Iterated pigeonhole.** Peeling off a paid `O(D/J)`-rank piece, repeatedly, takes
+   `Ω(J)` peels when the mass is uniform, and shrinks every old direction to the finest
+   scale. The total log-volume cost is again `Θ(D J)`, unpaid (R65).
+6. **Nested Bohr sets and GLC.** After angle 1, (D_full) is a fine approximate Bohr set of
+   rank `ω(D/J)` (or a dense subset of one). This is the native setting of GLC, and a single
+   shrink of those widths by `2^{−J}` writes the increment in theta-Bohr data. The shrink
+   still costs `ω(D)` in log-volume, so GLC applies in form but does not pay the step
+   (R66).
+7. **(D_full) is the scale-profile form of (D), on `X`.** A high-rank narrower copy of the
+   ambient Bohr set is exactly the scale-profile situation of §20 / §30 / §31, now located
+   on the almost-period set rather than on `A` itself. Tools already developed for (D) apply
+   in this language; the unpaid shrink is the same.
+8. **e47: a multi-ray faint cascade exists.** An 8-ray Riesz product at `ε = 0.10` is a
+   coherent, full-rank (in this 1-D model), sub-`η` cascade (`pk ≈ 0.07`), with a modest
+   3AP excess. A 3AP-free superlevel subset keeps all eight rays, at `pk ≈ 0.10`. No
+   comfortable sub-`η` 3AP-free construction was obtained at this size, and none was ruled
+   out.
+9. **Coherence is essential.** The 8-ray random-phase family has `3AP = 1` and
+   `share = 0`, as in e46. A full-rank but uncorrelated fine spectrum is not an `E_rest`
+   obstruction.
+10. **Soft sampling keeps the faint regime, the hard cut does not.** The Bernoulli sample
+    of the 8-ray density stays at `pk ≈ 0.07` and is not 3AP-free (`+3.6%`). The `0`-`1`
+    superlevel leaves the faint regime, as in e46. A soft tilt of a 3AP-free set remains
+    too sparse at this size for the cascade to clear the noise floor.
+11. **Width, not rank, is the binding cost.** Chang and PFR together say the number of
+    *new* frequencies needed is the dimension of the span, counted once across scales.
+    What remains unpaid is narrowing `ω(D/J)` *old* widths by a factor `2^{−J}`.
+
+### 40.4 Status
+
+* **Proved (Lean):**
+  * existence of a heaviest `k`-set, and the `(k / n)`-share pigeonhole;
+  * dissociated sets are downward closed;
+  * a non-dissociated spectrum has a nontrivial `{0, ±1}`-relation.
+* **Paper:**
+  * coherence plus 4-energy makes the fine spectrum a Freiman object;
+  * (D_full) is a fine approximate Bohr set or GAP of rank `ω(D/J)` in the old dual
+    (angle 1);
+  * Chang counts that rank once across scales (angle 2);
+  * this is the scale-profile form of (D), on `X` (angle 7).
+* **Numerics (e47):** an 8-ray faint Riesz cascade exists (`pk ≈ 0.07`, all eight rays);
+  random phases cancel it; a 3AP-free superlevel subset keeps all eight rays at
+  `pk ≈ 0.10`.
+* **Refuted** (`docs/LOGLOG.md` R64–R66):
+  * almost-period closure as a low-rank constraint on the fine spectrum of `X`;
+  * iterated direction-pigeonhole as a payment of the equidistributed case;
+  * GLC as a paid step on a high-rank fine Bohr set.
+* **Remaining gap (D_full).** A coherent, faint, sub-`η` cascade of `X` whose fine
+  spectrum is an approximate Bohr set or GAP of rank `ω(D/J)` in the old dual, across
+  `ω(1)` scales finer than ν's. Equivalently: the scale-profile form of (D), on the
+  almost-period set. Low-dimensional, uncorrelated, and large-coefficient cases are paid
+  or harmless.
