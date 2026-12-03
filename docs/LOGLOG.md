@@ -524,6 +524,16 @@ same-rank box inherits density at most `α`. An isotropic shrink of scale `poly(
 Remaining: condition (3), or a constant-factor shrink (or a new frequency) from isotropic
 fine-scale old-span energy; (D_full) remains on the other path.
 
+*Review (2026-12-03, `docs/PATHS_FORWARD.md`).* All of R1–R90 share one cause, rank–scale doubling
+(`|A+δB| ≥ (1+δ)^d|A|`, so sumset-form Croot–Sisask with `log K = O(ℒ²)` forces `δ ≲ ℒ²/d`), and
+five shared assumptions A1–A5. Saving one `log ℒ` in the shrink, in the births per step
+(`volume_exp_le_of_log_radius_small_rank`), or in the number of paying steps suffices; amortising
+over steps alone does not (`sum_rank_log_ge_of_shrink`). A localisation budget
+(`box_rank_log_le_of_moment`) shows a box-like Kelley–Meka superlevel set is low-rank and gives a
+direct increment at log-volume `O(ℒ²)`, so item 7 is needed only for spread superlevel sets. Ten
+ranked paths are listed there; the top pick is the superlevel-shape dichotomy (box / periodic dust /
+aperiodic dust).
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

@@ -979,6 +979,12 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.harmonic_all_dir_ratio
 #print axioms Erdos142Lean.CapSet.BigJump.harmonic_all_dir_cost
 #print axioms Erdos142Lean.CapSet.BigJump.harmonic_one_dir_ratio
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_pow_le_of_le
+#print axioms Erdos142Lean.CapSet.BigJump.log_inv_measure_le_of_moment
+#print axioms Erdos142Lean.CapSet.BigJump.box_rank_log_le_of_moment
+#print axioms Erdos142Lean.CapSet.BigJump.rank_log_le_of_dilate_doubling
+#print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_log_radius_small_rank
+#print axioms Erdos142Lean.CapSet.BigJump.sum_rank_log_ge_of_shrink
 
 -- Erdos142Lean.CapSet.ThetaBohrPlace
 #print axioms Erdos142Lean.CapSet.BigJump.gqUpper_isUpperTriangular

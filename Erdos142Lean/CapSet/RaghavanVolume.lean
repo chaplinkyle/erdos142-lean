@@ -42,6 +42,10 @@ do not claim a `log log`-free bound unconditionally.
   `inherited_density_of_coarser_le`, `inherited_density_of_rank_drop`,
   `harmonic_all_dir_ratio`, `harmonic_all_dir_cost`,
   `harmonic_one_dir_ratio`.
+* §51 (`docs/PATHS_FORWARD.md`; bookkeeping, not an increment):
+  `sum_mul_pow_le_of_le`, `log_inv_measure_le_of_moment`,
+  `box_rank_log_le_of_moment`, `rank_log_le_of_dilate_doubling`,
+  `volume_exp_le_of_log_radius_small_rank`, `sum_rank_log_ge_of_shrink`.
 -/
 
 open Real Finset
@@ -705,5 +709,129 @@ theorem harmonic_one_dir_ratio {ρ : ℝ} {d k : ℕ}
   rw [h, show (k : ℝ)⁻¹ * ρ * ρ ^ (d - 1) =
       ((k : ℝ)⁻¹ * ρ) ^ 1 * ρ ^ (d - 1) by rw [pow_one],
     pow_product_dilate_ratio hρ hd, pow_one]
+
+/-! ### §51 (`docs/PATHS_FORWARD.md`): localisation budget, doubling of a dilate,
+rank-side saving, and the amortisation floor. Real-number bookkeeping only; none of
+these formalises an increment. -/
+
+/-- **Localisation budget, finite-sum form.** If `0 ≤ h ≤ H` on `E` and the weights are
+nonnegative, the `p`-th moment carried by `E` is at most `w(E) H^p`. -/
+theorem sum_mul_pow_le_of_le {ι : Type*} (E : Finset ι) (w h : ι → ℝ) (H : ℝ) (p : ℕ)
+    (hw : ∀ x ∈ E, 0 ≤ w x) (h0 : ∀ x ∈ E, 0 ≤ h x) (hH : ∀ x ∈ E, h x ≤ H) :
+    ∑ x ∈ E, w x * h x ^ p ≤ (∑ x ∈ E, w x) * H ^ p := by
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun x hx => ?_
+  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (h0 x hx) (hH x hx) p) (hw x hx)
+
+/-- If a set of measure `ν` carries `p`-th moment at least `m > 0` of a function
+bounded by `H ≥ 1`, then `log (1/ν) ≤ p log H + log (1/m)`. -/
+theorem log_inv_measure_le_of_moment {ν m H : ℝ} {p : ℕ}
+    (hm : 0 < m) (hH : 0 < H) (hmass : m ≤ ν * H ^ p) :
+    log (1 / ν) ≤ (p : ℝ) * log H + log (1 / m) := by
+  have hHp : 0 < H ^ p := pow_pos hH p
+  have h1 : m / H ^ p ≤ ν := by rw [div_le_iff₀ hHp]; exact hmass
+  have h2 : log (m / H ^ p) ≤ log ν := log_le_log (div_pos hm hHp) h1
+  rw [log_div hm.ne' hHp.ne', log_pow] at h2
+  rw [one_div, one_div, log_inv, log_inv]
+  linarith
+
+/-- **Box corollary.** A box narrowed by `s ∈ (0,1)` in `r` directions (relative measure
+`s^r`) that carries `p`-th moment `m` of a function bounded by `H` satisfies
+`r log (1/s) ≤ p log H + log (1/m)`: an `L^p`-carrying box is low-rank. -/
+theorem box_rank_log_le_of_moment {s m H : ℝ} {r p : ℕ}
+    (hm : 0 < m) (hH : 0 < H) (hmass : m ≤ s ^ r * H ^ p) :
+    (r : ℝ) * log (1 / s) ≤ (p : ℝ) * log H + log (1 / m) := by
+  have h := log_inv_measure_le_of_moment (ν := s ^ r) hm hH hmass
+  rwa [one_div, ← inv_pow, log_pow, ← one_div] at h
+
+/-- **Doubling of a constant dilate.** If `(1+δ)^d ≤ K` (the Brunn–Minkowski lower
+bound for `|A + δB| / |A|` with `A ⊆ B` in a `d`-dimensional model), then
+`d log(1+δ) ≤ log K`. -/
+theorem rank_log_le_of_dilate_doubling {δ K : ℝ} {d : ℕ}
+    (hδ : 0 ≤ δ) (hK : (1 + δ) ^ d ≤ K) :
+    (d : ℝ) * log (1 + δ) ≤ log K := by
+  have hpos : 0 < (1 + δ) ^ d := pow_pos (by linarith) d
+  have := log_le_log hpos hK
+  rwa [log_pow] at this
+
+/-- **Rank-side saving.** With Raghavan's residual radius `ρ ≥ e^{-C ℓ log(ℓ+1)}` but a
+rank budget smaller by the factor `1 + log(ℓ+1)`, the volume is `exp(O(ℓ^6))`: the
+`log log` disappears from the volume. -/
+theorem volume_exp_le_of_log_radius_small_rank {ρ C ℓ : ℝ} {d M : ℕ}
+    (hℓ : 1 ≤ ℓ) (hC : 0 ≤ C)
+    (hρ : exp (-C * ℓ * log (ℓ + 1)) ≤ ρ) (hρ0 : 0 < ρ)
+    (hd : (d : ℝ) * (1 + log (ℓ + 1)) ≤ (M : ℝ) * ℓ ^ 5) :
+    (4 / ρ) ^ (2 * d) ≤ exp ((2 * (M : ℝ)) * (log 4 + C) * ℓ ^ 6) := by
+  have hℓ0 : 0 ≤ ℓ := le_trans (by norm_num : (0 : ℝ) ≤ 1) hℓ
+  have hL : 0 ≤ log (ℓ + 1) := log_nonneg (by linarith)
+  have hlog4 : 0 ≤ log 4 := log_nonneg (by norm_num)
+  have hRHSnn : 0 ≤ (2 * (M : ℝ)) * (log 4 + C) * ℓ ^ 6 :=
+    mul_nonneg (mul_nonneg (by positivity) (add_nonneg hlog4 hC)) (by positivity)
+  by_cases hle : 4 / ρ ≤ 1
+  · have : (4 / ρ) ^ (2 * d) ≤ 1 :=
+      pow_le_one₀ (div_nonneg (by norm_num) hρ0.le) hle
+    exact this.trans (one_le_exp hRHSnn)
+  · have h4ρ : 1 < 4 / ρ := lt_of_not_ge hle
+    have hlogρ : log (4 / ρ) ≤ log 4 + C * ℓ * log (ℓ + 1) := by
+      have hinv : ρ⁻¹ ≤ exp (C * ℓ * log (ℓ + 1)) := by
+        have := one_div_le_one_div_of_le (exp_pos _) hρ
+        rw [one_div, one_div, ← exp_neg] at this
+        simpa [neg_mul, neg_neg] using this
+      have hbd : 4 / ρ ≤ 4 * exp (C * ℓ * log (ℓ + 1)) := by
+        rw [div_eq_mul_inv]
+        exact mul_le_mul_of_nonneg_left hinv (by norm_num)
+      have := log_le_log (lt_trans (by norm_num : (0 : ℝ) < 1) h4ρ) hbd
+      rwa [log_mul (by norm_num) (exp_pos _).ne', log_exp] at this
+    have hfac : log 4 + C * ℓ * log (ℓ + 1) ≤ (1 + log (ℓ + 1)) * (log 4 + C * ℓ) := by
+      nlinarith [mul_nonneg hlog4 hL, mul_nonneg (mul_nonneg hC hℓ0) hL]
+    have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+    have hstep : (2 * d : ℝ) * log (4 / ρ) ≤
+        2 * ((d : ℝ) * (1 + log (ℓ + 1))) * (log 4 + C * ℓ) := by
+      have hlnn : 0 ≤ log (4 / ρ) := log_nonneg h4ρ.le
+      calc (2 * d : ℝ) * log (4 / ρ) ≤ (2 * d) * ((1 + log (ℓ + 1)) * (log 4 + C * ℓ)) :=
+            mul_le_mul_of_nonneg_left (hlogρ.trans hfac) (by positivity)
+        _ = 2 * ((d : ℝ) * (1 + log (ℓ + 1))) * (log 4 + C * ℓ) := by ring
+    have hpos : 0 ≤ log 4 + C * ℓ := add_nonneg hlog4 (mul_nonneg hC hℓ0)
+    have hstep2 : 2 * ((d : ℝ) * (1 + log (ℓ + 1))) * (log 4 + C * ℓ) ≤
+        2 * ((M : ℝ) * ℓ ^ 5) * (log 4 + C * ℓ) := by gcongr
+    have hℓ56 : ℓ ^ 5 ≤ ℓ ^ 6 := pow_le_pow_right₀ hℓ (by omega : 5 ≤ 6)
+    have hstep3 : 2 * ((M : ℝ) * ℓ ^ 5) * (log 4 + C * ℓ) ≤
+        (2 * (M : ℝ)) * (log 4 + C) * ℓ ^ 6 := by
+      have hM : (0 : ℝ) ≤ M := Nat.cast_nonneg M
+      have e1 : 2 * ((M : ℝ) * ℓ ^ 5) * (log 4 + C * ℓ) =
+          (2 * (M : ℝ)) * log 4 * ℓ ^ 5 + (2 * (M : ℝ)) * C * ℓ ^ 6 := by ring
+      have e2 : (2 * (M : ℝ)) * (log 4 + C) * ℓ ^ 6 =
+          (2 * (M : ℝ)) * log 4 * ℓ ^ 6 + (2 * (M : ℝ)) * C * ℓ ^ 6 := by ring
+      rw [e1, e2]
+      have : (2 * (M : ℝ)) * log 4 * ℓ ^ 5 ≤ (2 * (M : ℝ)) * log 4 * ℓ ^ 6 := by gcongr
+      linarith
+    calc (4 / ρ) ^ (2 * d) = exp ((2 * d : ℝ) * log (4 / ρ)) := volume_exp_eq hρ0
+      _ ≤ exp ((2 * (M : ℝ)) * (log 4 + C) * ℓ ^ 6) :=
+          exp_le_exp.2 (hstep.trans (hstep2.trans hstep3))
+
+/-- **Amortisation floor.** If every step has rank `d_i ≥ M ≥ 1` and shrink
+`λ_i ≤ 1/d_i`, the summed log-volume `∑ d_i log(1/λ_i)` is at least `n M log M`, so
+the `log d` cannot be amortised away by early low-rank steps. -/
+theorem sum_rank_log_ge_of_shrink {n : ℕ} (d lam : ℕ → ℝ) {M : ℝ} (hM : 1 ≤ M)
+    (hd : ∀ i ∈ Finset.range n, M ≤ d i) (hl0 : ∀ i ∈ Finset.range n, 0 < lam i)
+    (hl : ∀ i ∈ Finset.range n, lam i ≤ 1 / d i) :
+    (n : ℝ) * (M * log M) ≤ ∑ i ∈ Finset.range n, d i * log (1 / lam i) := by
+  have hterm : ∀ i ∈ Finset.range n, M * log M ≤ d i * log (1 / lam i) := by
+    intro i hi
+    have hdi : M ≤ d i := hd i hi
+    have hdpos : 0 < d i := lt_of_lt_of_le (by linarith) hdi
+    have hlogM : 0 ≤ log M := log_nonneg hM
+    have h1 : d i ≤ 1 / lam i := by
+      have := hl i hi
+      rw [le_div_iff₀ hdpos] at this
+      rw [le_div_iff₀ (hl0 i hi)]
+      linarith [mul_comm (lam i) (d i)]
+    have h2 : log (d i) ≤ log (1 / lam i) := log_le_log hdpos h1
+    have h3 : log M ≤ log (d i) := log_le_log (by linarith) hdi
+    calc M * log M ≤ d i * log M := mul_le_mul_of_nonneg_right hdi hlogM
+      _ ≤ d i * log (1 / lam i) := mul_le_mul_of_nonneg_left (h3.trans h2) hdpos.le
+  calc (n : ℝ) * (M * log M) = ∑ _i ∈ Finset.range n, M * log M := by
+        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    _ ≤ ∑ i ∈ Finset.range n, d i * log (1 / lam i) := Finset.sum_le_sum hterm
 
 end Erdos142Lean.CapSet.BigJump

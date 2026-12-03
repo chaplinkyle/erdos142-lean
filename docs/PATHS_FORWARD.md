@@ -1,0 +1,371 @@
+# Erdős 142: ten best paths forward (review of rounds 1–45)
+
+*Written 2026-12-03, after Kyle stopped the round-by-round work. Sources: `docs/LOGLOG.md` §0
+(R1–R90), `docs/BIGJUMP_GENERAL.md` §§1–50 (cited as BJ §n), `RaghavanVolume.lean`, and a
+re-read of Raghavan, arXiv:2603.27045 (HTML, Prop. 4.2, Thm 4.9, Lemma 4.10). Notation:
+`ℒ = log(1/α)`, `d` = rank of the current Bohr / theta-Bohr window, `p ≍ ℒ` the Kelley–Meka
+moment, `K` the doubling constant fed to Croot–Sisask.*
+
+No claim here is "first", "only" or "novel". The elementary inequalities in §2 are standard
+(Markov / Hölder / Brunn–Minkowski); what is new to this repo is how they are applied to the
+residual. Nothing below is a proof of the log-log-free `1/6` bound.
+
+## 0. Plain-language summary
+
+The extra `log log` comes from one repeated cost. At every step the argument has to make its
+current "window" (a Bohr set) a little narrower in **every** one of its `d` directions, by a
+factor about `1/d`. Doing that `ℒ` times in `d ≈ ℒ⁵` directions costs `ℒ⁶ log ℒ` instead of
+`ℒ⁶`, and that extra `log ℒ` is the `log log N`.
+
+Looking across all 90 failed routes, they hit the same wall. A `d`-dimensional window grows by
+a factor `(1+δ)^d` when you add a `δ`-sized copy of itself to it, so "nearly closed under
+addition" forces `δ ≲ ℒ²/d`. Every route either ran into that fact directly, or moved it into
+Fourier language, where it shows up as energy spread over all old directions.
+
+The review found three ways to save the one missing `log ℒ`:
+* make each narrowing a constant;
+* add `log ℒ` times fewer new directions per step;
+* make most steps big jumps, so they pay for themselves.
+
+It also found a new split of the hard case. When the region where the set is over-represented
+is shaped like a box, it can be used directly at a tiny cost. Lean now proves that the
+measurements force such a box to be low-dimensional. So the narrowing is needed only when that
+region is spread out like dust. Paths 2 and 4 attack the two kinds of dust (regular combs and
+irregular scatter).
+
+## 1. Root cause and shared assumptions
+
+### 1.1 The common root cause: rank–scale doubling
+
+`ℤ/N` (with `N` prime) has no subgroups, so every ambient is a rank-`d` Bohr or theta set. In
+the continuous model, Brunn–Minkowski gives, for every `A ⊆ B`,
+
+    |A + δB| / |A|  ≥  (1 + δ(|B|/|A|)^{1/d})^d  ≥  (1+δ)^d .
+
+Raghavan's Theorem 4.9 (Croot–Sisask) costs `log(1/ξ) = O(k²ε⁻²ℒ(η) log 2K)`, and the sifted
+sets `A₁, A₂` of Lemma 4.5 have density `α^{O(ℒ)}`. So the budget is `log K = O(ℒ²)`, which forces
+`d log(1+δ) ≤ O(ℒ²)` (Lean `rank_log_le_of_dilate_doubling`), i.e. `δ ≲ ℒ²/d = ℒ^{-3}`. This is
+item 7 of the BJ §44 shrink table, and it is optimal up to the `ℒ²` for any CS step in sumset
+form. (The Bohr-set version needs the usual GAP / Freiman-model approximations. It has not been
+checked line by line.)
+
+The same law reappears in every refuted route:
+* translates and Gaussians: R14, R16, R43, R44;
+* dilates and products: R67, R69, R71, R74, R76;
+* GAP and torus coordinates: R75, R81, R82;
+* Bogolyubov–Ruzsa: R85;
+* reshaping: R88.
+
+On the Fourier side it is "spread energy on the old dual":
+* R19, R30–R37 (diffuse annulus);
+* R52, R57–R66 (cascades);
+* R73, R77–R80 (`L^p` → GLC);
+* R83–R90 (old-span case).
+
+One more illustration: Freiman-lifting a rank-`d` box into `𝔽_q^d` without wrap-around needs
+`q > 2L_i`. That costs density `2^{-d}`, which is the same law again.
+
+### 1.2 Assumptions every failed route shared
+
+| # | shared assumption | consequence |
+|---|---|---|
+| A1 | One ambient is carried through the whole iteration. Its rank accumulates to `d ≍ ℒ⁵`, and every old direction is charged at every step | the cost is `Σ_i d_i log(1/λ_i)` |
+| A2 | Almost-periodicity is used in sumset form (`|A₂+S| ≤ K|A₂|`), or through its spectral shadow | Brunn–Minkowski: `δ ≲ log K / d` |
+| A3 | Progress is measured by the log-volume of a *structured* window | the information cost is only `O(ℒ²)` per step (§2.1), against `d log d` charged |
+| A4 | Increments have size `σ = 1 + Θ(1)` | `≍ ℒ` steps, each paying item 7 |
+| A5 | Births per step are `ℒ(η)·log K = ℒ²·ℒ² = ℒ⁴`, pinned by sifting at `p ≍ ℒ` | rank `ℒ⁵` |
+
+New routes should break at least one of these. The ten paths below say which.
+
+### 1.3 Three levers, each sufficient (exponent bookkeeping, Lean)
+
+Final log-volume is `≈ (#paying steps) × (rank) × log(1/shrink)`. Saving one `log ℒ` in any
+factor removes the `log log`:
+
+* **shrink:** constant shrink gives volume `exp(O(ℒ⁶))` (`volume_exp_le_of_const_radius`,
+  `volume_exp_le_of_full_rank_const`);
+* **rank:** Raghavan's radius `e^{-Cℒ log ℒ}` with rank `d(1+log(ℒ+1)) ≤ Mℒ⁵` also gives
+  `exp(O(ℒ⁶))` (**new** `volume_exp_le_of_log_radius_small_rank`);
+* **steps:** a paid chain `ρ' ≥ λ₀(1/σ)^{C₀}ρ` (`paid_radius_chain`), i.e. the paying
+  increments are big jumps.
+
+Amortising over steps does *not* help in its natural form. Every step already has
+`d_i ≥ M = ℒ⁴` and `λ_i ≤ 1/d_i`, so `Σ d_i log(1/λ_i) ≥ nM log M` (**new**
+`sum_rank_log_ge_of_shrink`; compare R70).
+
+## 2. New Lean (axiom-clean, `RaghavanVolume.lean` §51, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `sum_mul_pow_le_of_le` | if `0 ≤ h ≤ H` on `E` and `w ≥ 0`, then `Σ_E w h^p ≤ w(E) H^p` |
+| `log_inv_measure_le_of_moment` | if `m ≤ ν H^p`, then `log(1/ν) ≤ p log H + log(1/m)` |
+| `box_rank_log_le_of_moment` | a box of relative measure `s^r` carrying moment `m` has `r log(1/s) ≤ p log H + log(1/m)` |
+| `rank_log_le_of_dilate_doubling` | `(1+δ)^d ≤ K ⇒ d log(1+δ) ≤ log K` |
+| `volume_exp_le_of_log_radius_small_rank` | log radius plus rank budget `/(1+log(ℓ+1))` gives `exp(2M(log 4 + C)ℓ⁶)` |
+| `sum_rank_log_ge_of_shrink` | amortisation floor `nM log M ≤ Σ d_i log(1/λ_i)` |
+
+### 2.1 The localisation budget (why A3 is wasteful)
+
+Let `h = μ_A∘μ_A` be normalised relative to the window, so `h ≤ 1/α`. Suppose `E` carries a
+fraction `θ` of `‖h‖_p^p ≥ (1+ε)^p` (Kelley–Meka). Then `ν(E) ≥ θα^p` and
+`log(1/ν(E)) ≤ pℒ + log(1/θ) = O(ℒ²)`. If `E` is box-like, narrowed by `s` in `r` directions,
+this gives `r log(1/s) ≤ O(ℒ²)` (`box_rank_log_le_of_moment`). So at `s = 1/poly(d)` we have
+`r ≲ ℒ²/log ℒ`.
+
+Averaging gives `E_{a∈A} |A∩(a+E)|/|E| = |A|⟨μ_A∘μ_A, μ_E⟩`. So a box-like superlevel set is
+*directly* a `(1+ε/2)` density increment on a translate of an anisotropic window, at log-volume
+cost `O(ℒ²)` per step. No Croot–Sisask is needed, and there is no item 7. This is the
+translate alternative of Raghavan's Lemma 4.8(2), extended from dilates to anisotropic boxes.
+The full increment in theta-Bohr form is on paper only: the averaging identity, the passage from
+`ν` to the counting measure, and the box approximation of `E` are not yet in Lean.
+
+## 3. Ranked table
+
+Score = likelihood × payoff (each 1–5; these are judgement calls, not measurements).
+
+| rank | path | breaks | L | P | score |
+|---|---|---|---|---|---|
+| 1 | Superlevel-shape dichotomy (box / periodic dust / aperiodic dust) | A2, A3 | 3 | 5 | 15 |
+| 2 | Harmonic combs: high harmonics at constant width as new frequencies | A2 | 3 | 4 | 12 |
+| 3 | Finish `FormCoordQ` + Gaussian divisibility on `ℤ/N` in Lean | (enabling) | 4 | 3 | 12 |
+| 4 | Count-neutrality of aperiodic fine-scale dust | A2 (uses 3APs) | 2 | 5 | 10 |
+| 5 | Paid big jumps at item 7 (σ′-paid doubling) | A4 | 2 | 5 | 10 |
+| 6 | Dilation ladders: the `ξ ↔ 2ξ` coupling of the 3AP count | A2 | 1.5 | 4 | 6 |
+| 7 | Obstruction-preserving sandbox (torus / Gaussian model with `d ≫ ℒ²`) | (testing) | 4 | 1.5 | 6 |
+| 8 | Births-side saving: `ℒ⁴/log ℒ` new frequencies per step | A5 | 1 | 5 | 5 |
+| 9 | Information-cost iteration over sifted (spread) ambients | A1, A3 | 1 | 5 | 5 |
+| 10 | Exponent trade-off as a formal stepping stone | (formal) | 4 | 1 | 4 |
+
+## 4. The paths
+
+### Path 1. Superlevel-shape dichotomy
+
+*Plain language.* Kelley–Meka find a region where pairs of the set are over-represented. If that
+region is shaped like a box, we can just zoom in on it, and the measurements force the box to be
+cheap. The expensive narrowing is needed only when the region is spread out like dust.
+
+*Idea.* Let `E = {h ≥ 1+ε/2}` in `L^p(ν)`, with `ν(E) ≥ α^{O(p)}`. There are three cases.
+* **(i) Box-like** (`E` is approximated by a theta window): pay `O(ℒ²)` (§2.1).
+* **(ii) Periodic dust:** `E` correlates with a high harmonic. Go to Path 2.
+* **(iii) Aperiodic dust.** Go to Path 4.
+
+Seed 7 (spectral-rank dichotomy plus reshaping, BJ §50(h)) is case (i). The budget explains why
+the anisotropic subcase is cheap.
+
+*Why it escapes.* Case (i) never uses sumset-form almost periods (A2). It charges only
+information cost (A3).
+
+*First lemma.* **Box increment.** Let `W` be a theta-Bohr window (FormData) with
+`ν(W △ E) ≤ ε ν(E)/4`. Then `A` has density `≥ (1+ε/4)α` on a translate of `W`. Moreover
+`log(μ(B)/μ(W)) ≤ pℒ + O(1)`, and the iteration continues on `W` with unchanged rank.
+
+*In the repo.* `box_rank_log_le_of_moment`, FormData anisotropic widths (BJ §37, §48),
+`reshape_volume_eq_of_prod`, `volume_exp_le_of_spectral_rank`, and the e-series superlevel
+experiments (e44–e49).
+
+*Main risk.* Hard examples may make `E` spread. In that case this path is a genuine reduction,
+not the whole answer. "Box-like" also needs a robust, checkable definition (a John-ellipsoid or
+covariance test).
+
+*Next round.* Write the box-increment lemma on paper in theta-Bohr form. Then measure the shape
+of `E` for 3AP-free sets in high-rank models (Behrend shells, products, greedy 3AP-free sets) by
+covariance rank and volume ratio. Finally, state the trichotomy with explicit thresholds.
+
+### Path 2. Harmonic combs (seed 1)
+
+*Plain language.* Asking "is the phase close to a multiple of 1/k" picks out evenly spaced teeth
+that cover a constant fraction of the window. That is cheap. The previous accounting priced it
+as "make the window k times narrower", which is expensive.
+
+*Idea.* Take `kγ` at constant width `c` inside a window of width `ρ` in `γ`. When `kρ ≫ 1` and
+there is no short relation (Theorem Q), this is a comb of relative mass `≈ c`, not a dilate of
+mass `1/k`. BJ §50.2 / `harmonic_all_dir_cost` price a harmonic as a narrow dilate. As a comb it
+costs `O(1)` log-volume per harmonic, the same as a birth. Periodic Gaussians convolve exactly,
+so divisibility holds.
+
+*Why it escapes.* The comb is an honest Bohr set with one more frequency. There is no sumset
+hypothesis, and old widths are untouched.
+
+*First lemma.* **Comb mass.** For the theta window `Θ_ρ(γx)·Θ_c(kγx)` with `kρ/c ≥ C√ℒ`, the
+relative mass is `c(1 + O(e^{-π(kρ/c)²}))`. This is a Poisson summation, using the repo's
+n-dimensional Poisson. Then **comb increment:** a high-harmonic coefficient `≥ η` of the bump
+gives a `1+Ω(η)` increment on the comb.
+
+*In the repo.* ThetaBohrForm n-dim Poisson (BJ §37), GLC births (BJ §17, §30), Theorem Q placement
+(BJ §48), `harmonic_one_dir_ratio`.
+
+*Main risk.* A product-like fine bump in all `d` directions needs `d` births per step, so the
+rank doubles each step. Combs pay only when the fine energy sits on `poly(ℒ)` harmonics.
+
+*Next round.* This is round 46 as planned. Prove comb mass. Then test, on the torus model, how
+often the fine-scale `L^p` energy of 3AP-poor sets concentrates on few harmonics.
+
+### Path 3. Finish conditions 1–2 in Lean (enabling)
+
+*Plain language.* This is the plumbing. It is not the breakthrough, but once it is in place any
+of the other ideas plugs straight in.
+
+*Idea.* Prove `FormCoordQ` (re-smoothing of born frequencies, with size control) and Gaussian
+divisibility on `ℤ/N`. Then Raghavan's items 1–6 and 9 become constant, and item 7 is the only
+non-constant factor.
+
+*Why it matters.* It turns Paths 1, 2, 4 and 5 into drop-in replacements for item 7.
+
+*First lemma.* Hook the §48 packing factor to `gColl`. Then treat births as enlarged FormData
+(the planned Lean round).
+
+*In the repo.* `glc_form_sized` (conditional), `exists_basis_of_primitive`,
+`FormCoords.ofPosDef`, `form_tail_le_prod`.
+
+*Main risk.* Engineering size. Gaussian divisibility on `ℤ/N` is still a sketch.
+
+*Next round.* The Lean round that was queued before the stop.
+
+### Path 4. Count-neutrality of aperiodic dust
+
+*Plain language.* If the over-represented region is irregular scatter with no rhythm, it should
+look random at fine scale. Random-looking structure cannot be what stops the set from having
+3-term progressions.
+
+*Idea.* Case (iii) of Path 1. Suppose the blob centres of `E` have no large Fourier coefficient
+at any harmonic in the fine dual ball. Then the fine-scale part of `h` is count-neutral, so it
+cannot carry the KM bump. This upgrades R45 / e41 (numerically count-neutral, `1.0034`) to a
+deterministic statement.
+
+*Why it escapes.* It uses 3AP structure rather than translation invariance.
+
+*First lemma.* **Fine-scale neutrality.** If `|ω̂| ≤ τ` on the fine annulus, then
+`‖h‖_{L^p(ν)} ≤ ‖h∗μ_{B_s}‖_{L^p(ν)} + O(τ·poly(ℒ))`.
+
+*In the repo.* R45–R47, e41, the blob-field transference (BJ §31).
+
+*Main risk.* Spread structures that are neither blobs nor combs ("random waves") are not covered.
+It is not known whether they can carry the bump.
+
+*Next round.* Prove neutrality for blob fields. Then run e41-style numerics on random-wave
+superlevel sets.
+
+### Path 5. Paid big jumps at item 7
+
+*Plain language.* A step that raises the density a lot pays for its own narrowing. Only the small
+steps are a problem.
+
+*Idea.* In Raghavan's Prop. 4.2, item 7 is used only in the final case (after Lemma 4.5), and
+there the gain is `σ′`, the sifting level. With Path 3 in place, that step costs
+`c^{O(log σ′)}·(c/d)`, which is paid once `σ′ ≥ d^κ`. So log-log-free follows if the
+small-`σ′` final-case steps number `O(ℒ/log ℒ)`. With Path 1, only spread-`E` steps count.
+
+*Why it escapes.* It breaks A4 rather than A2.
+
+*First lemma.* A counting lemma: the number of final-case steps with `σ′ < ℒ^κ` and spread `E`
+is `O(ℒ/log ℒ)`, via a potential that drops by `log ℒ` at each such step.
+
+*In the repo.* `paid_radius_chain`, `card_late_le`, `prod_shrink_ge_sparse`, (O2)/(D).
+
+*Main risk.* This is (D) in new clothing. Behrend-type shells do give big jumps; general sets are
+unknown.
+
+*Next round.* Instrument the e-series to record `σ′` per step.
+
+### Path 6. Dilation ladders
+
+*Plain language.* A 3-term progression links each frequency `ξ` to its double `2ξ`. So fine-scale
+structure that matters for the count has to line up along chains `ξ, 2ξ, 4ξ, …`, and each chain
+is one-dimensional.
+
+*Idea.* The count `Σ 1̂_A(ξ)² 1̂_A(−2ξ)` couples `ξ` with `2ξ`. Show that the deficit in the fine
+annulus sits on `poly(ℒ)` ladders, and capture each ladder with combs along one direction.
+
+*Why it escapes.* It reduces isotropic energy to few directions by using the equation itself.
+
+*First lemma.* A ladder decomposition of the fine-annulus deficit.
+
+*In the repo.* (D_full) `2^{-J}` cascades (BJ §39–§40), e46–e49.
+
+*Main risk.* The deficit may spread over `ω(poly ℒ)` ladders. Speculative.
+
+*Next round.* A numerical ladder test on the e46 cascades.
+
+### Path 7. Obstruction-preserving sandbox (seed 5, recast)
+
+*Plain language.* We need a toy world that still has the real difficulty. Finite-field spaces and
+special choices of `N` both remove it, so they are the wrong toys.
+
+*Judgement.* Neither of these serves:
+* `𝔽_q^n` has `V+V=V`, which is exactly the obstruction removed (Raghavan Thm 1.5 already gives
+  `1/5`).
+* Structured `N` does not help. `r₃([N]) ≤ r₃(ℤ/M)` for any `M ≥ 2N+1`, so `M` can be chosen
+  freely, but `ℤ/M` is cyclic and generic characters have trivial annihilators.
+
+The right sandbox is the torus or Gaussian model at resolution `ρ` with `d ≫ ℒ²`.
+
+*Next round.* Package e24–e49 as a single benchmark for Paths 1, 2, 4 and 6.
+
+### Path 8. Births-side saving
+
+*Plain language.* Instead of cheapening the narrowing, add fewer new directions per step. Saving
+the same `log ℒ` there also works (proved in Lean).
+
+*Idea.* `volume_exp_le_of_log_radius_small_rank`: births `ℒ⁴/log ℒ` per step suffice even with
+Raghavan's radius.
+
+*Main risk.* `ℒ⁴ = ℒ(η)·log K` is pinned by Hölder lifting at `p ≍ ℒ` (one needs
+`α^{-1/p} = O(1)`), which forces sifted density `α^{O(ℒ)}`. The saving needs a Chang lemma that
+counts only new directions modulo the old dual, or a new sifting.
+
+*Next round.* Audit which of the `ℒ⁴` births in Lemma 4.10 are old-dual harmonics.
+
+### Path 9. Information-cost iteration (seed 2, recast)
+
+*Plain language.* The measurements cost only `ℒ²` per step, but the structured window costs
+`d log d`. Iterating on the measured regions themselves would close that gap.
+
+*Idea.* Iterate over sifted measures (as in Raghavan's iterated sifting), keeping structure only at
+the end.
+
+*Main risk.* Sifted ambients lose translation invariance (R47), and dense models are expensive
+(R48). Success would go far past `1/6`, which signals how hard this is.
+
+*Next round.* Bound the 3AP count in a sifted measure in terms of its Rényi-2 cost.
+
+### Path 10. Exponent trade-off (seed 6)
+
+*Plain language.* A log-log-free bound with a smaller exponent is easier, but it would be weaker
+than what is already published.
+
+*Judgement.* `exp(−c(log N)^{1/7})` is weaker than Raghavan's
+`exp(−c(log N/log log N)^{1/6})` for large `N`. So log-log-free `1/7`, `1/8`, or Bloom–Sisask's
+`1/9` pushed toward `5/41`, are not literature improvements. Their value is a fully Lean-verified
+chain. (Whether a Lean formalisation of Kelley–Meka already exists elsewhere was not checked.)
+
+*Next round.* Only if formal verification becomes the goal.
+
+## 5. Seeds judged and set aside
+
+* **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
+  potential reduces to the three levers of §1.3. Folded into Paths 5 and 8.
+* **Seed 4 (amortise `log d`).** In its natural form this does not help: `d_i ≥ ℒ⁴` at every
+  step (`sum_rank_log_ge_of_shrink`; R70).
+* **Seed 7.** Merged into Path 1, case (i).
+
+## 6. Literature check (2026-12-03)
+
+* Raghavan, arXiv:2603.27045. Thm 1.4 displays `exp(−Ω((log N)^{1/6}(log log N)^{−1/6}))N`,
+  while the abstract text shows `log log(N)^{−1}`. The repo uses Thm 1.4.
+* Bloom–Sisask 2309.02353 (`1/9`, `5/41` remark), Kelley–Meka 2302.05537, and the Bloom–Sisask
+  exposition 2302.07211.
+* Newer: arXiv:2611.40206 (lower bounds, Nov 2026) and arXiv:2611.14464 (arbitrary groups). Both
+  cite Raghavan as the current best. Neither removes the `log log`.
+
+## 7. Honest overall assessment
+
+Progress:
+* The residual now has one precisely named cause (§1.1).
+* The three sufficient levers are each pinned in Lean (§1.3).
+* Path 1's box case is a concrete reduction on paper: a box-like over-represented region is
+  usable at `O(ℒ²)` per step, with no Croot–Sisask. Its Lean support is the budget lemma.
+
+What is still open is the dust case, meaning spread superlevel sets and product-like fine energy.
+That is genuine new mathematics, and no path above yet delivers a log-log-free `1/6`. The most
+direct next step is Path 1's box-increment lemma together with Path 2's comb mass. Path 3 runs in
+parallel on the Lean side.
