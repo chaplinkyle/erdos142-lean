@@ -5146,3 +5146,322 @@ peaked and leaves the faint regime.)
   `ω(1)` scales finer than ν's. Equivalently: the scale-profile form of (D), on the
   almost-period set. Low-dimensional, uncorrelated, and large-coefficient cases are paid
   or harmless.
+
+
+## 41. Round 39: literature on iterated Bohr width, and a method-limit for (D_full) (2026-12-03)
+
+Rounds 20–38 reduce to the same core: the scale-profile form of (D), now
+(D_full), a high-rank fine Bohr or GAP structure on the almost-period set `X`,
+in which narrowing `ω(D/J)` old widths by `2^{−J}` is unpaid. This section does
+two things. (A) records a prior-art check, with arXiv links, of how the
+standard Bohr-set arguments treat iterated width shrink, and of the current
+best bounds. (B) builds, on paper and in e48, the strongest explicit
+configuration in the (D_full) shape, and states a method-limit carefully: a
+limit for this style of Bohr iteration, not an impossibility of a
+`log log`-free bound.
+
+### 41.1 What was checked
+
+The following primary sources were consulted on 2026-12-03, via their arXiv
+abstract pages and, where quoted below, the HTML body. Later improvements on
+Raghavan were searched for and not found. Secondary summaries (Wikipedia and
+citing abstracts) were compared with the theorems in the papers themselves
+and are not the source of the statements here.
+
+* Kelley–Meka, *Strong Bounds for 3-Progressions*,
+  [arXiv:2302.05537](https://arxiv.org/abs/2302.05537).
+  If `A ⊆ {1,…,N}` is 3AP-free then
+  `|A| ≤ exp(−c (log N)^{1/12}) N`. Equivalently, a set of density at least
+  `2^{−d}` has `≫ 2^{−O(d^{12})} N^2` three-term progressions. The stated bound
+  has no `log log` in the exponent.
+* Bloom–Sisask, *The Kelley–Meka bounds for sets free of three-term arithmetic
+  progressions*, [arXiv:2302.07211](https://arxiv.org/abs/2302.07211).
+  A self-contained account of the same `1/12` bound, rewritten with classical
+  Bohr-set techniques; this answers Kelley–Meka's Question 6.2. Same exponent,
+  still no `log log` in the stated bound.
+* Bloom–Sisask, *An improvement to the Kelley–Meka bounds on three-term
+  arithmetic progressions*, [arXiv:2309.02353](https://arxiv.org/abs/2309.02353)
+  (HTML also read via ar5iv). Theorem: `|A| ≤ exp(−c (log N)^{1/9}) N`. A
+  remark records that a more elaborate version of the argument gives the
+  exponent `5/41` in place of `1/9`. Over `𝔽_q^n` they obtain
+  `q^{n − c n^{1/7}}`. The integer bound as stated has no `log log`.
+* Raghavan, *Improved Bounds for 3-Progressions*,
+  [arXiv:2603.27045](https://arxiv.org/abs/2603.27045)
+  (HTML of the body read at `https://arxiv.org/html/2603.27045`). This is the
+  `1/6` paper (the name was verified). Two displayed bounds disagree, and the
+  theorem in the body is the one used here. The abstract claims
+  `|A| ≤ exp(−c log(N)^{1/6} log log(N)^{−1}) N`. Theorem 1.4 states
+  `|A| ≤ exp(−log(N)^{1/6−o(1)}) N`, and more specifically
+  `|A| ≤ exp(−Ω(log(N)^{1/6} log log(N)^{−1/6})) N`.
+  Theorem 1.5, over `𝔽_q^n` with `N = q^n`, is
+  `|A| ≤ exp(−Ω((log N)^{1/5})) N`.
+  End of §2 (the paragraph after Theorems 1.4 and 1.5): a common feature of
+  Bohr-set density increments is that each step dilates the radius by a factor
+  `α^{O(1)}`; over `O(ℒ(α))` iterations this would cost a “loss of two
+  logarithms” between `𝔽_q^n` and `ℤ/Nℤ` (cf. his Lemma A.4). To obtain
+  Theorem 1.4 he needs careful control of the radii. He records that it is not
+  clear whether a bound `exp(−log(N)^{1/2−o(1)})`, nearly matching Behrend,
+  could be proved by a density increment involving Bohr sets, and that if it
+  could, there would still be a loss of one logarithm versus `𝔽_q^n`.
+  Proposition 4.2 gives a variable increment: relative density `σα` on a Bohr
+  set of rank at most `d + O(ℒ(α)^4)` and radius at least
+  `Ω((c/(2d ℒ(α)))^{O(log σ)} ρ)`, for some `σ ∈ [1+2^{−12}, α^{−1}]`.
+  That radius law is a paid shrink: a larger `σ` permits a smaller radius.
+* Sanders, *On Roth's theorem on progressions*,
+  [arXiv:1011.0104](https://arxiv.org/abs/1011.0104).
+  `|A| ≪ N (log log N)^5 / log N`. Bohr sets and Croot–Sisask almost-periodicity;
+  the `log log` is explicit in the bound.
+* Sanders, *On certain other sets of integers*,
+  [arXiv:1007.5444](https://arxiv.org/abs/1007.5444).
+  `|A| ≪ N / (log N)^{3/4−o(1)}`.
+* Bloom, *A quantitative improvement for Roth's theorem on arithmetic
+  progressions*, [arXiv:1405.5800](https://arxiv.org/abs/1405.5800).
+  `|A| ≪ N (log log N)^4 / log N`. This is the spectral improvement of Chang's
+  lemma (the “spectral Bohr” bound in the request). The `log log` is explicit.
+* Bloom–Sisask, *Logarithmic bounds for Roth's theorem via almost-periodicity*,
+  [arXiv:1810.12791](https://arxiv.org/abs/1810.12791).
+  `|A| ≪ N / (log N)^{1−o(1)}`. They discuss the number of `log log` factors
+  in the almost-periodicity argument (`C = 7` as written, reducible, but not
+  below `4` at the time).
+* Bloom–Sisask, *Breaking the logarithmic barrier in Roth's theorem on
+  arithmetic progressions*, [arXiv:2007.03528](https://arxiv.org/abs/2007.03528)
+  (the “improvement to the logarithmic bound”).
+  `|A| ≪ N / (log N)^{1+c}` for an absolute `c > 0`. This is the first
+  upper bound with a power of `log N` strictly larger than `1`.
+* Schoen, *Improved bound in Roth's theorem on arithmetic progressions*,
+  [arXiv:2005.01145](https://arxiv.org/abs/2005.01145).
+  `|A| ≪ N (log log N)^3 (log log log N)^5 / log N`.
+* Schoen–Sisask, *Roth's theorem for four variables and additive structures in
+  sums of sparse sets*, [arXiv:1408.2568](https://arxiv.org/abs/1408.2568),
+  Forum Math. Sigma 4 (2016). This is not an `r_3` bound: for the equation
+  `x+y+z = 3w` they obtain `|A| ≤ N / exp(c (log N)^{1/7})`, using
+  almost-periodicity and Bohr sets. It is recorded because the request named
+  it; it does not change the `r_3` table.
+
+A search for a later improvement of Raghavan's integer bound, or for a
+removal of the `log log` from the `1/6` exponent, returned no such paper as of
+2026-12-03.
+
+### 41.2 Width shrink, and whether the `log log` is already gone
+
+The papers handle iterated Bohr width in three regimes.
+
+* In the near-logarithmic arguments (Sanders, Bloom 2014, Schoen 2020,
+  Bloom–Sisask 2018), each increment narrows a rank-`d` Bohr set by a factor
+  depending on the density or the rank (regularity scales `ρ/d` or
+  almost-periodicity scales). Over many increments this produces an explicit
+  `(log log N)^C` in the bound, or a `1−o(1)` in the exponent of `log N`.
+  Bloom–Sisask 2018 record that the number of `log log`s can be reduced, but
+  they do not remove them.
+* In Kelley–Meka and in Bloom–Sisask 2023 (`1/12` and `1/9`, and the `5/41`
+  remark), the stated integer bounds have the shape
+  `exp(−c (log N)^β) N` with no `log log` in the exponent. Bloom–Sisask
+  2302.07211 recast Kelley–Meka in the language of Bohr sets, so the absence
+  of a `log log` is not because those arguments avoid Bohr sets over `ℤ`.
+  The width bookkeeping is absorbed into the sub-polynomial exponent. Removing
+  a `log log` from the `1/9` bound is therefore not an open residual in that
+  paper: it is not present in the statement.
+* In Raghavan, a `log log` reappears in a milder form in the `1/6` bound:
+  `(log log N)^{1/6}` in the denominator of the exponent (Theorem 1.4, not the
+  abstract). He identifies the source: naive radius dilation `α^{O(1)}` at
+  each of `O(ℒ(α))` steps would lose two logarithms between `𝔽_q^n` (exponent
+  `1/5`, no `log log`) and `ℤ`. Careful radius control, together with the
+  variable increment `σ` of Proposition 4.2, reduces that gap to `1+o(1)` in
+  the reciprocal exponents, leaving the factor `(log log N)^{−1/6}`. Removing
+  the `log log` from the `1/6` bound is not done in that paper, and no later
+  paper doing so was found.
+
+The project's conditional theorems (`rothNumberNat_le_of_logLogFreeStep` and
+`rothNumberNat_le_of_logLogFreePaidStep`) already isolate the same mechanism:
+a constant shrink, or a shrink paid by the density gain
+`ρ' ≥ λ_0 (α/α')^{C_0} ρ`, gives `N exp(−c (log N)^{1/6})` with no `log log`.
+Raghavan's radius law `Ω((c/(2d ℒ(α)))^{O(log σ)} ρ)` is the literature's
+analogue of that paid step, with a residual `poly(d)` factor. As recorded in
+`docs/LOGLOG.md` §0, that residual is the remaining `log log` in his bound.
+
+### 41.3 Current best bounds (as of the sources in §41.1)
+
+* Integers: Raghavan, Theorem 1.4,
+  `|A| ≤ exp(−Ω((log N)^{1/6} (log log N)^{−1/6})) N`. This is the current
+  best upper bound found. (The abstract's stronger-looking
+  `(log log N)^{−1}` is not the theorem.)
+* `𝔽_q^n`: Raghavan, Theorem 1.5, `exp(−Ω((log N)^{1/5})) N`, for `N = q^n`.
+  The Bloom–Sisask `q^{n−c n^{1/7}}` bound is weaker in the exponent.
+* Lower bound (for scale only): Behrend, improved in the constant by
+  Elsholtz–Hunter–Proske–Sauermann,
+  [arXiv:2406.12290](https://arxiv.org/abs/2406.12290), of the shape
+  `exp(−c (log N)^{1/2}) N`. This is far smaller than the `1/6` upper bound,
+  so a `log log` in the `1/6` exponent is not forced by the known examples.
+
+### 41.4 The strongest explicit (D_full) configuration, and e48
+
+A literal Bohr set of rank `R` and width `2^{−J}` has volume about
+`N · 2^{−RJ}`. At the feasible size `N = 2^{20}` of e48, the pair
+`(R, J) = (8, 6)` already gives volume `2^{−28}`, which is empty. A hard
+fine high-rank Bohr set is therefore not a feasible configuration at this
+size. The strongest explicit object in the (D_full) *shape* that still has
+positive mass is a soft, faint multi-ray Riesz product: a coherent product
+of `R` lacunary rays, each with `J` dyadic scales, at a small amplitude `ε`.
+
+e48 (`docs/experiments/e48_dfull_barrier.py`) measures, on `ℤ/2^{20}ℤ`, the
+3AP ratio `Λ/(α³ N²)`, the mean Fourier mass `pk` at the designed tones, the
+effective rank `r_eff`, and the effective depth `J_eff` (mean number of
+scales per surviving ray with mass at least `pk/2`). The width-cost proxy is
+`cost = r_eff · J_eff` (log-volume units to narrow those directions to the
+finest energetic scale); the paid budget for a constant shrink is
+`paid = r_eff`; the unpaid ratio is `J_eff`. A run is flagged
+under-resolved when `pk` is less than three times the sampling-noise floor
+`1/√|A|`.
+
+* Faint `(R, J, ε) = (8, 6, 0.10)`, as in e47. The density has `3AP = 1.050`,
+  `pk = 0.075`, and a full `8 × 6` cascade (`cost = 48`, `ratio = 6`). A
+  Bernoulli sample at density `0.02` stays faint (`3AP = 1.036`, `pk = 0.069`,
+  same full cascade) and is not 3AP-free. A greedy 3AP-free subset of the
+  superlevel has `α ≈ 0.0006`, `pk = 0.097` (under-resolved: noise `0.040`),
+  and keeps all eight rays (ray means `0.088`–`0.110`) with `J_eff = 5.50`.
+* The same shape at greater depth: `(8, 8, 0.08)`. The density remains faint
+  (`3AP = 1.028`, `pk = 0.057`, full `8 × 8` cascade, `ratio = 8`). Bernoulli
+  is similar. The greedy 3AP-free superlevel subset keeps all eight rays
+  (`pk = 0.083`, noise `0.041`, `J_eff = 7.00`), again under-resolved.
+* Higher rank, not faint: `(16, 6, 0.10)`. The density leaves the faint
+  regime (`3AP = 442`, `pk = 0.50`). This is the large-coefficient case
+  already treated as paid or harmless in §40.
+* Higher rank, closer to faint: `(16, 6, 0.07)`. The density still has a
+  moderate excess (`3AP = 2.74`, `pk = 0.113`, full `16 × 6` cascade).
+  Bernoulli is almost random (`3AP = 1.053`, `pk = 0.057`) and keeps the full
+  cascade. The greedy 3AP-free superlevel subset again keeps all sixteen rays
+  at `pk = 0.078` (under-resolved).
+
+So a soft (D_full) cascade of constant rank and constant depth coexists with
+a 3AP-free *sample* at this size, at the edge of the noise floor, and a hard
+Bohr set of the same rank and width does not exist at this size. A soft
+Bernoulli sample with the same cascade is not 3AP-free. None of the runs
+produces a comfortable sub-`η` 3AP-free cascade, and none rules one out. The
+unpaid ratio is the designed depth `J_eff ≈ 6`–`8`, a constant at this `N`.
+
+### 41.5 Angles for the method-limit
+
+1. **The literature already isolates a paid radius law.** Raghavan's
+   Proposition 4.2 shrinks the radius by a factor `(c/(d ℒ(α)))^{O(log σ)}`,
+   which is paid by the increment `σ`. The residual `poly(d)` over
+   `O(ℒ(α))` steps is his remaining `log log`. A method-limit for *our*
+   constant-shrink budget is therefore not in conflict with his theorem: he
+   does not claim a constant shrink either.
+2. **A hard (D_full) Bohr set is empty at feasible size.** Volume
+   `N 2^{−RJ}` with `(R, J) = (8, 6)` and `N = 2^{20}` is `2^{−28}`. e48
+   cannot exhibit a 3AP-free subset of a literal fine high-rank Bohr set,
+   because the container is empty. The obstruction at this size is measure,
+   not 3AP-freeness.
+3. **The strongest feasible object is a faint multi-ray Riesz.** It has the
+   (D_full) *shape* (coherent, full-rank in the model, many fine scales) and
+   positive mass. e48 at `(8, 6, 0.10)` and `(8, 8, 0.08)` confirms a modest
+   3AP excess and a full cascade, as in e47.
+4. **Packing more rank at a fixed `ε` leaves the faint regime.** At
+   `(16, 6, 0.10)` the density has `3AP = 442`. That case is already classified
+   as paid or harmless. A method-limit has to be argued in the faint regime.
+5. **A 3AP-free greedy superlevel keeps the rays, but is under-resolved.**
+   All eight or sixteen designed rays survive, with `J_eff` close to the
+   designed depth, at `pk ≈ 2`–`2.4` times the noise floor. This is compatible
+   with 3AP-freeness at feasible size. It is not a construction of a sub-`η`
+   3AP-free cascade, and it is not evidence that `J` grows with `u`.
+6. **The unpaid ratio at feasible size is a constant `J`, not a `log log`.**
+   A single increment that narrows `r` old directions by `2^{−J}` with
+   `J ≤ 8` costs a constant factor in the log-volume of that step. The
+   `log log` in the `1/6` accounting is `log(1/λ) ∼ log u` (LOGLOG §0),
+   which needs `J` or the regularity scale to grow with `u`, or a
+   non-constant shrink at many of the `K ∼ u` iteration steps.
+7. **A constant-shrink paid step cannot close a (D_full) increment of depth
+   `J = ω(1)`.** If the only permitted shrink is a constant `λ_0`, and the
+   configuration requires a shrink `2^{−J}` in `ω(D/J)` old directions, the
+   step is outside the budget of `LogLogFreeStep`. This is a limit for that
+   hypothesis, not a proof that a paid increment is unavailable.
+8. **A paid increment of Raghavan's type may still close it.** The hypothesis
+   `LogLogFreePaidStep` allows `ρ' ≥ λ_0 (α/α')^{C_0} ρ`. If a (D_full)
+   increment produces a density gain `σ` with `(c/d)^{O(log σ)} ≲ 2^{−J}`,
+   the width is paid. e48 does not measure a density increment, so it does not
+   decide this.
+9. **`𝔽_q^n` has no width, and no (D_full) obstruction of this kind.**
+   Raghavan's exponent `1/5` over finite fields has no `log log`. The gap
+   between that bound and the integer `1/6` with `(log log N)^{1/6}` is
+   precisely a Bohr-radius phenomenon. This matches the project's accounting:
+   (D_full) is about old *widths*.
+10. **Behrend does not force a `log log` in the `1/6` bound.** The known
+    3AP-free examples live at density `exp(−c (log N)^{1/2})`, far below
+    `exp(−c (log N)^{1/6})`. A method-limit for removing the `log log` from
+    the `1/6` bound has to be argued at the `1/6` density scale, not by
+    pointing at Behrend.
+11. **Feasible numerics cannot by themselves prove a growing-`J` barrier.**
+    e48 sees only the designed depth. A statement that every Bohr iteration
+    of this type *must* retain a `log log` would need either `J` growing with
+    `u` in 3AP-free examples, or a proof that `Ω(u)` successive steps each
+    require a non-constant unpaid shrink. Neither is in e48, and neither is
+    in the literature checked above.
+
+### 41.6 Barrier statement
+
+The following is a limit for a Bohr-iteration of the type used in this
+project, not a statement that a `log log`-free bound is false, and not a
+statement that Raghavan's factor cannot be improved.
+
+* A configuration in the (D_full) shape — a coherent, faint, high-rank fine
+  Bohr or GAP structure on `X`, of rank `ω(D/J)` and depth `J = ω(1)` — can
+  occur as a soft cascade at feasible size, and a 3AP-free sample can keep
+  the rays (e47, e48), at the edge of the noise floor. A hard Bohr set of
+  the same rank and width is empty at that size.
+* If, at a typical increment, such a configuration requires narrowing those
+  `ω(D/J)` old widths by `2^{−J}` and the density gain does not satisfy a
+  paid radius law (constant shrink, or `ρ' ≥ λ_0 (α/α')^{C} ρ`, or
+  Raghavan's `(c/(d ℒ(α)))^{O(log σ)}`), then that increment lies outside
+  the budget of `LogLogFreeStep` and of `LogLogFreePaidStep`. The implication
+  “every step is paid `⇒` `r_3(N) ≤ N exp(−c (log N)^{1/6})`” then does not
+  fire from those hypotheses.
+* This becomes a `log log` in the `1/6` accounting only if the unpaid shrink
+  is of size `log(1/λ) ∼ log u`, or occurs at many of the `Θ(u)` iteration
+  steps. A constant depth `J`, of the kind seen in e48, is a constant in the
+  exponent, not a `log log`. The literature's remaining factor in the `1/6`
+  bound is of this bookkeeping kind (`poly(d)` over `O(ℒ(α))` steps), already
+  isolated in LOGLOG §0, rather than an unanalysed (D_full) phenomenon.
+
+### 41.7 Recommended next direction
+
+The literature's most efficient integer increment already uses a paid radius
+law of Raghavan's type. Two concrete directions follow, and further rounds
+that only re-identify (D_full) as a high-rank fine Bohr set do not.
+
+* Check whether a (D_full) increment admits a paid radius law
+  `ρ' ≥ λ_0 (α/α')^{C} ρ` (or the Raghavan form
+  `(c/(d ℒ(α)))^{O(log σ)}`). If it does, `LogLogFreePaidStep` applies and
+  the conditional `log log`-free `1/6` bound fires for that step. This is
+  the direct remaining obligation of the project's accounting.
+* Alternatively, formalize Raghavan's radius-controlled increment in Lean,
+  so that the residual factor is identified with his
+  `(log log N)^{1/6}` rather than left as an unpaid `2^{−J}`. That would
+  align the formal bound with the current best theorem in the literature,
+  without claiming a removal of the `log log`.
+
+A complementary question, not settled by e48, is whether 3AP-freeness
+forbids (D_full) with depth `J` growing in `u`. A constant `J` is a
+constant in the exponent.
+
+### 41.8 Status
+
+* **Prior art (checked 2026-12-03, sources in §41.1).** Current best integer
+  bound: Raghavan, Theorem 1.4,
+  `exp(−Ω((log N)^{1/6} (log log N)^{−1/6})) N`. The abstract's
+  `(log log N)^{−1}` is not the theorem. The Kelley–Meka `1/12` and
+  Bloom–Sisask `1/9` bounds have no `log log` in the exponent. Removing the
+  `log log` from the `1/6` bound is not in the literature checked.
+* **Numerics (e48).** A faint multi-ray Riesz cascade of constant rank and
+  depth exists and can be sampled in a 3AP-free superlevel set at the noise
+  floor; a hard Bohr set of the same rank and width is empty at `N = 2^{20}`;
+  packing more rank at a fixed `ε` leaves the faint regime. The unpaid ratio
+  is a constant `J_eff`.
+* **Method-limit.** A constant-shrink Bohr iteration cannot close a
+  (D_full) increment of depth `J = ω(1)` inside `LogLogFreeStep`, unless the
+  density gain pays for the width. This is a limit for those hypotheses. It
+  is not an impossibility of a `log log`-free bound, and a constant `J` is
+  not by itself a `log log`.
+* **Remaining obligation.** A paid radius law for a (D_full) increment, or
+  a Lean account of Raghavan's residual `poly(d)` factor. The gap is still
+  (D_full), now with a documented relation to the literature's radius
+  control.

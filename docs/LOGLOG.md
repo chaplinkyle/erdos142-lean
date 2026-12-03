@@ -5,8 +5,7 @@ Numerics: `docs/experiments/e13_loglog_budget.py`.*
 
 ## 0. Roadmap: the whole `log log`-removal picture (consolidated 2026-12-01)
 
-*This section sums up rounds 9–38: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§36, §38–§40,
-and BJ §37 Lean (`ThetaBohrForm.lean`)
+*This section sums up rounds 9–39: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§41
 (cited as BJ §n). The older sections are kept as they were written. Where they disagree with this
 roadmap, the errata in §0.5 take precedence.*
 
@@ -60,7 +59,7 @@ flowchart TD
   ANN["(O1) annulus case of (S)/PieceSupply: coherent part paid by anisotropic shrink<br/>(AnnulusCost.lean, BJ §25); diffuse annulus (O1′): no potential (DiffuseAmortise.lean, BJ §27);<br/>OPEN (O1″): few diffuse levels in the KM regime"]:::open
   SHELL["Thin/radial shells: moved-centre gain ≈ 0.7/x, d-free<br/>(e24, e30 B, e31 C)"]:::sketch
   ROUTEB["Route (b): translate steps shrink d^(−1/4)<br/>ℓ⁴ budget: sub_log_one_add_le_sq, sq_div_le_sub_log_one_add;<br/>amortisation card_late_le (RouteB.lean, BJ §16, §20)"]:::lean
-  D["OPEN (O2): big-jump dichotomy (D), BJ §20.4<br/>joint peaks pay sparse non-flatness (BJ §30); blob regime: transference with A's own<br/>scale-λρ density as majorant, zero shrink (BJ §31); middle window: q = 2 restriction,<br/>KM moment test passed, energy split (BJ §33); (T-rel) reduced to constant-shrink<br/>Chang–Bogolyubov (C) (BJ §35); (C) in Gaussian measure reduced to a sub-η 4-energy bound (C″) (BJ §36); (C″) reduced to old-direction<br/>energy at many fine scales (D_fine) (BJ §38); (D_fine) reduced to a full-rank coherent<br/>faint cascade (D_full) (BJ §39); (D_full) identified as a fine Bohr/GAP of rank ω(D/J), the scale-profile form of (D) on X (BJ §40)"]:::open
+  D["OPEN (O2): big-jump dichotomy (D), BJ §20.4<br/>joint peaks pay sparse non-flatness (BJ §30); blob regime: transference with A's own<br/>scale-λρ density as majorant, zero shrink (BJ §31); middle window: q = 2 restriction,<br/>KM moment test passed, energy split (BJ §33); (T-rel) reduced to constant-shrink<br/>Chang–Bogolyubov (C) (BJ §35); (C) in Gaussian measure reduced to a sub-η 4-energy bound (C″) (BJ §36); (C″) reduced to old-direction<br/>energy at many fine scales (D_fine) (BJ §38); (D_fine) reduced to a full-rank coherent<br/>faint cascade (D_full) (BJ §39); (D_full) identified as a fine Bohr/GAP of rank ω(D/J), the scale-profile form of (D) on X (BJ §40); literature on iterated Bohr shrink and a method-limit for unpaid 2^{-J} width (BJ §41)"]:::open
   JP["Joint-peak (Riesz) births: gain 1 + κ₁Σ_Δ abs(c_ξ) at O(1) log-volume per birth;<br/>dyadic pigeonhole cost-neutral<br/>one_add_sum_le_prod, exists_level_ratio_ge (ScaleProfile.lean, BJ §30)"]:::paper
   Z["(Z), BJ §22.5 (⇔ D for zero-bias sets)<br/>reduced in BJ §24 to (Z′)"]:::sketch
   ZP["OPEN (O3): (Z′) high-dimensional Roth-type count at scale σ, BJ §24.5"]:::open
@@ -155,6 +154,7 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | (C″): sub-`η` 4-energy of `1_X γ` splits by new versus old frequencies; new-direction mass is noise or low-rank (paid); old-direction mass at constant depth is paid by BJ §30/§31; a telescoping potential caps definite-size levels; left: (D_fine) | BJ §38, EnergyRefine.lean | Lean (sub-`η` 4-energy bound, `L²`/`L^∞` jump, refinement-depth and level counting, pigeonhole) + paper + e45 |
 | (D_fine): a mixture of dyadic kernels sees the average, not the sum; a Riesz product aggregates the gain at the finest-width cost; the §31 tilt has exponential spectrum on a lacunary cascade; low-dimensional cascades are paid by shrinking those directions; left: (D_full) | BJ §39, CascadeCombine.lean | Lean (LP expansion of `Λ`, equal-increment combine, AM-GM product, kernel mixtures, 4-energy additivity) + paper + e46 |
 | (D_full): coherence plus 4-energy makes the fine spectrum a Freiman object (BSG + PFR); it is a fine approximate Bohr set or GAP of rank `ω(D/J)` in the old dual, which is the scale-profile form of (D) on `X`; Chang counts that rank once across scales; left: the unpaid shrink of those widths | BJ §40, CascadeRank.lean | Lean (`k`-largest pigeonhole, dissociated subsets, Freiman relation) + paper + e47 |
+| literature and method-limit: current best integer bound is Raghavan Theorem 1.4, `exp(−Ω((log N)^{1/6}(log log N)^{−1/6})) N` ([arXiv:2603.27045](https://arxiv.org/abs/2603.27045); the abstract's `(log log)^{−1}` is not the theorem); Kelley–Meka `1/12` and Bloom–Sisask `1/9` have no `log log` in the exponent; removing `log log` from the `1/6` bound is not in the literature checked (2026-12-03); e48: a faint multi-ray cascade can be sampled 3AP-free at the noise floor, a hard Bohr set of the same rank and width is empty at feasible `N`; a constant-shrink iteration cannot close a depth-`J=ω(1)` increment unpaid, but a constant `J` is not itself a `log log` | BJ §41, e48 | paper + numerics |
 | (D_blob): blob fields count-neutral and invisible to KM's `L^p` unbalancing; transference with majorant `ν = (1_A ∗ β_λ)/mean` gives density `α(1+V)` at zero shrink when `ν` is `α^{O(1)}`-pseudorandom; tilted majorant amortises `1+O(1/J)` drift; left: (D_mid) | BJ §31, BlobTransfer.lean | Lean (size bias `E_A ν ≥ 1`, weak-term joint peaks, transfer dichotomy) + paper + e41 (3AP-free blob sets exist; coefficient law `0.29√(log K/K)`) |
 | (D) across dyadic scales: dyadic pigeonhole cost-neutral; joint-peak births pay non-flatness on `≲ εM²` relatively dissociated frequencies (axis frame, lacunary drift); remaining: blob-field regime | BJ §30, ScaleProfile.lean | Lean (pigeonhole, first-order joint-peak bound) + paper + e40 (gains 1.50 / 1.75 / 2.20; blob field none) |
 | KM's Chang input traced; average sifted spectrum `= ĝ` (`q = p`); `dim span Γ_θ ≲ θ⁻¹pL`; KM residual = old-width shrink | BJ §29, KmSpectrum.lean | Lean (identity, Markov, mixture Chang, `L²` split) + trace + e39 |
@@ -413,6 +413,19 @@ that rank once across scales (e47: 8 rays, not 48 tones). This is the scale-prof
 almost-period set. Almost-period closure, iterated pigeonhole, and GLC do not pay the shrink (R64–R66). e47: an
 8-ray faint Riesz cascade exists at `pk ≈ 0.07`; a 3AP-free superlevel subset keeps all eight rays at `pk ≈ 0.10`.
 Remaining: the unpaid shrink of those `ω(D/J)` old widths by `2^{−J}`.
+
+*Status (round 39, BJ §41).* Prior-art check of the Bohr-set literature (sources and
+links in BJ §41.1). Current best integer bound: Raghavan, Theorem 1.4,
+`exp(−Ω((log N)^{1/6}(log log N)^{−1/6})) N`; the abstract's `(log log N)^{−1}` is not
+the theorem. Kelley–Meka `1/12` and Bloom–Sisask `1/9` have no `log log` in the exponent.
+Removing the `log log` from the `1/6` bound is not in the literature checked.
+Raghavan's Proposition 4.2 is a paid radius law, with a residual `poly(d)` over
+`O(ℒ(α))` steps. e48: a faint multi-ray (D_full) cascade exists and can be sampled
+3AP-free at the noise floor; a hard Bohr set of the same rank and width is empty at
+`N = 2^{20}`. A constant-shrink iteration cannot close a depth-`J = ω(1)` increment
+inside `LogLogFreeStep` unless the density gain pays for the width; a constant `J` is
+not a `log log`. Remaining: a paid radius law for a (D_full) increment, or a Lean
+account of Raghavan's residual factor.
 
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
