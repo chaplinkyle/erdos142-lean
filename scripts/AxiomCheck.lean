@@ -968,3 +968,5 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.pow_product_dilate_ratio
 #print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_spectral_rank
 #print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_full_rank_const
+#print axioms Erdos142Lean.CapSet.BigJump.rank_add_pow_le_of_steps
+#print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_bounded_radius

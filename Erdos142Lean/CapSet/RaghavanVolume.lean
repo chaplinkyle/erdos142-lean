@@ -34,6 +34,8 @@ do not claim a `log log`-free bound unconditionally.
   `pow_dilate_ratio`, `pow_dilate_ratio_exp`, `pow_dilate_ratio_independent`,
   `pow_product_dilate_ratio`, `volume_exp_le_of_spectral_rank`,
   `volume_exp_le_of_full_rank_const`.
+* §49 (bounded-radius volume and a polynomial rank budget; not an increment):
+  `rank_add_pow_le_of_steps`, `volume_exp_le_of_bounded_radius`.
 -/
 
 open Real Finset
@@ -541,5 +543,72 @@ theorem volume_exp_le_of_full_rank_const {C ℓ d M n N₀ : ℝ}
   have h2 : (N₀ * ℓ) * (C * (M * ℓ ^ 5)) = C * N₀ * M * ℓ ^ 6 := by
     ring
   exact exp_le_exp.2 (h1.trans (le_of_eq h2))
+
+
+
+/-! ### Bounded-radius volume and a polynomial rank budget (BJ §49)
+
+These convert a constant-radius (or once-and-for-all bounded radius) Bohr
+set of rank `O(ℓ^a)` into volume `exp(O(ℓ^a))`, and a per-step rank
+addition `O(ℓ^k)` over `O(ℓ)` steps into rank `O(ℓ^{k+1})`. They do not
+formalise an increment. In the shape of Raghavan's finite-field argument
+(Theorem 1.5), `a = 5` at bounded radius is the `1/5` density shape; a
+further per-step constant shrink of old widths restores the `ℓ^6` / `1/6`
+shape of `volume_exp_le_of_const_radius`.
+-/
+
+/-- Iterating `d_{j+1} ≤ d_j + C ℓ^k` for `n ≤ N₀ ℓ` steps gives
+`d_n ≤ d_0 + N₀ C ℓ^{k+1}`. -/
+theorem rank_add_pow_le_of_steps (d : ℕ → ℝ) (C ℓ : ℝ) (k n : ℕ)
+    (N₀ : ℝ) (hC : 0 ≤ C) (hℓ : 1 ≤ ℓ) (_hN : 0 ≤ N₀)
+    (hstep : ∀ j < n, d (j + 1) ≤ d j + C * ℓ ^ k)
+    (hn : (n : ℝ) ≤ N₀ * ℓ) :
+    d n ≤ d 0 + N₀ * C * ℓ ^ (k + 1) := by
+  have hℓ0 : 0 ≤ ℓ := le_trans (by norm_num) hℓ
+  have hCℓ : 0 ≤ C * ℓ ^ k :=
+    mul_nonneg hC (pow_nonneg hℓ0 _)
+  have h1 := rank_add_const_le d (C * ℓ ^ k) n hstep
+  have h2 : (n : ℝ) * (C * ℓ ^ k) ≤ N₀ * C * ℓ ^ (k + 1) := by
+    have hmul : (n : ℝ) * (C * ℓ ^ k) ≤ (N₀ * ℓ) * (C * ℓ ^ k) :=
+      mul_le_mul_of_nonneg_right hn hCℓ
+    have hrew : (N₀ * ℓ) * (C * ℓ ^ k) = N₀ * C * ℓ ^ (k + 1) := by
+      rw [pow_succ]
+      ring
+    exact hmul.trans (le_of_eq hrew)
+  linarith
+
+/-- A final radius bounded below by a constant `ρ₀ ∈ (0, 4]` of rank
+`d ≤ M ℓ^a` costs volume at most `exp(2M log(4/ρ₀) ℓ^a)` when `ℓ ≥ 1`.
+This is the `1/a` density shape at bounded radius. -/
+theorem volume_exp_le_of_bounded_radius {ρ ρ0 ℓ : ℝ} {d M a : ℕ}
+    (hℓ : 1 ≤ ℓ) (hρ0 : 0 < ρ0) (hρ0le : ρ0 ≤ 4) (hρ : ρ0 ≤ ρ)
+    (hd : (d : ℝ) ≤ (M : ℝ) * ℓ ^ a) :
+    (4 / ρ) ^ (2 * d) ≤
+      exp ((2 * (M : ℝ)) * log (4 / ρ0) * ℓ ^ a) := by
+  have hρpos : 0 < ρ := lt_of_lt_of_le hρ0 hρ
+  have h4ρ0 : (1 : ℝ) ≤ 4 / ρ0 := (one_le_div hρ0).2 hρ0le
+  have hlog : 0 ≤ log (4 / ρ0) := log_nonneg h4ρ0
+  have hℓ0 : 0 ≤ ℓ := le_trans (by norm_num) hℓ
+  have hRHS : 0 ≤ (2 * (M : ℝ)) * log (4 / ρ0) * ℓ ^ a :=
+    mul_nonneg (mul_nonneg (by positivity) hlog) (pow_nonneg hℓ0 _)
+  by_cases hle : 4 / ρ ≤ 1
+  · have : (4 / ρ) ^ (2 * d) ≤ 1 :=
+      pow_le_one₀ (div_nonneg (by norm_num) hρpos.le) hle
+    exact this.trans (one_le_exp hRHS)
+  · have h4ρ : 1 < 4 / ρ := lt_of_not_ge hle
+    have hratio : 4 / ρ ≤ 4 / ρ0 :=
+      div_le_div_of_nonneg_left (by norm_num) hρ0 hρ
+    have hlogρ : log (4 / ρ) ≤ log (4 / ρ0) :=
+      log_le_log (lt_trans (by norm_num : (0 : ℝ) < 1) h4ρ) hratio
+    have h1 : (2 * d : ℝ) * log (4 / ρ) ≤
+        (2 * (M : ℝ) * ℓ ^ a) * log (4 / ρ0) := by
+      refine mul_le_mul ?_ hlogρ (log_nonneg (le_of_lt h4ρ)) (by positivity)
+      nlinarith
+    have h2 : (2 * (M : ℝ) * ℓ ^ a) * log (4 / ρ0) =
+        (2 * (M : ℝ)) * log (4 / ρ0) * ℓ ^ a := by ring
+    calc (4 / ρ) ^ (2 * d) = exp ((2 * d : ℝ) * log (4 / ρ)) :=
+          volume_exp_eq hρpos
+      _ ≤ exp ((2 * (M : ℝ)) * log (4 / ρ0) * ℓ ^ a) :=
+          exp_le_exp.2 (h1.trans (le_of_eq h2))
 
 end Erdos142Lean.CapSet.BigJump
