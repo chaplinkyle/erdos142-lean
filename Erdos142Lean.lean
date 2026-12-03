@@ -124,6 +124,7 @@ import Erdos142Lean.CapSet.EnergyRefine
 import Erdos142Lean.CapSet.CascadeCombine
 import Erdos142Lean.CapSet.CascadeRank
 import Erdos142Lean.CapSet.DFullPaid
+import Erdos142Lean.CapSet.RaghavanVolume
 import Erdos142Lean.CapSet.KFoldStability
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound

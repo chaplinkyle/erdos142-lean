@@ -941,3 +941,12 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.paid_volume_two_pow
 #print axioms Erdos142Lean.CapSet.BigJump.unpaid_volume_of_pow_lt
 #print axioms Erdos142Lean.CapSet.BigJump.unpaid_volume_of_one_add_lt
+
+-- Erdos142Lean.CapSet.RaghavanVolume
+#print axioms Erdos142Lean.CapSet.BigJump.prod_succ_div_eq
+#print axioms Erdos142Lean.CapSet.BigJump.paid_radius_chain
+#print axioms Erdos142Lean.CapSet.BigJump.radius_chain_of_log_gain
+#print axioms Erdos142Lean.CapSet.BigJump.volume_exp_eq
+#print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_const_radius
+#print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_log_radius
+#print axioms Erdos142Lean.CapSet.BigJump.two_pow_neg_le_of_exp_pow_six
