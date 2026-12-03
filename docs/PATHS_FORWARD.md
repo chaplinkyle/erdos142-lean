@@ -354,6 +354,13 @@ The right sandbox is the torus or Gaussian model at resolution `ρ` with `d ≫ 
 
 *Next round.* Package e24–e49 as a single benchmark for Paths 1, 2, 4 and 6.
 
+*Status (BJ §57).* Model defined: TG-0 / TG-d with size (S) and bounded height (BH), both shown
+necessary by explicit (BH′) sets (sparse random 3AP-free sets fail (S); periodic lifts fail (BH)
+and are §55 big jumps). Excluded under the model: `o(ℒ^{1/2})` dissociated sets or ladders (Lean
+Chang `ℓ²`), Bohr duals of complexity `≲ ℒ log ℒ` (height, Lean core), and product constructions
+(`O(ℒ^{-2})`). Open: carriers of intermediate complexity; no obstruction constructed. Lean:
+`WeakPairs.lean`; numerics e51.
+
 ### Path 8. Births-side saving
 
 *Plain language.* Instead of cheapening the narrowing, add fewer new directions per step. Saving

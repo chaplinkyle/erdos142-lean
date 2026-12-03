@@ -7537,3 +7537,234 @@ the comb of 56.2, the `ℤ/N` ladder dissociation, and the numerics.
   `(γ, 2γ)` with `ĥ_f(γ) < C_Chℒ^{-3}` and `ĥ(2γ) < C_Chℒ^{-3}`. These steps must still be
   counted (`Σ_U log(d_j/c) = O(ℒ)`) or given a paid window. A ladder structure would be one
   such window, at `O(1)` per rung, but none is forced.
+
+## 57. Path 7: a sandbox for (BH′) (2026-12-03)
+
+This section develops Path 7 of `docs/PATHS_FORWARD.md`: a test model that keeps the §56
+residual (BH′) alive. Claims are marked **(Lean)**, **(paper)** or **(example / heuristic)**.
+Nothing here is claimed as new. Chang's inequality in `ℓ²` form and the weighted Rudin
+inequality are standard (Tao–Vu §4.5). The Lean versions here are the repo's own.
+
+**Short answer.**
+* (BH′) by itself is realised in the sandbox, by explicit sets. The examples are sparse random
+  3AP-free sets and their periodic lifts. They fail either the size condition (S) or the
+  bounded-height condition (BH), so the sandbox must impose both.
+* With (BH), weak-weak mass is small on three kinds of carrier:
+  * a few dissociated sets, including ladders (Lean);
+  * the dual of any Bohr set of complexity `≲ ℒ log ℒ` (Lean core + paper);
+  * product (Riesz) constructions, at `O(ℒ^{-2})` (paper + numerics).
+* No example satisfying (S) + (BH) + (BH′) is known to us, and none is ruled out. The open
+  class is described in 57.7.
+
+### 57.1 The model
+
+**TG-0 (group form).**
+* `G = ℤ/N` with `N` prime, and `A ⊆ G` of density `α = e^{-ℒ}`.
+* `μ̂(γ) = |A|^{-1}Σ_{x∈A} e(−xγ/N)`, `ĥ = |μ̂|²`, `h = μ_A∘μ_A` (so `E h = 1`), `p = ⌈ℒ⌉`.
+* Weak level `u₀ = C_Chℒ^{-3}`, with `C_Ch = 2` in the repo normalisation.
+
+Conditions:
+* **(Def)** relative 3AP density `Λ₃ ≤ 1 − ε`. With the §54 split this gives fine count
+  `≥ 0.478`.
+* **(S)** size: `log(Nα²) ≥ ℒ^K` for a fixed `K ≥ 2`. The KM iteration has
+  `log|B| ≥ ½ log N`, and at the target exponent `log N ≍ ℒ⁶`.
+* **(BH)** bounded height: `‖h‖_{L^{3p}} < ℒ^{c′}` (§55: otherwise a paid big jump).
+* **(¬paid)** (AP2a) and the §56 half-ladder case both fail.
+
+**Question (BH′)_model.** Under these conditions, can the pairs with `ĥ_f(γ) < u₀` and
+`ĥ(2γ) < u₀` carry `W ≥ 0.082`, where `W = Σ_{weak-weak} ĥ_f(γ)|μ̂(2γ)|`?
+
+**TG-d (window form).** The same, with `ν` a rank-`d` Gaussian theta window on `ℤ/N`
+(`ℒ² ≪ d ≤ Mℒ⁵`). Densities, `μ̂` and `h` are taken relative to `ν`, and the coarse window is `ν`
+at radius `cρ/d`. TG-0 is TG-d with `ν` uniform.
+
+**What the model keeps.**
+* The §56 reductions are stated in TG-0 and hold there verbatim: the pair inequality, the
+  half-ladder case and (BH′).
+* (S) and (BH) are properties the real step has. (S) is the ambient size. (BH) holds because
+  otherwise §55 pays the step.
+* Prime `N` keeps the cost structure: Bohr sets are not subgroups, so an increment onto a
+  rank-`d` Bohr set pays the item-7 shrink.
+
+**What is lost.**
+1. **Relative versions.** The real step lives in TG-d, and the relative Chang/Rudin/Hölder
+   steps are the §54.8 open items. TG-0 assumes them away.
+2. **One step only.** There is no iteration bookkeeping and no (Q_s).
+3. **Wrong toys.**
+   * In `F_q^n` every Bohr set is a subspace, so increments are free and (BH′) carries no cost.
+   * Highly composite `N` has subgroups, and the lifts of 57.2 become free increments.
+   * `T^d` with `ℤ^d` frequencies has the same count formula `Σ_m f̂(m)²f̂(−2m)`, but doubling
+     is `2^d`-to-1 there. So the half-ladder Chang of §56 (which needs an automorphism) fails,
+     and `T^d` is only used as a continuum picture (57.6).
+
+### 57.2 Why (S) and (BH) are needed: explicit (BH′) sets (example; e51 E4)
+
+**(E-S) Sparse random 3AP-free sets.**
+* Take a greedy 3AP-free `B ⊆ ℤ/M`. It stops near `Mβ² ≈ 5–6`.
+* All its coefficients are at noise level: `max ĥ ≈ 2–2.5β < u₀` at these sizes.
+* `D ≈ 0.80`, and **all** of it sits on weak-weak pairs:
+
+| `M` | `β` | `ℒ` | `u₀` | `max ĥ` | `D` | `D_ww` | `‖h‖₂` | `‖h‖₃` | `‖h‖_{3p}` |
+|---|---|---|---|---|---|---|---|---|---|
+| 100003 | .0071 | 4.94 | .0166 | .0159 | .804 | .804 | 1.18 | 3.08 | 65 |
+| 1000003 | .0024 | 6.02 | .0092 | .0062 | .830 | .830 | 1.16 | 4.15 | 214 |
+
+* These fail (S): `log(Mβ²) ≈ 1.6`.
+* **Correction to the reading of §56.6.** The greedy sets of e50 are of this type
+  (`Nα² ≈ 5`). Their "no ladders, deficit on doubly-small pairs" profile is a property of the
+  sparse random regime. It is not evidence about sets satisfying (S).
+
+**(E-BH) Periodic lifts.**
+* Let `A = π^{-1}(B) ⊆ ℤ/(MK)`. It has the same spectrum (on the annihilator subgroup), the same
+  `D` and the same height, for every `K`. So (S) holds for large `K`.
+* The progressions with difference `≡ 0 mod M` are genuine 3APs in the lift, so `A` is
+  3AP-poor with deficit `0.80`, not 3AP-free.
+* Height: `‖h‖_q ≥ M^{-1/q}/β ≈ e^{ℒ(1−2/q)}`, i.e. `65` and `214` at `q = 3p`.
+* So (BH) fails. This is (L-big) of §55, paid by sifting at `3p`.
+* For prime `N` the analogue replaces the subgroup by a Bohr partition (paper, same
+  mechanism).
+* The lift has `‖h‖₂ ≈ 1.2` but `‖h‖₃ ≈ e^{ℒ/3}`. The `L⁴` energy does not see it; the `L⁶`
+  energy already does.
+
+### 57.3 Dissociated and ladder carriers carry little (Lean)
+
+* **Chang's inequality (Lean `chang_l2`).** For dissociated `Λ`,
+  `Σ_{γ∈Λ}|μ̂(γ)|² ≤ 2ℒ`. The proof goes through the weighted Rudin inequality
+  (`sum_exp_weighted_le`, from the repo's Riesz-product identity) and Jensen on `A`.
+* **Weak mass (Lean `dissociated_weak_mass_le`).** For `b_γ ≤ η`,
+  `Σ_Λ |μ̂(γ)|² b_γ ≤ 2ηℒ`.
+* **Consequence (paper).** Suppose the weak-weak pairs carrying `W` have first coordinates in
+  `⋃_{i≤r}(Λ_i ∪ −Λ_i)`, with each `Λ_i` dissociated. Take `b_γ = |μ̂(2γ)|·1_{weak-weak}`,
+  which is `≤ √u₀`, and use `ĥ_f ≤ ĥ` and the `±` symmetry. Then
+  `W ≤ 4r√u₀·ℒ = 4√2·r·ℒ^{-1/2}`.
+* So (BH′) needs `r ≥ 0.0145·ℒ^{1/2}` dissociated pieces.
+* A truncated `×2` ladder `{2^jξ}` (unit `ξ`, `2^J ≤ N`) is dissociated (§56, Lean
+  `signed_binary_eq_zero`). So **`o(ℒ^{1/2})` ladders cannot carry (BH′)**. This does not need
+  (BH).
+
+### 57.4 Height bounds carriers inside a Bohr dual (Lean core + paper)
+
+Let `β` be a probability measure on `G` with `β ≤ m` pointwise, for example a normalised Bohr
+set or Gaussian window, with `m ≈ 1/|B|`. Let `P ⊆ {γ : |β̂(γ)|² ≥ 1/4}`.
+
+1. Positivity of `ĥ` gives `Σ_P ĥ ≤ 4Σ_γ ĥ|β̂|² = 4Σ_t h(t)·(β∗β̃)(t)`.
+2. Lean `mean_pow_le` (Jensen for `x^q`, then `w ≤ m`) gives `(Σ_t w h)^q ≤ m Σ_t h^q`.
+3. So `Σ_P ĥ ≤ 4(N/|B|)^{1/q}‖h‖_q`.
+4. With (BH) at `q = 3p`: `W_P ≤ √u₀·Σ_P ĥ ≤ 4√2·ℒ^{-3/2+c′}(N/|B|)^{1/(3p)}`.
+
+This is `o(1)` as soon as `log(N/|B|) ≤ 3p(3/2 − c′ − δ) log ℒ`. For a rank-`r` Bohr set of
+radius `ρ`, that means `r log(1/ρ) ≲ (4.5 − 3c′) ℒ log ℒ`.
+
+So under (BH), (BH′) cannot sit inside the half-spectrum of a Bohr set of complexity
+`≲ ℒ log ℒ`. The lifts of 57.2 (`log|H^⊥| ≈ 2ℒ`) violate exactly this, which is how (BH) rules
+them out. Windows of the iteration have rank up to `Mℒ⁵`, so carriers inside the dual of a
+rank-`ℒ⁴` Bohr set are **not** excluded by this argument.
+
+### 57.5 Controlled-height constructions (paper + Lean `sum_sq_mul_le` + e51)
+
+**Riesz pair products.** Let `f = Π_{i≤K}(1 + 2a_i cos t_i − 2b_i cos 2t_i)` with independent
+frequencies (Kronecker; valid when `log N ≫ K`). Suppose `a_i, b_i ≤ η = √u₀` and
+`2a_i + 2b_i ≤ 1`, and that `f` can be sampled at density `α`.
+
+* All nontrivial `|f̂|² ≤ η²`, so every pair is weak-weak.
+* The count factorises: `Λ₃(f) = Π(1 − 2a_i²b_i)`.
+* Each factor has maximum `≥ 1 + (2/3)(a_i + b_i)`. Then `‖f‖_∞ ≤ 1/α` gives
+  `Σ(a_i + b_i) ≤ 2ℒ`.
+* Hence `D ≤ Σ2a_i²b_i ≤ 2η²Σa_i ≤ 4u₀ℒ = 8ℒ^{-2}` (Lean `sum_sq_mul_le` for the middle step).
+
+e51 E1, with `a = b = 0.9η` and `K = ⌊ℒ/log max factor⌋`:
+
+| `ℒ` | `K` | `D = D_ww` | predicted `2Ka²b` | `D/(ℒu₀)` | `‖h‖_{3p}` |
+|---|---|---|---|---|---|
+| 8 | 67 | .0235 | .0238 | .75 | 1.30 |
+| 10 | 115 | .0150 | .0150 | .75 | 1.33 |
+| 14 | 263 | .0075 | .0075 | .73 | 1.33 |
+
+**General tensor products (paper).** `D_total ≤ ΣD_i`, `log‖f‖_∞ = Σ log‖f_i‖_∞` and
+`log‖h‖_q = Σ log‖h_i‖_q`. So products help only through a factor with a large ratio
+`D_i / log‖f_i‖_∞` at bounded height. Sparse random factors have a good ratio but huge height
+(57.2).
+
+**Ladder Riesz products** (`f = Π_j(1 + 2a cos(2π2^jx/N + φ_j))`, `φ_{j+1} = 2φ_j + π`, e51 E2,
+`J = 19` rungs at `N ≈ 2^20`):
+
+| `a` | `max ĥ` vs `u₀ = .0039` | `D` | `D_ww` |
+|---|---|---|---|
+| `.056` (weak) | .0032 | .0054 | .0054 |
+| `.15` | .022 | .076 | −.004 |
+| `.30` | .090 | .31 | −.03 |
+
+A sizeable ladder deficit rides on strong coefficients.
+
+**Additive random phases, clipped to `[0, 1/α]`** (e51 E3, `ℒ = 8`): `D ≤ 0.013`, and up to 39%
+of the points are clipped. The heuristic reason is Salem–Zygmund: the minimum is about
+`−a√(K log N)`, so positivity caps `K a² ≲ 1/log N`.
+
+### 57.6 Energies and the continuum shell (paper / heuristic)
+
+* **`L⁴` / `L⁶` energy (task item 4).** Under (BH), `Σĥ² = ‖h‖₂² ≤ ℒ^{2c′}`. But (BH′) only
+  forces two things:
+  * `Σ_P ĥ_f ≥ 0.082/√u₀ ≈ 0.058ℒ^{3/2}`, by weakness;
+  * `Σ_P ĥ² ≥ W²α`, by Cauchy–Schwarz with `Σĥ(2γ) ≤ 1/α`.
+
+  About `0.03ℒ^{4.5}` frequencies at level `u₀` satisfy both (bookkeeping), with `Σĥ² ≈ ℒ^{-3/2}`. So the energy
+  of weak frequencies is automatically small, and energy bounds plus Chang/Rudin exclude
+  (BH′) only on the structured carriers of 57.3–57.4. The lift shows that `‖h‖₂` cannot see
+  the obstruction, while `‖h‖₃` (`L⁶`) already does (57.2).
+* **Behrend shell in `T^d`** (`d ≫ ℒ`). A thin shell `{|x|² ∈ [R², R² + δ]}` in a box is
+  3AP-poor, and its nontrivial coefficients are `O(d^{-1/2})`, so all weak once `d ≫ ℒ³`. But
+  its spectrum lives at `|m| ≲ 1/δ`, inside the coarse window of radius `cρ/d`. It is a coarse
+  example, handled by sifting, not (BH′) (heuristic, consistent with §51.5).
+
+### 57.7 Exact remaining gap
+
+**(BH′) in TG-0 / TG-d under (S) + (BH).** The weak-weak carrier would have to be all of the
+following:
+* not covered by `o(ℒ^{1/2})` dissociated sets (57.3), and in particular not by `o(ℒ^{1/2})`
+  ladders;
+* not inside the half-spectrum of any Bohr set of complexity `≲ ℒ log ℒ` (57.4);
+* not produced by a product of bounded-height factors with `D_i / log‖f_i‖_∞ = O(u₀)` (57.5).
+
+The natural candidates are random-like subsets of the dual of a Bohr set of complexity between
+`ℒ log ℒ` and `ℒ⁵`. A real set of this shape with (S) and (BH) would be a genuine obstruction.
+None is constructed.
+
+### 57.8 Angles (13)
+
+1. **Model TG-0 / TG-d with (S), (BH).** 57.1, including what is lost.
+2. **Size condition.** Needed: sparse random sets realise (BH′) (E-S).
+3. **Height condition.** Needed: lifts realise (BH′) at any size (E-BH); paid by §55.
+4. **Chang `ℓ²` on dissociated carriers.** Lean; `W ≤ 4√2·r·ℒ^{-1/2}`.
+5. **Ladders.** A corollary of 4; `o(ℒ^{1/2})` ladders cannot carry (BH′).
+6. **Height on Bohr-dual carriers.** Lean core + paper; complexity `≲ ℒ log ℒ` is excluded.
+7. **Riesz pair products.** `D ≤ 8ℒ^{-2}` (paper); e51 matches `2Ka²b` exactly.
+8. **Ladder Riesz products.** Weak amplitude gives a tiny deficit; a large deficit needs strong
+   coefficients (e51).
+9. **Additive random-phase constructions.** Positivity caps them (Salem–Zygmund heuristic,
+   e51).
+10. **Tensor-product reduction.** Reduces to the single-factor ratio at bounded height.
+11. **`L⁴` / `L⁶` energies.** `L⁴` cannot exclude (BH′); `L⁶` detects the lifts.
+12. **Continuum Behrend shell.** Coarse, not (BH′).
+13. **`F_q^n`, composite `N`, `T^d`.** Each loses a piece of the cost structure (57.1).
+
+### 57.9 Lean (`WeakPairs.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `sum_exp_weighted_le` | weighted Rudin: `Σₓ exp(Σ_Λ w_γ Re(c_γγ(x))) ≤ \|G\| exp(Σw²/2)`, `Λ` dissociated, `\|c_γ\| = 1` |
+| `chang_l2` | `Σ_{γ∈Λ}‖Σ_{x∈A}γ(x)‖² ≤ 2\|A\|² log(\|G\|/\|A\|)` for dissociated `Λ` |
+| `dissociated_weak_mass_le` | `Σ_Λ \|μ̂_A\|² b_γ ≤ 2η log(\|G\|/\|A\|)` for `b_γ ≤ η` |
+| `sum_sq_mul_le` | `Σ a_i²b_i ≤ η²Σa_i` for `0 ≤ a_i, b_i ≤ η` |
+| `mean_pow_le` | `(Σ w h)^q ≤ m Σ h^q` for probability weights `w ≤ m`, `h ≥ 0` |
+
+Not formalised: the Fourier/Poisson step of 57.4, the product factorisation of 57.5, the lift
+computations, and the numerics.
+
+### 57.10 Status
+
+* **Model:** defined (TG-0 / TG-d with (Def), (S), (BH), (¬paid)). (S) and (BH) are shown to be
+  necessary by explicit (BH′) sets that fail them.
+* **Ruled out under the model:** dissociated or ladder carriers (Lean, `O(rℒ^{-1/2})`), carriers
+  in low-complexity Bohr duals (Lean core + paper), and product constructions (`O(ℒ^{-2})`).
+* **No paid window in general, and no explicit obstruction.**
+* **Exact remaining gap:** 57.7.

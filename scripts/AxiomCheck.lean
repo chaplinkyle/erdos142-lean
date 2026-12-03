@@ -1154,3 +1154,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.DoublingLadder.signed_binary_eq_zero
 #print axioms Erdos142Lean.CapSet.DoublingLadder.selfRep_map_equiv
 #print axioms Erdos142Lean.CapSet.DoublingLadder.sum_selfRep_pow_map
+
+-- Erdos142Lean.CapSet.WeakPairs
+#print axioms Erdos142Lean.CapSet.WeakPairs.sum_exp_weighted_le
+#print axioms Erdos142Lean.CapSet.WeakPairs.chang_l2
+#print axioms Erdos142Lean.CapSet.WeakPairs.dissociated_weak_mass_le
+#print axioms Erdos142Lean.CapSet.WeakPairs.sum_sq_mul_le
+#print axioms Erdos142Lean.CapSet.WeakPairs.mean_pow_le

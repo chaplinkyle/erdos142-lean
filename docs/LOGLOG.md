@@ -599,6 +599,20 @@ conditional on (Q_s) as in (AP2a) (paper). Ladders would be cheap (Lean `signed_
 greedy 3AP-free sets show no `×2` ladders, and their deficit is spread over `≈ 2|A|` doubly-small
 pairs. Remaining gap (BH′): deficit `≥ 0.082` on pairs with `ĥ_f(γ), ĥ(2γ) < C_Chℒ^{-3}`.
 
+*Status (Path 7, BJ §57).* Sandbox TG-0 / TG-d (prime `N`, optional rank-`d` theta window)
+with (Def), size (S) `log(Nα²) ≥ ℒ^K`, bounded height (BH) and the paid cases excluded. (S) and
+(BH) are necessary: sparse random 3AP-free sets and their periodic lifts realise (BH′) with
+`D ≈ 0.8` on weak-weak pairs, failing (S) and (BH) respectively (e51). Under the model:
+* dissociated or ladder carriers give `W ≤ 4√2·r·ℒ^{-1/2}` (Lean `chang_l2`,
+  `dissociated_weak_mass_le`);
+* carriers inside a Bohr dual of complexity `≲ ℒ log ℒ` are excluded by (BH) (Lean core
+  `mean_pow_le` + paper);
+* Riesz/product constructions give `D ≤ 8ℒ^{-2}` (paper; e51 matches `2Ka²b`).
+
+The §56.6 greedy data are sparse random type. Remaining gap: weak-weak carriers that are neither
+few-dissociated nor in a low-complexity Bohr dual (complexity between `ℒ log ℒ` and `ℒ⁵`); no
+example and no exclusion.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
