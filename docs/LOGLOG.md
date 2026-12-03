@@ -613,6 +613,20 @@ The §56.6 greedy data are sparse random type. Remaining gap: weak-weak carriers
 few-dissociated nor in a low-complexity Bohr dual (complexity between `ℒ log ℒ` and `ℒ⁵`); no
 example and no exclusion.
 
+*Status (Path 8, BJ §58).* In Raghavan's step as written, births stay `O(ℒ⁴)`:
+* Chang is sharp at threshold `1/2` (Green). The recorded improvements (Shkredov, Bloom 2016,
+  arXiv:2605.07916) save only at small threshold or in combination length.
+* An accounting model gives total rank `≍ ℒ⁵ max(t^{-2}, t²e^{5t})` for `p = ℒ/t`, so `p ≍ ℒ` is
+  optimal.
+
+Lean `volume_exp_le_of_mixed_births`: only small-gain steps need `ℒ⁴/(1+log(ℒ+1))` births, since
+the `≤ ℒ/(c′ log ℒ)` big jumps may keep `ℒ⁴`. In the group-model spectral route, raising the
+Chang level to `2ℒ^{-3}(1+log(ℒ+1))` puts (AP2a) and the half-ladder case within budget (Lean
+`births_le_of_raised_level`). A (BH′) carrier of `{0,±1}`-dimension `≤ ℒ⁴` gives a spectral-window
+big jump (Lean `cos_combo_ge`, `sum_mul_ge_of_window` + paper). Remaining gap (BH″): weak carriers
+of dimension `> ℒ⁴` with no low-dimensional sub-carrier of constant mass, plus the relative
+versions.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

@@ -7768,3 +7768,172 @@ computations, and the numerics.
   in low-complexity Bohr duals (Lean core + paper), and product constructions (`O(ℒ^{-2})`).
 * **No paid window in general, and no explicit obstruction.**
 * **Exact remaining gap:** 57.7.
+
+## 58. Path 8: fewer births per step (2026-12-03)
+
+This section develops Path 8 of `docs/PATHS_FORWARD.md`. Claims are marked **(Lean)**,
+**(paper)**, **(example / heuristic)** or **(literature, record only)**. Nothing here is claimed as
+new. The spectral-window increment of 58.6 is the standard Bourgain/Chang density-increment
+mechanism.
+
+**Short answer.**
+* **Raghavan's step as written.** Births are `O(ℒ(ξ)) = O(ℒ⁴)`. None of the three direct routes
+  removes a `log ℒ`:
+  * Chang is sharp at constant threshold (Green);
+  * the improved Chang bounds in the literature save only at small threshold, or improve the
+    combination length rather than the dimension;
+  * `p ≍ ℒ` is optimal in the accounting model.
+* **Only the small-gain steps need the saving (Lean `volume_exp_le_of_mixed_births`).** Big jumps
+  may keep `ℒ⁴` births each.
+* **In the group-model spectral route of §54–§57**, every paid sub-case can be run with
+  `≤ ℒ⁴/(1+log(ℒ+1))` births by raising the Chang level by a factor `1+log(ℒ+1)` (Lean
+  arithmetic). A (BH′) step whose weak carrier has low `{0,±1}`-dimension is a spectral-window
+  increment (Lean core + paper). What is left, (BH″), is weak carriers of dimension `> ℒ⁴`.
+
+### 58.1 Where `ℒ⁴` comes from (recap of §46.2)
+
+Births are the rank of the Chang basis of the almost-period set `X`: `b = O(ℒ(ξ))` at constant
+threshold. The factors are:
+* `ℒ(ξ) = O(ε_CS^{-2}·ℒ(η)·log 2K)` (Croot–Sisask, Theorem 4.9);
+* `ℒ(η) = O(pℒ)`, from sifting at moment `p`;
+* `log 2K = O(pℒ)`, from the density of `A₂` under item 7.
+
+With `p ≍ ℒ` and `ε_CS = Θ(1)`, `b ≍ ℒ⁴`. Over `n = O(ℒ)` steps the total rank is `O(ℒ⁵)`,
+and the radius is `e^{-O(ℒ log ℒ)}` (item-7 shrinks `c/d`). Hence log-volume
+`ℒ⁵·ℒ log ℒ = ℒ⁶ log ℒ`, the log-log.
+
+`volume_exp_le_of_log_radius_small_rank` needs the **total** rank `d` with
+`d(1+log(ℒ+1)) ≤ Mℒ⁵`. So "births `ℒ⁴/log ℒ` per step" is one way to meet a total budget of
+`ℒ⁵/log ℒ` distinct directions.
+
+### 58.2 Angle 1: sharper Chang (literature, record only)
+
+| source | statement (as recorded) | effect on births here |
+|---|---|---|
+| Chang 2002; Green, *Spectral structure of sets of integers*, and CPC 12 (2003) | `Spec_ρ(A)` is spanned by `O(ρ^{-2}log(1/α))` elements, sharp up to constants (an example needs `≥ 2^{-12}ρ^{-2}log(1/α)`) | at `ρ = Θ(1)` the `ℒ(ξ)` count is sharp in general |
+| Shkredov, arXiv:math/0605689 (Izv. 2008) | spanning sets whose combinations have length `≤ 8 log(1/density)`, at size `(density/threshold)²·log^{13/7}`, or `log^{5/3}·log log` | improves **combination length** (radius loss), not dimension |
+| Bloom, JLMS 2016 (doi:10.1112/jlms/jdw010), Thm 1.6 | a subset of `Spec_η` of relative size `≳ η` is covered with dimension `≲ η^{-1}log(1/α)` | saves `η^{-1}`; nothing at constant `η` |
+| arXiv:2605.07916 (2026) | Chang in `F_p^n` with a cosetwise `ℓ¹` refinement, same dimension | none |
+
+Raghavan's Lemma 4.10 applies Chang at threshold `1/2`. So no recorded improvement shaves a
+`log ℒ` from births at that step. Short combinations (Shkredov) would reduce the
+`1/(d²ℒ(ξ))`-type radius loss, which is already constant under FormCoordQ (§46). Constants and
+hypotheses were not re-verified.
+
+### 58.3 Angle 2: smaller or variable `p` (paper, accounting model)
+
+Write `p = ℒ/t`. The steps are:
+1. **Hölder.** `‖g−1‖_p ≥ εα^{1/p} = εe^{-t}`.
+2. **Unbalancing (KM).** From a bump `δ₀`, this reaches `‖h‖_{p′} ≥ 1+δ₀/2` with
+   `p′ ≍ δ₀^{-1}log(1/δ₀)·p`. So the gain is `δ ≍ e^{-t}` and `p′ ≍ te^{t}ℒ` for `t ≥ 1`.
+3. **Sifting and Croot–Sisask** at precision `≍ δ`. Births `b ≍ δ^{-2}(p′ℒ)² ≍ t²e^{4t}ℒ⁴`.
+4. **Steps.** `n ≍ ℒ/δ ≍ e^{t}ℒ`, so total rank `D ≍ t²e^{5t}ℒ⁵`.
+
+For `t ≤ 1` (`p ≥ ℒ`), `δ ≍ 1`, `p′ ≍ ℒ/t` and `D ≍ t^{-2}ℒ⁵`. So
+`D(t) ≍ ℒ⁵·max(t^{-2}, t²e^{5t})`, minimised at `t = Θ(1)`.
+
+`p = ℒ/log ℒ` gives `D ≍ ℒ^{10}log²ℒ`, and a variable `p` is no better step by step. In this
+model `p ≍ ℒ` is optimal and `ℒ⁴` births are pinned. This is a model of the exponents only;
+constants are not tracked.
+
+### 58.4 Angle 3: spectral dimension via dissociated sets (paper)
+
+Lemma 4.10's rank is already the size of a maximal dissociated subset of `Spec_{1/2}(X)`
+(`Fourier.chang`). `chang_l2` (§57) bounds the `ℓ²` mass on a dissociated set. At a fixed
+threshold it gives the same count `2ℒ(ξ)/δ²`. The sharp example is a constant-width Bohr set of
+rank `≍ ℒ(ξ)`. So no saving in general.
+
+A narrow `X` (rank `r`, width `ρ_X`, `r log(1/ρ_X) ≈ ℒ(ξ)`) would need only
+`ℒ(ξ)/log(1/ρ_X)` births. Chang over-counts there by `log(1/ρ_X)`. But nothing forces `X` to be
+narrow (heuristic: `A₁`, `A₂` unions of translates of a wide high-rank Bohr set).
+
+### 58.5 Angle 4: distinct directions over the whole iteration
+
+* **The budget is total (Lean).** `volume_exp_le_of_mixed_births`: suppose at most `K₁ℒ/log ℒ`
+  steps have `≤ ℒ⁴` births each, and at most `K₂ℒ` steps have `≤ ℒ⁴/(1+log(ℒ+1))` each. Then,
+  with Raghavan's radius `e^{-Cℒ log(ℒ+1)}`, the volume factor is
+  `(4/ρ)^{2d} ≤ exp(2M(log 4 + C)ℒ⁶)` with `M ≥ 2K₁ + K₂`.
+* **Big jumps keep their births.** By §55 (`card_big_mul_log_le`), big jumps (`σ ≥ ℒ^{c′}`)
+  number `≤ ℒ/(c′ log ℒ)`. So they fit `K₁ = 1/c′` with `ℒ⁴` births each. **Only small-gain
+  steps need the `log ℒ` saving.**
+* **Reuse.** Births that are harmonics of the old dual already cost nothing, since rank is
+  counted modulo the old span. Nothing found forces later births to repeat earlier ones. In
+  product-type examples each step's structure lives in fresh coordinates (heuristic).
+* **Per-direction form (§55.1).** A direction born at step `i` suffers only later shrinks. That
+  saves a factor `≈ 2` in `Σ_i b_i(n−i) log d`, not a `log ℒ`.
+
+### 58.6 Angle 5: §57 residual and the spectral window (Lean core + paper, group model)
+
+**Lemma 58.6.** Let `P ⊆ Ĝ∖{0}` with every `γ ∈ P` a `{0,±1}`-combination of a set `Λ`,
+`|Λ| = r`. Let `β` be the normalised Bohr set `B(Λ, 1/(8r))`.
+* For `x ∈ B` and `γ ∈ P`, `γ(x) = e(Σε_λθ_λ)` with `|2πθ_λ| ≤ π/(4r)`. So `Re γ(x) ≥ √2/2`
+  (Lean `cos_combo_ge`), and `|β̂(γ)|² ≥ 1/2`.
+* Positivity of `ĥ` (Lean `sum_mul_ge_of_window`, with `c = 1/2`, `i₀ = 0`) gives
+  `Σ_γ ĥ|β̂|² ≥ 1 + ½Σ_P ĥ`.
+* Hence `A` has density `≥ α(1 + ½Σ_P ĥ)` on a translate of `B`: a step with `r` births at
+  width `1/(8r)`.
+
+**Applying it in the dust case of §54 (TG-0).** Raise the Chang level to
+`u₀′ = 2ℒ^{-3}(1+log(ℒ+1))`.
+
+1. **(AP2a) and the half-ladder case.** Their Chang bases have
+   `|Λ|(1+log(ℒ+1)) ≤ ℒ⁴` (Lean `births_le_of_raised_level`). The §54/§56 constants
+   (`0.19`, `0.164`, `0.082`) do not depend on the level. (AP1) has `O(ℒ³)` births. So every
+   paid sub-case fits the small-step budget, with the combs still conditional on (Q_s).
+2. **(BH′) at level `u₀′`.**
+   * The carrier `P` of the weak-weak pairs has `Σ_P ĥ ≥ 0.082/√u₀′ ≈ 0.058ℒ^{3/2}/√(1+log(ℒ+1))`.
+   * **If `dim_±(P) ≤ ℒ⁴`,** Lemma 58.6 gives a gain `≥ 0.029ℒ^{3/2}/√(1+log(ℒ+1))`. That is a
+     big jump for `c′ < 3/2`, with `≤ ℒ⁴` births, and the mixed budget absorbs it.
+   * **If some `P′ ⊆ P` has `dim_±(P′) ≤ ℒ⁴/(1+log(ℒ+1))` and `Σ_{P′}ĥ ≥ ε/2`,** the step has
+     gain `≥ 1 + ε/4` within the Path 8 budget.
+3. **Tie-in to §57.7.** A carrier inside the half-spectrum of a Bohr set of rank `≤ ℒ⁴` is
+   covered whatever its complexity `r log(1/ρ)`. Under (S), `log N ≥ ℒ⁶` leaves room for the
+   new Bohr set. So the §57 band "complexity between `ℒ log ℒ` and `ℒ⁵`" is covered when the
+   rank is `≤ ℒ⁴`.
+
+**Caveats.**
+* This is the group model: the new Bohr set is taken in `G`, not inside a current ambient, so
+  the relative version is a §54.8 open item.
+* The births are at width `1/(8r)`, i.e. `log(8r) ≈ 4 log ℒ` each. That is within the
+  small-rank radius budget, but it is a cost, not free.
+
+### 58.7 More angles
+
+6. **Mixed budget.** Lean, 58.5.
+7. **Raised Chang level.** Lean arithmetic, 58.6(1). The price is a slightly larger weak class:
+   the §57.3 bound becomes `4√2·r·ℒ^{-1/2}·√(1+log(ℒ+1))`.
+8. **Narrow births.** 58.4. Chang over-counts by `log(1/ρ_X)` for narrow `X`; nothing forces
+   narrowness.
+9. **Short combinations (Shkredov).** Affects the radius, not births (58.2).
+10. **Large-subset Chang (Bloom).** Threshold-dependent; nothing at constant threshold (58.2).
+11. **Per-direction volume.** Factor 2 only (58.5).
+12. **Variable `p` per step.** Each step's cost is minimised at `t = Θ(1)` (58.3).
+13. **Lifts of §57.2.** Their carrier has `dim_± ≈ log M ≈ 2ℒ ≤ ℒ⁴`, so Lemma 58.6 applies;
+    without (S) the Bohr set `B(Λ, 1/(8r))` has volume below `1` (consistent, vacuous).
+
+### 58.8 Lean (`BirthBudget.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `one_add_log_succ_le` | `1 + log(ℓ+1) ≤ 2 log ℓ` for `ℓ ≥ e²` |
+| `volume_exp_le_of_mixed_births` | big jumps with `ℓ⁴` births (`nb log ℓ ≤ K₁ℓ`) plus small steps with `ℓ⁴/(1+log(ℓ+1))` births (`ns ≤ K₂ℓ`) give `(4/ρ)^{2d} ≤ exp(2M(log 4 + C)ℓ⁶)` |
+| `births_le_of_raised_level` | `2ℓ^{-3}(1+log(ℓ+1))·n ≤ 2ℓ ⇒ n(1+log(ℓ+1)) ≤ ℓ⁴` |
+| `cos_combo_ge` | `\|S\| ≤ r`, `\|ε_i\| ≤ 1`, `\|θ_i\| ≤ π/(4r)` ⇒ `cos(Σ ε_iθ_i) ≥ √2/2` |
+| `sum_mul_ge_of_window` | `Σ_s ab ≥ a_{i₀} + cΣ_P a` (window positivity) |
+
+Not formalised: the Bohr-set Fourier estimate, the density-increment step, the §54/§56
+constants at the raised level, the accounting model of 58.3, and the literature entries.
+
+### 58.9 Status and exact remaining gap
+
+* **Raghavan's step as written.** `ℒ⁴` births stand: Chang is sharp at threshold `1/2`, `p ≍ ℒ`
+  is model-optimal, and dissociated counting gives the same bound.
+* **Proved (Lean).** Only small-gain steps need `ℒ⁴/log ℒ` births.
+* **Group-model spectral route (TG-0, dust case).** All paid sub-cases fit the budget at the
+  raised level, and (BH′) carriers of `dim_± ≤ ℒ⁴` are big jumps.
+* **Exact remaining gap (BH″).** A (BH′) step (level `u₀′`) whose weak carrier `P` meets all of:
+  * `dim_±(P) > ℒ⁴`;
+  * every `P′ ⊆ P` with `dim_±(P′) ≤ ℒ⁴/(1+log(ℒ+1))` has `Σ_{P′}ĥ < ε/2`;
+  * every `P′` with `dim_± ≤ ℒ⁴` has `Σ_{P′}ĥ < 2ℒ^{c′}`.
+
+  Add to this the relative (TG-d) versions of 58.6 and (Q_s) for the combs.

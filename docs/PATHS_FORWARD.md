@@ -375,6 +375,13 @@ counts only new directions modulo the old dual, or a new sifting.
 
 *Next round.* Audit which of the `ℒ⁴` births in Lemma 4.10 are old-dual harmonics.
 
+*Status (BJ §58).* Raghavan's step keeps `ℒ⁴` births: Chang is sharp at constant threshold, the
+literature improvements don't apply there, and `p ≍ ℒ` is optimal in the accounting model. Lean:
+only small-gain steps need `ℒ⁴/log ℒ` births (mixed budget with big jumps). Group-model spectral
+route: the raised Chang level puts the paid sub-cases in budget, and low-dimensional (BH′)
+carriers are spectral-window big jumps. Open: (BH″), carriers of dimension `> ℒ⁴`. Lean:
+`BirthBudget.lean`.
+
 ### Path 9. Information-cost iteration (seed 2, recast)
 
 *Plain language.* The measurements cost only `ℒ²` per step, but the structured window costs

@@ -1161,3 +1161,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.WeakPairs.dissociated_weak_mass_le
 #print axioms Erdos142Lean.CapSet.WeakPairs.sum_sq_mul_le
 #print axioms Erdos142Lean.CapSet.WeakPairs.mean_pow_le
+
+-- Erdos142Lean.CapSet.BirthBudget
+#print axioms Erdos142Lean.CapSet.BirthBudget.one_add_log_succ_le
+#print axioms Erdos142Lean.CapSet.BirthBudget.volume_exp_le_of_mixed_births
+#print axioms Erdos142Lean.CapSet.BirthBudget.births_le_of_raised_level
+#print axioms Erdos142Lean.CapSet.BirthBudget.cos_combo_ge
+#print axioms Erdos142Lean.CapSet.BirthBudget.sum_mul_ge_of_window
