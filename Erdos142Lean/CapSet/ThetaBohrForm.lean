@@ -15,6 +15,9 @@ import Erdos142Lean.CapSet.ThetaBohrGeneral
 * `summable_gq`, `tsum_gq_cos_nonneg`: the theta series is summable, and
   `Σ_{k∈ℤⁿ} e^{-πq(k)} cos 2π(k·u) ≥ 0` for every real `u`. The proof is Poisson in the first
   coordinate, then induction on the Schur complement.
+* `FormData`, `GData.ofForm`: the §17.1 datum in these coordinates (real phases, `S = 0`),
+  with the `GData` fields proved. Residue regrouping is the finite Poisson expansion on
+  `ZMod N`.
 -/
 
 namespace Erdos142Lean.CapSet.BigJump
@@ -248,6 +251,431 @@ theorem tsum_gq_cos_nonneg : ∀ (n : ℕ) (c : Fin n → ℝ) (L : Fin n → Fi
       ring
     rw [this]
     exact mul_nonneg (mul_nonneg hK (Real.exp_pos _).le) (ih _)
+
+theorem gq_zero : ∀ (n : ℕ) (c : Fin n → ℝ) (L : Fin n → Fin n → ℝ), gq n c L 0 = 0
+  | 0, _, _ => rfl
+  | n + 1, c, L => by
+    simp only [gq, Pi.zero_apply, Int.cast_zero]
+    rw [show (fun i : Fin n => (0 : ℤ)) = 0 from rfl, gq_zero]
+    simp
+
+theorem gq_neg : ∀ (n : ℕ) (c : Fin n → ℝ) (L : Fin n → Fin n → ℝ) (k : Fin n → ℤ),
+    gq n c L (-k) = gq n c L k
+  | 0, _, _, _ => rfl
+  | n + 1, c, L, k => by
+    simp only [gq, Pi.neg_apply, Int.cast_neg]
+    rw [show (fun i : Fin n => -k i.succ) = -fun i => k i.succ from rfl,
+      gq_neg]
+    congr 2
+    have hs : ∑ j : Fin n, L 0 j.succ * -(k j.succ : ℝ) =
+        -∑ j : Fin n, L 0 j.succ * (k j.succ : ℝ) := by
+      rw [← sum_neg_distrib]
+      exact sum_congr rfl fun j _ => mul_neg _ _
+    rw [hs]
+    ring
+
+theorem gq_smul : ∀ (n : ℕ) (t : ℝ) (c : Fin n → ℝ) (L : Fin n → Fin n → ℝ)
+    (k : Fin n → ℤ), gq n (fun i => t * c i) L k = t * gq n c L k
+  | 0, t, _, _, _ => by simp [gq]
+  | n + 1, t, c, L, k => by
+    have h := gq_smul n t (fun i => c i.succ) (fun i j => L i.succ j.succ)
+      (fun i => k i.succ)
+    simp only [gq, h]
+    ring
+
+/-- Power-mean bound: `(Σ a)^t ≤ Σ a^t` for `0 < t ≤ 1` and summable `a ≥ 0`. -/
+theorem tsum_rpow_le {ι : Type*} (f : ι → ℝ) (hf : ∀ i, 0 ≤ f i) (hs : Summable f)
+    {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1) (hs' : Summable fun i => f i ^ t) :
+    (∑' i, f i) ^ t ≤ ∑' i, f i ^ t := by
+  have hsum : 0 ≤ ∑' i, f i := tsum_nonneg hf
+  rcases hsum.eq_or_lt with h0 | hpos
+  · rw [← h0, Real.zero_rpow ht0.ne']
+    exact tsum_nonneg fun i => Real.rpow_nonneg (hf i) _
+  · have hterm : ∀ i, f i * (∑' j, f j) ^ (t - 1) ≤ f i ^ t := by
+      intro i
+      rcases (hf i).eq_or_lt with hi0 | hipos
+      · rw [← hi0, zero_mul, Real.zero_rpow ht0.ne']
+      · have hle : f i ≤ ∑' j, f j := hs.le_tsum i (fun _ _ => hf _)
+        have := Real.rpow_le_rpow_of_nonpos hipos hle (sub_nonpos.mpr ht1)
+        rw [rpow_eq_mul_rpow_sub_one hipos t]
+        exact mul_le_mul_of_nonneg_left this hipos.le
+    rw [rpow_eq_mul_rpow_sub_one hpos t, ← tsum_mul_right]
+    exact Summable.tsum_le_tsum hterm (hs.mul_right _) hs'
+
+theorem im_cexp_real (a θ : ℝ) :
+    (Complex.exp ((a : ℂ) + (θ : ℂ) * Complex.I)).im = Real.exp a * Real.sin θ := by
+  rw [Complex.exp_im]
+  simp
+
+/-! ### Residue classes and the §17.1 datum (`S = 0`) -/
+
+variable {N : ℕ} [NeZero N]
+
+/-- Residue-class mass `P_t(ζ) = Σ_{k ≡ ζ} e^{-π t q(k)}`. -/
+def formP (n : ℕ) (c : Fin n → ℝ) (L : Fin n → Fin n → ℝ) (t : ℝ)
+    (ζ : Fin n → ZMod N) : ℝ :=
+  ∑' k : Fin n → ℤ,
+    if (fun i => (k i : ZMod N)) = ζ then Real.exp (-(π * t * gq n c L k)) else 0
+
+omit [NeZero N] in
+theorem summable_formP_term {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) {t : ℝ} (ht : 0 < t) (ζ : Fin n → ZMod N) :
+    Summable fun k : Fin n → ℤ =>
+      if (fun i => (k i : ZMod N)) = ζ then
+        Real.exp (-(π * t * gq n c L k)) else 0 := by
+  have hsc : ∀ i, 0 < t * c i := fun i => mul_pos ht (hc i)
+  have hnn : ∀ k : Fin n → ℤ, 0 ≤
+      (if (fun i => (k i : ZMod N)) = ζ then
+        Real.exp (-(π * t * gq n c L k)) else 0) := fun k => by
+    split_ifs
+    · exact (Real.exp_pos _).le
+    · exact le_rfl
+  have hdom : Summable fun k => Real.exp (-(π * t * gq n c L k)) :=
+    (summable_gq n (fun i => t * c i) L hsc).congr fun k => by
+      rw [gq_smul]; congr 1; ring
+  refine Summable.of_nonneg_of_le hnn (fun k => ?_) hdom
+  split_ifs
+  · exact le_rfl
+  · exact (Real.exp_pos _).le
+
+theorem formP_pos {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) {t : ℝ} (ht : 0 < t) (ζ : Fin n → ZMod N) :
+    0 < formP (N := N) n c L t ζ := by
+  have hs := summable_formP_term (N := N) hc L ht ζ
+  have hif : (fun i => (((ζ i).val : ℤ) : ZMod N)) = ζ :=
+    funext fun i => by rw [Int.cast_natCast, ZMod.natCast_zmod_val]
+  refine hs.tsum_pos (fun k => by
+      split_ifs
+      · exact (Real.exp_pos _).le
+      · exact le_rfl)
+    (fun i => ((ζ i).val : ℤ)) ?_
+  change 0 < if (fun i => (((ζ i).val : ℤ) : ZMod N)) = ζ then
+    Real.exp (-(π * t * gq n c L fun i => ((ζ i).val : ℤ))) else 0
+  rw [if_pos hif]
+  exact Real.exp_pos _
+
+omit [NeZero N] in
+theorem formP_rpow_le {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1)
+    (ζ : Fin n → ZMod N) :
+    formP (N := N) n c L 1 ζ ^ t ≤ formP (N := N) n c L t ζ := by
+  set f : (Fin n → ℤ) → ℝ := fun k =>
+    if (fun i => (k i : ZMod N)) = ζ then
+      Real.exp (-(π * 1 * gq n c L k)) else 0
+  have hf : ∀ k, 0 ≤ f k := fun k => by
+    simp only [f]
+    split_ifs
+    · exact (Real.exp_pos _).le
+    · exact le_rfl
+  have hs := summable_formP_term (N := N) hc L one_pos ζ
+  have hs' : Summable fun k => f k ^ t := by
+    refine (summable_formP_term (N := N) hc L ht0 ζ).congr fun k => ?_
+    simp only [f]
+    split_ifs
+    · rw [← Real.exp_mul]; congr 1; ring
+    · rw [Real.zero_rpow ht0.ne']
+  have h := tsum_rpow_le f hf hs ht0 ht1 hs'
+  convert h using 2
+  · rfl
+  · refine tsum_congr fun k => ?_
+    simp only [f]
+    split_ifs
+    · rw [← Real.exp_mul]; congr 1; ring
+    · rw [Real.zero_rpow ht0.ne']
+
+/-- Complex Gaussian term `e^{-π q(k) + 2π i k·u}`. -/
+def formTermC (n : ℕ) (c : Fin n → ℝ) (L : Fin n → Fin n → ℝ) (u : Fin n → ℝ)
+    (k : Fin n → ℤ) : ℂ :=
+  Complex.exp (((-(π * gq n c L k) : ℝ) : ℂ) +
+    ((2 * π * ∑ i, (k i : ℝ) * u i : ℝ) : ℂ) * Complex.I)
+
+theorem summable_formTermC {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) (u : Fin n → ℝ) :
+    Summable (formTermC n c L u) :=
+  Summable.of_norm ((summable_gq n c L hc).congr fun k => by
+    rw [formTermC, norm_cexp_real])
+
+/-- The real theta `Σ_k e^{-π q(k)} cos 2π(k·u)`. -/
+def formTheta (n : ℕ) (c : Fin n → ℝ) (L : Fin n → Fin n → ℝ) (u : Fin n → ℝ) : ℝ :=
+  ∑' k, Real.exp (-(π * gq n c L k)) *
+    Real.cos (2 * π * ∑ i, (k i : ℝ) * u i)
+
+theorem formTheta_eq_re {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) (u : Fin n → ℝ) :
+    formTheta n c L u = (∑' k, formTermC n c L u k).re := by
+  have hs := summable_formTermC hc L u
+  rw [formTheta, ← Complex.reCLM_apply, Complex.reCLM.map_tsum hs]
+  refine tsum_congr fun k => ?_
+  rw [Complex.reCLM_apply, formTermC, re_cexp_real]
+
+theorem formTermC_im_neg {n : ℕ} (c : Fin n → ℝ) (L : Fin n → Fin n → ℝ)
+    (u : Fin n → ℝ) (k : Fin n → ℤ) :
+    (formTermC n c L u (-k)).im = -(formTermC n c L u k).im := by
+  simp only [formTermC, gq_neg, Pi.neg_apply, Int.cast_neg]
+  rw [im_cexp_real, im_cexp_real]
+  have hsum : ∑ i, (-k i : ℝ) * u i = -∑ i, (k i : ℝ) * u i := by
+    rw [← sum_neg_distrib]
+    exact sum_congr rfl fun i _ => by ring
+  rw [hsum, show 2 * π * -∑ i, (k i : ℝ) * u i =
+      -(2 * π * ∑ i, (k i : ℝ) * u i) by ring, sin_neg]
+  ring
+
+theorem formThetaC_ofReal {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) (u : Fin n → ℝ) :
+    ∑' k, formTermC n c L u k = (formTheta n c L u : ℂ) := by
+  have hs := summable_formTermC hc L u
+  have him : (∑' k, formTermC n c L u k).im = 0 := by
+    rw [← Complex.imCLM_apply, Complex.imCLM.map_tsum hs]
+    have hodd : (∑' k, (formTermC n c L u k).im) =
+        ∑' k, (formTermC n c L u (-k)).im :=
+      ((Equiv.neg (Fin n → ℤ)).tsum_eq fun k => (formTermC n c L u k).im).symm
+    have hneg : ∑' k, (formTermC n c L u (-k)).im =
+        -∑' k, (formTermC n c L u k).im := by
+      rw [← tsum_neg]
+      exact tsum_congr fun k => formTermC_im_neg c L u k
+    simp only [Complex.imCLM_apply] at hodd hneg ⊢
+    linarith
+  rw [formTheta_eq_re hc L u, ← Complex.re_add_im (∑' k, formTermC n c L u k), him]
+  simp
+
+theorem formTheta_nonneg {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) (u : Fin n → ℝ) : 0 ≤ formTheta n c L u := by
+  simpa [formTheta] using tsum_gq_cos_nonneg n c L hc u
+
+/-- Phased residue coefficient `c(ζ) = Σ_{k ≡ ζ} e^{-π q(k)} e(-k·a)`. -/
+def formCoeff (n : ℕ) (c : Fin n → ℝ) (L : Fin n → Fin n → ℝ) (a : Fin n → ℝ)
+    (ζ : Fin n → ZMod N) : ℂ :=
+  ∑' k : Fin n → ℤ, if (fun i => (k i : ZMod N)) = ζ then
+    formTermC n c L (fun i => -a i) k else 0
+
+omit [NeZero N] in
+theorem summable_formCoeff_term {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) (a : Fin n → ℝ) (ζ : Fin n → ZMod N) :
+    Summable fun k : Fin n → ℤ =>
+      if (fun i => (k i : ZMod N)) = ζ then
+        formTermC n c L (fun i => -a i) k else 0 :=
+  Summable.of_norm ((summable_formP_term (N := N) hc L one_pos ζ).congr fun k => by
+    split_ifs
+    · rw [formTermC, norm_cexp_real]
+      congr 1; ring
+    · simp)
+
+omit [NeZero N] in
+theorem norm_formCoeff_le {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) (a : Fin n → ℝ) (ζ : Fin n → ZMod N) :
+    ‖formCoeff (N := N) n c L a ζ‖ ≤ formP (N := N) n c L 1 ζ := by
+  have hs := summable_formCoeff_term (N := N) hc L a ζ
+  refine (norm_tsum_le_tsum_norm hs.norm).trans (le_of_eq ?_)
+  refine tsum_congr fun k => ?_
+  split_ifs
+  · rw [formTermC, norm_cexp_real]
+    congr 1; ring
+  · simp
+
+
+omit [NeZero N] in
+theorem re_formCoeff_zero {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) (a : Fin n → ℝ) :
+    2 - formP (N := N) n c L 1 0 ≤ (formCoeff (N := N) n c L a 0).re := by
+  have hs := summable_formCoeff_term (N := N) hc L a (0 : Fin n → ZMod N)
+  have hP := summable_formP_term (N := N) hc L one_pos (0 : Fin n → ZMod N)
+  have hre : (formCoeff (N := N) n c L a 0).re =
+      ∑' k, (if (fun i => (k i : ZMod N)) = 0 then
+        formTermC n c L (fun i => -a i) k else 0).re := by
+    rw [formCoeff, ← Complex.reCLM_apply, Complex.reCLM.map_tsum hs]
+    rfl
+  have hsre : Summable fun k : Fin n → ℤ =>
+      (if (fun i => (k i : ZMod N)) = 0 then
+        formTermC n c L (fun i => -a i) k else 0).re :=
+    hs.map Complex.reCLM Complex.reCLM.cont
+  have hsum : (formCoeff (N := N) n c L a 0).re + formP (N := N) n c L 1 0 =
+      ∑' k, ((if (fun i => (k i : ZMod N)) = 0 then
+          formTermC n c L (fun i => -a i) k else 0).re +
+        if (fun i => (k i : ZMod N)) = 0 then
+          Real.exp (-(π * 1 * gq n c L k)) else 0) := by
+    rw [hre, formP, ← hsre.tsum_add hP]
+  have hnn : ∀ k, 0 ≤
+      (if (fun i => (k i : ZMod N)) = 0 then
+        formTermC n c L (fun i => -a i) k else 0).re +
+      if (fun i => (k i : ZMod N)) = 0 then
+        Real.exp (-(π * 1 * gq n c L k)) else 0 := by
+    intro k
+    split_ifs
+    · rw [formTermC, re_cexp_real]
+      have : Real.exp (-(π * gq n c L k)) =
+          Real.exp (-(π * 1 * gq n c L k)) := by congr 1; ring
+      rw [this]
+      have hcos := abs_le.mp
+        (Real.abs_cos_le_one (2 * π * ∑ i, (k i : ℝ) * (-a i)))
+      nlinarith [hcos.1, (Real.exp_pos (-(π * 1 * gq n c L k))).le]
+    · simp
+  have hz : (fun i => ((0 : Fin n → ℤ) i : ZMod N)) = 0 :=
+    funext fun i => by simp
+  have h0 :
+      ((if (fun i => ((0 : Fin n → ℤ) i : ZMod N)) = 0 then
+          formTermC n c L (fun i => -a i) 0 else 0).re +
+        (if (fun i => ((0 : Fin n → ℤ) i : ZMod N)) = 0 then
+          Real.exp (-(π * 1 * gq n c L 0)) else 0)) = 2 := by
+    rw [if_pos hz, if_pos hz, formTermC, re_cexp_real, gq_zero]
+    norm_num
+  have hge := (hsre.add hP).le_tsum (0 : Fin n → ℤ) (fun k _ => hnn k)
+  have h2 : 2 ≤ (formCoeff (N := N) n c L a 0).re + formP (N := N) n c L 1 0 :=
+    h0 ▸ hge.trans_eq hsum.symm
+  linarith
+
+theorem stdAddChar_int_sum {n : ℕ} (k : Fin n → ℤ) (y : Fin n → ZMod N) :
+    ZMod.stdAddChar (∑ i, (k i : ZMod N) * y i) =
+      Complex.exp (((2 * π * ∑ i, (k i : ℝ) * (y i).val / N : ℝ) : ℂ) *
+        Complex.I) := by
+  rw [addChar_sum_eq_prod]
+  simp_rw [stdAddChar_intCast_mul]
+  rw [← Complex.exp_sum]
+  congr 1
+  push_cast
+  simp [mul_comm, mul_assoc, Finset.mul_sum]
+
+theorem formTermC_shift {n : ℕ} (c : Fin n → ℝ) (L : Fin n → Fin n → ℝ)
+    (a u : Fin n → ℝ) (k : Fin n → ℤ) :
+    formTermC n c L (fun i => u i - a i) k =
+      formTermC n c L (fun i => -a i) k *
+        Complex.exp (((2 * π * ∑ i, (k i : ℝ) * u i : ℝ) : ℂ) * Complex.I) := by
+  simp only [formTermC]
+  rw [← Complex.exp_add]
+  congr 1
+  push_cast
+  simp [mul_add, sub_eq_add_neg, add_comm, add_assoc, mul_comm,
+    mul_left_comm, mul_assoc, sum_add_distrib, Finset.mul_sum]
+
+/-- **Finite multi-dimensional Poisson expansion** of a form theta on `ZMod N`. -/
+theorem formTheta_expansion {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) (a : Fin n → ℝ) (γ : Fin n → ZMod N) (x : ZMod N) :
+    (formTheta n c L (fun i => ((γ i * x).val : ℝ) / N - a i) : ℂ) =
+      ∑ ζ : Fin n → ZMod N, formCoeff (N := N) n c L a ζ *
+        ZMod.stdAddChar ((∑ i, ζ i * γ i) * x) := by
+  have hs := summable_formTermC hc L (fun i => ((γ i * x).val : ℝ) / N - a i)
+  have hsa := summable_formTermC hc L (fun i => -a i)
+  rw [← formThetaC_ofReal hc L]
+  have hpt : ∀ k, formTermC n c L (fun i => ((γ i * x).val : ℝ) / N - a i) k =
+      formTermC n c L (fun i => -a i) k *
+        ZMod.stdAddChar (∑ i, (k i : ZMod N) * γ i * x) := by
+    intro k
+    rw [formTermC_shift]
+    congr 1
+    have hdiv : ∑ i, (k i : ℝ) * (((γ i * x).val : ℝ) / N) =
+        ∑ i, (k i : ℝ) * (γ i * x).val / N :=
+      sum_congr rfl fun i _ => by simp [div_eq_mul_inv, mul_assoc]
+    rw [hdiv, ← stdAddChar_int_sum]
+    congr 1
+    exact sum_congr rfl fun i _ => (mul_assoc _ _ _).symm
+  simp_rw [hpt]
+  have hfiber : ∀ k, formTermC n c L (fun i => -a i) k *
+        ZMod.stdAddChar (∑ i, (k i : ZMod N) * γ i * x) =
+      ∑ ζ : Fin n → ZMod N,
+        (if (fun i => (k i : ZMod N)) = ζ then
+          formTermC n c L (fun i => -a i) k else 0) *
+        ZMod.stdAddChar ((∑ i, ζ i * γ i) * x) := by
+    intro k
+    rw [Finset.sum_eq_single (fun i => (k i : ZMod N))]
+    · rw [if_pos rfl]
+      congr 2
+      exact (sum_mul univ (fun i => (k i : ZMod N) * γ i) x).symm
+    · intro ζ _ hne
+      simp only [if_neg hne.symm, zero_mul]
+    · intro h
+      exact (h (mem_univ _)).elim
+  simp_rw [hfiber]
+  have hterm : ∀ ζ ∈ (univ : Finset (Fin n → ZMod N)),
+      Summable fun k : Fin n → ℤ =>
+        (if (fun i => (k i : ZMod N)) = ζ then
+          formTermC n c L (fun i => -a i) k else 0) *
+        ZMod.stdAddChar ((∑ i, ζ i * γ i) * x) :=
+    fun ζ _ => (summable_formCoeff_term (N := N) hc L a ζ).mul_right _
+  change ∑' k, ∑ ζ ∈ univ,
+        (if (fun i => (k i : ZMod N)) = ζ then
+          formTermC n c L (fun i => -a i) k else 0) *
+        ZMod.stdAddChar ((∑ i, ζ i * γ i) * x) =
+      ∑ ζ ∈ univ, formCoeff (N := N) n c L a ζ *
+        ZMod.stdAddChar ((∑ i, ζ i * γ i) * x)
+  rw [Summable.tsum_finsetSum hterm]
+  refine sum_congr rfl fun ζ _ => ?_
+  rw [formCoeff, tsum_mul_right]
+
+
+omit [NeZero N] in
+theorem formCoeff_zero_phase {n : ℕ} {c : Fin n → ℝ} (_hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) {t : ℝ} (_ht : 0 < t) (ζ : Fin n → ZMod N) :
+    formCoeff (N := N) n (fun i => t * c i) L (fun _ => (0 : ℝ)) ζ =
+      (formP (N := N) n c L t ζ : ℂ) := by
+  rw [formCoeff, formP, Complex.ofReal_tsum]
+  refine tsum_congr fun k => ?_
+  split_ifs
+  · rw [formTermC]
+    simp only [neg_zero, mul_zero, sum_const_zero, Complex.ofReal_zero,
+      zero_mul, add_zero, Complex.ofReal_exp, gq_smul]
+    congr 1
+    push_cast
+    ring
+  · rfl
+
+/-! ### The §17.1 datum (`S = 0`) as `GData` -/
+
+variable (N) in
+/-- A §17.1 datum with `S = 0`: frequencies, a positive-definite width form in
+`U D Uᵀ` coordinates, and real phases. -/
+structure FormData where
+  n : ℕ
+  γ : Fin n → ZMod N
+  c : Fin n → ℝ
+  L : Fin n → Fin n → ℝ
+  a : Fin n → ℝ
+  c_pos : ∀ i, 0 < c i
+
+namespace FormData
+
+variable (d : FormData N)
+
+/-- The unnormalised weight at `x`. -/
+def wt (x : ZMod N) : ℝ :=
+  formTheta d.n d.c d.L (fun i => ((d.γ i * x).val : ℝ) / N - d.a i)
+
+/-- The phase-free weight at width scale `t`. -/
+def pfwt (t : ℝ) (x : ZMod N) : ℝ :=
+  formTheta d.n (fun i => t * d.c i) d.L
+    (fun i => ((d.γ i * x).val : ℝ) / N)
+
+end FormData
+
+/-- `FormData` as a general datum: the `GData` fields are proved from
+multi-dimensional Poisson positivity and residue regrouping. -/
+def GData.ofForm (d : FormData N) : GData N where
+  n := d.n
+  γ := d.γ
+  c := formCoeff (N := N) d.n d.c d.L d.a
+  P t := formP (N := N) d.n d.c d.L t
+  wt := d.wt
+  pfwt t := if h : 0 < t then d.pfwt t else fun _ => 0
+  wt_nonneg x := formTheta_nonneg d.c_pos d.L _
+  wt_eq x := formTheta_expansion d.c_pos d.L d.a d.γ x
+  pfwt_nonneg t ht x := by
+    rw [dif_pos ht]
+    exact formTheta_nonneg (fun i => mul_pos ht (d.c_pos i)) d.L _
+  pfwt_eq t ht x := by
+    rw [dif_pos ht]
+    have h := formTheta_expansion (fun i => mul_pos ht (d.c_pos i)) d.L
+      (fun _ => (0 : ℝ)) d.γ x
+    have hθ : formTheta d.n (fun i => t * d.c i) d.L
+        (fun i => ((d.γ i * x).val : ℝ) / N - 0) = d.pfwt t x := by
+      simp [FormData.pfwt]
+    rw [hθ] at h
+    refine h.trans (sum_congr rfl fun ζ _ => ?_)
+    rw [formCoeff_zero_phase d.c_pos d.L ht]
+  P_pos t ht ζ := formP_pos d.c_pos d.L ht ζ
+  norm_c_le ζ := norm_formCoeff_le d.c_pos d.L d.a ζ
+  re_c_zero := re_formCoeff_zero d.c_pos d.L d.a
+  rpow_le t ht ht1 ζ := formP_rpow_le d.c_pos d.L ht ht1 ζ
+
+theorem GData.ofForm_wt (d : FormData N) : (GData.ofForm d).wt = d.wt := rfl
+
 
 end
 

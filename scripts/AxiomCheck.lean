@@ -840,6 +840,27 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.summable_gq
 #print axioms Erdos142Lean.CapSet.BigJump.norm_exp_mul_cos_le
 #print axioms Erdos142Lean.CapSet.BigJump.tsum_gq_cos_nonneg
+#print axioms Erdos142Lean.CapSet.BigJump.gq_zero
+#print axioms Erdos142Lean.CapSet.BigJump.gq_neg
+#print axioms Erdos142Lean.CapSet.BigJump.gq_smul
+#print axioms Erdos142Lean.CapSet.BigJump.tsum_rpow_le
+#print axioms Erdos142Lean.CapSet.BigJump.im_cexp_real
+#print axioms Erdos142Lean.CapSet.BigJump.summable_formP_term
+#print axioms Erdos142Lean.CapSet.BigJump.formP_pos
+#print axioms Erdos142Lean.CapSet.BigJump.formP_rpow_le
+#print axioms Erdos142Lean.CapSet.BigJump.summable_formTermC
+#print axioms Erdos142Lean.CapSet.BigJump.formTheta_eq_re
+#print axioms Erdos142Lean.CapSet.BigJump.formTermC_im_neg
+#print axioms Erdos142Lean.CapSet.BigJump.formThetaC_ofReal
+#print axioms Erdos142Lean.CapSet.BigJump.formTheta_nonneg
+#print axioms Erdos142Lean.CapSet.BigJump.summable_formCoeff_term
+#print axioms Erdos142Lean.CapSet.BigJump.norm_formCoeff_le
+#print axioms Erdos142Lean.CapSet.BigJump.re_formCoeff_zero
+#print axioms Erdos142Lean.CapSet.BigJump.stdAddChar_int_sum
+#print axioms Erdos142Lean.CapSet.BigJump.formTermC_shift
+#print axioms Erdos142Lean.CapSet.BigJump.formTheta_expansion
+#print axioms Erdos142Lean.CapSet.BigJump.formCoeff_zero_phase
+#print axioms Erdos142Lean.CapSet.BigJump.GData.ofForm_wt
 
 -- Erdos142Lean.CapSet.MidTransfer
 #print axioms Erdos142Lean.CapSet.BigJump.apCount_sub_eq
