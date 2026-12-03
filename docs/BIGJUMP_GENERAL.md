@@ -5737,3 +5737,106 @@ quantitative: either produce a (D_full) increment whose gain grows like
 * **Remaining obligation.** A (D_full) increment with a growing gain at
   bounded `C₀`, or a proof that 3AP-freeness caps `r J / D`. The
   regularity residual of Raghavan is a separate, already-isolated cost.
+
+## 44. Round 41: every radius shrink in Raghavan's Theorem 1.4 (2026-12-03)
+
+Round 40 recorded that the residual `(log log N)^{1/6}` in Raghavan,
+[arXiv:2603.27045](https://arxiv.org/abs/2603.27045), comes from a
+`1/poly(d, ℒ)` per-step regularity shrink, and that GLC / theta-Bohr would
+replace that factor by a constant shrink, subject to `FormCoordQ`. This
+section tests that claim against the proof of Theorem 1.4, including
+Proposition 4.2 and Appendix A. Every place a Bohr radius or width shrinks
+is listed, with its factor, and compared with the theta-Bohr / GLC machinery
+of §14–§17 and §26–§37, *assuming* `FormCoordQ`. The section also asks
+whether the iteration ever performs a (D_full) old-width shrink, and how
+Raghavan pays for translate-based almost periods (R16). (BJ §42 belongs to
+the concurrent Lean worker and is not edited here.)
+
+The HTML body of arXiv:2603.27045 was read in full for this check
+(`https://arxiv.org/html/2603.27045`), including Appendix A. The displayed
+Theorem 1.4, not the abstract, is the statement being analysed.
+
+### 44.1 Lean (`RaghavanVolume.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+These are real-number identities for the radius product and the volume
+conversion of Proposition A.4. They do not formalise the increment.
+
+| theorem | content |
+|---|---|
+| `prod_succ_div_eq` | `∏ ρ_{j+1}/ρ_j = ρ_n/ρ_0` |
+| `paid_radius_chain` | a chain `ρ_{j+1} ≥ λ (1/σ_j)^{C₀} ρ_j` with `∏ σ ≤ Γ` gives `ρ_n ≥ λ^n Γ^{-C₀} ρ_0` (the radius form of `LogLogFreePaidStep`) |
+| `radius_chain_of_log_gain` | the same chain as `ρ_{j+1} ≥ e^{-A log σ_j} ρ_j`, giving `ρ_n ≥ e^{-A log Γ} ρ_0` |
+| `volume_exp_eq` | `(4/ρ)^{2d} = exp(2d log(4/ρ))`, the cost of Proposition A.4 on two Bohr sets |
+| `volume_exp_le_of_const_radius` | if `ρ ≥ e^{-C ℓ}` and `d ≤ M ℓ^5` with `ℓ ≥ 1`, then `(4/ρ)^{2d} ≤ exp(2M (log 4 + C) ℓ^6)` |
+| `volume_exp_le_of_log_radius` | if `ρ ≥ e^{-C ℓ log(ℓ+1)}`, the bound is `exp(2M (log 4 + C) ℓ^6 (1 + log(ℓ+1)))` |
+| `two_pow_neg_le_of_exp_pow_six` | `N ≤ exp(K ℓ^6)` implies `2^{-ℓ} ≤ exp(-log 2 · (log N / K)^{1/6})` |
+
+So a paid or constant-shrink increment of Raghavan's rank budget
+(`d = O(ℒ^5)`, `O(ℒ)` steps) yields volume `exp(O(ℒ^6))` and the log-log-free
+`1/6` density shape. A residual `e^{-O(ℒ log ℒ)}` radius yields
+`exp(O(ℒ^6 log ℒ))`, which is Theorem 1.4.
+
+### 44.2 Shrink table (Theorem 1.4, Proposition 4.2, Appendix A)
+
+Raghavan's Bohr set is `B(Λ, ρ) = {x : |1−γ(x)| ≤ ρ for all γ ∈ Λ}`. The
+dilate `B_δ` has the same frequencies and radius `δρ` (Definition A.1). The
+notation `B' ⊆_r B` means `B'` is regular and `B' = B_δ` for some
+`δ ∈ [r/2, r]` (Definition 4.1). The absolute constant `c = 1/(2^{13}·100)`
+is fixed for Lemmas A.5–A.8. In the table, “old” means a dilate of the
+current frequency set; “new” means frequencies are added.
+
+| # | location | what shrinks | factor | frequencies | role |
+|---|---|---|---|---|---|
+| 1 | Prop. 4.2 hypothesis; end of the proof of Thm 1.4 | `B¹ ⊆_{c/d} B`, `B² ⊆_{c/2d} B¹` (and the final `B', B'' ⊆_{c/2d} B^J`) | `(c/d)^{O(1)}` | old, uniform | regularity so that Lemmas A.5–A.8 apply at scale `c/d`, not `cα/d`; the final pair is used in the 3AP count |
+| 2 | Lemma 4.4 | `B' ⊆ B_{c/d}`; then nested regular dilates `B''' ⊆_{c/d} B'' ⊆_{c/d} B'` | `(c/d)^{O(1)}` | old | Hölder lifting and unbalancing, via A.5 and A.7. In the proof of Prop. 4.2 this is `B⁴ ⊆_{c/d} B³ ⊆_{c/d} (2·B²)` |
+| 3 | Lemma 4.4, A.6 | `B⁰ = B_{1+1/200d}` | a slight *widening*, not a shrink | old | regularity neighbourhood |
+| 4 | Lemma 4.8, case (1) | `B'' ⊆_{c/d} B¹`, with `B' = B¹` | `(c/d)` on one of the two sets | old | `A₂` must live on a narrower Bohr set than `A₁`, “to perform the almost-periodicity step later on” |
+| 5 | Lemma 4.8, case (2) | `B'' ⊆_{c/d} B' ⊆_{c/d} B²` | `(c/d)²` | old | when `L^p` is large on a translate of the narrow set |
+| 6 | Lemma 4.5 iteration | each of `J = O(log σ)` (also `O(ℒ(α))`) doubling steps: `B^j = B^{j−2}_δ` with `δ ≥ (c/2d)³`, and `B^{j+1} ⊆_{c/d} B^j` | total `(c/2d)^{O(log σ)}` | old | sifting / bootstrapping of the correlation; conclusion (3) is `B' = B¹_δ` with `δ = (c/d)^{O(log σ)}` |
+| 7 | Prop. 4.2, after Lemma 4.5 | `B⁷ ⊆_{c/d} B⁶`, and `B⁶ ⊆_{c/d} B⁵` | one more `(c/d)` | old | the set `S` of Theorem 4.9, so that `|B⁶ + B⁷| ≤ 2|B⁶|` |
+| 8 | Theorem 4.9 (Croot–Sisask, [9, Thm 5.1]) | no Bohr-radius shrink; a set `X ⊆ B⁷` of relative density `ξ ≥ exp(−O(k² ℒ(α)⁴))` | a density cost in `X`, not a width | — | almost periods, with `ε = 2^{−12}` and later `k = O(1)` |
+| 9 | Lemma 4.10 (Chang, [9, Prop. 5.3]) | `B⁸` of rank `≤ d + O(k² ℒ(α)⁴)` and radius `≥ Ω(ρ₇ · ν / (d² ℒ(ξ)))` | `ν/(d² ℒ(ξ)) = Ω(1/(d² ℒ(α)⁴))` since `ν = Ω(1)` | old widths shrink uniformly; new frequencies `Δ_{1/2}(X)` are added | bootstrap of `X` to a Bohr set |
+| 10 | `k`-fold convolution `μ_X^{(k)}` | support in `k · B⁷` | a constant dilate (`k = O(1)`), absorbed into regularity | — | the tail `2^{1−k}` in the bootstrap |
+| 11 | Outer iteration (proof of Thm 1.4) | `ρ_j ≥ (c/(2d ℒ(α)))^{C log σ_j} ρ_{j−1}`, rank `d_j ≤ d_{j−1} + C ℒ(α)⁴` | the Prop. 4.2 output, i.e. items 1–7 and 9 compounded | mixed | `J = O(ℒ)` steps, `d = O(ℒ^5)`, `ρ_J ≥ exp(−O(ℒ log ℒ))` (`radius_chain_of_log_gain` with `A = O(log(d ℒ))`) |
+| 12 | Proposition A.4 | volume, not a shrink: `|B_ρ| ≥ (ρ/4)^d |B|` | `μ(B')μ(B'') = exp(−O(ℒ^6 log ℒ))` | — | the 3AP comparison `N ≤ exp(O(ℒ^6 log ℒ))` |
+
+No other radius shrink was found in the body of §4, in the proof of Theorem 1.4, or in Appendix A. Lemmas A.5–A.7 are stability and comparison statements at scale `1/(O(d))`; Lemma A.8 is a density-increment alternative, effective at `δ ≈ c/d` rather than `cα/d`, and uses the input sets of item 1 without a further shrink. Lemma A.3 (existence of a regular dilate in `[1/2, 1]`) is a one-time constant-factor regularisation.
+
+### 44.3 Which of these become constant under theta-Bohr / GLC, assuming `FormCoordQ`?
+
+* **Items 1–6, the regularity dilates `⊆_{c/d}`.** Yes, as *stability* statements: exact Gaussian divisibility replaces regularity at a constant shrink `c`, with no `1/d` and no `α` (§14 angle 2, Lean `gaussianReal_eq_conv_of_le`, `exists_translate_ge`). On `ℤ/N` this remains a sketch, with the same smoothing condition as Theorem Q / `FormCoordQ`. If each micro-step of item 6 is a constant `c`, the product is `c^{O(log σ)} = σ^{-O(1)}`, a paid shrink with bounded `C₀` (`paid_radius_chain`).
+* **Item 7, the same dilate used for doubling.** Not automatically. The point of `B⁷ ⊆_{c/d} B⁶` in the proof of Proposition 4.2 is `|A₂ + B⁷| ≤ |B⁶ + B⁷| ≤ 2|B⁶|`, so that Theorem 4.9 applies with `K = α^{-O(ℒ)}`. Regularity at scale `1/d` is what gives the factor `2`. A constant shrink does not give this for classical Bohr sets or for isotropic Gaussians: a constant-factor dilate can change the measure by `exp(Θ(d))` (Proposition A.4 in the widening direction; §14 angle 5). Gaussian divisibility replaces the *averaging* use of regularity, not this doubling bound.
+* **Item 8, Croot–Sisask.** The lemma itself does not shrink a radius. It requires a set `S` with `|A+S| ≤ K|A|`. Raghavan arranges this by item 7. A dimension-free isotropic Gaussian Croot–Sisask is false (§14 angle 5: the ambient itself is a counterexample; the translate cost is `KL = π d x²`). This is R16.
+* **Item 9, Chang.** Yes, for the factor `1/(d² ℒ(ξ))` on *old* widths: GLC / theta-Bohr Chang makes old-width shrink a constant `c` and charges new frequencies only, with rank `O(ℒ(ξ))` at threshold `1/2` (§14 angle 4, §17). This uses `FormCoordQ`.
+* **Item 10.** Already `k = O(1)`. No further issue.
+* **Items 11–12.** These are the product of the inner shrinks. If every inner shrink were constant or paid with bounded `C₀`, the volume would be `exp(O(ℒ^6))` (`volume_exp_le_of_const_radius`, `two_pow_neg_le_of_exp_pow_six`). Because item 7 is not removed, the product retains a `1/poly(d)` factor even at `σ = 1+Θ(1)`, and the volume remains `exp(O(ℒ^6 log ℒ))` (`volume_exp_le_of_log_radius`).
+
+### 44.4 Does the iteration meet (D_full)? How are translate-based almost periods paid?
+
+Raghavan uses translate-based almost periods: Theorem 4.9 produces `X ⊆ B⁷`, and the argument proceeds with the `k`-fold convolution `μ_X^{(k)}` of translates from `X`. This is the setting of R16.
+
+He does not perform the almost-periodicity at a constant shrink of the original ambient `B`. He first narrows to `B⁷` by items 1–7, which include the `(c/d)^{O(log σ)}` paid product and the final `c/d` doubling shrink, and then applies Chang (item 9) at threshold `Δ_{1/2}(X)` with `ν = Ω(1)` and `k = O(1)`. The tail of the bootstrap is `2^{1−k}`, which does not require control of coefficients of `X` below `1/2`. He never shrinks old widths by `2^{−J}` to capture a fine, sub-`η`, high-rank cascade of `X`. **The iteration does not perform a (D_full) shrink.**
+
+The (D_full) leftover of the project's Chang-at-small-`η` path (§36–§43) is a different argument, not this one. FormCoordQ plus GLC at threshold `1/2` would replace item 9 by a constant old-width shrink, and would still not create a (D_full) obligation in this proof, because the tail is already handled by `k = O(1)`.
+
+### 44.5 Verdict, remaining factor, and named conditions
+
+Not every shrink becomes constant under theta-Bohr / GLC, even assuming `FormCoordQ`.
+
+The exact remaining factor is the Croot–Sisask doubling shrink of item 7: one factor `1/poly(d)` per increment (in the paper, `c/d`; in the Gaussian model of §14–§16, a relative width `x` with `log(1/x) = Θ(log d) = Θ(log u)`, typically `d^{−1/4}`), even when the density gain is `σ = 1+Θ(1)`. Over `O(ℒ)` steps with `d = O(ℒ^5)`, this is `log(1/ρ) += O(ℒ log d) = O(ℒ log ℒ)`, and Proposition A.4 gives volume `exp(−O(ℒ^6 log ℒ))`, which is the residual of Theorem 1.4. `FormCoordQ` alone does not remove it.
+
+If, in addition to `FormCoordQ` and Gaussian divisibility on `ℤ/N`, one had an almost-periodicity or doubling lemma that achieved `K = α^{-O(ℒ)}` (or an increment not routed through Theorem 4.9) at a constant shrink of a theta-Bohr ambient — the open ambient-relative almost-periodicity of §14 angle 11 and §16 — then every shrink in the table would be constant or paid with bounded `C₀`. In that case the bookkeeping of §44.1 would give the following theorem-shaped statement, which is *not* available from the inputs assumed in this section and is recorded only to name the missing lemma:
+
+> **Conditional statement, not proved here.** Assume `FormCoordQ`, Gaussian divisibility of theta-Bohr measures on `ℤ/N`, and an ambient-relative Croot–Sisask (or a replacement of Theorem 4.9) with doubling `K = α^{-O(ℒ)}` at constant old-width shrink. Then a density-increment iteration of the shape of Proposition 4.2, with rank budget `d = O(ℒ(α)^5)` over `O(ℒ(α))` steps and radius law `ρ' ≥ λ₀ (α/α')^{C₀} ρ` for absolute `λ₀, C₀`, yields `|B_ρ| ≥ exp(−O(ℒ(α)^6)) N` and therefore `r₃(N) ≤ N exp(−c (log N)^{1/6})` for an absolute `c > 0`, by `volume_exp_le_of_const_radius` and `two_pow_neg_le_of_exp_pow_six` (or by the existing `rothNumberNat_le_of_logLogFreePaidStep`).
+
+The named conditions for that assembly are therefore three, of which only the first was assumed for the line-by-line test, and only the first two are in the project's GLC / theta-Bohr machinery:
+
+1. `FormCoordQ` (GLC / Chang at constant old-width, new frequencies only);
+2. Gaussian divisibility on `ℤ/N` (regularity averaging at constant shrink; still a sketch, the same smoothing as Theorem Q);
+3. ambient-relative Croot–Sisask or doubling at constant shrink (§14.11, §16; R16), which is not known.
+
+### 44.6 Status
+
+* **Proved (Lean):** the radius product in paid and `e^{-A log σ}` form, and the volume conversions `exp(O(ℒ^6))` and `exp(O(ℒ^6 log ℒ))`, together with the log-log-free `1/6` density implication.
+* **Paper, from the proof of Theorem 1.4.** Every shrink is in the table of §44.2. GLC / theta-Bohr, assuming `FormCoordQ`, makes the regularity *averaging* and the Chang old-width factor constant or paid, and does not create a (D_full) shrink in this argument. The remaining factor is the Croot–Sisask doubling shrink `1/poly(d)` per step (item 7 / R16), which reproduces `ℒ^6 log ℒ`.
+* **Remaining obligation.** An ambient-relative almost-periodicity or doubling lemma at constant shrink, or a paid increment that avoids Theorem 4.9, if the log-log-free `1/6` bound is to follow from this transcription. (D_full) remains a separate obligation on the project's other increment path.
