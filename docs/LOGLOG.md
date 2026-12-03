@@ -590,6 +590,15 @@ jump; a blob-field model shows its spectral description is compatible with bound
 (heuristic). Remaining gap (BH): bounded-height (AP2b) dust steps must satisfy
 `Σ_U log(d_j/c) = O(ℒ)`, e.g. number `O(ℒ/log ℒ)`, or get a paid window.
 
+*Status (Path 6, BJ §56).* The 3AP count is an edge sum over `(γ, 2γ)`: it forces pair
+correlation, not `×2` chains or ladders. In (BH) the non-(AP2a) fine count gives
+`Σ_{S_<} ĥ_f(γ)|μ̂(2γ)| ≥ 0.164` (paper). Pairs whose double is in the large spectrum are
+spanned by a dissociated set of size `≤ ℒ⁴` (Lean `half_ladder_chang`) and paid by a comb,
+conditional on (Q_s) as in (AP2a) (paper). Ladders would be cheap (Lean `signed_binary_eq_zero`:
+`O(1)` per rung), and KM's energy is dilation-blind (Lean `sum_selfRep_pow_map`). Numerics (e50):
+greedy 3AP-free sets show no `×2` ladders, and their deficit is spread over `≈ 2|A|` doubly-small
+pairs. Remaining gap (BH′): deficit `≥ 0.082` on pairs with `ĥ_f(γ), ĥ(2γ) < C_Chℒ^{-3}`.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

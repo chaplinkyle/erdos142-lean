@@ -7156,8 +7156,11 @@ the baseline in 54.5 is (B0) (§53), and the outward-bias branch of (REG_ν) rem
 | `tail_sq_le`, `tail_sq_le_of_level` | `a_j ≤ t` (`j<m`), `a_j ≤ K/(j+1)` give `Σ a_j² ≤ mt² + K²/m`, and `≤ 2Kt + t²` at `m ≈ K/t` |
 | `sum_shift`, `sum_double_shift`, `three_count_one_add` | the R45 identity for `1 + cψ` |
 
-Not formalised: Fourier analysis on `ℤ/N`, Lemma 54.2a, Hölder, Chang's lemma, Rudin's
-inequality, the comb positivity of 54.5, and all relative versions.
+Not formalised here: Fourier analysis on `ℤ/N`, Lemma 54.2a, Hölder, the comb positivity of
+54.5, and all relative versions. *(Correction, §56.)* Chang's lemma and Rudin's inequality
+(exponential form) are already in the repo (`ForMathlib/Fourier/Chang.lean`: `Fourier.chang`,
+`Fourier.chang_card`, `Fourier.sum_exp_le_of_dissociated`, with `C_Ch = 2` in the form
+`δ²|Λ| ≤ 2 log(|G|/|A|)`). They are not yet wired into the statements of this section.
 
 ### 54.10 Status
 
@@ -7353,3 +7356,184 @@ and the BSG / Freiman estimate.
   (heuristic).
 * **Exact remaining gap:** (BH), the bounded-height (AP2b) dust steps, plus the conditions of
   55.2(2).
+
+## 56. Path 6: doubling ladders and the (BH) residual (2026-12-03)
+
+This section develops Path 6 of `docs/PATHS_FORWARD.md` against the §55 residual (BH), the
+bounded-height (AP2b) dust steps. Claims are marked **(Lean)**, **(paper)** or **(example /
+heuristic)**. Nothing here is claimed as new. The tools are Chang's lemma, Rudin's inequality,
+Hölder and the `∗`/`∘` comparison, all standard.
+
+**Question.** The 3AP count `Λ₃ = Σ_γ μ̂(γ)² μ̂(−2γ)` links `γ` to `2γ`. In a 3AP-poor set with
+(AP2b)-type spectrum, is the deficit forced onto chains `ξ, 2ξ, 4ξ, …` or onto a few
+one-dimensional ladders?
+
+**Short answer.**
+* The identity forces pair correlation only: a single `×2` edge `(γ, 2γ)` per unit of deficit.
+  It does not force chains of length `≥ 3` (56.3).
+* Pairs whose double `2γ` is large are paid by a halved Chang-span comb (Lean core, comb
+  conditional on (Q_s) as in (AP2a); 56.2).
+* What is left, (BH′), is the doubly-small pairs. Nothing found forces them onto
+  dilation-closed structures. At the small `N` we can reach, the greedy 3AP-free sets show no
+  `×2` ladders (56.6).
+
+### 56.1 Setting and the pair inequality (group model, paper)
+
+The notation is §54: `G = ℤ/N` with `N` odd, `ĥ = |μ̂_A|²`, the fine part `ĥ_f = ĥφ̂²`,
+`2k = 2⌈ℒ⌉`, and `S_≥ = {ĥ_f ≥ u₀}`, `S_< = {ĥ_f < u₀}` at `u₀ = C_Chℒ^{-3}`. Here
+`C_Ch = 2` in the repo's normalisation (`Fourier.chang_card`: `δ²|Λ| ≤ 2 log(|G|/|A|)`). The
+§54 deficit transfer gives `|Σ_γ φ̂(γ)²μ̂(γ)²μ̂(−2γ)| ≥ 0.478` for the fine count.
+
+**Lemma 56.1 (paper).** In (BH), (AP2a) fails, i.e. `‖h_≥‖_{2k} < 0.19`. Then
+`Σ_{γ∈S_<} ĥ_f(γ) |μ̂(2γ)| ≥ 0.164`.
+
+*Proof sketch.*
+1. The `S_≥` part of the count is `⟨F_≥∗F_≥, μ_{2·A}⟩`, where `F_≥` has Fourier support `S_≥`
+   (symmetric).
+2. Hölder gives the bound `‖F_≥∗F_≥‖_{2k}·‖μ_{2·A}‖_{(2k)′}`.
+3. The comparison `‖F∗F‖_{2k} ≤ ‖F∘F‖_{2k}` holds because the `∘` coefficients are the moduli
+   of the `∗` coefficients. Also `‖μ_{2·A}‖_{(2k)′} = α^{-1/2k} ≤ e^{1/2}`. So the `S_≥` part
+   is `< 0.19·e^{1/2} < 0.314`.
+4. The `S_<` part is therefore `≥ 0.478 − 0.314 = 0.164` in absolute value, and the triangle
+   inequality finishes.
+
+### 56.2 Half-ladders into the large spectrum are paid (Lean core + paper)
+
+Split `S_<` by the size of the double: `Γ = {γ : |μ̂(2γ)|² ≥ v₀}` with `v₀ = C_Chℒ^{-3}`.
+
+* **Half-ladder Chang (Lean `half_ladder_chang`).** For an automorphism `e` (doubling, since `N`
+  is odd), the set of characters `γ` with `‖Σ_{x∈A} γ(e x)‖ ≥ δ|A|` is spanned by
+  `{0,±1}`-combinations of a dissociated `Λ ⊆ Γ` with `δ²|Λ| ≤ 2ℒ`. Take `δ = √v₀`; then
+  `|Λ| ≤ ℒ⁴`. The proof is Chang applied to `e(A)`, because `|e(A)| = |A|`.
+* **Comb (paper, conditional on (Q_s)).** Suppose `Σ_{γ∈Γ∩S_<} ĥ_f(γ)|μ̂(2γ)| ≥ 0.082`. Since
+  `|μ̂| ≤ 1`, the fine mass on `Γ` is `≥ 0.082`. The Chang-span comb of §54.5 built on `Λ`
+  (instead of a basis of `S_≥`) has `ŵ ≥ e^{-πc²}` on `Γ`, so it gains `≥ e^{-πc²}·0.082/Z`.
+  That is `≥ ε/4` when `Z ≤ 10.5 e^{-πc²}`, at cost `½|Λ| log s + O(|Λ|)`, the same as (AP2a).
+  Positivity uses `ĥ ≥ 0` only.
+
+So either the half-ladder part is paid in the same way as (AP2a), or:
+
+**(BH′) (the exact residual).** `Σ_{γ : ĥ_f(γ) < u₀, ĥ(2γ) < v₀} ĥ_f(γ)|μ̂(2γ)| ≥ 0.082`. The
+deficit sits on pairs `(γ, 2γ)` that are both below the Chang threshold `ℒ^{-3}`.
+
+The `−γ/2` direction needs nothing new: a pair with `ĥ_f(γ)` large is already in `S_≥`.
+
+### 56.3 What the identity does and does not force
+
+1. **Edges, not chains (paper).** `Λ₃` is a sum over the edges `(γ, 2γ)` of the functional graph
+   of `×2`. A deficit spread over edges whose `×2`-graph components have size 2 is consistent
+   with the identity. Nothing in the count couples `2γ` to `4γ`. (The `ξ ↦ ξ` and `ξ ↦ −2ξ`
+   roles are not symmetric, so there is no telescoping.)
+2. **Ladders would be cheap (Lean `signed_binary_eq_zero` + paper).** `Σ_{j<J} ε_j2^j = 0` with
+   `ε_j ∈ {−1,0,1}` forces `ε = 0` in `ℤ`. Hence for a unit `ξ` and `2^J ≤ N`, the rungs
+   `{2^jξ}_{j<J}` are dissociated in `ℤ/N`, since `|Σ ε_j2^j| < 2^J ≤ N`. They lie in the
+   rank-1 progression `{mξ : |m| < 2^J}`, whose one-direction comb costs `J log 2 + O(1)`,
+   i.e. `O(1)` per rung, against `½ log s` per rung for a Chang-span comb. So ladders, *if
+   present*, are cheaper than the generic case. The open question is their existence, not their
+   cost.
+3. **Dyadic level pigeonhole (paper).** Pigeonhole `(ĥ_f(γ), ĥ(2γ))` into dyadic cells
+   `(2^{-i}, 2^{-j})`. A cell with `u = 2^{-i} < ℒ^{-3}` has Chang dimension up to `2ℒ/u > ℒ⁴`.
+   That exceeds `M_new`, so no single-step comb is affordable. This is exactly why (BH′) is
+   not covered, and it is the same obstruction as §54.11 ("lowering `u₀`").
+
+### 56.4 Dilation and the physical-space energy
+
+* **KM is dilation-blind (Lean `selfRep_map_equiv`, `sum_selfRep_pow_map`).** We have
+  `r_{e(A)}(e t) = r_A(t)`, so every moment `Σ_t r_A(t)^p` is invariant under an automorphism.
+  On the Fourier side `μ̂_{m·A}(γ) = μ̂_A(mγ)`. Replacing `A` by `2·A` therefore gives no new
+  identity: the sifting and the bump see the orbit of `A` under dilation as one object. A
+  dilation-ladder decomposition has to come from the count `⟨g, μ_{2·A}⟩`, the only place
+  where `A` and `2·A` meet. That is the edge structure of 56.3(1).
+* **Bourgain's `ξ → 2ξ` (paper).** In Bourgain's density increment the doubling enters as the
+  two-scale pair `B`, `2·B′` (Bohr sets with a constant `1/2` shrink of radius). Since
+  `2·B(Γ,ρ) = B(Γ∘(½·), ρ)`, dilation acts on Bohr sets by relabelling, at `O(1)` cost per step.
+  It does not localise the energy.
+* **Gowers / `U²` view (paper).** The 3AP count is `U²`-controlled. Cauchy–Schwarz on (BH′)
+  gives `Σ ĥ_f(γ)|μ̂(2γ)| ≤ (Σ ĥ_f²)^{1/2}(Σ ĥ)^{1/2}`, and `Σ ĥ = 1/α`. The resulting
+  `U²`-type control `Σ_{γ≠0}|μ̂|⁴ ≳ α` loses a factor `α^{-1}` against a density increment.
+  Higher Gowers norms play no role for `k = 3`.
+
+### 56.5 Orbit decomposition
+
+The `×2` orbits on `(ℤ/N)^×` have length `ord_N(2)`. Grouping `Λ₃` by orbits is exact, but in
+the e50 greedy sets each orbit carries only `O(1)` edges of the deficit (largest `×2`-component
+`2`). Orbit grouping therefore gives no compression beyond the edge count (example).
+
+### 56.6 Numerics (`docs/experiments/e50_doubling_ladders.py`, about 13 s)
+
+**Definitions.**
+* `a(γ) = |μ̂(γ)|²` with `μ̂(0) = 1`, and `D = −Σ_{γ≠0} Re μ̂(γ)²μ̂(−2γ)`. For 3AP-free `A`,
+  `D + 1/(Nα²) = 1`.
+* At level `u`, `S = {a ≥ u}`.
+* "Share" is the part of `D` from edges with `γ` and `2γ` both in `S`, one of them in `S`
+  ("half"), or neither ("none").
+* `R_m = #{γ∈S : mγ∈S}/|S|` is compared with `base = |S|/N`. "chain" is the longest `×2` chain
+  in `S`.
+
+| set | `N` | `α` | `ℒ` | `D` | pairs for `D/2` | share none / half / both (`u = α`) | `R₂` vs base | chain |
+|---|---|---|---|---|---|---|---|---|
+| greedy 3AP-free | 10007 | .021 | 3.9 | .77 | 249 | .75 / .23 / .01 | .02 vs .013 | 2 |
+| greedy 3AP-free | 30011 | .012 | 4.4 | .78 | 526 | .75 / .23 / .02 | .03 vs .011 | 2 |
+| greedy 3AP-free | 100003 | .007 | 5.0 | .80 | 1540 | .84 / .15 / .01 | .02 vs .007 | 2 |
+| random (control) | 100003 | .007 | 5.0 | −.23 | — | .77 / .21 / .02 | .01 vs .007 | 2 |
+| base-3 digits | 600011 | .007 | 5.0 | .96 | 6 | .11 / .03 / .86 | .07 vs .006 (`R₃` .54) | 4 |
+| Behrend | 2000003 | .0001 | 9.0 | (trivial APs dominate) | — | — | `u=4/|A|`: .12 vs .03 (`R₈` .28) | 8 |
+
+**Readings.**
+* **Greedy (the AP2b-like case).** Here `max a/α ≈ 2–3`: there is no large spectrum, and the
+  levels `16/|A|` and `64/|A|` are empty. The deficit is spread out: the number of pairs
+  carrying half of `D` grows roughly like `N^{0.8}` (`≈ 1.2–2.2|A|`). 75–84% of `D` sits on
+  pairs with both `a(γ), a(2γ) < α`. The `×2` enrichment is `R₂/base ≈ 1.5–3`, similar to the
+  random control, and the largest `×2` component of `S` is `2`. **No ladders.**
+* **Structured sets (base 3, Behrend).** Ladders appear under the digit dilation: `×3` for
+  base 3 (`R₃ ≈ 0.4–0.65`) and `×2M` for Behrend (`R_{2M} ≈ 0.2–0.4`). Weaker `×2` chains reach
+  length `4–11`. But these sets have large coefficients (`max a/α ≈ 50` and `10³–10⁴`), and
+  base 3 concentrates `D` on `5–6` pairs. They are the box/periodic type handled by
+  (AP1)/(AP2a), not (AP2b).
+* **Caveats.** At these sizes `ℒ ≤ 9`, so `ℒ^{-3}` is close to `α` and the levels do not
+  separate. There is no Bohr ambient and no coarse/fine split. Behrend's count at feasible `N`
+  is dominated by trivial APs. The numbers say nothing about the asymptotic regime.
+
+### 56.7 Angles (12)
+
+1. **Dilation-orbit decomposition.** Exact, but no compression: `O(1)` edges per orbit in the
+   greedy sets (56.5).
+2. **Pair inequality.** Paper (56.1): `Σ_{S_<} ĥ_f|μ̂(2·)| ≥ 0.164`.
+3. **Half-ladder Chang.** Lean core; the comb is paid, conditional on (Q_s) (56.2).
+4. **The `−ξ/2` side.** Already (AP2a) (56.2).
+5. **2-adic / ladder Chang.** Truncated ladders are dissociated (Lean in `ℤ`, paper in `ℤ/N`).
+   They are cheap rank-1 GAPs at `O(1)` per rung (56.3(2)). Existence is not forced.
+6. **Chains from the identity.** Not forced; the count is an edge sum (56.3(1)).
+7. **KM energy versus 2-dilation.** Dilation-blind (Lean, 56.4).
+8. **Bourgain's `ξ → 2ξ`.** Relabelling of Bohr sets at `O(1)` cost; no localisation (56.4).
+9. **Gowers / `U²` / Cauchy–Schwarz.** Loses `α^{-1}` (56.4).
+10. **Dyadic level pigeonhole on (BH′).** Chang dimension `> ℒ⁴` below `ℒ^{-3}`; this is the
+    obstruction, quantified (56.3(3)).
+11. **Numerics on greedy 3AP-free sets.** No `×2` ladders; the deficit is spread over
+    `≈ 2|A|` doubly-small pairs (56.6).
+12. **Structured examples (base 3, Behrend).** They have ladders under the digit dilation, but
+    they are large-coefficient (box/periodic) sets, not (AP2b) (56.6).
+
+### 56.8 Lean (`DoublingLadder.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `half_ladder_chang` | Chang for `{γ : ‖Σ_A γ∘e‖ ≥ δ\|A\|}`, `e` an automorphism: dissociated spanning `Λ`, `δ²\|Λ\| ≤ 2 log(\|G\|/\|A\|)` |
+| `signed_binary_eq_zero` | `Σ_{j<J} ε_j 2^j = 0`, `ε_j ∈ {−1,0,1}` ⇒ `ε_j = 0` |
+| `selfRep_map_equiv` | `r_{e(A)}(e t) = r_A(t)` |
+| `sum_selfRep_pow_map` | `Σ_t r_{e(A)}(t)^p = Σ_t r_A(t)^p` |
+
+`half_ladder_chang` is a corollary of the repo's `Fourier.chang`. Not formalised: Lemma 56.1,
+the comb of 56.2, the `ℤ/N` ladder dissociation, and the numerics.
+
+### 56.9 Status
+
+* **Answered.** The 3AP-deficit identity forces `(γ, 2γ)` pair correlation, not chains or
+  ladders. The energy is **not** shown to be forced onto dilation-closed structures. The
+  small-`N` greedy data show no such structure.
+* **Paid (conditional on (Q_s)).** The part of the deficit on pairs whose double is in the large
+  spectrum `≥ ℒ^{-3}`: half-ladder Chang (Lean) plus the comb (paper).
+* **Exact remaining gap.** (BH′) inside (BH): fine-count deficit `≥ 0.082` on pairs
+  `(γ, 2γ)` with `ĥ_f(γ) < C_Chℒ^{-3}` and `ĥ(2γ) < C_Chℒ^{-3}`. These steps must still be
+  counted (`Σ_U log(d_j/c) = O(ℒ)`) or given a paid window. A ladder structure would be one
+  such window, at `O(1)` per rung, but none is forced.

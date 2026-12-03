@@ -332,6 +332,13 @@ annulus sits on `poly(ℒ)` ladders, and capture each ladder with combs along on
 
 *Next round.* A numerical ladder test on the e46 cascades.
 
+*Status (BJ §56).* The identity forces `(γ, 2γ)` edges, not chains (paper). Half-ladders into
+the large spectrum are paid: half-ladder Chang (Lean) plus a comb, conditional on (Q_s). Ladders
+would cost `O(1)` per rung (Lean dissociation of `2^j`). KM energy is dilation-blind (Lean).
+e50: no `×2` ladders in greedy 3AP-free sets; ladders appear only under digit dilations in
+base-3/Behrend sets, which are large-coefficient (box) type. Open: (BH′), the doubly-small pairs
+carrying `≥ 0.082` of the fine deficit. Lean: `DoublingLadder.lean`.
+
 ### Path 7. Obstruction-preserving sandbox (seed 5, recast)
 
 *Plain language.* We need a toy world that still has the real difficulty. Finite-field spaces and

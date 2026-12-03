@@ -1148,3 +1148,9 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJumpLadder.unpaid_sum_le
 #print axioms Erdos142Lean.CapSet.BigJumpLadder.high_level_moment_le
 #print axioms Erdos142Lean.CapSet.BigJumpLadder.ladder_tail_le
+
+-- Erdos142Lean.CapSet.DoublingLadder
+#print axioms Erdos142Lean.CapSet.DoublingLadder.half_ladder_chang
+#print axioms Erdos142Lean.CapSet.DoublingLadder.signed_binary_eq_zero
+#print axioms Erdos142Lean.CapSet.DoublingLadder.selfRep_map_equiv
+#print axioms Erdos142Lean.CapSet.DoublingLadder.sum_selfRep_pow_map
