@@ -5465,3 +5465,228 @@ constant in the exponent.
   a Lean account of Raghavan's residual `poly(d)` factor. The gap is still
   (D_full), now with a documented relation to the literature's radius
   control.
+
+
+## 43. Round 40: a paid radius law for a (D_full) increment (2026-12-03)
+
+The question left at the end of §41 is whether a (D_full) increment admits a paid
+radius law `ρ' ≥ λ₀ (α/α')^{C₀} ρ` (`LogLogFreePaidStep`), or a precise
+quantitative gap. This section compares the gain a faint high-rank multi-scale
+ripple can force (joint peaks, §30) with the width cost `2^{−J}` on
+`ω(D/J)` old directions, records exactly where Raghavan's residual
+`(log log N)^{1/6}` comes from, and checks whether the GLC / theta-Bohr
+machinery of §17 and §26–§37 removes that source. (BJ §42 belongs to the
+concurrent Lean worker and is not edited here.)
+
+### 43.1 Lean (`DFullPaid.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `paid_uniform_two_pow` | a uniform shrink `x = 2^{−J}` is paid iff `λ₀ 2^J ≤ g^{C₀}` |
+| `le_inv_iff_mul_le_one` | `a ≤ b⁻¹` iff `a b ≤ 1`, for `0 < b` |
+| `paid_volume_two_pow` | an anisotropic shrink of `r` widths by `2^{−J}` is paid, in the volume form of a rank-`D` Bohr set, iff `λ₀^D 2^{r J} ≤ g^{C₀ D}` |
+| `unpaid_volume_of_pow_lt` | the volume law fails when `g^{C₀ D} < λ₀^D 2^{r J}` |
+| `unpaid_volume_of_one_add_lt` | likewise if `g ≤ 1+δ` and `(1+δ)^{C₀ D} < λ₀^D 2^{r J}` |
+
+The second displayed law is the comparison of log-volume `r J log 2` (the cost
+in §40) with the budget `D (log(1/λ₀) + C₀ log g)`. It is the natural
+anisotropic form of `LogLogFreePaidStep`. The first law is the literal
+single-radius form of that hypothesis.
+
+### 43.2 Raghavan's residual, exactly
+
+The residual is read from the proof of Theorem 1.4 in
+[arXiv:2603.27045](https://arxiv.org/abs/2603.27045), assuming Proposition 4.2,
+not from the abstract.
+
+Proposition 4.2 supplies a density increment of relative size `σ`, on a Bohr set
+of rank at most `d + O(ℒ(α)^4)` and radius at least
+`Ω((c/(2d ℒ(α)))^{O(log σ)} ρ)`, for some
+`σ ∈ [1+2^{−12}, α^{−1}]`. Iterating:
+
+* the product of the `σ_j` is at most `α^{−1}`, so there are `J = O(ℒ(α))`
+  steps;
+* the rank accumulates as `d_j ≤ O(ℒ(α)^5)`;
+* the final radius is
+  `ρ_J ≥ ∏ (c/(2d ℒ(α)))^{O(log σ_j)} ≥ exp(−O(ℒ(α) log ℒ(α)))`.
+  (Including or dropping `d ~ ℒ(α)^5` in the base changes only the implied
+  constant in `O(ℒ log ℒ)`, since `log(d ℒ) = O(log ℒ)`.)
+
+Lemma A.4 then gives
+`μ(B') μ(B'') = exp(−O(ℒ(α)^6 log ℒ(α)))`, which is the volume cost
+`d log(1/ρ) ~ ℒ^5 · ℒ log ℒ`. The 3AP comparison rearranges to
+`N ≤ exp(O(ℒ(α)^6 log ℒ(α)))`, hence
+`ℒ(α) ≳ (log N / log ℒ(α))^{1/6}`, and
+`log ℒ(α) ~ log log N` produces the factor `(log log N)^{−1/6}` in
+Theorem 1.4.
+
+The `log ℒ` is specifically the per-step regularity / Chang factor
+`1/poly(d, ℒ)`, raised to `O(∑ log σ_j) = O(ℒ)`, not a
+`(D_full)`-type shrink of old widths by `2^{−J}`.
+
+Naive radius dilation `α^{O(1)}` at each of `O(ℒ)` steps would give
+`log(1/ρ) ~ ℒ^2` and volume `ℒ^7`, a “loss of two logarithms” versus the
+finite-field exponent `1/5`. Careful control of Proposition 4.2 reduces that
+to `ℒ^6 log ℒ`, a gap of `1+o(1)` in the reciprocal exponents, with the
+`log ℒ` left over.
+
+### 43.3 Does GLC / theta-Bohr remove that source?
+
+Yes, that specific source, if a constant-shrink step with `M ≲ u^4` new
+frequencies is available. GLC (§17, assembled in §26–§37) is designed to
+produce a density increment at a constant old-width shrink `c`, with
+`O(η^{−2} L(ξ))` births and no `c/d` factor. Then
+`ρ_J ≥ c^{O(ℒ)} = exp(−O(ℒ))`, and the volume is `d log(1/ρ) = O(ℒ^6)`
+without the `log ℒ`. That is exactly the project's conditional bound
+`r₃(N) ≤ 12 N exp(−c (log N)^{1/6})` from `LogLogFreePaidStep` with bounded
+`C₀` and `λ₀` (or `LogLogFreeStep`, `C₀ = 0`).
+
+This removal is not complete in Lean: `FormCoordQ` remains on the general
+theta-Bohr data. And it does not pay a `(D_full)` shrink of `ω(D/J)` old
+widths by `2^{−J}` (R66). Those are two different costs.
+
+### 43.4 The gain versus the width cost
+
+A coherent faint cascade, with coefficients `c_ξ` at `r J` designed tones,
+has first-order joint-peak gain `g ≤ 1 + κ Σ |c_ξ|` at the fine scale
+(`one_add_sum_le_prod`, §30). The increment is available only after the
+widths have been narrowed by `2^{−J}`: a constant-width joint peak does not
+make the characters `2^{J} ξ` small.
+
+*Uniform-radius law* (`paid_uniform_two_pow`, the literal hypothesis):
+`g^{C₀} ≥ λ₀ 2^J`, i.e. `g ≥ λ₀^{1/C₀} 2^{J/C₀}`.
+
+*Volume law* (`paid_volume_two_pow`, the §40 cost):
+`g^{C₀ D} ≥ λ₀^D 2^{r J}`, i.e. `g ≥ λ₀^{1/C₀} 2^{r J/(C₀ D)}`.
+In the (D_full) regime `r J = ω(D)`, the exponent `r J / D` is `ω(1)`, so
+a fixed `C₀, λ₀` requires a superconstant gain `2^{ω(1)/C₀}`.
+
+### 43.5 Numerics (e49, `docs/experiments/e49_dfull_paid.py`)
+
+Same model as e48, `N = 2^{20}`, faint products `(R, J, ε) = (8, 6, 0.10)` and
+`(8, 8, 0.08)`, with `λ₀ = 1`. `g_lin = 1 + Σ |hat|` at the designed tones;
+`g_peak` is the mean of the Riesz density on a soft fine neighbourhood
+`{x : max_r ‖2^{J−1} f_r x / N‖ ≤ τ}`.
+
+| family, `(8, 6, 0.10)` | `g_lin` | `g_peak` (`τ = 1/8`, `1/16`, `1/32`) |
+|---|---|---|
+| density | 4.59 | 6.29, 6.63, 6.72 |
+| Bernoulli | 4.41 | (neighbourhood of the density) |
+| greedy-on-riesz | 5.46 | (under-resolved, as in e48) |
+
+At `(8, 8, 0.08)`: density `g_lin = 4.64`, `g_peak = 4.62, 4.82, 4.87`.
+
+Required gains and the volume test `g_lin^{C₀ D} ≥ 2^{R J}` (density):
+
+* `C₀ = 1`, `J = 6`: uniform / `D = R` requires `g = 64`. Measured `g ≈ 4.6–6.7`.
+  Unpaid (`unpaid_volume_of_pow_lt`). For `D ≥ 10 R`, required `g_vol ≤ 1.52`,
+  paid.
+* `C₀ = 4`, `J = 6`: required `g_unif = 2.83`. Measured gain pays, including at
+  `D = R`.
+* `C₀ = 1`, `J = 8`: required `g_unif = 256`. Unpaid at `D = R`. Paid once
+  `D ≥ 10 R` (`g_vol ≤ 1.74`).
+* `C₀ = 4`, `J = 8`: required `g_unif = 4.00`. Density `g_lin = 4.64` and
+  `g_peak ≈ 4.87` pay, narrowly, at `D = R`.
+
+A comfortable sub-`η` 3AP-free cascade was again not obtained, and not ruled
+out. The greedy sample's `g_lin` is of the same order as the density's, but
+under-resolved.
+
+### 43.6 Angles
+
+1. **The two paid laws are not the same.** The literal hypothesis shrinks every
+   old width by `2^{−J}` and asks for `g ≥ 2^{J/C₀}`. The volume law charges
+   only the `r` cascade directions and asks for `g ≥ 2^{r J/(C₀ D)}`. They
+   agree when `D = r`. In (D_full) one has `r = ω(D/J)`, so `D` is larger
+   than `r` and the volume law is the one that matches §40.
+2. **Raghavan's residual is `ℒ^6 log ℒ` from `1/poly(d, ℒ)` per step.** It is
+   not a `(D_full)` width of `2^{−J}`. The exact source is the proof of
+   Theorem 1.4, recorded in §43.2.
+3. **GLC removes that residual, not the (D_full) cost.** A constant shrink
+   replaces `exp(−O(ℒ log ℒ))` by `exp(−O(ℒ))` in the final radius, which
+   drops the `log ℒ` and with it the `(log log N)^{1/6}`. `FormCoordQ` is
+   still open, and the `2^{−J}` shrink of old cascade widths is unchanged
+   (R66).
+4. **The fine-scale increment is a joint peak after the shrink.**
+   `one_add_sum_le_prod` gives a first-order gain `1 + Σ |c|` only on a set
+   where the fine characters are small, which is the narrower Bohr set. A
+   constant-width birth does not access this increment.
+5. **e49: the measured gain is a constant, about `4` to `7`.** For these
+   faint products, `g_lin ≈ 4.5` and `g_peak ≈ 5–7`. The uniform law with
+   `C₀ = 1` requires `64` or `256` and fails. With `C₀ = 4` it is met at
+   these depths, narrowly at `J = 8`.
+6. **The volume law pays as soon as `D` is a modest multiple of `r`.** At
+   `C₀ = 1` and `D ≥ 10 r`, required `g_vol` is `1.5–1.7`, below the measured
+   gain. In a typical KM ambient of rank `D ≈ u^5` with a cascade of fixed
+   rank, the volume law would pay easily. (D_full) is the complementary
+   regime `r J = ω(D)`.
+7. **In the (D_full) regime the volume law requires a superconstant gain.**
+   `g ≥ 2^{ω(1)/C₀}` for a fixed `C₀, λ₀`. A faint ripple whose total
+   Fourier mass `Σ |c|` stays bounded cannot meet this once the little-omega
+   is large. `unpaid_volume_of_one_add_lt` records the gap:
+   `(1+δ)^{C₀ D} < 2^{r J}` when `δ` is bounded and `r J / D → ∞`.
+8. **Parseval caps the linear gain, but not always below the threshold.**
+   `Σ |c| ≤ √(r J) ‖c‖₂`. If the 4-energy (and so `‖c‖₂²`) is itself
+   sub-`η` with `η` as small as `10^{−8}/u`, the cap can sit below
+   `2^{ω(1)/C₀}` for large omega, or above it, depending on the size of
+   `ω(1)` and `η`. e49 does not reach the `ω(D)` regime, so this remains a
+   parameter comparison, not a numerical obstruction at feasible `N`.
+9. **Adding the fine characters as new frequencies is outside the `M` budget
+   when `r = ω(D/J)` is large.** `LogLogFreePaidStep` allows
+   `M ≤ 10^{16} u^4` new frequencies. For `J` bounded, `ω(D/J)` can exceed
+   that budget, so the rank-cost route (constant radius, new frequencies
+   `2^J ξ`) is not available in general. The question remains a width
+   question.
+10. **A bounded `J` is a constant in the exponent.** As in §41, a single
+    increment of fixed depth `J` with a fixed gain `g` and a fixed `C₀`
+    either pays or leaves a constant factor, not a `log log`. The `log log`
+    appears only if `J` or `r J / D` grows with `u`, or if the unpaid
+    shrink is the regularity `1/poly(d)` of §43.2.
+11. **Proposition 4.2 already has a paid shape, with a growing `C₀`.**
+    Raghavan's radius is `ρ' ≳ (c/(d ℒ))^{O(log σ)} ρ`, which is
+    `LogLogFreePaidStep` with `C₀ ~ log(d ℒ)`. That `C₀` grows with `u`,
+    and `rothNumberNat_le_of_logLogFreePaidStep` then puts `C₀` into the
+    constant `B`, which brings back the `log log` (`LogLogPaid.lean`, the
+    remark on `kmStepSupplyPaid_of_supply_pow`). A paid law for (D_full)
+    has to keep `C₀` bounded.
+
+### 43.7 Verdict
+
+Conditional, with an exact gap in the (D_full) regime.
+
+* A (D_full) increment does **not** admit the literal uniform-radius law
+  `ρ' ≥ λ₀ (α/α')^{C₀} ρ` with a bounded `C₀` and a bounded gain, once the
+  depth `J` is large: the required gain is `λ₀^{1/C₀} 2^{J/C₀}`
+  (`paid_uniform_two_pow`). e49: unpaid at `C₀ = 1` for `J = 6, 8`; paid at
+  `C₀ = 4` for those fixed depths.
+* In the volume form that matches §40, the same increment **is paid** when
+  `r J / D` is bounded and the gain is of the size seen in e49
+  (`g ≈ 4–7`). It is **unpaid** in the (D_full) regime `r J = ω(D)`, for
+  any fixed `C₀, λ₀`, as soon as the gain stays bounded: the gap is
+  `g^{C₀ D} < λ₀^D 2^{r J}` (`unpaid_volume_of_pow_lt`,
+  `unpaid_volume_of_one_add_lt`).
+* Raghavan's residual is the `log ℒ(α)` in `ℒ^6 log ℒ`, from a
+  `1/poly(d, ℒ)` regularity shrink, not from (D_full). GLC / theta-Bohr
+  would remove that residual (constant shrink, volume `O(ℒ^6)`), subject to
+  `FormCoordQ`, and would not pay the (D_full) width.
+
+The remaining obligation is therefore unchanged in substance, now
+quantitative: either produce a (D_full) increment whose gain grows like
+`2^{ω(1)/C₀}`, with `C₀` bounded, or show that 3AP-freeness forbids
+`r J / D` from growing with `u`.
+
+### 43.8 Status
+
+* **Proved (Lean):** the exact paid criteria `paid_uniform_two_pow` and
+  `paid_volume_two_pow`, and the unpaid corollaries when the gain is too
+  small, including a `1+δ` bound.
+* **Paper:** Raghavan's residual is `ℒ^6 log ℒ` from `1/poly(d, ℒ)`
+  (Theorem 1.4 proof); GLC removes that source, not the `2^{−J}` old-width
+  shrink; the (D_full) volume law requires `g ≥ 2^{ω(1)/C₀}`.
+* **Numerics (e49):** faint ripple gain `g_lin ≈ 4.5–6.3`, `g_peak ≈ 5–7`;
+  uniform law unpaid at `C₀ = 1`, paid at `C₀ = 4` for `J ≤ 8`; volume law
+  paid once `D ≳ 10 r` at these depths, unpaid in the growing-`ω` regime
+  for bounded `g`.
+* **Remaining obligation.** A (D_full) increment with a growing gain at
+  bounded `C₀`, or a proof that 3AP-freeness caps `r J / D`. The
+  regularity residual of Raghavan is a separate, already-isolated cost.
