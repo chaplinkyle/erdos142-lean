@@ -5467,6 +5467,53 @@ constant in the exponent.
   control.
 
 
+## 42. Round 41: unimodular completion and LDL transport for Theorem Q in coordinates (2026-12-03)
+
+**Question.** Discharge `FormCoordQ` (§37): complete a primitive vector of `ℤⁿ` to a basis; transport Mathlib's `Matrix.LDL` factorisation into the `gq` coordinates; turn `form_tail_le` into a concrete packing count and a useful `K` (e.g. `T^{-r}`); treat `S ≠ 0` by a `β → ∞` limit or a direct quotient; then an unconditional `glc_form_sized`, or a single smaller named field.
+
+**Short answer.** Two of the four pieces are in Lean (`ThetaBohrCoord.lean`). A primitive `v ∈ ℤⁿ` is the first vector of a `ℤ`-basis (`exists_basis_of_primitive`), via Mathlib's Bézout identity `Finset.gcd_eq_sum_mul`, a PID basis of the dual pairing's kernel, and `Basis.mkFinCons`. A real positive-definite matrix is written as `L D Lᵀ` by Mathlib's LDL decomposition and then normalised to unitriangular `U D Uᵀ` form, so the quadratic form equals `gq` (`matrixForm_eq_gq`, `FormCoords.ofPosDef`). The packing count that would turn `form_tail_le` into a useful `K`, the fibre merge, the `S ≠ 0` quotient, and an unconditional `glc_form_sized` are not proved. The remaining field is still `FormCoordQ`.
+
+### 42.1 What is in Lean (`Erdos142Lean/CapSet/ThetaBohrCoord.lean`, all in `AxiomCheck`)
+
+| result | content |
+|---|---|
+| `intPairing`, `exists_int_pairing_eq_gcd`, `exists_int_pairing_eq_one` | The integer pairing `∑ wᵢ xᵢ`; Mathlib's `Finset.gcd_eq_sum_mul` realises the coordinate gcd as a pairing |
+| `gcd_eq_one_iff_exists_pairing` | Primitivity (`Finset.univ.gcd v = 1`) iff a dual of pairing `1` exists |
+| `exists_basis_of_primitive` | A primitive `v ∈ ℤⁿ` (`n ≥ 1`) is the first vector of some `ℤ`-basis of `ℤⁿ` |
+| `lowerInv_isLowerTriangular`, `lower_isLowerTriangular`, `lower_diag_ne_zero` | Mathlib's `LDL.lowerInv` is lower triangular; so is its inverse `LDL.lower`; the diagonal is nonzero |
+| `realForm`, `matrixForm`, `realForm_eq_ldl`, `diagEntries_pos` | The quadratic form `xᵀ S x` equals `Σᵢ Dᵢ (Lᵀ x)ᵢ²`; the LDL diagonal is positive |
+| `formDiag`, `formOff`, `formDiag_pos`, `gq_eq_sum` | Unitriangular coefficients `cᵢ = Dᵢ Lᵢᵢ²`, and the expansion of `gq` as a sum of completed squares |
+| `matrixForm_eq_gq`, `FormCoords.ofPosDef` | Every real `PosDef` matrix has `gq` coordinates, via this normalisation of Mathlib's LDL factorisation |
+
+The first milestone was the primitive-vector basis (`89d4598`); the second was the LDL transport (`0ef0f2f`).
+
+### 42.2 Assumed or open
+
+* The fibre merge: after placing a short primitive relation as the first basis vector and writing the form in `gq` coordinates, sum out that coordinate by `gauss_poisson_cos`.
+* A packing count that turns `form_tail_le` into a useful `K` (Theorem Q(iv): `T^{-r}`), for example a product bound on the half-width theta that produces an explicit threshold `T`.
+* The `S ≠ 0` datum, as a `β → ∞` limit or as a direct quotient (after a unimodular change of coordinates, dropping relation variables stays inside `FormData`).
+* `FormCoordQ` itself, and an unconditional `glc_form_sized`.
+
+### 42.3 Angles tried
+
+1. *Search Mathlib for an existing completion lemma.* `Submodule.smithNormalForm` / `Basis.SmithNormalForm` gives bases of `M` and of `N = span{v}` with `(bN i : M) = a i • bM (f i)`. No ready-made `exists_basis_of_primitive` was found. The SNF route would work after showing that primitivity forces the Smith coefficient to be a unit, then reindexing so the first basis vector is `±v`.
+2. *Bézout for a family.* `Finset.gcd_eq_sum_mul` already produces a dual vector with `intPairing w v = gcd(v)`. Primitivity is then exactly the existence of a pairing `1`.
+3. *Kernel of the dual pairing.* If `w · v = 1`, the form `φ(x) = w · x` splits: `ℤⁿ = ℤ v ⊕ ker φ`. `Submodule.basisOfPid` supplies a finite `Fin k`-basis of the kernel; `Basis.mkFinCons` assembles it with `v`.
+4. *Reindex so the first index is `0`.* `Basis.indexEquiv` against `Pi.basisFun` identifies `Fin (k+1)` with `Fin n`. Composing with `Equiv.swap (e 0) 0` makes the reindexed basis send `0` to `v`.
+5. *Euclid induction as a fallback.* Complete a primitive tail, then combine with a two-element Bézout identity on `(v₀, gcd(tail))`. This was not needed once the pairing-and-kernel argument compiled.
+6. *Mathlib's LDL identity.* `LDL.lower_conj_diag` gives `S = L D Lᴴ`. For real `S`, `Lᴴ = Lᵀ`. Mathlib leaves as a TODO that `LDL.lower` is lower triangular; this follows from `LDL.lowerInv_triangular` and `blockTriangular_inv_of_blockTriangular`.
+7. *Nonzero diagonal.* `det L = ∏ Lᵢᵢ` for a lower-triangular matrix, and `L` is invertible, so each `Lᵢᵢ ≠ 0`.
+8. *Positivity of `D`.* Taking `x = L^{-T} eᵢ` in `xᵀ S x = Σⱼ Dⱼ (Lᵀ x)ⱼ²` yields `Dᵢ = xᵀ S x > 0` by positive-definiteness.
+9. *Unitriangular normalisation.* `(Lᵀ x)ᵢ = Lᵢᵢ (xᵢ + Σ_{j>i} (L_{j i}/Lᵢᵢ) xⱼ)`, so `cᵢ = Dᵢ Lᵢᵢ²` and the off-diagonal table `formOff` put `xᵀ S x` in the exact shape of `gq`. The expansion `gq_eq_sum` matches the two expressions.
+10. *Packing count.* `form_tail_le` already bounds the off-origin mass by `e^{-T²/2}` times the half-width theta. A product bound on that half-width theta (from the same inductive `gauss_shift_le` used in `summable_gq`), or a volume/packing comparison giving `K = T^{-r}`, is not formalised.
+11. *`S ≠ 0` as a quotient rather than a new type.* After a unimodular change that places relations in the first `r` coordinates, the fibre sum (or a `β → ∞` limit) drops those variables and leaves a lower-dimensional `FormData`. This construction is not formalised.
+12. *Remaining field.* `FormCoordQ` is unchanged: smoothness, relative-mass, and a useful size `K` for a re-smoothing of births of smooth `FormData`. There is no unconditional `glc_form_sized`.
+
+### 42.4 What this does *not* show
+
+It does not discharge `FormCoordQ`, produce a concrete `K` such as `T^{-r}`, construct the `S ≠ 0` datum, or give an unconditional size-controlled GLC on `FormData`. The two formalised pieces are the unimodular completion of a primitive vector and the transport of Mathlib's LDL factorisation into the existing `gq` coordinates.
+
+
 ## 43. Round 40: a paid radius law for a (D_full) increment (2026-12-03)
 
 The question left at the end of §41 is whether a (D_full) increment admits a paid
