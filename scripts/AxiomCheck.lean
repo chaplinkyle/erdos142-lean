@@ -970,6 +970,15 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_full_rank_const
 #print axioms Erdos142Lean.CapSet.BigJump.rank_add_pow_le_of_steps
 #print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_bounded_radius
+#print axioms Erdos142Lean.CapSet.BigJump.prod_width_ratio
+#print axioms Erdos142Lean.CapSet.BigJump.reshape_volume_eq_of_prod
+#print axioms Erdos142Lean.CapSet.BigJump.reshape_two_dir_balance
+#print axioms Erdos142Lean.CapSet.BigJump.inherited_density_of_coarser
+#print axioms Erdos142Lean.CapSet.BigJump.inherited_density_of_coarser_le
+#print axioms Erdos142Lean.CapSet.BigJump.inherited_density_of_rank_drop
+#print axioms Erdos142Lean.CapSet.BigJump.harmonic_all_dir_ratio
+#print axioms Erdos142Lean.CapSet.BigJump.harmonic_all_dir_cost
+#print axioms Erdos142Lean.CapSet.BigJump.harmonic_one_dir_ratio
 
 -- Erdos142Lean.CapSet.ThetaBohrPlace
 #print axioms Erdos142Lean.CapSet.BigJump.gqUpper_isUpperTriangular

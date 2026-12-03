@@ -36,6 +36,12 @@ do not claim a `log log`-free bound unconditionally.
   `volume_exp_le_of_full_rank_const`.
 * §49 (bounded-radius volume and a polynomial rank budget; not an increment):
   `rank_add_pow_le_of_steps`, `volume_exp_le_of_bounded_radius`.
+* §50 (anisotropic box volume, coarser ambients, and harmonics; not an
+  increment): `prod_width_ratio`, `reshape_volume_eq_of_prod`,
+  `reshape_two_dir_balance`, `inherited_density_of_coarser`,
+  `inherited_density_of_coarser_le`, `inherited_density_of_rank_drop`,
+  `harmonic_all_dir_ratio`, `harmonic_all_dir_cost`,
+  `harmonic_one_dir_ratio`.
 -/
 
 open Real Finset
@@ -610,5 +616,94 @@ theorem volume_exp_le_of_bounded_radius {ρ ρ0 ℓ : ℝ} {d M a : ℕ}
           volume_exp_eq hρpos
       _ ≤ exp ((2 * (M : ℝ)) * log (4 / ρ0) * ℓ ^ a) :=
           exp_le_exp.2 (h1.trans (le_of_eq h2))
+
+
+/-! ### Anisotropic box volume, coarser ambients, and harmonics (BJ §50)
+
+These are product-of-widths identities for a Bohr-box / Gaussian model.
+They do not formalise an increment. They record three comparisons that
+appear in the old-span analysis: a reshape that preserves the product of
+widths has volume ratio 1; the model relative density inherited by a
+coarser same-rank box is `α (ρ/ρ')^d`; seeing the `k`-th harmonic in one
+(resp. all) old directions is a width factor `k` (resp. `k^d`).
+-/
+
+/-- The ratio of two box volumes is the product of the width ratios. -/
+theorem prod_width_ratio {d : ℕ} (ρ σ : Fin d → ℝ)
+    (_hρ : ∀ i, ρ i ≠ 0) :
+    (∏ i, σ i) / (∏ i, ρ i) = ∏ i, σ i / ρ i := by
+  rw [← prod_div_distrib]
+
+/-- A reshape that preserves the product of widths has volume ratio 1. -/
+theorem reshape_volume_eq_of_prod {d : ℕ} (ρ σ : Fin d → ℝ)
+    (hρ : ∀ i, ρ i ≠ 0)
+    (h : (∏ i, σ i) = (∏ i, ρ i)) :
+    (∏ i, σ i) / (∏ i, ρ i) = 1 := by
+  rw [h, div_self]
+  exact prod_ne_zero_iff.2 fun i _ => hρ i
+
+/-- Shrinking one width by `λ` and stretching another by `λ` preserves
+the product of those two widths. -/
+theorem reshape_two_dir_balance {a b lam : ℝ} (hlam : lam ≠ 0) :
+    (a / lam) * (b * lam) = a * b := by
+  field_simp
+
+/-- Model relative density on a coarser isotropic box of the same rank. -/
+theorem inherited_density_of_coarser {α ρ ρ' : ℝ} {d : ℕ}
+    (_hρ' : ρ' ≠ 0) :
+    α * (ρ ^ d) / (ρ' ^ d) = α * (ρ / ρ') ^ d := by
+  rw [div_pow, mul_div_assoc]
+
+/-- That inherited density is at most `α` when `0 ≤ ρ ≤ ρ'` and `α ≥ 0`. -/
+theorem inherited_density_of_coarser_le {α ρ ρ' : ℝ} {d : ℕ}
+    (hα : 0 ≤ α) (hρ : 0 ≤ ρ) (hle : ρ ≤ ρ') (hρ' : 0 < ρ') :
+    α * (ρ / ρ') ^ d ≤ α := by
+  have hratio : 0 ≤ ρ / ρ' := div_nonneg hρ hρ'.le
+  have hle1 : ρ / ρ' ≤ 1 := (div_le_one hρ').2 hle
+  have hpow : (ρ / ρ') ^ d ≤ 1 := pow_le_one₀ hratio hle1
+  exact mul_le_of_le_one_right hα hpow
+
+/-- Model relative density after dropping `d - r` constraints at the
+same radius. -/
+theorem inherited_density_of_rank_drop {α ρ : ℝ} {d r : ℕ}
+    (hρ : ρ ≠ 0) (hr : r ≤ d) :
+    α * (ρ ^ d) / (ρ ^ r) = α * ρ ^ (d - r) := by
+  have hsplit : ρ ^ d = ρ ^ (d - r) * ρ ^ r := by
+    rw [← pow_add, Nat.sub_add_cancel hr]
+  rw [hsplit, mul_div_assoc, mul_div_cancel_right₀ _ (pow_ne_zero r hρ)]
+
+/-- Seeing the `k`-th harmonic in every old direction multiplies the
+model volume by `k^{-d}`. -/
+theorem harmonic_all_dir_ratio {ρ : ℝ} {d k : ℕ}
+    (hρ : ρ ≠ 0) (hk : k ≠ 0) :
+    (ρ / k) ^ d / ρ ^ d = (k : ℝ)⁻¹ ^ d := by
+  have h : ρ / k = (k : ℝ)⁻¹ * ρ := by
+    field_simp [Nat.cast_ne_zero.2 hk]
+  rw [h, pow_dilate_ratio hρ]
+
+/-- The volume cost of narrowing every old direction by `k` is
+`exp(d log k)`. -/
+theorem harmonic_all_dir_cost {ρ : ℝ} {d k : ℕ}
+    (hρ : ρ ≠ 0) (hk : 0 < k) :
+    ρ ^ d / (ρ / k) ^ d = exp ((d : ℝ) * log (k : ℝ)) := by
+  have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.pos_iff_ne_zero.mp hk)
+  have hC : 0 < (k : ℝ) := Nat.cast_pos.2 hk
+  have hρk : ρ / k ≠ 0 := div_ne_zero hρ hk0
+  have hmul : (k : ℝ) * (ρ / k) = ρ := by field_simp
+  calc ρ ^ d / (ρ / k) ^ d
+      = ((k : ℝ) * (ρ / k)) ^ d / (ρ / k) ^ d := by rw [hmul]
+    _ = exp ((d : ℝ) * log (k : ℝ)) :=
+        pow_dilate_ratio_exp hρk hC
+
+/-- Seeing the `k`-th harmonic in a single old direction costs a factor
+`k`. -/
+theorem harmonic_one_dir_ratio {ρ : ℝ} {d k : ℕ}
+    (hρ : ρ ≠ 0) (hk : k ≠ 0) (hd : 1 ≤ d) :
+    ((ρ / k) * ρ ^ (d - 1)) / ρ ^ d = (k : ℝ)⁻¹ := by
+  have h : ρ / k = (k : ℝ)⁻¹ * ρ := by
+    field_simp [Nat.cast_ne_zero.2 hk]
+  rw [h, show (k : ℝ)⁻¹ * ρ * ρ ^ (d - 1) =
+      ((k : ℝ)⁻¹ * ρ) ^ 1 * ρ ^ (d - 1) by rw [pow_one],
+    pow_product_dilate_ratio hρ hd, pow_one]
 
 end Erdos142Lean.CapSet.BigJump
