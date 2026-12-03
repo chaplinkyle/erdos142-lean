@@ -5841,6 +5841,50 @@ The named conditions for that assembly are therefore three, of which only the fi
 * **Paper, from the proof of Theorem 1.4.** Every shrink is in the table of §44.2. GLC / theta-Bohr, assuming `FormCoordQ`, makes the regularity *averaging* and the Chang old-width factor constant or paid, and does not create a (D_full) shrink in this argument. The remaining factor is the Croot–Sisask doubling shrink `1/poly(d)` per step (item 7 / R16), which reproduces `ℒ^6 log ℒ`.
 * **Remaining obligation.** An ambient-relative almost-periodicity or doubling lemma at constant shrink, or a paid increment that avoids Theorem 4.9, if the log-log-free `1/6` bound is to follow from this transcription. (D_full) remains a separate obligation on the project's other increment path.
 
+## 45. Round 42: fibre merge and a product packing bound for Theorem Q in coordinates (2026-12-03)
+
+**Question.** Continue discharging `FormCoordQ`. Place a short relation as the first basis vector via `exists_basis_of_primitive`; sum that coordinate out with `gauss_poisson_cos` (the fibre merge), giving a non-negative mixture of `FormData` in one lower rank; turn `form_tail_le` into a concrete packing count and a useful `K` (e.g. `T^{-r}`); handle `S ≠ 0` by a direct quotient if the `β → ∞` limit is awkward. Target: an unconditional `glc_form_sized`, or a single smaller named field.
+
+**Short answer.** The fibre merge and a concrete packing estimate are in Lean (`ThetaBohrCoord.lean`). Poisson in the first coordinate writes the rank-`(n+1)` form theta as a mixture of rank-`n` form thetas with non-negative, explicit weights (`formTheta_fibre`). When the first frequency is a relation (`γ 0 = 0`), those weights are independent of `x` (`formTheta_fibre_relation`). The theta mass is at most a product of one-dimensional Jacobi factors (`tsum_gq_le_prod`), so `form_tail_le` has an explicit half-width bound (`form_tail_le_prod`). Placing a short relation in the first coordinate by a change of basis, picking a single lower-rank `FormData` from the mixture with a useful `K` (e.g. `T^{-r}` or a `gColl` comparison), the `S ≠ 0` quotient, and an unconditional `glc_form_sized` are not proved. The remaining field is still `FormCoordQ`.
+
+### 45.1 What is in Lean (`Erdos142Lean/CapSet/ThetaBohrCoord.lean`, all in `AxiomCheck`)
+
+| result | content |
+|---|---|
+| `formTheta_fibre` | Poisson in the first coordinate: the rank-`(n+1)` form theta equals `(c₀^{1/2})⁻¹ Σ_m exp(-π (m-u₀)²/c₀)` times a rank-`n` form theta whose phases are shifted by `L₀·(m-u₀)` |
+| `formTheta_fibre_relation` | If `γ 0 = 0`, the mixture weights are independent of `x`, and the tail is again a form theta (phases `aⱼ - L₀ⱼ (m+a₀)`) |
+| `tsum_gq_le_prod` | `Σ_k exp(-π q(k)) ≤ ∏ᵢ (cᵢ^{1/2})⁻¹ Σ_m exp(-π m² / cᵢ)`, by `gauss_shift_le` and induction |
+| `form_tail_le_prod` | `form_tail_le` with the half-width theta replaced by that product, giving an explicit packing estimate |
+
+The unimodular completion and LDL transport remain those of §42.
+
+### 45.2 Assumed or open
+
+* Placing a short primitive relation as the first basis vector: `exists_basis_of_primitive` supplies the unimodular matrix, and LDL would rewrite the pulled-back form in `gq` coordinates, so that the first frequency is zero and `formTheta_fibre_relation` applies. The change-of-basis transport on `FormData` is not formalised.
+* Selecting a single lower-rank `FormData` from the mixture (or a finite submixture) so that `FormCoordQ.requot` has a definite output, with no loss of relative mass.
+* A useful size `K` for `gColl` (Theorem Q(iv): `T^{-r}`). The product bound is a packing estimate on the theta mass, not yet a comparison of `gColl` after a quotient. A det-style size `∏ √cᵢ` would drop by `√c₀` when the first coordinate is removed, and `c₀ = q(e₀)` is the length of the placed relation, but this is not hooked to `gColl`.
+* The `S ≠ 0` datum as a direct quotient (dropping relation coordinates after a unimodular change, staying in `FormData`).
+* `FormCoordQ` itself, and an unconditional `glc_form_sized`.
+
+### 45.3 Angles tried
+
+1. *Fibre formula from the existing positivity proof.* `tsum_gq_cos_nonneg` already performed Poisson in the first coordinate and induction on the Schur complement; `formTheta_fibre` is the same calculation as an equality of thetas rather than a sign.
+2. *`consEquiv` reindexing.* The sum over `ℤ^{n+1}` is the iterated sum over the tail and the first coordinate, as in §37.
+3. *Weights after Poisson.* The dual Gaussian `exp(-π (m-u₀)²/c₀)` and the prefactor `(c₀^{1/2})⁻¹` are non-negative, so the result is a mixture of lower-rank form thetas.
+4. *Relations make the weights independent of `x`.* If `γ 0 = 0`, then `u₀(x) = -a₀` is constant, because `(0 : ZMod N).val = 0`. The mixture coefficients no longer depend on the group element.
+5. *Tail phases stay in `FormData` shape.* The shifted argument is `(γⱼ x).val/N - (aⱼ - L₀ⱼ (m+a₀))`, i.e. the same frequencies and a translated phase table.
+6. *Product bound by `gauss_shift_le`.* Each inner one-dimensional sum is at most the unshifted Jacobi factor; induction multiplies these factors over the coordinates.
+7. *Empty form.* The rank-zero theta mass is `1`, and the empty product is `1`, which starts the induction.
+8. *Half-width via `gq_smul`.* Replacing `c` by `c/2` turns `Σ exp(-π q/2)` into the setting of `tsum_gq_le_prod`, which is the factor in `form_tail_le`.
+9. *Explicit packing threshold.* If `π q(k) ≥ T²` for `k ≠ 0`, then `θ(0)-1 ≤ e^{-T²/2} Πᵢ ((cᵢ/2)^{1/2})⁻¹ ϑ(2/cᵢ)`. This is a concrete form of the packing count; it is not yet a `K = T^{-r}` bound on `gColl`.
+10. *Det-style size.* After a fibre merge that drops the first coordinate, `∏_{i>0} √cᵢ = (∏ √cᵢ)/√c₀`, and `gq(e₀) = c₀` is the squared length of the first basis vector. If that vector is a short relation of length `< T`, this would give a factor `T^{-1}` (up to `√π`). The comparison with `gColl` is not formalised.
+11. *Change of basis still to do.* `exists_basis_of_primitive` and `FormCoords.ofPosDef` are the two ingredients, but they have not been applied to a `FormData` whose frequency vector is a primitive relation.
+12. *Remaining field.* `FormCoordQ` still asks for a single re-smoothed `FormData` that is smooth, loses no relative mass, and has a useful `gColl` factor `K`. There is no unconditional `glc_form_sized`.
+
+### 45.4 What this does *not* show
+
+It does not discharge `FormCoordQ`, produce a `gColl` bound of the shape `T^{-r}`, construct the `S ≠ 0` quotient, or give an unconditional size-controlled GLC on `FormData`. The formalised pieces are the fibre merge (including the relation case with `x`-independent weights) and an explicit product form of the packing estimate `form_tail_le`.
+
 ## 46. Round 42: Croot–Sisask at constant shrink, and the large-`K` alternative (2026-12-03)
 
 Round 41 left condition (3): an ambient-relative Croot–Sisask or doubling lemma at constant shrink, so that item 7 of the Theorem 1.4 shrink table (`B⁷ ⊆_{c/d} B⁶`, used for `|B⁶ + B⁷| ≤ 2|B⁶|`) becomes constant. This section tests whether that shrink is needed at all, and whether accepting `K = e^{O(d)}` at a constant dilate makes the extra density cost of `X` fit the per-step budget. (BJ §45 belongs to the concurrent Lean worker and is not edited here.)
