@@ -907,3 +907,9 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.prod_one_add_le_pow_card
 #print axioms Erdos142Lean.CapSet.BigJump.sum_mul_weighted_eq
 #print axioms Erdos142Lean.CapSet.BigJump.sum_pow_filter_add
+
+-- Erdos142Lean.CapSet.CascadeRank
+#print axioms Erdos142Lean.CapSet.BigJump.exists_max_sum_card
+#print axioms Erdos142Lean.CapSet.BigJump.sum_max_card_ge
+#print axioms Erdos142Lean.CapSet.BigJump.Dissociated.subset
+#print axioms Erdos142Lean.CapSet.BigJump.exists_relation_of_not_dissociated
