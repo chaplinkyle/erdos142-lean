@@ -29,6 +29,10 @@ import Mathlib.RingTheory.PrincipalIdealDomain
 * `matrixForm_eq_gq`, `FormCoords.ofPosDef`: Mathlib's `Matrix.LDL` writes a real
   positive-definite matrix as `L D Lᵀ`; normalising the diagonal of `L` puts the
   quadratic form in the `gq` coordinates of §37.
+* `formTheta_fibre`: Poisson in the first coordinate writes the rank `n+1`
+  form theta as a non-negative mixture of rank `n` form thetas (the fibre merge).
+* `tsum_gq_le_prod`, `form_tail_le_prod`: a product bound on the theta mass,
+  so `form_tail_le` has an explicit half-width factor.
 -/
 
 namespace Erdos142Lean.CapSet.BigJump
@@ -102,7 +106,7 @@ theorem exists_basis_of_primitive {n : ℕ} [NeZero n] (v : Fin n → ℤ)
 
 /-! ### Transport of Mathlib's LDL factorisation into `gq` coordinates -/
 
-open Matrix
+open Matrix Real
 
 /-- The quadratic form of a real symmetric matrix, on real vectors. -/
 def realForm {n : ℕ} (S : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) : ℝ :=
@@ -320,6 +324,225 @@ noncomputable def FormCoords.ofPosDef {n : ℕ} {S : Matrix (Fin n) (Fin n) ℝ}
   L := formOff hS
   c_pos := formDiag_pos hS
   form_eq := matrixForm_eq_gq hS
+
+/-! ### Fibre merge and a product packing bound -/
+
+/-- **Fibre merge.** Poisson summation in the first coordinate writes the
+rank-`(n+1)` form theta as a mixture of rank-`n` form thetas, with
+non-negative weights `(c₀^{1/2})⁻¹ exp(-π (m-u₀)² / c₀)`. -/
+theorem formTheta_fibre {n : ℕ} {c : Fin (n + 1) → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin (n + 1) → Fin (n + 1) → ℝ) (u : Fin (n + 1) → ℝ) :
+    formTheta (n + 1) c L u =
+      (c 0 ^ (1 / 2 : ℝ))⁻¹ *
+        ∑' m : ℤ, Real.exp (-(π / c 0 * ((m : ℝ) - u 0) ^ 2)) *
+          formTheta n (fun i => c i.succ) (fun i j => L i.succ j.succ)
+            (fun j => u j.succ + L 0 j.succ * ((m : ℝ) - u 0)) := by
+  set c' : Fin n → ℝ := fun i => c i.succ
+  set L' : Fin n → Fin n → ℝ := fun i j => L i.succ j.succ
+  set β : (Fin n → ℤ) → ℝ := fun k' => ∑ j : Fin n, L 0 j.succ * (k' j : ℝ)
+  set φ : (Fin n → ℤ) → ℝ := fun k' => ∑ j, (k' j : ℝ) * u j.succ
+  set G : ℤ → ℝ := fun m => Real.exp (-(π / c 0 * ((m : ℝ) - u 0) ^ 2))
+  set K : ℝ := (c 0 ^ (1 / 2 : ℝ))⁻¹
+  have hs' := summable_gq n c' L' (fun i => hc i.succ)
+  set F : (Fin (n + 1) → ℤ) → ℝ := fun k =>
+    Real.exp (-(π * gq (n + 1) c L k)) *
+      Real.cos (2 * π * ∑ i, (k i : ℝ) * u i)
+  have hFs : Summable F :=
+    Summable.of_norm_bounded (summable_gq (n + 1) c L hc) fun k =>
+      norm_exp_mul_cos_le _ _
+  have hFe : Summable (F ∘ consEquiv n) := (consEquiv n).summable_iff.mpr hFs
+  have hpt : ∀ k' a, F (consEquiv n (k', a)) =
+      Real.exp (-(π * gq n c' L' k')) *
+        (Real.exp (-(π * c 0 * ((a : ℝ) + β k') ^ 2)) *
+          Real.cos (2 * π * ((a : ℝ) * u 0 + φ k'))) := by
+    intro k' a
+    simp only [F]
+    rw [gq_cons, sum_cons_mul, ← mul_assoc, ← Real.exp_add]
+    congr 2
+    ring
+  set H : (Fin n → ℤ) → ℤ → ℝ := fun k' m =>
+    K * (Real.exp (-(π * gq n c' L' k')) * G m) *
+      Real.cos (2 * π * (φ k' + β k' * ((m : ℝ) - u 0)))
+  have hinner : ∀ k', ∑' a : ℤ, F (consEquiv n (k', a)) = ∑' m, H k' m := by
+    intro k'
+    simp_rw [hpt]
+    rw [tsum_mul_left, gauss_poisson_cos (hc 0), ← mul_assoc, ← tsum_mul_left]
+    refine tsum_congr fun m => ?_
+    simp only [H, G, K]
+    ring
+  have hHs : Summable (Function.uncurry H) := by
+    have hG : Summable G := summable_shifted_gauss (hc 0) (u 0)
+    have hP : Summable fun z : (Fin n → ℤ) × ℤ =>
+        Real.exp (-(π * gq n c' L' z.1)) * G z.2 :=
+      hs'.mul_of_nonneg hG (fun _ => (Real.exp_pos _).le)
+        (fun _ => (Real.exp_pos _).le)
+    have hK : 0 ≤ K := inv_nonneg.mpr (Real.rpow_nonneg (hc 0).le _)
+    refine Summable.of_norm_bounded (hP.mul_left K) fun z => ?_
+    simp only [Function.uncurry, H]
+    have h0 : 0 ≤ K * (Real.exp (-(π * gq n c' L' z.1)) * G z.2) :=
+      mul_nonneg hK (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg h0]
+    exact mul_le_of_le_one_right h0 (Real.abs_cos_le_one _)
+  have hlin : ∀ k' (m : ℤ), φ k' + β k' * ((m : ℝ) - u 0) =
+      ∑ j, (k' j : ℝ) * (u j.succ + L 0 j.succ * ((m : ℝ) - u 0)) := by
+    intro k' m
+    simp only [φ, β]
+    rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+    exact sum_congr rfl fun j _ => by ring
+  calc formTheta (n + 1) c L u
+      = ∑' k, F k := rfl
+    _ = ∑' p, F (consEquiv n p) := ((consEquiv n).tsum_eq F).symm
+    _ = ∑' k', ∑' a : ℤ, F (consEquiv n (k', a)) := hFe.tsum_prod
+    _ = ∑' k', ∑' m, H k' m := tsum_congr fun k' => hinner k'
+    _ = ∑' m, ∑' k', H k' m := hHs.tsum_comm.symm
+    _ = ∑' m, K * G m *
+          formTheta n c' L'
+            (fun j => u j.succ + L 0 j.succ * ((m : ℝ) - u 0)) := by
+        refine tsum_congr fun m => ?_
+        unfold formTheta
+        rw [← tsum_mul_left]
+        refine tsum_congr fun k' => ?_
+        simp only [H, c', L']
+        rw [hlin]
+        ring
+    _ = K * ∑' m, G m *
+          formTheta n c' L'
+            (fun j => u j.succ + L 0 j.succ * ((m : ℝ) - u 0)) := by
+        rw [← tsum_mul_left]
+        refine tsum_congr fun m => ?_
+        ring
+    _ = (c 0 ^ (1 / 2 : ℝ))⁻¹ *
+          ∑' m : ℤ, Real.exp (-(π / c 0 * ((m : ℝ) - u 0) ^ 2)) *
+            formTheta n (fun i => c i.succ) (fun i j => L i.succ j.succ)
+              (fun j => u j.succ + L 0 j.succ * ((m : ℝ) - u 0)) := by
+        simp [K, G, c', L']
+
+set_option maxHeartbeats 400000 in
+-- Long inductive `calc` over a product of theta series.
+/-- The theta mass of a positive-definite form is at most a product of
+one-dimensional Jacobi factors. -/
+theorem tsum_gq_le_prod :
+    ∀ (n : ℕ) (c : Fin n → ℝ) (L : Fin n → Fin n → ℝ), (∀ i, 0 < c i) →
+      ∑' k, Real.exp (-(π * gq n c L k)) ≤
+        ∏ i, (c i ^ (1 / 2 : ℝ))⁻¹ *
+          ∑' m : ℤ, Real.exp (-(π / c i * (m : ℝ) ^ 2))
+  | 0, c, L, _ => by
+    have h1 : ∑' k : Fin 0 → ℤ, Real.exp (-(π * gq 0 c L k)) = 1 := by
+      rw [tsum_eq_single (0 : Fin 0 → ℤ) (fun k hk =>
+        (hk (Subsingleton.elim k 0)).elim), gq, mul_zero, neg_zero, Real.exp_zero]
+    have h2 : (∏ i : Fin 0, (c i ^ (1 / 2 : ℝ))⁻¹ *
+        ∑' m : ℤ, Real.exp (-(π / c i * (m : ℝ) ^ 2))) = 1 := by
+      simp
+    rw [h1, h2]
+  | n + 1, c, L, hc => by
+    set c' : Fin n → ℝ := fun i => c i.succ
+    set L' : Fin n → Fin n → ℝ := fun i j => L i.succ j.succ
+    set β : (Fin n → ℤ) → ℝ := fun k' => ∑ j : Fin n, L 0 j.succ * (k' j : ℝ)
+    have hs' := summable_gq n c' L' (fun i => hc i.succ)
+    have hs : Summable fun k => Real.exp (-(π * gq (n + 1) c L k)) :=
+      summable_gq (n + 1) c L hc
+    have hFe : Summable fun p : (Fin n → ℤ) × ℤ =>
+        Real.exp (-(π * gq (n + 1) c L (consEquiv n p))) :=
+      (consEquiv n).summable_iff.mpr hs
+    have hpt : ∀ k' a, Real.exp (-(π * gq (n + 1) c L (consEquiv n (k', a)))) =
+        Real.exp (-(π * gq n c' L' k')) *
+          Real.exp (-(π * c 0 * ((a : ℝ) + β k') ^ 2)) := by
+      intro k' a
+      rw [gq_cons, ← Real.exp_add]
+      congr 1
+      ring
+    have hinner : ∀ k', ∑' a : ℤ,
+        Real.exp (-(π * gq (n + 1) c L (consEquiv n (k', a)))) ≤
+          Real.exp (-(π * gq n c' L' k')) *
+            ((c 0 ^ (1 / 2 : ℝ))⁻¹ *
+              ∑' m : ℤ, Real.exp (-(π / c 0 * (m : ℝ) ^ 2))) := by
+      intro k'
+      simp_rw [hpt]
+      rw [tsum_mul_left]
+      have hgs := gauss_shift_le (hc 0) (β k')
+      simpa using mul_le_mul_of_nonneg_left hgs (Real.exp_pos _).le
+    have hprod := tsum_gq_le_prod n c' L' (fun i => hc i.succ)
+    have hK : 0 ≤ (c 0 ^ (1 / 2 : ℝ))⁻¹ *
+        ∑' m : ℤ, Real.exp (-(π / c 0 * (m : ℝ) ^ 2)) :=
+      mul_nonneg (inv_nonneg.mpr (Real.rpow_nonneg (hc 0).le _))
+        (tsum_nonneg fun _ => (Real.exp_pos _).le)
+    calc ∑' k, Real.exp (-(π * gq (n + 1) c L k))
+        = ∑' p, Real.exp (-(π * gq (n + 1) c L (consEquiv n p))) :=
+          ((consEquiv n).tsum_eq _).symm
+      _ = ∑' k', ∑' a : ℤ,
+            Real.exp (-(π * gq (n + 1) c L (consEquiv n (k', a)))) :=
+          hFe.tsum_prod
+      _ ≤ ∑' k', Real.exp (-(π * gq n c' L' k')) *
+            ((c 0 ^ (1 / 2 : ℝ))⁻¹ *
+              ∑' m : ℤ, Real.exp (-(π / c 0 * (m : ℝ) ^ 2))) :=
+          Summable.tsum_le_tsum hinner (by
+            have hnn : ∀ p : (Fin n → ℤ) × ℤ,
+                0 ≤ Real.exp (-(π * gq (n + 1) c L (consEquiv n p))) :=
+              fun _ => (Real.exp_pos _).le
+            exact ((summable_prod_of_nonneg hnn).mp hFe).2) (hs'.mul_right _)
+      _ = (∑' k', Real.exp (-(π * gq n c' L' k'))) *
+            ((c 0 ^ (1 / 2 : ℝ))⁻¹ *
+              ∑' m : ℤ, Real.exp (-(π / c 0 * (m : ℝ) ^ 2))) :=
+          tsum_mul_right
+      _ ≤ (∏ i, (c' i ^ (1 / 2 : ℝ))⁻¹ *
+              ∑' m : ℤ, Real.exp (-(π / c' i * (m : ℝ) ^ 2))) *
+            ((c 0 ^ (1 / 2 : ℝ))⁻¹ *
+              ∑' m : ℤ, Real.exp (-(π / c 0 * (m : ℝ) ^ 2))) :=
+          mul_le_mul_of_nonneg_right hprod hK
+      _ = ∏ i, (c i ^ (1 / 2 : ℝ))⁻¹ *
+            ∑' m : ℤ, Real.exp (-(π / c i * (m : ℝ) ^ 2)) := by
+          rw [Fin.prod_univ_succ]
+          simp [c']
+          ring
+
+/-- `form_tail_le` with the half-width theta replaced by its product bound. -/
+theorem form_tail_le_prod {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) {T : ℝ}
+    (hq : ∀ k : Fin n → ℤ, k ≠ 0 → T ^ 2 ≤ π * gq n c L k) :
+    (∑' k, Real.exp (-(π * gq n c L k))) - 1 ≤
+      Real.exp (-(T ^ 2 / 2)) *
+        ∏ i, (((1 / 2) * c i) ^ (1 / 2 : ℝ))⁻¹ *
+          ∑' m : ℤ, Real.exp (-(π / ((1 / 2) * c i) * (m : ℝ) ^ 2)) := by
+  have htail := form_tail_le hc L hq
+  have hprod := tsum_gq_le_prod n (fun i => (1 / 2) * c i) L
+    (fun i => mul_pos (by norm_num) (hc i))
+  have hsame : (fun k => Real.exp (-(π * gq n (fun i => (1 / 2) * c i) L k))) =
+      fun k => Real.exp (-(π * gq n c L k / 2)) := by
+    funext k
+    rw [gq_smul]
+    congr 1
+    ring
+  rw [hsame] at hprod
+  exact htail.trans (mul_le_mul_of_nonneg_left hprod (Real.exp_pos _).le)
+
+
+/-- Fibre merge when the first frequency is a relation (`γ 0 = 0`): the
+rank-`(n+1)` weight is a mixture of rank-`n` form thetas with
+`x`-independent coefficients. -/
+theorem formTheta_fibre_relation {N n : ℕ} {c : Fin (n + 1) → ℝ}
+    (hc : ∀ i, 0 < c i) (L : Fin (n + 1) → Fin (n + 1) → ℝ)
+    (a : Fin (n + 1) → ℝ) (γ : Fin (n + 1) → ZMod N) (hγ : γ 0 = 0)
+    (x : ZMod N) :
+    formTheta (n + 1) c L (fun i => ((γ i * x).val : ℝ) / N - a i) =
+      (c 0 ^ (1 / 2 : ℝ))⁻¹ *
+        ∑' m : ℤ, Real.exp (-(π / c 0 * ((m : ℝ) + a 0) ^ 2)) *
+          formTheta n (fun i => c i.succ) (fun i j => L i.succ j.succ)
+            (fun j => ((γ j.succ * x).val : ℝ) / N -
+              (a j.succ - L 0 j.succ * ((m : ℝ) + a 0))) := by
+  have hu0 : ((γ 0 * x).val : ℝ) / N - a 0 = -a 0 := by
+    rw [hγ, zero_mul, ZMod.val_zero, Nat.cast_zero, zero_div, zero_sub]
+  have h := formTheta_fibre hc L (fun i => ((γ i * x).val : ℝ) / N - a i)
+  rw [h, hu0]
+  refine congrArg _ (tsum_congr fun m => ?_)
+  have hphase :
+      (fun j : Fin n => ((γ j.succ * x).val : ℝ) / N - a j.succ +
+          L 0 j.succ * ((m : ℝ) + a 0)) =
+        fun j : Fin n => ((γ j.succ * x).val : ℝ) / N -
+          (a j.succ - L 0 j.succ * ((m : ℝ) + a 0)) := by
+    funext j
+    ring
+  simp only [sub_neg_eq_add, hphase]
+
 
 end
 

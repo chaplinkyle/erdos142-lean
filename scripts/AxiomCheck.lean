@@ -882,6 +882,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.lower_transpose_mulVec
 #print axioms Erdos142Lean.CapSet.BigJump.sum_formOff_eq
 #print axioms Erdos142Lean.CapSet.BigJump.matrixForm_eq_gq
+#print axioms Erdos142Lean.CapSet.BigJump.formTheta_fibre
+#print axioms Erdos142Lean.CapSet.BigJump.formTheta_fibre_relation
+#print axioms Erdos142Lean.CapSet.BigJump.tsum_gq_le_prod
+#print axioms Erdos142Lean.CapSet.BigJump.form_tail_le_prod
 
 -- Erdos142Lean.CapSet.MidTransfer
 #print axioms Erdos142Lean.CapSet.BigJump.apCount_sub_eq
