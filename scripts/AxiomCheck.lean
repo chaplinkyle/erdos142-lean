@@ -962,3 +962,9 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.one_add_mul_sq_pow_le
 #print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_held_rank
 #print axioms Erdos142Lean.CapSet.BigJump.two_pow_neg_le_of_exp_rpow
+#print axioms Erdos142Lean.CapSet.BigJump.pow_dilate_ratio
+#print axioms Erdos142Lean.CapSet.BigJump.pow_dilate_ratio_exp
+#print axioms Erdos142Lean.CapSet.BigJump.pow_dilate_ratio_independent
+#print axioms Erdos142Lean.CapSet.BigJump.pow_product_dilate_ratio
+#print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_spectral_rank
+#print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_full_rank_const

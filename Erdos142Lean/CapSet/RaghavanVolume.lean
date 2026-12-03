@@ -30,6 +30,10 @@ do not claim a `log log`-free bound unconditionally.
   `cs_xi_log_le`, `cs_xi_log_le_of_logK`, `rank_succ_le`, `rank_chain_geom_le`,
   `rank_add_const_le`, `one_add_mul_sq_pow_le`, `volume_exp_le_of_held_rank`,
   `two_pow_neg_le_of_exp_rpow`.
+* §47 (power-law dilate ratios; not a Bohr-set formalisation):
+  `pow_dilate_ratio`, `pow_dilate_ratio_exp`, `pow_dilate_ratio_independent`,
+  `pow_product_dilate_ratio`, `volume_exp_le_of_spectral_rank`,
+  `volume_exp_le_of_full_rank_const`.
 -/
 
 open Real Finset
@@ -459,5 +463,83 @@ theorem two_pow_neg_le_of_exp_rpow {N K ℓ p : ℝ}
   calc (2 : ℝ) ^ (-ℓ) = exp (log 2 * (-ℓ)) := rpow_def_of_pos (by norm_num) _
     _ = exp (-log 2 * ℓ) := by congr 1; ring
     _ ≤ exp (-log 2 * (log N / K) ^ (1 / p)) := exp_le_exp.2 hcmp
+
+
+
+/-! ### Power-law dilate ratios, independent of current radius (BJ §47)
+
+These are identities in the model `|B_ρ| ≍ ρ^d` suggested by Proposition A.4.
+They do not formalise Bohr sets. The ratio of a constant dilate is `C^d`,
+independent of `ρ`; widening only `r` of `d` directions costs `C^r`.
+-/
+
+/-- `(C ρ)^d / ρ^d = C^d` whenever `ρ ≠ 0`. -/
+theorem pow_dilate_ratio {C ρ : ℝ} {d : ℕ} (hρ : ρ ≠ 0) :
+    (C * ρ) ^ d / ρ ^ d = C ^ d := by
+  rw [mul_pow, mul_div_cancel_right₀ _ (pow_ne_zero d hρ)]
+
+/-- The same ratio is `exp(d log C)` for `C > 0`. -/
+theorem pow_dilate_ratio_exp {C ρ : ℝ} {d : ℕ} (hρ : ρ ≠ 0)
+    (hC : 0 < C) :
+    (C * ρ) ^ d / ρ ^ d = exp ((d : ℝ) * log C) := by
+  rw [pow_dilate_ratio hρ]
+  have hCd : 0 < C ^ d := pow_pos hC d
+  calc C ^ d = exp (log (C ^ d)) := (exp_log hCd).symm
+    _ = exp ((d : ℝ) * log C) := by rw [log_pow]
+
+/-- A constant dilate has the same volume ratio at every current radius. -/
+theorem pow_dilate_ratio_independent {C ρ σ : ℝ} {d : ℕ}
+    (hρ : ρ ≠ 0) (hσ : σ ≠ 0) :
+    (C * ρ) ^ d / ρ ^ d = (C * σ) ^ d / σ ^ d := by
+  rw [pow_dilate_ratio hρ, pow_dilate_ratio hσ]
+
+/-- Widening only `r` of `d` directions by `C` costs `C^r`, not `C^d`. -/
+theorem pow_product_dilate_ratio {C ρ : ℝ} {d r : ℕ}
+    (hρ : ρ ≠ 0) (hr : r ≤ d) :
+    ((C * ρ) ^ r * ρ ^ (d - r)) / ρ ^ d = C ^ r := by
+  have hρd : ρ ^ d ≠ 0 := pow_ne_zero d hρ
+  have hsplit : ρ ^ d = ρ ^ r * ρ ^ (d - r) := by
+    rw [← pow_add, Nat.add_sub_of_le hr]
+  calc ((C * ρ) ^ r * ρ ^ (d - r)) / ρ ^ d
+      = ((C ^ r * ρ ^ r) * ρ ^ (d - r)) / ρ ^ d := by
+        rw [mul_pow]
+      _ = (C ^ r * (ρ ^ r * ρ ^ (d - r))) / ρ ^ d := by
+        ring
+      _ = (C ^ r * ρ ^ d) / ρ ^ d := by rw [← hsplit]
+      _ = C ^ r := mul_div_cancel_right₀ _ hρd
+
+/-- If each of `n ≤ N₀ ℓ` steps pays log-volume `C * r` with
+`r ≤ M ℓ^4`, the product is `exp(O(ℓ^5))`. -/
+theorem volume_exp_le_of_spectral_rank {C ℓ r M n N₀ : ℝ}
+    (hC : 0 ≤ C) (hℓ : 1 ≤ ℓ) (hr0 : 0 ≤ r)
+    (_hM : 0 ≤ M) (_hn0 : 0 ≤ n) (hN : 0 ≤ N₀)
+    (hr : r ≤ M * ℓ ^ 4) (hn : n ≤ N₀ * ℓ) :
+    exp (n * (C * r)) ≤ exp (C * N₀ * M * ℓ ^ 5) := by
+  have hℓ0 : 0 ≤ ℓ := le_trans (by norm_num) hℓ
+  have hcost : 0 ≤ C * r := mul_nonneg hC hr0
+  have h1 : n * (C * r) ≤ (N₀ * ℓ) * (C * (M * ℓ ^ 4)) :=
+    mul_le_mul hn
+      (mul_le_mul_of_nonneg_left hr hC)
+      hcost (mul_nonneg hN hℓ0)
+  have h2 : (N₀ * ℓ) * (C * (M * ℓ ^ 4)) = C * N₀ * M * ℓ ^ 5 := by
+    ring
+  exact exp_le_exp.2 (h1.trans (le_of_eq h2))
+
+/-- If each of `n ≤ N₀ ℓ` steps pays log-volume `C * d` with
+`d ≤ M ℓ^5` and `C` constant, the product is `exp(O(ℓ^6))`. -/
+theorem volume_exp_le_of_full_rank_const {C ℓ d M n N₀ : ℝ}
+    (hC : 0 ≤ C) (hℓ : 1 ≤ ℓ) (hd0 : 0 ≤ d)
+    (_hM : 0 ≤ M) (_hn0 : 0 ≤ n) (hN : 0 ≤ N₀)
+    (hd : d ≤ M * ℓ ^ 5) (hn : n ≤ N₀ * ℓ) :
+    exp (n * (C * d)) ≤ exp (C * N₀ * M * ℓ ^ 6) := by
+  have hℓ0 : 0 ≤ ℓ := le_trans (by norm_num) hℓ
+  have hcost : 0 ≤ C * d := mul_nonneg hC hd0
+  have h1 : n * (C * d) ≤ (N₀ * ℓ) * (C * (M * ℓ ^ 5)) :=
+    mul_le_mul hn
+      (mul_le_mul_of_nonneg_left hd hC)
+      hcost (mul_nonneg hN hℓ0)
+  have h2 : (N₀ * ℓ) * (C * (M * ℓ ^ 5)) = C * N₀ * M * ℓ ^ 6 := by
+    ring
+  exact exp_le_exp.2 (h1.trans (le_of_eq h2))
 
 end Erdos142Lean.CapSet.BigJump
