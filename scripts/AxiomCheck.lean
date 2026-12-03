@@ -878,3 +878,11 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.pow_mul_log_le
 #print axioms Erdos142Lean.CapSet.BigJump.card_filter_mul_log_le
 #print axioms Erdos142Lean.CapSet.BigJump.exists_le_of_sum_le
+
+-- Erdos142Lean.CapSet.CascadeCombine
+#print axioms Erdos142Lean.CapSet.BigJump.apCount_add
+#print axioms Erdos142Lean.CapSet.BigJump.apCount_sum
+#print axioms Erdos142Lean.CapSet.BigJump.one_add_le_one_add_div_pow
+#print axioms Erdos142Lean.CapSet.BigJump.prod_one_add_le_pow_card
+#print axioms Erdos142Lean.CapSet.BigJump.sum_mul_weighted_eq
+#print axioms Erdos142Lean.CapSet.BigJump.sum_pow_filter_add
