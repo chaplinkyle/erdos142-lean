@@ -1168,3 +1168,16 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BirthBudget.births_le_of_raised_level
 #print axioms Erdos142Lean.CapSet.BirthBudget.cos_combo_ge
 #print axioms Erdos142Lean.CapSet.BirthBudget.sum_mul_ge_of_window
+
+-- Erdos142Lean.CapSet.SiftedAmbient
+#print axioms Erdos142Lean.CapSet.SiftedAmbient.exp_le_renyi
+#print axioms Erdos142Lean.CapSet.SiftedAmbient.chang_renyi
+#print axioms Erdos142Lean.CapSet.SiftedAmbient.chang_minentropy
+#print axioms Erdos142Lean.CapSet.SiftedAmbient.fhat_shift_sub
+#print axioms Erdos142Lean.CapSet.SiftedAmbient.sum_shift_parseval
+#print axioms Erdos142Lean.CapSet.SiftedAmbient.norm_sub_one_sq
+#print axioms Erdos142Lean.CapSet.SiftedAmbient.re_sum_eq
+#print axioms Erdos142Lean.CapSet.SiftedAmbient.sum_filter_lt_half_le
+#print axioms Erdos142Lean.CapSet.SiftedAmbient.sum_mul_le_split
+#print axioms Erdos142Lean.CapSet.SiftedAmbient.cumulative_cost_le
+#print axioms Erdos142Lean.CapSet.SiftedAmbient.measured_iteration_cost_le
