@@ -7937,3 +7937,292 @@ constants at the raised level, the accounting model of 58.3, and the literature 
   * every `P′` with `dim_± ≤ ℒ⁴` has `Σ_{P′}ĥ < 2ℒ^{c′}`.
 
   Add to this the relative (TG-d) versions of 58.6 and (Q_s) for the combs.
+
+## 59. Path 9: measured (non-Bohr) ambients (2026-12-03)
+
+This section develops Path 9 of `docs/PATHS_FORWARD.md`: iterate on the measured regions
+themselves (superlevel sets, sifted sets, spectral windows) instead of on Bohr sets, priced by
+what the measurements cost (A3), with (BH″) of §58.9 as the target. Claims are marked **(Lean)**,
+**(paper)**, **(example / heuristic)** or **(literature, record only)**. Nothing here is claimed as
+new. The Fourier facts used (Chang's bound for a weight, Parseval for shifts) are standard.
+
+**Short answer.**
+* **The step is cheap in any ambient, for every `A`.** `E = {h ≥ 1+ε/2}` costs
+  `log(1/ν(E)) ≤ pℒ + O(1) = O(ℒ²)`, and `A` has relative density `≥ (1+ε/2)α` on a translate of
+  `E` (Lean, §51: `log_inv_measure_le_of_moment`, `exists_translate_density_ge_of_mean`). So at the
+  step itself (BH″) is not a special case. All of the difficulty is in *continuing* in the ambient
+  `E`.
+* **Continuing needs a count inside the ambient.**
+  * A one-scale count has linear terms of order one (e52: `CV = 0.58` even for an interval).
+  * A cost-only baseline is impossible: Behrend-type 3AP-free ambients exist at every cost
+    `≥ C√(log N)`.
+  * So one needs the two-scale count `x ∈ E`, `d ∈ T`, with `T` the almost-periods of `E`.
+* **Almost-periods cost spectral dimension in every ambient (Lean core + paper).**
+  `log(N/|T|) ≥ dim_η(E)/8`: `chang_renyi`, `sum_shift_parseval`, `re_sum_eq` and
+  `sum_filter_lt_half_le`.
+  * Relative to a spread ambient, almost-periods have relative width `≲ d^{-1/2}` per direction
+    (§16, Lean `overlap_le_of_shift`). That makes the per-step relative cost `(d/2)log d − O(d)`
+    (paper volume count; e52 Part 2).
+  * So in the nested two-scale scheme, a non-Bohr ambient gives the same `Σ d_i log d_i` law as
+    theta-Bohr sets. The `log log` is not a Bohr artefact.
+* **Capture.** Any window `w`, Bohr or not, with `|ŵ| ≥ δ` on a dissociated `Λ` has Rényi-2 cost
+  `≥ δ²|Λ|/2` (Lean `chang_renyi`). Capturing all of a (BH″) carrier therefore costs
+  `> δ²ℒ⁴/2` in every ambient, so a non-Bohr ambient does not sidestep the "random-like subsets of
+  Bohr duals" obstruction for full capture. For a *partial* gain `ε/4`, the general lower bound is
+  of order `ε·min(D₁ℒ^{-c′}, ℒ⁴/M_P)` (Lean `sum_mul_le_split` + paper). That is below
+  budget, so it is not a blocker.
+* **What would remove the `log log` here** (59.12) is one of:
+  * an ambient that is not spread in all of its accumulated directions ("forgetting");
+  * a one-scale count that handles the linear terms by a cheaper increment;
+  * almost-periodicity that is not translation-based.
+
+### 59.1 Setting and costs
+
+Work in `G = ℤ/N` (`N` odd), with `h = μ_A∘μ_A` normalised to mean `1`. An *ambient* is a
+probability weight `ν` on `G`. We use three costs:
+* the set cost `log(1/ν(S))` for `ν = μ_S`;
+* the Rényi-2 cost `log(N Σν²)`;
+* the min-entropy cost `log(N‖ν‖_∞)`.
+
+All three agree for `ν = μ_S`, and Rényi-2 ≤ min-entropy in general. A *measured iteration* is a
+chain `ν₀ = μ_G, ν₁, …` with densities `α_j = ⟨1_A, ν_j⟩` growing by `σ > 1` per step. The
+final contradiction needs the last ambient to contain many 3APs of `A_n`.
+
+### 59.2 Angle 1: the step on a superlevel set (recap, Lean §51)
+
+If `E` carries a fraction `θ` of `‖h‖_p^p ≥ (1+ε)^p`, then `log(1/ν(E)) ≤ pℒ + log(1/θ)`
+(`log_inv_measure_le_of_moment`). Averaging `|A ∩ (a+E)|/|E|` over `a ∈ A` gives `α⟨h, μ_E⟩`, so
+some translate has density `≥ (1+ε/2)α` (`exists_translate_density_ge_of_mean`).
+
+e52 confirms this. Greedy 3AP-free sets (`N = 2003, 4001`) have `c_E = 1.24, 1.13` and an
+average increment of `1.62, 1.60` on translates of `E`. Behrend sets have `c_E = 4.6, 5.1` and an
+increment of about `100×`. The step never looks at the spectrum, so (BH″), (BH′) and the dust
+cases of §51–§54 are all paid at this step, at cost `O(ℒ²)`. What none of them gives is a next
+ambient on which the argument restarts.
+
+### 59.3 Angle 2: what the next step needs in an ambient `E`
+
+Write `1_{A′} = α′ν + f` on `supp ν`. Then `Λ(A′) − α′³Λ(ν)` has three kinds of terms:
+* **linear terms**, such as `α′²⟨ν∗ν, f(2·)⟩`;
+* **quadratic terms**;
+* **the cubic term**. Only this one is KM's spectral-positivity term.
+
+In a group the linear terms vanish. In a Bohr ambient they are made small by two-scale regularity.
+In a measured `E` they are uncontrolled. The relevant size is the variation of `(1_E∗1_E)(2y)`
+over `y ∈ E`:
+
+| `A` (e52) | `c_E` | rel. 3AP density of `E` | closure `⟨1_E∗1_E,1_E⟩/|E|²` | `CV` of `1_E∗1_E(2·)` on `E` |
+|---|---|---|---|---|
+| interval, `α = 0.05` | 2.37 | 5.33 | 0.75 | 0.58 |
+| Bohr rank 2, half | 1.79 | 1.49 | 0.58 | 0.91 |
+| Behrend (`M=4, d=4`) | 4.60 | 21.7 | 0.48 | 0.73 |
+| random, `α = 0.05` | 3.34 | 1.03 | 0.05 | 0.98 |
+| greedy 3AP-free, `N=4001` | 1.13 | 1.00 | 0.34 | 0.09 |
+
+**(example)** The linear terms are not small even for an interval. A large linear term is itself
+an increment, onto the weighted ambient `ν·(ν∗ν)(2·)`, and that weight is again non-structured.
+Iterating this is a regularity/dense-model loop, which is the expensive regime of R48. This is why
+the standard relative count is two-scale: `x ∈ E`, `d ∈ T`, with `x+d, x+2d ∈ E` for most pairs.
+
+**(paper) A cost-only baseline is impossible.** Suppose every ambient of Rényi-2 cost `≤ R` had
+`≫ e^{-O(R)}N²` nontrivial 3APs. That is a Roth theorem at density `e^{-R}`. Behrend's sets have
+cost `≍ √(log N)` and no nontrivial 3APs, so no such statement holds for `R ≥ C√(log N)`. In the
+target regime the accumulated ambient cost is `≍ log N`. So the baseline must come from structure
+(two scales), not from the cost alone. This answers the "next round" item of Path 9 in
+`PATHS_FORWARD.md` in the negative for cost-only bounds.
+
+### 59.4 Angle 3: the almost-period set of a measured ambient (Lean core + paper)
+
+Let `T = AP_η(E) = {t : |E Δ (E+t)| ≤ η|E|}`, and let `π(γ) = |1̂_E(γ)|²/(N|E|)` (a probability
+on characters, by Parseval). Define `dim_η(E)` as the least `m` such that some set `Γ` with
+`π(Γ) ≥ 1−η` has no dissociated subset larger than `m`.
+
+**Theorem 59.4.** `log(N/|T|) ≥ dim_η(E)/8` for every `E` and every nonempty `T ⊆ AP_η(E)` (no
+structure assumed).
+
+*Proof.*
+1. `sum_shift_parseval`: `Σ_γ |γ(t)−1|² |1̂_E|² = N|E Δ (E+t)| ≤ ηN|E|`, i.e.
+   `E_π|γ(t)−1|² ≤ η` for `t ∈ T`.
+2. Average over `t ∈ T` and use `re_sum_eq`: `E_π(1 − Re μ̂_T(γ)) ≤ η/2`.
+3. Markov (`sum_filter_lt_half_le`): `Γ = {Re μ̂_T ≥ 1/2}` has `π(Γ) ≥ 1−η`.
+4. `chang_renyi` with `w = μ_T` and `δ = 1/2`: every dissociated `Λ ⊆ Γ` has
+   `|Λ|/4 ≤ 2 log(N/|T|)`. ∎
+
+The four steps are Lean; the assembly (choice of `Γ`, the definition of `dim_η`) is paper.
+
+*Consequences.*
+* **(paper)** If dimensions accumulate (`dim_η(E_n) ≳ D_n`, the total births), the final
+  companion costs `≥ D_n/8`, which is about `ℒ⁵/8`. This is an *absolute* bound: it costs only
+  `ℒ⁵`, not `ℒ⁶ log ℒ`, and does not by itself force per-step recharging.
+* **(example)** e52: for all the 3AP-poor sets (Behrend, greedy) `E` has no almost-periods at
+  `η = 0.2`: `T = {0}`, `c_T = log N`. At `η = 0.5` only the `M=4, d=4` Behrend set has a
+  nontrivial `T`, with `c_T = 7.34` against `log N = 9.90`. These superlevel sets are dust
+  ambients (§51). Only interval or Bohr-like `A` give a usable `T` (interval: `c_T = 3.98` against
+  `c_E = 2.37`).
+
+### 59.5 Angle 4: relative cost of almost-periods in a spread ambient (Lean §16 + paper)
+
+`overlap_le_of_shift` (§16) says: if the ambient has variance `≤ σ²` along a direction `φ`, then a
+translate by `D` along `φ` has overlap `≤ 4σ²/D²` with it. For overlap `≥ 1−η`, every direction
+needs `|D| ≤ 2σ/√(1−η)`. In a `d`-dimensional spread ambient (covariance `≍ σ²I_d`), the
+almost-period set therefore sits in a ball of radius `O(σ)`. Its relative volume is
+`(O(1)/√d)^d`, i.e. relative cost `(d/2)log d − O(d)`.
+
+e52 Part 2 shows the per-dimension cost for a product Gaussian with the exact total-variation
+almost-period ball:
+
+| `η` | `d=1` | `16` | `256` | `4096` |
+|---|---|---|---|---|
+| 0.1 | 2.11 | 2.89 | 4.17 | 5.54 |
+| 0.2 | 1.41 | 2.19 | 3.47 | 4.84 |
+| 0.5 | 0.43 | 1.21 | 2.49 | 3.86 |
+
+These grow like `(1/2)log d`.
+
+In the nested two-scale scheme, step `i` restricts to a translate of `T_i` inside `E_i`. So it pays
+`(d_i/2)log d_i` relative to the current ambient, with `d_i` the dimension accumulated so far. The
+total is `Σ_i (d_i/2) log d_i ≍ ℒ⁶ log ℒ`: the same law as for Bohr sets, up to the constant in
+front of `log d`. Bookkeeping (Lean `measured_iteration_cost_le`): with step cost `c + j b`, the total
+is `≤ Sc + S²b/2`, `S = log(1/α)/log σ`. The charge per accumulated direction is `b/(births per
+step)`. It must be `O(1)` for `exp(O(ℒ⁶))` (the §1.3 shrink lever), and spread ambients give
+`(1/2)log d`.
+
+### 59.6 Angle 5: full capture of a (BH″) carrier (Lean)
+
+`chang_renyi`: for any probability weight `w` with `|ŵ| ≥ δ ≥ 0` on a dissociated `Λ`,
+`δ²|Λ| ≤ 2 log(N Σw²)`. `chang_minentropy` gives the same with `log(N‖w‖_∞)`, and `chang_card` is
+the case `w = μ_S`. A maximal dissociated subset of `P` spans `P`, so it has size
+`≥ dim_±(P) > ℒ⁴`. Hence any ambient whose transform is `≥ δ` on all of a (BH″) carrier costs
+`> δ²ℒ⁴/2`.
+
+So the "random-like subsets of Bohr duals" obstruction (§57) is **not** sidestepped by a non-Bohr
+ambient for full capture: the cost is the dimension, whatever the window's shape. The bound has
+no `log`. Bohr windows pay `dim·log(1/ρ)`, so a non-Bohr window could gain at most that `log`.
+
+### 59.7 Angle 6: partial gain (Lean `sum_mul_le_split` + paper)
+
+A step needs only a constant gain from the carrier, i.e. `Σ_{γ∈P} ĥ(γ)|ŵ(γ)|²` of order `ε` for
+a window `w`. Let `R` be its
+Rényi-2 cost and `L_t = {|ŵ|² ≥ t}`.
+* By `chang_renyi`, every dissociated subset of `L_t` has size `≤ 2R/t`, so `L_t` is
+  `{0,±1}`-spanned by `≤ 2R/t` frequencies.
+* Apply `sum_mul_le_split` at `t₁ = 2R/D₁` (`D₁ = ℒ⁴/(1+log(ℒ+1))`) and at `t₂ = 2R/ℒ⁴`, with the
+  (BH″) mass bounds `< ε/2` and `< 2ℒ^{c′}` on low-dimensional pieces.
+* The result is `gain ≤ ε/2 + 2ℒ^{c′}t₁ + M_P t₂`, where `M_P` is the carrier's total mass.
+
+So a carrier gain `≥ 3ε/4` forces `R ≥ ε·min(D₁ℒ^{-c′}, ℒ⁴/M_P)/32`. With `M_P ≍ ℒ^{1.5}` (§57)
+and `c′ ≤ 1` the minimum is the `M_P` term, `≍ εℒ^{2.5}/32`. That is below the §58 budget
+`ℒ⁴/(1+log(ℒ+1))`. **Not a
+blocker**: Chang-type information bounds leave room for a cheap partial window. No construction is
+known here; see 59.8 for the natural one.
+
+### 59.8 Angle 7: Riesz-product (spectral-window) ambients (paper)
+
+Take `v = Π_{λ∈Λ}(1 + Re(c_λλ))` on a dissociated `Λ ⊆ P` and `w = v∘v`, normalised. Then
+`ŵ ≥ 0`, `ŵ = 1/4` on `Λ`, and `⟨h, w⟩ ≥ 1 + (1/4)Σ_Λ ĥ`. The min-entropy cost is
+`≤ |Λ| log 2`, since `v ≤ 2^{|Λ|}` and `v` has mean `1` by dissociation. The Rényi-2 cost is
+`|Λ| log 1.5` when the `{0,±1,±2}`-combinations of `Λ` are distinct. Either way this is a
+**constant cost per direction**, the shrink lever.
+
+But (BH″) bounds every dissociated `Λ` with `|Λ| ≤ D₁` by `Σ_Λ ĥ < ε/2`. So a gain of `ε/4` needs
+`|Λ| > D₁`, and it exists only if `P` contains a dissociated set of mass `≥ ε` (not implied by
+(BH″)). In that case the step costs `≍ D₁`, within the §58 budget.
+
+Continuing from `v` hits 59.5. `v` is a product over `|Λ|` near-independent phases, so its
+almost-periods have relative cost `(|Λ|/2) log|Λ|`. The constant per-direction cost of the window
+does not carry over to its companion.
+
+### 59.9 Angle 8: `S∘S` structure, and popular-difference sets (paper + literature, record only)
+
+`E ⊆ A − A`, and `T = AP_η(E) ⊆ E − E` for `η < 2`. Approximate closure of `E` is what a two-scale
+count needs. e52 closure ratios are `0.31–0.75`, but almost-periods are absent for 3AP-poor `A`
+(59.4).
+
+*(Literature, record only.)* Ruzsa's niveau sets show that `A + A` (so `A − A`) need not contain a
+large low-rank Bohr set. `2A − 2A` always does (Bogolyubov, Chang, Sanders). So the closure needed
+for almost-periodicity appears at the `2A−2A` / Croot–Sisask level, which is where KM's `ℒ⁴`
+births enter. A superlevel set of `μ_A∘μ_A` has the needed structure only after this step.
+
+### 59.10 Angle 9: KM's physical-space proof in `𝔽_qⁿ`, and corners (literature, record only)
+
+* **`𝔽_qⁿ`.** KM's `𝔽_qⁿ` argument also passes from the sifted sets to a subspace, via
+  Croot–Sisask and Chang. It does not iterate on the sifted sets. A subspace is its own
+  almost-period set, so the companion of 59.4 is free: `b = 0` in `measured_iteration_cost_le`.
+  In this accounting the `𝔽_qⁿ` iteration has no cumulative charge.
+* **Corners.** Jaber–Lovett–Ostuni–Sawhney (arXiv:2504.07006, FOCS 2025) iterate on
+  *non-structured* ambients, products `X × Y` (rectangles), with a "spread" pseudorandomness
+  condition (no small-codimension affine increment). Spreadness replaces Shkredov's costly
+  pseudorandomization. They get `exp(−c(log|G|)^{1/600})` and remark that their techniques appear
+  unable to approach Behrend's exponent `1/2`.
+
+This is a working example of a measured-ambient iteration. Its invariance substitute is spreadness
+relative to subspaces, an affine notion again. For 3APs in `ℤ/N` the analogue would be spreadness
+relative to Bohr sets, which brings the Bohr cost back into the pseudorandomness check.
+
+### 59.11 Angles 10–12
+
+* **Angle 10: Rényi-2 versus min-entropy.** `chang_renyi` uses only `Σw²`. Sifted measures can be
+  priced by Rényi-2 (A3) without losing the Chang bound. The capture and almost-period costs above
+  hold in the weaker Rényi-2 currency too. The currency is not the issue.
+* **Angle 11: one-scale counting with the linear term as an increment.** A large linear term gives
+  an increment on `ν·(ν∗ν)(2·)`. Each such step costs `O(1)` Rényi-2 but loses translation
+  structure (R47). Without a bound on the number of these steps independent of the ambient's
+  dimension, this is the R48 dense-model loop.
+* **Angle 12: the "random-like subsets of Bohr duals" carriers in a measured ambient.** By 59.6
+  full capture costs the dimension in any ambient. By 59.7 partial capture is not excluded at
+  cost `≲ ℒ⁴/log`. The measured step (59.2) does not need capture at all. So in a measured
+  iteration the obstruction moves entirely to continuation (59.4–59.5).
+
+### 59.12 Lean (`SiftedAmbient.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `exp_le_renyi`, `chang_renyi` | weight `w ≥ 0`, `Σw = 1`, `‖Σ w γ‖ ≥ δ ≥ 0` on dissociated `Λ` ⇒ `δ²|Λ| ≤ 2 log(N Σw²)` |
+| `chang_minentropy` | same with `w ≤ M` and `2 log(NM)` |
+| `fhat_shift_sub`, `sum_shift_parseval` | `Σ_ψ ‖ψ(t)−1‖²‖f̂‖² = N Σₓ ‖f(x−t) − f(x)‖²` |
+| `norm_sub_one_sq`, `re_sum_eq` | `‖z−1‖² = 2 − 2Re z` on the circle; `Re Σ_T ψ = |T| − ½Σ_T‖ψ−1‖²` |
+| `sum_filter_lt_half_le` | Markov: `Σ_{r<1/2} π ≤ 2Σ π(1−r)` |
+| `sum_mul_le_split` | level split `Σ ab ≤ Σ_{b≥t} a + tΣa` |
+| `cumulative_cost_le`, `measured_iteration_cost_le` | `Σ_{j<n}(c + jb) ≤ nc + n²b/2`; with `ασⁿ ≤ 1`, total `≤ Sc + S²b/2` |
+
+*Lean vs paper.*
+* **Lean:** every inequality in the table.
+* **Paper:**
+  * the assembly of Theorem 59.4 (definition of `dim_η`, choice of `Γ`);
+  * the volume count of 59.5;
+  * the gain bound of 59.7 (two applications of the split, plus Chang on level sets);
+  * the Riesz-window computation of 59.8;
+  * the Behrend baseline remark of 59.3.
+* **Numerics:** e52.
+* **Literature (record only):** 59.9–59.10.
+
+### 59.13 Status and exact remaining gap
+
+**Verdict.** A non-Bohr ambient makes the *step* cheap for every `A` (`O(ℒ²)`, Lean §51), but it
+does not by itself remove the `log log`. Continuing needs a two-scale count. Its companion
+(almost-periods of the ambient) costs at least the ambient's spectral dimension in every ambient
+(Theorem 59.4, Lean core). For spread ambients it costs `(d/2)log d` relative per step (§16 +
+paper), which reproduces `ℒ⁶ log ℒ`. Full capture of (BH″) carriers costs `≥ δ²ℒ⁴/2` in every
+ambient. Partial capture is not excluded.
+
+**Exact remaining gap for Path 9.** Any one of the following would suffice:
+* **(MA1) forgetting:** a measured iteration in which `E_{i+1}` is spread in only `O(births)` new
+  directions, so that `dim_η(E_{i+1}) − dim_η(E_i)` does not include the old ones. Equivalently,
+  the companion's charge per accumulated direction is `O(1)`, `b = O(ℒ⁴)` in
+  `measured_iteration_cost_le`.
+* **(MA2) one-scale count:** a bound on the number of linear-term increments (59.3, angle 11) that
+  does not depend on the ambient's dimension.
+* **(MA3) non-translational almost-periodicity:** a counting lemma using a companion that is not a
+  set of translates, which escapes the hypothesis of `overlap_le_of_shift`.
+
+For the Bohr route, (BH″) of §58.9 stands unchanged. 59.7 shows only that Chang-type information
+bounds do not exclude a cheap partial window for it.
+
+*Plain language.* We tried making the next "room" of the argument the region we actually measured,
+instead of a tidy Bohr set. Moving into such a room is cheap and always gives a density boost. To
+keep going, though, you need to be able to shift around inside the room and stay inside it.
+Measured rooms for 3AP-poor sets turn out to have essentially no such shifts. Even for nice rooms,
+the shifts cost at least the room's dimension (proved in Lean). In spread-out rooms they cost the
+same `d log d` that produces the `log log`. So the `log log` is not an artefact of using Bohr sets.
+It would go away only if the rooms could forget old directions, if the count could be done at one
+scale, or if a different kind of almost-periodicity were available.

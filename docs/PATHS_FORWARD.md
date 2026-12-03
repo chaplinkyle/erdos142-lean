@@ -395,6 +395,15 @@ the end.
 
 *Next round.* Bound the 3AP count in a sifted measure in terms of its Rényi-2 cost.
 
+*Status (BJ §59).* The measured step is cheap (`O(ℒ²)`, Lean §51) for every `A`. Continuing needs
+a two-scale count, and its companion (almost-periods of the ambient) costs at least the ambient's
+spectral dimension in every ambient (Lean core `SiftedAmbient.lean`), and `(d/2)log d` per step
+for spread ambients. So a non-Bohr ambient reproduces the `log log`. A Rényi-2-only 3AP baseline is
+ruled out (Behrend), answering the "next round" item in the negative. Full capture of (BH″)
+carriers costs `≥ δ²ℒ⁴/2` in any ambient; partial capture is not excluded. Open: (MA1) forgetting
+ambients, (MA2) one-scale counting, (MA3) non-translational almost-periods. Lean:
+`SiftedAmbient.lean`; numerics e52.
+
 ### Path 10. Exponent trade-off (seed 6)
 
 *Plain language.* A log-log-free bound with a smaller exponent is easier, but it would be weaker

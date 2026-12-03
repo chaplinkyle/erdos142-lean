@@ -627,6 +627,22 @@ big jump (Lean `cos_combo_ge`, `sum_mul_ge_of_window` + paper). Remaining gap (B
 of dimension `> ℒ⁴` with no low-dimensional sub-carrier of constant mass, plus the relative
 versions.
 
+*Status (Path 9, BJ §59).* Measured (non-Bohr) ambients make the step cheap for every `A`: a
+superlevel set costs `O(ℒ²)` and gives a `(1+ε/2)` increment on a translate (Lean §51). Continuing
+is the obstacle:
+* one-scale counts have order-one linear terms (e52), and a cost-only 3AP baseline is ruled out
+  by Behrend;
+* the two-scale companion (almost-periods `T` of the ambient `E`) costs `log(N/|T|) ≥ dim_η(E)/8`
+  in every ambient (Lean core `chang_renyi`, `sum_shift_parseval`, `re_sum_eq`, Markov);
+* relative to a spread ambient it costs `(d/2)log d` per step (§16 `overlap_le_of_shift` + paper),
+  which reproduces `ℒ⁶ log ℒ`.
+
+Full capture of a (BH″) carrier costs `≥ δ²ℒ⁴/2` in any ambient (Rényi-2 Chang, Lean). Partial
+capture is not excluded (`≳ εℒ^{2.5}`, below budget). For 3AP-poor sets the superlevel sets have no
+almost-periods at all (e52). Remaining gap: (MA1) forgetting ambients, (MA2) a dimension-free
+bound on one-scale linear-term increments, or (MA3) non-translational almost-periodicity. (BH″)
+is unchanged for the Bohr route.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
