@@ -857,3 +857,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.sum_pi_prod_mul_mul_apply
 #print axioms Erdos142Lean.CapSet.BigJump.sum_pi_prod_sq_sum_eq
 #print axioms Erdos142Lean.CapSet.BigJump.sum_mul_cos_ge
+
+-- Erdos142Lean.CapSet.EnergyRefine
+#print axioms Erdos142Lean.CapSet.BigJump.sum_filter_pow_four_le
+#print axioms Erdos142Lean.CapSet.BigJump.exists_ge_sum_sq_div
+#print axioms Erdos142Lean.CapSet.BigJump.pow_mul_log_le
+#print axioms Erdos142Lean.CapSet.BigJump.card_filter_mul_log_le
+#print axioms Erdos142Lean.CapSet.BigJump.exists_le_of_sum_le
