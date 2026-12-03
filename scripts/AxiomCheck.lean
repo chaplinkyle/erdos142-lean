@@ -869,6 +869,19 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.exists_int_pairing_eq_one
 #print axioms Erdos142Lean.CapSet.BigJump.gcd_eq_one_iff_exists_pairing
 #print axioms Erdos142Lean.CapSet.BigJump.exists_basis_of_primitive
+#print axioms Erdos142Lean.CapSet.BigJump.lowerInv_isLowerTriangular
+#print axioms Erdos142Lean.CapSet.BigJump.lower_isLowerTriangular
+#print axioms Erdos142Lean.CapSet.BigJump.lower_diag_ne_zero
+#print axioms Erdos142Lean.CapSet.BigJump.lower_transpose_isUnit_det
+#print axioms Erdos142Lean.CapSet.BigJump.realForm_eq_ldl
+#print axioms Erdos142Lean.CapSet.BigJump.diagEntries_pos
+#print axioms Erdos142Lean.CapSet.BigJump.formDiag_pos
+#print axioms Erdos142Lean.CapSet.BigJump.sum_off_zero
+#print axioms Erdos142Lean.CapSet.BigJump.sum_off_succ
+#print axioms Erdos142Lean.CapSet.BigJump.gq_eq_sum
+#print axioms Erdos142Lean.CapSet.BigJump.lower_transpose_mulVec
+#print axioms Erdos142Lean.CapSet.BigJump.sum_formOff_eq
+#print axioms Erdos142Lean.CapSet.BigJump.matrixForm_eq_gq
 
 -- Erdos142Lean.CapSet.MidTransfer
 #print axioms Erdos142Lean.CapSet.BigJump.apCount_sub_eq
