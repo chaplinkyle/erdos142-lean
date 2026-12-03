@@ -114,6 +114,7 @@ import Erdos142Lean.CapSet.ThetaBohrSpectral
 import Erdos142Lean.CapSet.ThetaBohrQuotient
 import Erdos142Lean.CapSet.ThetaBohrGeneral
 import Erdos142Lean.CapSet.ThetaBohrForm
+import Erdos142Lean.CapSet.ThetaBohrCoord
 import Erdos142Lean.CapSet.ScaleProfile
 import Erdos142Lean.CapSet.BlobTransfer
 import Erdos142Lean.CapSet.MidTransfer

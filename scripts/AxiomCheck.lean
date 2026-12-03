@@ -863,6 +863,13 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.formCoeff_zero_phase
 #print axioms Erdos142Lean.CapSet.BigJump.GData.ofForm_wt
 
+-- Erdos142Lean.CapSet.ThetaBohrCoord
+#print axioms Erdos142Lean.CapSet.BigJump.intPairing_apply
+#print axioms Erdos142Lean.CapSet.BigJump.exists_int_pairing_eq_gcd
+#print axioms Erdos142Lean.CapSet.BigJump.exists_int_pairing_eq_one
+#print axioms Erdos142Lean.CapSet.BigJump.gcd_eq_one_iff_exists_pairing
+#print axioms Erdos142Lean.CapSet.BigJump.exists_basis_of_primitive
+
 -- Erdos142Lean.CapSet.MidTransfer
 #print axioms Erdos142Lean.CapSet.BigJump.apCount_sub_eq
 #print axioms Erdos142Lean.CapSet.BigJump.apCount_eq_sum_sum
