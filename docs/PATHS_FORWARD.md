@@ -140,6 +140,15 @@ Score = likelihood × payoff (each 1–5; these are judgement calls, not measure
 
 ### Path 1. Superlevel-shape dichotomy
 
+*Status (2026-12-03, BJ §51).* Developed. The dichotomy is now stated with a paid curve
+(`κ(ω) ≤ d(C₁ + C₀ log σ)`). The box case gives an increment by averaging alone, with no
+Croot–Sisask, no Chang and no item 7. Its finite-sum skeleton is in Lean
+(`SuperlevelBox.lean`: `box_case_increment`, `superlevel_weight_ge`, `window_log_cost_le`,
+and the rest). The Gaussian cost identity and the `O(d)` step cost under conditions 1–2 are
+paper only. The dust case is characterised by (D1)–(D6): large, porous, flat under cheap
+smoothing, with high-pass `L^p` mass `≥ (αε/4)^p/2`. The dust case is condition (3) on
+porous superlevel sets, and it is open; it is handed to Paths 2 and 4.
+
 *Plain language.* Kelley–Meka find a region where pairs of the set are over-represented. If that
 region is shaped like a box, we can just zoom in on it, and the measurements force the box to be
 cheap. The expensive narrowing is needed only when the region is spread out like dust.

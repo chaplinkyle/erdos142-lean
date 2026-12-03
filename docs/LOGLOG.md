@@ -534,6 +534,18 @@ direct increment at log-volume `O(ℒ²)`, so item 7 is needed only for spread s
 ranked paths are listed there; the top pick is the superlevel-shape dichotomy (box / periodic dust /
 aperiodic dust).
 
+*Status (Path 1, BJ §51).* The superlevel-shape split is stated with a paid curve
+`κ(ω) ≤ d(C₁ + C₀ log σ)`. In the *box case* a window `ω` with `⟨h, ω⟩ ≥ σ` under the curve
+gives a density increment `σα` on a translate by averaging alone, with no Thm 4.9, no
+Lemma 4.10 and no item 7 (Lean `box_case_increment`, `exists_translate_density_ge_of_mean`,
+`mean_ge_of_inner`; `SuperlevelBox.lean`). Under conditions 1–2 a box step costs `O(d)`
+(paper). Slabs, one-direction combs, fine random blob unions and Behrend shells are box or
+paid (examples). The *dust case* is characterised by (D1) `ν(E) ≥ α^p/2`, (D2) porosity at
+constant-shrink scale, (D3) flat cheap smoothings, and (D4) high-pass mass
+`≥ (αε/4)^p/2` on `E` (Lean `superlevel_weight_ge`, `highpass_moment_ge`). Remaining:
+condition (3) on porous superlevel sets, attacked next by Paths 2 (periodic dust) and 4
+(aperiodic dust).
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

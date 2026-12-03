@@ -6198,3 +6198,227 @@ The exact remaining gap can be named as follows. One needs a lemma that either t
 * **Proved (Lean):** product-of-widths identities for reshapes that preserve volume, for inherited density on a coarser or lower-rank box, and for the cost of seeing a `k`-th harmonic in one or all old directions.
 * **Paper.** Ten angles on the old-span case, not among R1–R80. The residual after reshaping is isotropic fine-scale old energy.
 * **Remaining obligation.** Condition (3), or a constant-factor shrink (or a new frequency) from isotropic fine-scale old-span energy. (D_full) remains on the project's other path.
+
+## 51. Path 1: the superlevel-shape split, box case versus dust (2026-12-03)
+
+This section develops Path 1 of `docs/PATHS_FORWARD.md`. Path 1 splits the Kelley–Meka
+`L^p` bump into a *box case*, which gives a density increment directly by averaging,
+without Croot–Sisask (Raghavan's Thm 4.9), Chang (Lemma 4.10) or the doubling shrink of
+item 7 (§44.2), and a *dust case*, which is what is left for Paths 2, 4 and 5. Claims are
+marked **(Lean)**, **(paper)** or **(example / heuristic)**. Nothing here is claimed as new.
+The averaging step is the classical translate argument, written for weighted windows.
+
+### 51.1 Setting and notation
+
+* `B` is the current window (a theta-Bohr measure; `μ(B)` is its density). `A ⊆ B` has
+  relative density `α`, and `ℒ = log(1/α)`.
+* `r(t) = #{a ∈ A : a + t ∈ A}` is `selfRep A t` in Lean. Normalise
+  `h(t) = r(t)/(α|A|)`, which is `|B|·μ_A∘μ_A(t)` in counting normalisation. Then
+  `0 ≤ h ≤ 1/α` **(Lean `selfRep_le_card`)**.
+* `ν` is the Kelley–Meka test measure (in Prop. 4.2, `μ_{B³}∘μ_{B³}∗μ_{B⁴}∘μ_{B⁴}`).
+  After the preparation (Lemma A.8 and Lemma 4.4 have not ended the step),
+  `‖h‖_{L^p(ν)} ≥ 1+ε` with `p = O(ℒ)` and `ε = 2^{-5}`.
+* An *admissible window* `ω` is a probability weight that is a translate of a theta-Bohr
+  measure: the current frequencies plus at most `M_new = O(ℒ⁴)` new ones, as FormData.
+  Its cost is `κ(ω) = log(μ(B)/μ(ω))`, the log-volume ratio to the current window.
+* The superlevel set is `E = E_τ = {t : h(t) ≥ τ}` with `τ = 1+ε/2`. More generally
+  `E_σ = {h ≥ σ}`; Raghavan's `S` of Lemma 4.5 is `E_{(1−2^{-10})σ′}`.
+
+### 51.2 The superlevel set is large (Lean)
+
+**Lemma 51.2.** Let `w = ν` (total mass 1), `0 ≤ h ≤ H = 1/α` and
+`Σ ν h^p ≥ (1+ε)^p`. Then:
+
+* `E_τ` carries `p`-th moment `≥ (1+ε)^p − τ^p` **(Lean `superlevel_moment_ge`)**;
+* `ν(E_τ) ≥ ((1+ε)^p − τ^p)·α^p` **(Lean `superlevel_weight_ge`)**.
+
+For `ε ≤ 1` we have `(1+ε/2)/(1+ε) ≤ e^{-ε/4}`, so for `p ≥ 3/ε` the bracket is at least
+`(1+ε)^p/2`. That gives `ν(E) ≥ α^p/2`, i.e. `log(1/ν(E)) ≤ pℒ + log 2 = O(ℒ²)`
+**(Lean `log_inv_measure_le_of_moment` for the log form)**.
+
+### 51.3 The dichotomy, stated precisely
+
+The cost that a step may pay *and still be paid* in the sense of `LogLogFreePaidStep` is
+the **paid curve**. Fix absolute constants `C₁, C₀`. A window of gain `σ` is paid if
+
+    κ(ω) ≤ d·(C₁ + C₀ log σ)            (paid curve)
+
+This follows from the radius law `ρ′ ≥ λ₀ σ^{-C₀} ρ`, applied in every one of the `d`
+directions (`paid_radius_chain`).
+
+**Definition 51.3 (box case, paid form).** There are an admissible window `ω` and a
+`σ ≥ 1+ε/4` such that `⟨h, ω⟩ ≥ σ` and `κ(ω)` lies on or under the paid curve.
+
+**Definition 51.3′ (box-like superlevel set; a sufficient geometric condition).** `E_τ` is
+`(η, c)`-box-like if there is an admissible box `W` such that:
+
+* `ω = ν|_W / ν(W)` is admissible (paper: a product of Gaussian forms is a Gaussian form);
+* `ν(W ∖ E) ≤ η ν(W)` (inner approximation);
+* `ν(W ∩ E) ≥ c ν(E)` (`W` holds a fraction `c` of `E`).
+
+**Definition 51.3″ (dust case).** The box case fails: every admissible `ω` has
+
+    ⟨h, ω⟩ < max{ 1 + ε/4 ,  exp((κ(ω)/d − C₁)/C₀) } ,
+
+i.e. every window average of `h` lies strictly under the paid curve, at every cost. (The
+average `⟨h, ω⟩` over a translate `x+ω₀` is `(h ∗ ω̃₀)(x)`, so this is a bound on the
+*paid maximal function* of `h`.)
+
+The two cases are exhaustive by definition. The content is in what each case gives.
+
+### 51.4 The box case is an increment without Croot–Sisask
+
+**Theorem 51.4 (Lean `exists_translate_density_ge_of_mean`, `box_case_increment`).**
+Let `ω` be any weight of total mass `1` on a finite set `T`. If `⟨r, ω⟩ ≥ σ α|A|`, i.e.
+`⟨h, ω⟩ ≥ σ`, then some `a ∈ A` has `Σ_t ω(t) 1_A(a+t) ≥ σα`. So the translate `a + ω`
+carries `A` at relative density `≥ σα`.
+
+*Proof.* Double counting gives `Σ_t ω(t) r(t) = Σ_{a∈A} Σ_t ω(t) 1_A(a+t)`
+(`sum_weight_selfRep_eq`), and some term is at least the average
+(`exists_translate_weighted_ge`). ∎
+
+**Corollary 51.4′ (inner approximation; Lean `mean_ge_of_inner`, `box_case_increment`).**
+Suppose `ω` puts mass `≤ η` outside `E_τ`. Since `h ≥ 0` everywhere and `h ≥ τ` on `E_τ`,
+`⟨h, ω⟩ ≥ τ(1−η)`. So `A` has density `≥ τ(1−η)α` on a translate of `ω`. With
+`τ = 1+ε/2` and `η ≤ (ε/4)/(1+ε/2)` this is `≥ (1+ε/4)α`. With Raghavan's level set
+`S = E_{(1−2^{-10})σ′}` the gain is `≥ (1−2^{-10})(1−η)σ′`.
+
+**Corollary 51.4″ (cost of a box-like superlevel set; Lean `window_log_cost_le`,
+`box_rank_log_le_of_moment`).** If `E` is `(η, c)`-box-like via `W`, then
+`ν(W) ≥ c ν(E) ≥ cα^p/2`, so `log(1/ν(W)) ≤ pℒ + log(2/c)`. If `W` narrows `ν` by `s` in
+`r` directions, so that `ν(W) ≍ s^r`, this gives `r log(1/s) ≤ pℒ + log(2/c) + O(r)` (the
+`O(r)` is the Gaussian normalisation). Two readings:
+
+* `r ≲ ℒ²/log(1/s)`: a box-like superlevel set is low-rank;
+* the extra narrowing costs `O(ℒ²)` in log-volume, far under the paid curve, which allows
+  `Θ(d)`.
+
+**Cost of a box step (paper).** For `ω = ν|_W/ν(W)` with Gaussian forms,
+`κ(ω) = κ(ν) + log(1/ν(W)) + O(r)` (determinant identity for a sum of quadratic forms).
+`κ(ν)` is the preparation cost of items 1–6 of §44.2:
+
+* in Raghavan's Bohr-set form it is `(c/d)^{O(1)}`, i.e. `O(d log d)`;
+* under conditions 1–2 (`FormCoordQ`, Gaussian divisibility on `ℤ/N`), §44.3 makes it a
+  constant shrink, i.e. `O(d)`.
+
+**Verdict on the box case.**
+
+* A box step uses no almost-periodicity, no Chang, and no item 7.
+* Under conditions 1–2 it costs `O(d) + O(ℒ²) = O(d)` log-volume, with rank unchanged (or
+  `≤ M_new` new frequencies if `W` uses new ones) and gain `≥ 1+ε/4`. That is the cost of
+  a constant-shrink step, which is log-log-free (`volume_exp_le_of_const_radius`,
+  `volume_exp_le_of_full_rank_const`).
+* In the paid form (51.3) the gain `σ` may be large and the cost correspondingly large.
+* Without conditions 1–2, a box step still saves Thm 4.9, Lemma 4.10 and item 7, but keeps
+  the `c/d` preparation.
+
+### 51.5 Examples: which known shapes are box and which are dust (examples / heuristic)
+
+| example | shape of `E` | case | why |
+|---|---|---|---|
+| `A` concentrated on a slab `‖γ₁x‖ ≤ s` | slab difference, `r = 1` | box | cost `log(1/s)`; matches §50(h) |
+| one-direction comb `A ⊆ {‖kγx‖ ≤ c}` | `≈ kρ` teeth in one direction | box | one tooth is a box with `r = 1`, holding `c ≍ 1/(kρ)` of `E`: cost `log(kρ) + pℒ` |
+| union of `m` random translates of a fine window `W_s` | diagonal box at `0` plus `m²` random blobs | box (paid form) | the diagonal window has `⟨h,ω⟩ ≍ 1/α` at cost `d log(1/s)`; paid if `log(1/s) ≤ C₁ + C₀ℒ` |
+| Behrend shell of thickness `w`, radius `R` | `E ⊇` ball of radius `≍ w√d` about `0` | box (paid form) | gain `≍ 1/α` at cost `d log(R/(w√d))`, paid since `log(R/w) ≲ ℒ` (consistent with R44 and §24) |
+| product comb, harmonics in all `d` directions | lattice of cells of width `1/k` in every direction | dust | a cell costs `d log k` at gain `1+O(1)`; the comb itself is Path 2 (cost `O(d)` but `d` births) |
+| "random-wave" superlevel sets (high-frequency, aperiodic, all directions) | porous, no cheap full window | dust | candidate core for Path 4 |
+| random `A` | no bump | — | `h ≈ 1` off `0`, so `‖h‖_p ≈ 1` |
+
+### 51.6 The dust case, characterised for Path 4
+
+Assume Definition 51.3″. Let `K₀ = C₁ d` (constant-shrink cost) and
+`η₀ = (ε/4)/(1+ε/2)`. Then:
+
+* **(D1) Mass (Lean, §51.2).** `ν(E) ≥ α^p/2`.
+* **(D2) Porosity (Lean `mean_ge_of_inner`, contrapositive).** Every admissible window of
+  cost `≤ K₀`, at every translate, puts mass `> η₀` outside `E`. `E` contains no
+  constant-shrink window, even approximately.
+* **(D3) Cheap smoothings are flat (definition).** For every admissible centred `ω₀` of
+  cost `≤ K₀`, `‖h ∗ ω̃₀‖_∞ < 1+ε/4`.
+* **(D4) High-pass mass on `E` (Lean `highpass_moment_ge`).** For every such `ω₀`,
+  `h − h∗ω̃₀ ≥ ε/4` pointwise on `E`. Hence `Σ_E ν (h − h∗ω̃₀)^p ≥ ν(E)(ε/4)^p ≥ (αε/4)^p/2`.
+* **(D5) Fourier form (paper).** `h − h∗ω̃₀` has transform `ĥ(1 − ω̂₀)`. So the `L^p` mass
+  in (D4) comes from characters outside the dual of every constant-shrink window, i.e. from
+  fine-scale spectrum in the sense of §50.2.
+* **(D6) Below the curve at every cost (definition).** Raghavan's window `B⁸` (cost
+  `O(d log d) + O(ℒ⁴)`, gain `1+Θ(1)`) is admissible and above `1+ε/4`. So in the dust
+  case it lies under the paid curve: `κ(B⁸) > d(C₁ + C₀ log σ)`. This is item 7 seen from
+  the window side.
+
+**The exact remaining gap.** In the dust case (D1)–(D6), produce an admissible window with
+`⟨h, ω⟩ ≥ 1+ε/4` at cost `O(d)` (with `poly(ℒ)` births), or show that a 3AP-poor `A`
+cannot be in the dust case. This is condition (3) / R16 restricted to porous superlevel
+sets. Path 1 does not prove it. It removes from the obligation every step whose superlevel
+set is box-like, or has a large-gain window under the paid curve. That covers slabs,
+one-direction combs, fine random blob unions and Behrend shells (§51.5).
+
+What Path 4 has to show, stated in these terms:
+
+* *(periodic dust)* if `E` correlates with a high harmonic, use Path 2's comb;
+* *(aperiodic dust)* if the fine-scale spectrum in (D5) has no large coefficient at any
+  harmonic, then the high-pass part is count-neutral, so `A` has `(1−o(1))α³` local 3APs,
+  contradicting the 3AP deficit that produced the bump.
+
+### 51.7 Angles (12)
+
+1. **`E` itself a window (exact).** Too rigid. No natural example is exactly a window.
+   Replaced by inner approximation (Lean).
+2. **Outer approximation `W ⊇ E`.** Gives only `⟨h, ω_W⟩ ≥ τ ν(E)/ν(W)`, which is useless
+   unless `ν(E)/ν(W) ≥ 1/τ`. Rejected.
+3. **Fixed information budget `K = O(ℒ²)` as the box threshold.** Valid (51.4″) but too
+   narrow. The paid curve allows `Θ(d)`, or `d log σ` at gain `σ`. Generalised.
+4. **Paid maximal function (gain versus cost).** Adopted (51.3). It brings large-gain fine
+   windows (blob unions, Behrend shells) into the box case. This links to Path 5.
+5. **Unions of windows.** If `E ⊇` (up to `η`) a union of `m` admissible windows holding
+   `c ν(E)`, one of them holds `≥ c ν(E)/m`, at extra cost `log m`. Box-likeness is stable
+   under `e^{O(ℒ²)}`-fold unions.
+6. **Covariance / John-ellipsoid test.** Necessary-type only. A one-direction comb has full
+   covariance yet is box-like via one tooth. Kept as a numerical heuristic, not a
+   definition.
+7. **Raghavan's sifted level `S` (level `σ′`) in place of `τ`.** Gives gain
+   `≈ σ′(1−η)` on a translate of the window. Adopted. The box case then also covers the
+   large-`σ′` steps of Path 5 when `S` is box-like.
+8. **Fullness scale / Lebesgue density.** Every `E` is full at fine enough scale (points),
+   so box-likeness always holds at *some* cost; the content is the cost. This gives the
+   definition of dust as "under the paid curve at every cost" (51.3″).
+9. **Examples** (§51.5). Slabs, one-direction combs, blob unions and Behrend shells are box
+   or paid. Product combs and random-wave sets are dust.
+10. **Iterating box steps.** The new ambient `a + ν|_W` is a theta measure. The next step
+    re-runs the preparation (constant cost under conditions 1–2). Rank is unchanged when
+    `W` uses old directions. No obstruction found.
+11. **Skipping Thm 4.9 for part of the dust case.** In the dust case no cheap window has a
+    high average (D3), so a CS-free increment would have to come from outside the window
+    family. That is exactly the gap, not a partial bypass.
+12. **High-pass formulation for Path 4.** Adopted as (D4)/(D5): pointwise `≥ ε/4` on `E`,
+    `L^p` mass `≥ (αε/4)^p/2`, fine spectrum.
+
+### 51.8 Lean (`SuperlevelBox.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+The window is an arbitrary finite set with arbitrary weights. None of this formalises a
+theta-Bohr window or the Gaussian product rule.
+
+| theorem | content |
+|---|---|
+| `selfRep_le_card` | `r(t) ≤ |A|`, so `h ≤ 1/α` |
+| `sum_weight_selfRep_eq` | `Σ_T ω r = Σ_{a∈A} Σ_T ω 1_A(a+·)` |
+| `exists_translate_weighted_ge` | some `a ∈ A` is at least the average |
+| `exists_translate_density_ge_of_mean` | `⟨r, ω⟩ ≥ (1+ε)α|A|` gives a translate of density `≥ (1+ε)α` |
+| `mean_ge_of_inner` | `ω(T∖E) ≤ η` and `h ≥ τ` on `E` give `⟨h, ω⟩ ≥ τ(1−η)` |
+| `box_case_increment` | the last two, assembled |
+| `superlevel_moment_ge` | `{h ≥ τ}` carries moment `≥ M − τ^p` |
+| `superlevel_weight_ge` | `ν({h ≥ τ}) ≥ (M − τ^p)/H^p` |
+| `window_log_cost_le` | `ν(T) ≥ cν(E)`, `ν(E) ≥ m` give `log(1/ν(T)) ≤ log(1/m) + log(1/c)` |
+| `highpass_moment_ge` | `h ≥ τ`, `g ≤ σ ≤ τ` on `E` give `Σ_E w (h−g)^p ≥ w(E)(τ−σ)^p` |
+
+### 51.9 Status
+
+* **Proved (Lean):** the finite-sum skeleton of the box case (mass, averaging, inner
+  approximation, cost) and the dust-case inputs (D1), (D2), (D4).
+* **Paper:**
+  * the dichotomy with the paid curve;
+  * the Gaussian cost identity `κ(ν|_W) = κ(ν) + log(1/ν(W)) + O(r)`;
+  * the box step cost `O(d)` under conditions 1–2;
+  * the examples table;
+  * (D5).
+* **Remaining obligation:** the dust case, i.e. condition (3) on porous superlevel sets
+  (D1)–(D6). Next: Path 2 (periodic dust) and Path 4 (aperiodic dust).

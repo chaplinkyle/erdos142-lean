@@ -986,6 +986,18 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_log_radius_small_rank
 #print axioms Erdos142Lean.CapSet.BigJump.sum_rank_log_ge_of_shrink
 
+-- Erdos142Lean.CapSet.SuperlevelBox
+#print axioms Erdos142Lean.CapSet.BigJump.selfRep_le_card
+#print axioms Erdos142Lean.CapSet.BigJump.sum_weight_selfRep_eq
+#print axioms Erdos142Lean.CapSet.BigJump.exists_translate_weighted_ge
+#print axioms Erdos142Lean.CapSet.BigJump.exists_translate_density_ge_of_mean
+#print axioms Erdos142Lean.CapSet.BigJump.mean_ge_of_inner
+#print axioms Erdos142Lean.CapSet.BigJump.superlevel_moment_ge
+#print axioms Erdos142Lean.CapSet.BigJump.superlevel_weight_ge
+#print axioms Erdos142Lean.CapSet.BigJump.window_log_cost_le
+#print axioms Erdos142Lean.CapSet.BigJump.highpass_moment_ge
+#print axioms Erdos142Lean.CapSet.BigJump.box_case_increment
+
 -- Erdos142Lean.CapSet.ThetaBohrPlace
 #print axioms Erdos142Lean.CapSet.BigJump.gqUpper_isUpperTriangular
 #print axioms Erdos142Lean.CapSet.BigJump.gqUpper_diag
