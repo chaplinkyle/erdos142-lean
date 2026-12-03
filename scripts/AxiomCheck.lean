@@ -914,3 +914,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.sum_max_card_ge
 #print axioms Erdos142Lean.CapSet.BigJump.Dissociated.subset
 #print axioms Erdos142Lean.CapSet.BigJump.exists_relation_of_not_dissociated
+
+-- Erdos142Lean.CapSet.DFullPaid
+#print axioms Erdos142Lean.CapSet.BigJump.paid_uniform_two_pow
+#print axioms Erdos142Lean.CapSet.BigJump.le_inv_iff_mul_le_one
+#print axioms Erdos142Lean.CapSet.BigJump.paid_volume_two_pow
+#print axioms Erdos142Lean.CapSet.BigJump.unpaid_volume_of_pow_lt
+#print axioms Erdos142Lean.CapSet.BigJump.unpaid_volume_of_one_add_lt
