@@ -5,7 +5,8 @@ Numerics: `docs/experiments/e13_loglog_budget.py`.*
 
 ## 0. Roadmap: the whole `log log`-removal picture (consolidated 2026-12-01)
 
-*This section sums up rounds 9–43: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§47
+*This section sums up rounds 9–44: §1–§7 below and `docs/BIGJUMP_GENERAL.md` §1–§47 and §49
+(BJ §48 belongs to the concurrent Lean worker)
 (cited as BJ §n). The older sections are kept as they were written. Where they disagree with this
 roadmap, the errata in §0.5 take precedence.*
 
@@ -59,7 +60,7 @@ flowchart TD
   ANN["(O1) annulus case of (S)/PieceSupply: coherent part paid by anisotropic shrink<br/>(AnnulusCost.lean, BJ §25); diffuse annulus (O1′): no potential (DiffuseAmortise.lean, BJ §27);<br/>OPEN (O1″): few diffuse levels in the KM regime"]:::open
   SHELL["Thin/radial shells: moved-centre gain ≈ 0.7/x, d-free<br/>(e24, e30 B, e31 C)"]:::sketch
   ROUTEB["Route (b): translate steps shrink d^(−1/4)<br/>ℓ⁴ budget: sub_log_one_add_le_sq, sq_div_le_sub_log_one_add;<br/>amortisation card_late_le (RouteB.lean, BJ §16, §20)"]:::lean
-  D["OPEN (O2): big-jump dichotomy (D), BJ §20.4<br/>joint peaks pay sparse non-flatness (BJ §30); blob regime: transference with A's own<br/>scale-λρ density as majorant, zero shrink (BJ §31); middle window: q = 2 restriction,<br/>KM moment test passed, energy split (BJ §33); (T-rel) reduced to constant-shrink<br/>Chang–Bogolyubov (C) (BJ §35); (C) in Gaussian measure reduced to a sub-η 4-energy bound (C″) (BJ §36); (C″) reduced to old-direction<br/>energy at many fine scales (D_fine) (BJ §38); (D_fine) reduced to a full-rank coherent<br/>faint cascade (D_full) (BJ §39); (D_full) identified as a fine Bohr/GAP of rank ω(D/J), the scale-profile form of (D) on X (BJ §40); literature on iterated Bohr shrink and a method-limit for unpaid 2^{-J} width (BJ §41); paid-radius law for a (D_full) increment: conditional, with an exact gap when r J = ω(D) (BJ §43); every shrink in Raghavan's Thm 1.4 listed, remaining factor is the CS doubling 1/poly(d) (BJ §44); large-K CS at constant shrink explodes rank, still R16 (BJ §46); twelve angles on condition (3), effective dimension is d (BJ §47)"]:::open
+  D["OPEN (O2): big-jump dichotomy (D), BJ §20.4<br/>joint peaks pay sparse non-flatness (BJ §30); blob regime: transference with A's own<br/>scale-λρ density as majorant, zero shrink (BJ §31); middle window: q = 2 restriction,<br/>KM moment test passed, energy split (BJ §33); (T-rel) reduced to constant-shrink<br/>Chang–Bogolyubov (C) (BJ §35); (C) in Gaussian measure reduced to a sub-η 4-energy bound (C″) (BJ §36); (C″) reduced to old-direction<br/>energy at many fine scales (D_fine) (BJ §38); (D_fine) reduced to a full-rank coherent<br/>faint cascade (D_full) (BJ §39); (D_full) identified as a fine Bohr/GAP of rank ω(D/J), the scale-profile form of (D) on X (BJ §40); literature on iterated Bohr shrink and a method-limit for unpaid 2^{-J} width (BJ §41); paid-radius law for a (D_full) increment: conditional, with an exact gap when r J = ω(D) (BJ §43); every shrink in Raghavan's Thm 1.4 listed, remaining factor is the CS doubling 1/poly(d) (BJ §44); large-K CS at constant shrink explodes rank, still R16 (BJ §46); twelve angles on condition (3), effective dimension is d (BJ §47); L^p-to-GLC bypass of Thm 4.9 fails when energy is on the old dual, F_q^n still uses CS (BJ §49)"]:::open
   JP["Joint-peak (Riesz) births: gain 1 + κ₁Σ_Δ abs(c_ξ) at O(1) log-volume per birth;<br/>dyadic pigeonhole cost-neutral<br/>one_add_sum_le_prod, exists_level_ratio_ge (ScaleProfile.lean, BJ §30)"]:::paper
   Z["(Z), BJ §22.5 (⇔ D for zero-bias sets)<br/>reduced in BJ §24 to (Z′)"]:::sketch
   ZP["OPEN (O3): (Z′) high-dimensional Roth-type count at scale σ, BJ §24.5"]:::open
@@ -159,6 +160,7 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | Raghavan Thm 1.4 shrink table: regularity averaging and Chang old-width become constant or paid under GLC / theta-Bohr (`FormCoordQ`); the iteration does not perform a (D_full) shrink; the remaining factor is the Croot–Sisask doubling shrink `1/poly(d)` per step (R16), which reproduces `ℒ^6 log ℒ`; volume bookkeeping `exp(O(ℒ^6))` vs `exp(O(ℒ^6 log ℒ))` | BJ §44, RaghavanVolume.lean | Lean + paper |
 | Large-`K` Croot–Sisask at constant shrink: `log K = Θ(d)` makes `ℒ(ξ) = O(ℒ² d)`, rank grows by a factor `1+O(ℒ²)` per step and becomes `exp(O(ℒ log ℒ))`; not a one-shot volume `O(d)`; Gaussian covariance-sum, Bloom–Sisask, Schoen–Sisask, and Sanders regular pairs do not remove this (it is R16); condition (3) still needs `ξ ≥ exp(−O(poly(ℒ)))` at constant shrink | BJ §46, RaghavanVolume.lean | Lean + paper |
 | Twelve angles on condition (3) = R16, not among R1–R66: product doubling / tilted covariance still have effective dimension `d` when `A` is dense in `B`; re-widening and shrink-once fail because a constant dilate costs `C^d` independently of the current radius (`pow_dilate_ratio_independent`); energy potentials, multiplicative almost-periods, CS on `A−A`, and a direct `L^p`-to-GLC increment do not close the gap in general | BJ §47, RaghavanVolume.lean | Lean + paper |
+| `L^p` unbalancing to a GLC increment, bypassing Thm 4.9: a `p`-fold / level-set / sifted spectrum stays in `span(Spec(h))`, hence in the old dual when energy is spread there; the `𝔽_q^n` proof still uses global CS, and what does not transfer is `V+V=V`; bounded-radius rank `O(ℒ^5)` would be a log-log-free `1/5` (`volume_exp_le_of_bounded_radius`), a further constant old-width shrink a log-log-free `1/6`, neither available in this case | BJ §49, RaghavanVolume.lean | Lean + paper |
 | (D_blob): blob fields count-neutral and invisible to KM's `L^p` unbalancing; transference with majorant `ν = (1_A ∗ β_λ)/mean` gives density `α(1+V)` at zero shrink when `ν` is `α^{O(1)}`-pseudorandom; tilted majorant amortises `1+O(1/J)` drift; left: (D_mid) | BJ §31, BlobTransfer.lean | Lean (size bias `E_A ν ≥ 1`, weak-term joint peaks, transfer dichotomy) + paper + e41 (3AP-free blob sets exist; coefficient law `0.29√(log K/K)`) |
 | (D) across dyadic scales: dyadic pigeonhole cost-neutral; joint-peak births pay non-flatness on `≲ εM²` relatively dissociated frequencies (axis frame, lacunary drift); remaining: blob-field regime | BJ §30, ScaleProfile.lean | Lean (pigeonhole, first-order joint-peak bound) + paper + e40 (gains 1.50 / 1.75 / 2.20; blob field none) |
 | KM's Chang input traced; average sifted spectrum `= ĝ` (`q = p`); `dim span Γ_θ ≲ θ⁻¹pL`; KM residual = old-width shrink | BJ §29, KmSpectrum.lean | Lean (identity, Markov, mixture Chang, `L²` split) + trace + e39 |
@@ -243,6 +245,10 @@ That is (D) = (O2). In the zero-bias case it is equivalent to (Z) (BJ §22), and
 | R74 | one-direction-at-a-time local Croot–Sisask | repeating in all `d` directions is a constant shrink of the isotropic ambient, hence `K = e^{Θ(d)}` | BJ §47 angle 9 |
 | R75 | Freiman modelling of the current Bohr set as a box in `ℝ^d` | the continuous model is where the Cameron–Martin obstruction was already computed | BJ §47 angle 10 |
 | R76 | random low-dimensional families of translates | invariance of `1_A ∗ μ_B` uses all `d` old phases when `A` is dense in the ambient | BJ §47 angle 11 |
+| R77 | `L^p` as an `L^2` of a pointwise power, or Chang on the `p`-fold sumset of `Spec(h)` | `span(pΛ) = span(Λ)`; when energy is on the old dual, no new frequency is born | BJ §49 angles 1, 8 |
+| R78 | KM dependent random choice plus a large Fourier coefficient of the cross-correlation | the correlation is supported on a level set of `h`, so its spectrum follows `Spec(h)` | BJ §49 angle 2 |
+| R79 | Bloom–Sisask spectral boosting from an `L^p` mass to an `L^∞` coefficient at constant old-width | on the old dual a higher spectral level is a finer old-width constraint (R58) | BJ §49 angle 3 |
+| R80 | transferring the `𝔽_q^n` argument (global CS, then a subspace) to a theta-Bohr ambient | CS is still used; what does not transfer is `V+V=V`, which is condition (3) in group language | BJ §49 angle 5 |
 
 *Not refuted but unestablished:* three-variable power increments in `𝔽₃ⁿ` (§5). The data cannot
 separate them from noise at `n ≤ 14`.
@@ -486,6 +492,16 @@ independently of the current radius (`pow_dilate_ratio_independent`). Named cond
 unchanged. Remaining: condition (3) with `ξ ≥ exp(−O(poly ℒ))` at constant old-width shrink,
 or a paid increment that avoids Thm 4.9 when energy is spread on the old dual; (D_full)
 remains on the other path.
+
+*Status (round 44, BJ §49).* The conversion of Kelley–Meka `L^p` unbalancing to a GLC increment,
+bypassing Theorem 4.9, is not obtained when the energy is spread on the old dual: a `p`-fold
+power, a level set, a sifted cross-correlation, and spectral boosting all have spectrum in
+`span(Spec(h))`. The `𝔽_q^n` proof still uses global Croot–Sisask; what does not transfer to
+theta-Bohr is additive closure of the ambient (`V+V=V`). Lean: a bounded-radius rank-`O(ℒ^5)`
+iteration would be a log-log-free `1/5` (`volume_exp_le_of_bounded_radius`), and a further
+constant old-width shrink a log-log-free `1/6`; neither is available in this case. Remaining:
+condition (3), or a new-frequency increment from an old-span `L^p` bump; (D_full) remains on
+the other path.
 
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;

@@ -6025,3 +6025,65 @@ The named conditions are unchanged: `FormCoordQ`, Gaussian divisibility on `ℤ/
 * **Proved (Lean):** power-law dilate ratios, including independence of the current radius and the product-direction cost `C^r`; the `exp(O(ℒ^5))` and constant-`C` `exp(O(ℒ^6))` volume products.
 * **Paper.** Twelve angles on condition (3), not among R1–R66. All either fail outright or reduce to the same gap: effective dimension `d` for a set dense in a rank-`d` ambient.
 * **Remaining obligation.** Condition (3) in the strong form above, or a paid increment that avoids Theorem 4.9 when energy is spread on the old dual. (D_full) remains on the project's other path.
+
+## 49. Round 44: from Kelley–Meka `L^p` unbalancing to a GLC increment, bypassing Theorem 4.9 (2026-12-03)
+
+Round 43 left open a conversion of the `L^p` bump of Proposition 4.2 to a GLC increment that does not route through Theorem 4.9, *when the energy is spread on the old dual* (R73). This section attacks that conversion. The model increment is
+`‖μ_A ∘ μ_A‖_{L^p(μ_B)} ≥ (1+ε)` (or `‖(1_A−α)∗(1_A−α)‖_{L^p(μ_B)} ≥ εα²`) with `p = O(ℒ(α))`, as in Raghavan's Lemma 3.2 and the Hölder lifting of [4]. The question is whether this yields a theta-Bohr / GLC density increment at constant old-width shrink. (BJ §48 belongs to the concurrent Lean worker and is not edited here.)
+
+### 49.1 Lean (`RaghavanVolume.lean`, extended, axiom-clean)
+
+These identities do not formalise the increment.
+
+| theorem | content |
+|---|---|
+| `rank_add_pow_le_of_steps` | `d_{j+1} ≤ d_j + C ℓ^k` over `n ≤ N₀ ℓ` steps gives `d_n ≤ d_0 + N₀ C ℓ^{k+1}` |
+| `volume_exp_le_of_bounded_radius` | if `ρ ≥ ρ₀ ∈ (0, 4]` and `d ≤ M ℓ^a`, then `(4/ρ)^{2d} ≤ exp(2M log(4/ρ₀) ℓ^a)` |
+
+Together with `two_pow_neg_le_of_exp_rpow`, a bounded-radius iteration of rank `O(ℒ^a)` is a log-log-free density bound of exponent `1/a`. A further per-step constant shrink of old widths (`ρ ≥ e^{−C ℒ}`) restores the `ℓ^{a+1}` volume of `volume_exp_le_of_const_radius` and the exponent `1/(a+1)`.
+
+### 49.2 Exponent arithmetic, conditional on a successful conversion
+
+Raghavan's finite-field increment (Proposition 3.1, Theorem 1.5) adds `O(ℒ(α)^4)` to the codimension at each of `O(ℒ)` steps, for total rank `O(ℒ^5)`, and the ambient is a subspace (no radius). The 3AP comparison is `N ≤ exp(O(ℒ^5))`, hence `r₃(N) ≤ N exp(−c (log N)^{1/5})`. In the power-law model this is `volume_exp_le_of_bounded_radius` with `a = 5` (`rank_add_pow_le_of_steps` at `k = 4`).
+
+The same rank budget, transferred to a theta-Bohr set whose *old widths are not shrunk* (only new frequencies, each of constant width, under `FormCoordQ`), would therefore be a **log-log-free `1/5`** bound. If, in addition, each step shrinks old widths by a constant (`ρ ≥ e^{−C ℒ}`), `volume_exp_le_of_const_radius` gives volume `exp(O(ℒ^6))` and a **log-log-free `1/6`** bound. Neither arithmetic applies until the conversion produces new frequencies at constant old-width, rather than a refinement of the old dual.
+
+### 49.3 Angles (12)
+
+1. **`L^p` as an `L^2` norm of a pointwise power; Chang on the `p`-fold sumset.** For `h = μ_A ∘ μ_A` one has `‖h‖_p^p = ‖h^{p/2}‖_2^2`, and the Fourier transform of a pointwise power is a convolution of transforms: `ˆ(h^{m})` is supported on the `m`-fold sumset of `supp ˆh`. Chang or GLC applied to this `p`-fold structure sees only `span(Spec(h))`. When the energy of `h` is spread on the old dual of `B`, that span is the old span, and no new frequency is born. The `p`-fold construction does not escape the old directions.
+
+2. **Kelley–Meka dependent random choice, then a large Fourier coefficient of the cross-correlation.** Lemma 3.3 (and the integer analogue in Proposition 4.2) produces `A₁, A₂` with `⟨μ_{A₁} ∘ μ_{A₂}, 1_S⟩ ≥ 1−ε` on a level set `S` of `h`. This is a physical-space statement. It does not by itself give a new frequency `γ` with `|ˆμ_{A₁}(γ) ˆμ_{A₂}(γ)|` large. The mass of the cross-correlation lies on `S`, so its spectrum is constrained by `Spec(h)`. When `Spec(h)` is the old dual, the large coefficients are old. This is why Proposition 3.1, after the same sifting, still invokes almost-periodicity (Theorem 3.4) rather than a single-coefficient increment.
+
+3. **Bloom–Sisask spectral boosting, from an `L^p` mass to an `L^∞` coefficient with a `poly(ℒ)` loss.** Boosting, as in [arXiv:2007.03528](https://arxiv.org/abs/2007.03528), uses additive structure on a low-level spectrum to place a translate of that spectrum into a higher-level spectrum, and thereby improves an `L^2` increment. When the energy is already on the old dual, a “higher level” is a finer old-width constraint, not a new frequency. R58 recorded that boosting an `o(1)` increment to a constant, *at constant old-width shrink*, is not available: the boost carries a width shrink that depends on the starting increment. A `poly(ℒ)` loss in the height does not change the span.
+
+4. **Gaussian Hölder lifting and sifting, with the sifted sets as GLC input.** These steps do not see widths (§16 angle 11). Under Gaussian divisibility they may be run at constant shrink of the ambient. GLC then applies to `A₁`, to `S`, or to a weight on `S`, at whatever frequencies those objects actually have. When the bump is a function of the old phases, those frequencies are old. Smoothness of the ambient (the GLC hypothesis on `ν`) does not create new frequencies in the subset.
+
+5. **The `𝔽_q^n` argument of Raghavan, Bloom–Sisask, and Kelley–Meka: what replaces the Bohr-radius shrink, and whether theta-Bohr transfers it.** Croot–Sisask is *not* omitted in the finite-field proof. Raghavan's Theorem 3.4 (a special case of Schoen–Sisask, Theorem 3.2) supplies a global almost-period set `X ⊆ G` of density `exp(−O(ℒ(α)^4))`; Lemma 3.5 then replaces `X` by a subspace of codimension `O(ℒ(α)^4)`. What is absent is a *narrow dilate*: the ambient is already a subspace `V`, so `V+V = V` and the doubling constant is `O(1/α)`, hence `log K = O(ℒ(α))`, not `Θ(d)`. The iteration therefore has no radius to shrink, volume `|V_J| ≥ exp(−O(ℒ^5)) N`, and Theorem 1.5 is log-log-free of exponent `1/5`. A theta-Bohr or classical Bohr set is not additively closed: `ν ∗ ν` is a Gaussian of width `√2`, and `|B+B|/|B| = e^{Θ(d)}` at constant shrink (§46, `pow_dilate_ratio`). The finite-field replacement therefore does not transfer. It *is* condition (3) in group language: an ambient with small doubling at constant shrink.
+
+6. **GLC / Chang applied directly to the unbalancing level set `S`.** Markov and the bound `h ≤ α^{−1}` give `μ(S) ≥ exp(−O(ℒ(α)^2))` in typical ranges, so `ℒ(ξ) = O(ℒ^2)` and a successful new-frequency increment would improve the rank budget (`k = 2` in `rank_add_pow_le_of_steps`) still further. But `S` is a superlevel of a convolution, hence a function of `Spec(h)`. When that spectrum is the old dual, `Δ_{1/2}(S)` lies in the old span, and GLC does not add new frequencies.
+
+7. **Hausdorff–Young or `L^p`–`L^∞` interpolation, from `‖h‖_p` to `‖ˆh‖_∞`.** A large physical-space tail of `h` need not produce a large single Fourier coefficient. That is why the unbalancing lemma is not already a Meshulam-type increment. Interpolation against `‖h‖_∞ ≤ α^{−1}` and `‖h‖_2` (Parseval) yields at best a small coefficient when the energy is spread over many old frequencies.
+
+8. **Duality: the `L^{p'}` witness is a power of `h`.** An extremal functional for `‖h‖_p` is proportional to `h^{p−1}`. Its spectrum is the `(p−1)`-fold sumset of `Spec(h)`, which is angle 1 again.
+
+9. **Restriction to the old Bohr torus.** If `h` is a function of the old phases, the increment is a problem on a compact torus of dimension `d`. A further increment there is a refinement of old widths, or a higher harmonic of an old frequency, which in the theta-Bohr calculus is an old-direction shrink. This is the (D) / (D_full) residual, not a constant-old-width GLC increment.
+
+10. **Even-moment expansions and Gowers inverses.** For even `p`, `‖h‖_p^p` is a `2p`-linear form. The `U^2` inverse is Fourier analysis and returns to angle 7. A higher Gowers inverse is the wrong tool for three-term progressions and has a large rank cost.
+
+11. **GLC on `A` itself at a small threshold, to capture mid-size old coefficients.** At `η = 1/2` one sees only coefficients of size `1/2`, typically the old Bohr frequencies already built into `B`. A smaller `η` can capture a mid-spectrum, at rank `O(η^{−2} ℒ)` or by shrinking old widths by `2^{−J}` across a cascade, which is the unpaid (D_full) cost of §40–§43, not a bypass of Theorem 4.9 at constant old-width.
+
+12. **The polynomial method, as used for cap sets.** It has no known analogue on `ℤ/N` or on Bohr sets (as Raghavan notes after Theorem 1.5), and is not a transfer of the finite-field *Kelley–Meka* argument, which itself uses Theorem 3.4.
+
+### 49.4 Verdict, best angle, and the exact gap
+
+The conversion is not obtained, in the case where energy is spread on the old dual.
+
+The most informative angle is the finite-field comparison (angle 5), together with the span obstruction (angles 1, 6, 8). In `𝔽_q^n` one still uses Croot–Sisask, but globally, and Chang produces a subspace; there is no radius. That argument would give a log-log-free `1/5` bound on `ℤ/N` *if* a theta-Bohr ambient could play the role of a subspace (bounded radius, `+ O(ℒ^4)` new frequencies per step: §49.2). It cannot, because a theta-Bohr measure is not additively closed. Every other route that stays with the `L^p` bump meets the same spectral fact: a power, a level set, a sifted cross-correlation, or a boosting of `h` has spectrum in `span(Spec(h))`, and when the energy is on the old dual that span is old.
+
+The exact remaining gap is therefore unchanged in substance, and can be named in two equivalent ways: a Croot–Sisask or almost-periodicity lemma at constant old-width shrink with `ξ ≥ exp(−O(poly ℒ))` (condition (3) / R16), or a lemma that turns an `L^p` bump whose energy is spread on the old dual into a *new-frequency* GLC increment at constant old-width, which is not known. The named conditions remain `FormCoordQ`, Gaussian divisibility on `ℤ/N`, and that lemma. No assembled log-log-free `1/5` or `1/6` statement is recorded.
+
+### 49.5 Status
+
+* **Proved (Lean):** a polynomial per-step rank budget, and the bounded-radius volume that realises the `1/a` density shape (the `1/5` shape of Theorem 1.5 when `a = 5`).
+* **Paper.** Twelve angles on the `L^p`-to-GLC conversion, including the case of energy on the old dual. Croot–Sisask is used in the finite-field proof; what does not transfer is additive closure of the ambient.
+* **Remaining obligation.** Condition (3), or a new-frequency increment from an old-span `L^p` bump. (D_full) remains on the project's other path.
