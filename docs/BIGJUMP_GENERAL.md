@@ -6664,3 +6664,275 @@ Not formalised: theta windows on `ℤ/N`, the Fourier identity of 52.3, positivi
   general (non-independent) old directions, i.e. the lattice Poisson bound of §37 applied to
   comb rows.
 * **Remaining gap:** aperiodic dust (AP1)/(AP2), for Path 4.
+
+## 53. Path 3: plumbing (FormCoordQ, Gaussian divisibility on `ℤ/N`), with §52's loose items (2026-12-03)
+
+This section develops Path 3 of `docs/PATHS_FORWARD.md` and folds in §52's two open items: the comb
+error `E_J` for dependent old directions, and the baseline (B0). Claims are marked **(Lean)**,
+**(paper)** or **(example / heuristic)**. Nothing here is claimed as new.
+
+*Git check.* The RES-17 Lean worker was stopped mid-round. No commits after `4e7ea98` came from it:
+`origin/formq48` = `4e7ea98` is merged, and later commits are §50–§52. It did leave one **untracked**
+file, `/workspace/wt-r12/Erdos142Lean/CapSet/ThetaBohrFormQ.lean` (825 lines, 07:34 CST). It had two
+compile errors (a `change` timeout in `FormData.wt_append`, and a missing `mul_sum` in
+`GData.sum_wt_sq_le_mass`). A copy with those fixed is committed here, so the worker's work was not
+duplicated; the untracked original was left in place. It supplies births as an enlarged `FormData`, the
+packing-to-`gColl` hook (`gColl_ge_div_pack`), the birth collision factor (`gColl_birth_ge`) and fibre-tail
+smoothness (`exists_fibre_ratio_smooth`).
+
+### 53.1 Notation (repo convention)
+
+* A `FormData` weight is `wt(x) = Σ_{k∈ℤⁿ} e^{-π q(k)} cos(2π k·(γx/N − a))`, with `q = gq n c L`.
+  The phase window in direction `i` has width `≍ √cᵢ`.
+* `ψ_w(ζ) = Σ_{m ≡ ζ (N)} e^{-π w m²}` (`tbPsi`), and `θ(w) = Σ_m e^{-π w m²}` (`tbTheta`).
+* `gT(t, φ) = Σ_{k : Σ kᵢγᵢ + φ ≡ 0} e^{-π t q(k)}` is the relation (coset) theta mass. Smoothness
+  `gSmooth ε ct` means `gT(t, 0) ≤ 1+ε` at `t ∈ {1, 1/2, ct²}`.
+* `d.append θ w α` adds a row of frequency `θ`, width `w`, phase `α`, block-diagonally. A birth is
+  `w = 1`. A comb of §52 is `w = c²`.
+
+### 53.2 The birth decomposition (Lean)
+
+**Theorem 53.2 (`formP_block`, `FormData.P_append`, `FormData.gT_append`, `gT_append_split`).**
+
+    P'(ζ₀, ζ) = ψ_{tw}(ζ₀) · P(ζ),
+    gT'(t, φ) = Σ_{ζ₀ ∈ ℤ/N} ψ_{tw}(ζ₀) · gT(t, φ + ζ₀θ)
+              = ψ_{tw}(0) · gT(t, φ) + Σ_{ζ₀ ≠ 0} ψ_{tw}(ζ₀) · gT(t, φ + ζ₀θ).
+
+The last sum at `φ = 0` is the **birth defect** `D_t(θ, w)` (`FormData.birthDefect`). It is exactly
+the relation mass contributed by relations that pass through the new row.
+
+### 53.3 Item (1): the comb error `E_J` for dependent old directions
+
+§52.2 bounded `E_J` assuming independent old directions. In repo terms the comb normaliser of one
+harmonic is `gT'(t,0)/gT(t,0) = ψ_{tw}(0) + D_t/gT(t,0)`. So
+
+    E = (ψ_{tw}(0) − 1) + D_t(θ, w)/gT(t, 0),      gT(t, 0) ≥ 1 .
+
+* **Aliasing** `ψ_{tw}(0) − 1 = Σ_{j≠0} e^{-πtwN²j²} ≤ 2e^{-πtwN²}/(1 − e^{-πtwN²})` (paper; it is
+  `> 0`, Lean `one_lt_tbPsi_zero`).
+* **Defect, no independence (Lean `gT_le_of_long`, `birthDefect_le_of_long`).** Suppose every integer
+  `k` with `Σ kᵢγᵢ + ζ₀θ ≡ 0` for some `ζ₀ ≠ 0` has `π q(k) ≥ T²`. In words: every relation through
+  the new row has an old part of form-length `≥ T`. Then for `0 < s ≤ t`,
+
+      D_t(θ, w) ≤ θ(tw) · e^{-(t−s)T²} · gT(s, 0).
+
+  *Proof.* Termwise `e^{-πtq} ≤ e^{-(t−s)T²} e^{-πsq}` on the coset. A coset mass is at most the
+  lattice mass (`gT_le_zero`, positivity of `pfwt`). Finally `Σ_{ζ₀} ψ_{tw}(ζ₀) = θ(tw)`. ∎
+* **Choice of `s`.** At `t = 1` take `s = 1/2`, and at `t = 1/2` take `s = ct²`. Both have
+  `gT(s, 0) ≤ 1+ε` from smoothness, with no extra hypothesis. At the lowest scale `t = ct²` there is no
+  smaller smooth scale. Close it with the crude bound `gT(s,0) ≤ Σ_{ℤⁿ} e^{-πsq} ≤ formMass`
+  (`gT_ofForm_le_theta`, `formMass_le_det`), which is `≍ ∏ᵢ (s cᵢ)^{-1/2}`. This costs a length
+  requirement `T² ≳ log(formMass)/ct²`, i.e. relations longer than `√(log-volume)/ct`.
+* **Several harmonics.** Append them one at a time. The hypothesis for harmonic `j` is on the datum
+  that already contains harmonics `< j`, and `Z_J = ∏_j (1 + E_j)` (paper).
+* **Assembled (Lean `gSmooth_append_of_long`).** Long relations plus the three budgets
+  `ψ_{tw}(0) gT(t,0) + θ(tw) e^{-(t−s_t)T²} M_t ≤ 1+ε` give a smooth appended datum.
+
+This replaces §52's "`E_J` for non-independent old directions" open item. The cost is that the
+threshold `T` is a form-length on the relation coset, not `log|J|` as in the independent case.
+
+### 53.4 Item (2): the baseline (B0)
+
+Let `ν = ψ∘ψ`, `ν(t) = Σ_z ψ(z)ψ(z+t)` (`selfCorr`), and `S(f,g) = Σ_{x,x'} f(x) g(x') ν(x−x')`.
+
+**Theorem 53.4 (Lean, `BaselineCS.lean`).**
+* `sum_conv_mul_conv`: `S(f,g) = Σ_y (f∗ψ)(y)(g∗ψ)(y)`.
+* `pair_sq_le` (Cauchy–Schwarz): `S(f,g)² ≤ S(f,f) S(g,g)`.
+* `pair_linear_ge` (positivity, using `selfCorr_neg`, `pair_self_nonneg`):
+  `S(f,f) ≥ 2α S(f,g) − α² S(g,g)`.
+* `baseline_ge_of_pair`: arithmetic to `β₀`.
+
+**Set form** (`f = 1_A`, `g = 1_B`, `|A| = α|B|`). Write `m̄ = E_{a∈A} ν(B − a)` and
+`m̄_B = E_{b∈B} ν(B − b) ≤ 1`. Then
+
+    β₀ ≥ m̄² / m̄_B ≥ m̄²   (CS),         β₀ ≥ 2m̄ − m̄_B   (positivity).
+
+**Theta form** (`f = 1_A b`, `g = b`, `b` the ambient theta weight, relative normalisation
+`β₀ = S(f,f)/(α² S(b,b))`, which is `1` for `A` = everything). Let
+
+    δ_ν(A) = ⟨1_A, b·(b∗ν)⟩ / (α ⟨1, b·(b∗ν)⟩) ,
+
+A's density on the **core measure** `b·(b∗ν)` relative to its density on `b`. Then
+
+    β₀ ≥ δ_ν(A)²   and   β₀ ≥ 2δ_ν(A) − 1 .
+
+In the group model `b ≡ 1` we have `δ = 1`, so `β₀ ≥ 1`, matching §52.1.
+
+**So (B0) reduces exactly to the named regularity fact**
+
+    (REG_ν)   δ_ν(A) ≥ 1 − 2^{-9}     (set form: E_{a∈A} ν(B − a) ≥ 1 − 2^{-9}),
+
+which gives `β₀ ≥ 1 − 2^{-8}`.
+
+* *Bohr form (paper, standard).* `ν(B − a) = 1` for `a ∈ B_{1−ρ}` when `supp ν ⊆ B_ρ`. Bohr regularity
+  gives `|B ∖ B_{1−ρ}| ≤ O(ρd)|B|`. So (REG_ν) holds once `ρ ≤ c α/d`. This is a `c/d`-type radius,
+  i.e. the items 1–6 cost. With a Bohr-set `B` and a Gaussian `ν` of constant relative width,
+  `ν(B − a)` is `e^{-Θ(d)}` for typical `a`, so the set form also needs the small radius.
+* *Theta form.* For a Gaussian ambient `b` (covariance `Σ`) and `ν` of relative width `s`, the core
+  `b·(b∗ν)` is the Gaussian of covariance `Σ(1+s)/(2+s)`. Even as `s → 0` this tends to `b²`, which is
+  narrower by `√2` in every direction. This is specific to weights: for sets `1_B² = 1_B`. So
+  (REG_ν) says that `A` is not biased, by more than `2^{-9}`, toward the low-weight part of `b`
+  relative to a concentric Gaussian narrower by at most `√2`. Shrinking `ν` does not remove this. It
+  is a genuine condition: an `A` concentrated where `b` is `e^{-c√d}` below its typical value has
+  `β₀ < 1` already at `ν = δ₀`.
+* *Dichotomy (paper).* If `δ_ν(A) ≥ 1 + η`, `A` has density `≥ (1+η)α` on the core, which is a
+  theta window of constant shrink (cost `O(d)`): a paid increment in the Lemma A.8 style. If
+  `δ_ν(A) ∈ [1 − 2^{-9}, 1+η)`, (B0) holds. If `δ_ν(A) < 1 − 2^{-9}` (`A` biased outward), this is
+  the open case.
+* Gaussian divisibility does not give (REG_ν). Divisibility is an averaging statement: *some*
+  translate of the core has density `≥ α` (`exists_translate_ge`, §44.3). (REG_ν) is a statement about
+  the A-average at the centre.
+
+**Consequence for §44.3 (correction of scope).** §44.3 said items 1–6 become constant "as stability
+statements" under Gaussian divisibility. That covers the *existence-of-a-good-translate* uses. The
+baseline use (B0) needs (REG_ν). For Bohr-set ambients it holds at `ν`-radius `≲ α/d`. For theta
+ambients it is a separate condition (outward bias), and it has a paid branch (`δ ≥ 1+η`) and an open
+branch (`δ < 1 − 2^{-9}`).
+
+### 53.5 Item (3): FormCoordQ
+
+**What is now in Lean.**
+
+* *Births are a `FormCoordQ` up to `smooth`* (`FormData.birthQ`, `glc_form_sized_births`):
+  * `requot d θ s = d.birth θ s`;
+  * `ratio` holds with equality (`wt_birth_fun`);
+  * `size` holds with `K = birthCollK = (e^{-π/4}/θ(1))² ≈ 0.38` (worker's `gColl_birth_ge`).
+  So `glc_form_sized` (§48) now needs only the `smooth` field for births.
+* *Packing hooked to `gColl`* (worker's `gColl_ge_div_pack`). This is an **absolute** bound
+  `gColl ≥ (2−gT(1,0))²/(M·gT(1,0))` with `M = formDetSize⁻¹ ∏ θ(1/cᵢ)`. It answers §48's "the
+  packing factor is not hooked to `gColl`", in absolute rather than ratio form.
+* *Tail smoothness of the fibre pick* (worker's `dropFirst_gSmooth`, `exists_fibre_ratio_smooth`).
+  Fibre tails share `gT`, so the picked tail is smooth iff the residual form is.
+
+**The fixed-`ε` `smooth` field is false (Lean `append_not_smooth_of_tight`).** Since
+`gT'(1,0) ≥ ψ_w(0)·gT(1,0)` and `ψ_w(0) > 1`, a datum with `gT(1,0) = 1+ε` exactly has no `ε`-smooth
+birth, of any width or phase. So no `requot` built from births alone satisfies
+`FormCoordQ.smooth` as stated. The excess is only the aliasing `e^{-πN²}`-size term plus the defect,
+but it is positive.
+
+**The exact remaining fields.**
+
+* **(F1) Slack ladder.** Replace `smooth : gSmooth ε d → gSmooth ε (requot d θ s)` by
+  `gSmooth ε d → gSmooth (ε+σ) (requot d θ s)`, and run `glc_form_sized` with `ε_m = ε₀ + mσ` over
+  `m ≤ 2log(1/ξ)/(κ₀η²)` steps. This is paper; the Lean proof of `glc_form_sized` uses a fixed
+  `ε` subtype and would need re-running with a step-indexed invariant. For generic `θ`, births meet
+  (F1) by `gSmooth_append_of_long` with `σ` = aliasing plus `θ(w)e^{-(t−s)T²}M`.
+* **(F2) Non-generic branch.** When some relation through the new row is short (`π q < T²` on its
+  old part), `requot` must place that relation and drop it:
+  * `rebasis` (§48) puts the relation first;
+  * `exists_fibre_ratio_smooth` picks a tail with no loss of ratio.
+  What is missing is (a) smoothness of the residual after the drop and (b) a `gColl` factor across
+  `rebasis` plus drop. The absolute bound `gColl_ge_div_pack`, with `dropFirst_formDetSize`, is the
+  natural route for (b).
+
+So there is no unconditional `glc_form_sized` yet. The single conditional input is now
+"smoothness of births with slack (F1), plus the short-relation branch (F2)", down from the whole
+`FormCoordQ` structure.
+
+### 53.6 Item (4): Gaussian divisibility on `ℤ/N`
+
+**Theorem 53.6 (rank one, Lean `ThetaDivisible.lean`).** The `ℤ/N` Fourier coefficients of
+`tbFac N w` are `ψ_w(ζ)`. Convolution multiplies them, and
+
+    ψ_v(ζ) ψ_w(ζ) = ψ_{v+w}(ζ) + R(ζ),
+    0 ≤ R(ζ) ≤ e^{-π u N²/4} θ(u/2)²,   u = min(v, w)
+
+(`tbPsi_mul_eq`, `offdiag_nonneg`, `tbPsi_add_le_mul`, `offdiag_le`). So the convolution of two
+rank-one theta-Bohr factors is the factor of width `v+w` up to a nonnegative Fourier-side error of
+size `e^{-πuN²/4}`. That is divisibility on `ℤ/N` with an explicit aliasing term.
+
+**Higher rank (paper, precise statement).** Take two `FormData` with the same frequencies `γ`, forms
+`q₁, q₂` and phases `a₁, a₂`. The coefficient of `wt₁ ∗ wt₂` at `φ` is
+`Σ_{k,k' ∈ C_φ} e^{-πq₁(k) − πq₂(k')} e(…)`.
+* The diagonal `k = k'` is exactly the coefficient of the `FormData` with form `q₁+q₂` and phase
+  `a₁+a₂`.
+* The off-diagonal runs over `k' − k ∈ Λ ∖ 0`, where `Λ = {λ : Σλᵢγᵢ ≡ 0}` is the relation lattice
+  (it contains `Nℤⁿ`). Since `q₁(k) + q₂(k+λ) ≥ q_∥(λ)`, with `q_∥ = (Q₁⁻¹ + Q₂⁻¹)⁻¹` the parallel
+  form, it is at most `(Σ_{λ∈Λ∖0} e^{-π q_∥(λ)/2}) · Σ_k e^{-π(q₁(k)+q₂(k+λ))/2}`.
+* So exact divisibility holds up to the relation-lattice tail of the parallel form. That is a
+  smoothness quantity of the same type as `gT − 1`. Rank one is the case `Λ = Nℤ`,
+  `q_∥(Nj) ≥ uN²j²/2`.
+
+**Where divisibility is and is not needed.**
+* *Not needed for positivity.* `ν := ψ∘ψ` is defined as a convolution square, so `ν̂ ≥ 0` exactly
+  (`pair_self_nonneg`).
+* *Needed* for the stability uses of §44.3 (`b ≈ φ∗core`), with error given by the tail above.
+* *Does not supply* (REG_ν) (53.4).
+
+### 53.7 Angles
+
+**(1) `E_J`, dependent directions (11).**
+1. The independent-direction product `∏ Z_j`: superseded.
+2. `form_tail_le_prod` over all of `ℤⁿ` (worker's `gSmooth_of_packing`): needs every `cᵢ ≥ T²/π`,
+   so wide windows only. Rejected for narrow windows.
+3. Restrict to the relation coset (`gT_le_of_long`): adopted.
+4. Coset mass `≤` lattice mass (`gT_le_zero`): adopted; removes the dependence on `φ`.
+5. Scale descent `s < t`: adopted. Scales `1` and `1/2` are free from smoothness.
+6. Lowest scale closed by `formMass`: adopted. Requires `T² ≳ log-volume/ct²`.
+7. Sequential appends for `|J|` harmonics: paper.
+8. Aliasing `ψ(0) − 1`: explicit (paper); strictly positive (Lean).
+9. Dual-lattice (Poisson) bound for sharper thresholds: not formalised.
+10. Identification with §52's `E_J`: `E = (ψ(0) − 1) + D/gT`.
+11. Phases do not affect the phase-free masses `gT`: noted.
+
+**(2) (B0) (11).**
+1. Group-model positivity: `β₀ ≥ 1`.
+2. Relative positivity: `β₀ ≥ 2δ − 1` (Lean).
+3. Cauchy–Schwarz: `β₀ ≥ δ²` (Lean).
+4. Bohr regularity: (REG) at `ρ ≲ α/d`.
+5. Theta core measure `b·(b∗ν)`: a constant shrink onto a different shell.
+6. Shrinking `ν` (Pinsker): does not help in theta form, since the core tends to `b²`. Rejected.
+7. Average over core translates (divisibility): gives a good translate, not (REG). Rejected.
+8. Move the ambient to the core: a density decrement. Rejected.
+9. Low-rank `ν`: (REG) at `s ≲ α²/r`. But Kelley–Meka needs a full-rank `ν`. Partial.
+10. Relative normalisation `h_rel = (f∘f)/(α² b∘b)`: `β₀ = 1` for full `A`, but the averaging step
+    then needs the same (REG)-type condition on `ω`. Noted.
+11. Dichotomy on `δ_ν`: `≥ 1+η` is a paid core increment; the outward-biased case `< 1 − 2^{-9}` is
+    open.
+
+**(3) FormCoordQ (11).**
+1. `requot` = birth: `ratio` exact, `size` `K ≈ 0.38` (Lean).
+2. Fixed-`ε` `smooth`: false (Lean).
+3. Slack ladder (F1): paper.
+4. Exact `gT_append` decomposition: Lean.
+5. Generic `θ` gives smooth births: Lean.
+6. Lowest-scale closure: Lean pieces, composed on paper.
+7. Short relation branch (F2): `rebasis` + fibre pick exist; not composed.
+8. Packing to `gColl`, absolute form: Lean (worker).
+9. Replace the ratio `size` by an absolute size via `formDetSize`: suggested (paper).
+10. Width-1 births versus width-`c` combs: both covered by `append`.
+11. `gSmooth_of_packing` only for wide forms: noted.
+
+**(4) Divisibility on `ℤ/N` (10).**
+1. Rank-one identity: Lean.
+2. Divisibility from below: Lean.
+3. Aliasing bound: Lean.
+4. Higher rank via the relation lattice and the parallel form: paper.
+5. Different frequency sets: append structure, as in `gT_append` (paper).
+6. Positivity without divisibility (`ν = ψ∘ψ`): Lean.
+7. Stability uses on `ℤ/N`: paper, with the tail error.
+8. Phases add on the diagonal: paper.
+9. Real-line version already in Lean (`gaussianReal_eq_conv_of_le`).
+10. What divisibility does not give: (REG_ν).
+
+### 53.8 Lean (axiom-clean, in `scripts/AxiomCheck.lean`)
+
+| file | theorems |
+|---|---|
+| `ThetaBohrFormQ.lean` (worker file, fixed) | `formTheta_block`, `FormData.append`, `wt_append`, `FormData.birth`, `wt_birth`, `tbFac_ge`, `gColl_le_one`, `gColl_ge_div_mass`, `formMass_le_det`, `gColl_ge_div_pack`, `birthCollK`, `gColl_mul_ge`, `gColl_birth_ge`, `gT_ofForm_le_theta`, `theta_mass_le_of_packing`, `gSmooth_of_packing`, `dropFirst_gSmooth`, `exists_fibre_ratio_smooth`, and helpers |
+| `ThetaBohrBirthQ.lean` | `formP_block`, `P_append`, `gT_append`, `gT_append_split`, `one_lt_tbPsi_zero`, `gT_append_ge`, `append_not_smooth_of_tight`, `gSmooth_append_of_defect`, `gT_le_of_long`, `birthDefect_le_of_long`, `gSmooth_append_of_long`, `sum_wt_sq_pos_of_smooth`, `birthQ`, `glc_form_sized_births` |
+| `BaselineCS.lean` | `sum_conv_mul_conv`, `pair_sq_le`, `selfCorr_neg`, `pair_self_nonneg`, `pair_linear_ge`, `baseline_ge_of_pair` |
+| `ThetaDivisible.lean` | `tbPsi_mul_eq`, `offdiag_nonneg`, `tbPsi_add_le_mul`, `sq_ge_of_cast_eq`, `offdiag_le` |
+
+### 53.9 Status
+
+* **Closed:**
+  * §52's `E_J` for dependent directions: a Lean bound under a long-relation hypothesis.
+  * `ratio` and `size` of `FormCoordQ` for births: Lean.
+  * Rank-one divisibility on `ℤ/N`: Lean.
+* **Reduced to a named fact:** (B0) ⇐ (REG_ν). For Bohr ambients this holds at radius `α/d`. For
+  theta ambients it is "no outward bias against the core". The inward-bias branch is a paid
+  increment; the outward-bias branch is open.
+* **Remaining fields for an unconditional `glc_form_sized`:** (F1) the slack ladder and (F2) the
+  short-relation branch.
+* **Higher-rank divisibility:** stated precisely (paper), not formalised.

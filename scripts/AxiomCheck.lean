@@ -1074,6 +1074,9 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BaselineCS.sum_conv_mul_conv
 #print axioms Erdos142Lean.CapSet.BaselineCS.pair_sq_le
 #print axioms Erdos142Lean.CapSet.BaselineCS.baseline_ge_of_pair
+#print axioms Erdos142Lean.CapSet.BaselineCS.selfCorr_neg
+#print axioms Erdos142Lean.CapSet.BaselineCS.pair_self_nonneg
+#print axioms Erdos142Lean.CapSet.BaselineCS.pair_linear_ge
 
 -- Erdos142Lean.CapSet.ThetaDivisible
 #print axioms Erdos142Lean.CapSet.BigJump.pairTerm_nonneg

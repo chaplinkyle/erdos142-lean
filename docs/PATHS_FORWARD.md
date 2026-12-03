@@ -245,6 +245,13 @@ non-constant factor.
 
 *Next round.* The Lean round that was queued before the stop.
 
+*Status (BJ §53).* `E_J` for dependent directions: Lean bound under a long-relation hypothesis.
+(B0) reduced to (REG_ν) (core-density regularity), Lean CS/positivity bounds; the theta-ambient
+outward-bias branch is open. `FormCoordQ` for births: `ratio` and `size` in Lean, fixed-ε `smooth`
+proved false; remaining fields (F1) slack ladder and (F2) short-relation branch. Rank-one Gaussian
+divisibility on `ℤ/N` in Lean; higher rank on paper. Note: divisibility does not give (REG_ν), which
+narrows §44.3's claim that items 1–6 become constant.
+
 ### Path 4. Count-neutrality of aperiodic dust
 
 *Plain language.* If the over-represented region is irregular scatter with no rhythm, it should

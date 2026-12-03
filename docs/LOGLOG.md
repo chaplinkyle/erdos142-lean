@@ -555,6 +555,19 @@ periodic (handled) and aperiodic: (AP1) spread dissociated spectrum of size `≫
 structured fine spectrum. Aperiodic dust is left to Path 4. Open: baseline (B0) and `E_J` for
 dependent directions.
 
+*Status (Path 3, BJ §53).* Plumbing round. (1) The comb error `E_J` for dependent old directions
+is `E = (ψ(0)−1) + D_t/gT(t,0)`; under a long-relation hypothesis the birth defect satisfies
+`D_t ≤ θ(tw)e^{-(t−s)T²}gT(s,0)` (Lean `gT_le_of_long`, `birthDefect_le_of_long`,
+`gSmooth_append_of_long`). (2) Baseline (B0) is reduced to a named regularity fact (REG_ν): the
+density of `A` on the core `b·(b∗ν)` is at least `1−2^{-9}` times its density on `b` (Lean
+Cauchy–Schwarz and positivity bounds in `BaselineCS`). For Bohr-set ambients REG holds at radius
+`≲ α/d`; for theta ambients the outward-bias branch is open (the inward branch is a paid
+increment). (3) `FormCoordQ` for births: `ratio` and `size` (`K = birthCollK`) are in Lean
+(`birthQ`, `glc_form_sized_births`). The fixed-ε `smooth` field is false for births
+(`append_not_smooth_of_tight`), so the remaining fields are (F1) a slack ladder and (F2) the
+short-relation branch. (4) Rank-one Gaussian divisibility on `ℤ/N` is in Lean (`ThetaDivisible`,
+`offdiag_le`); higher rank is stated on paper.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
