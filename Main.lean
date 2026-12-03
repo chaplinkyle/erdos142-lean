@@ -9,6 +9,7 @@ import Erdos142Lean.Bourgain.Sharp
 import Erdos142Lean.KelleyMeka.Roth
 import Erdos142Lean.KelleyMeka.Roth7
 import Erdos142Lean.KelleyMeka.Roth6
+import Erdos142Lean.KelleyMeka.ExponentTradeoff
 import Erdos142Lean.KelleyMeka.Exp3
 import Erdos142Lean.PrimeField.FiniteField
 
@@ -134,6 +135,14 @@ theorem kelley_meka_explicit_6 (N : ℕ) (hN : 16 ≤ N) :
     (rothNumberNat N : ℝ) ≤
       12 * N * Real.exp (-((Real.log N / Real.log (Real.log N)) ^ (1 / 6 : ℝ) / 24000)) :=
   KelleyMeka.rothNumberNat_le_km_6 N hN
+
+/-- **`log log`-free bound at every exponent `θ < 1/6`** (an immediate corollary of
+`kelley_meka_explicit_6`; Raghavan's Theorem 1.4 states `exp(-log(N)^(1/6 - o(1)))`). For every
+`N ≥ 16`, `rothNumberNat N ≤ 12 · N · exp(-(1 - 6θ)^(1/6) (log N)^θ / 24000)`. -/
+theorem kelley_meka_explicit_lt_sixth {θ : ℝ} (hθ : θ < 1 / 6) (N : ℕ) (hN : 16 ≤ N) :
+    (rothNumberNat N : ℝ) ≤
+      12 * N * Real.exp (-((1 - 6 * θ) ^ (1 / 6 : ℝ) * Real.log N ^ θ / 24000)) :=
+  KelleyMeka.ExponentTradeoff.rothNumberNat_le_of_lt_sixth hθ N hN
 
 /-- **A Kelley–Meka-type bound with iterated sifting, exponent `1/7`** (Kelley–Meka with the
 iterated sifting of Raghavan, arXiv:2603.27045, without his radius control). For every `N`,

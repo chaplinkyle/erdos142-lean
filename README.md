@@ -35,6 +35,13 @@ theorem Erdos142Lean.kelley_meka_explicit_6 (N : ℕ) (hN : 16 ≤ N) :
     (rothNumberNat N : ℝ) ≤
       12 * N * Real.exp (-((Real.log N / Real.log (Real.log N)) ^ (1 / 6 : ℝ) / 24000))
 
+/-- Corollary: no `log log` at every exponent `θ < 1/6` (Raghavan's Theorem 1.4 states
+`exp(-log(N)^(1/6 - o(1)))`); the exponent `1/6` itself without `log log` is open. -/
+theorem Erdos142Lean.kelley_meka_explicit_lt_sixth {θ : ℝ} (hθ : θ < 1 / 6) (N : ℕ)
+    (hN : 16 ≤ N) :
+    (rothNumberNat N : ℝ) ≤
+      12 * N * Real.exp (-((1 - 6 * θ) ^ (1 / 6 : ℝ) * Real.log N ^ θ / 24000))
+
 /-- The same with iterated sifting but without radius control; exponent 1/7. -/
 theorem Erdos142Lean.kelley_meka_explicit_7 (N : ℕ) :
     (rothNumberNat N : ℝ) ≤ 12 * N * Real.exp (-(Real.log N ^ (1 / 7 : ℝ) / 12000))

@@ -296,6 +296,7 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_6
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_km_6
 #print axioms Erdos142Lean.kelley_meka_explicit_6
+#print axioms Erdos142Lean.kelley_meka_explicit_lt_sixth
 #print axioms Erdos142Lean.kelley_meka_group_6
 #print axioms Erdos142Lean.KelleyMeka.km_group_bound_of6_exp3
 #print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_5_exp3
@@ -1181,3 +1182,8 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.SiftedAmbient.sum_mul_le_split
 #print axioms Erdos142Lean.CapSet.SiftedAmbient.cumulative_cost_le
 #print axioms Erdos142Lean.CapSet.SiftedAmbient.measured_iteration_cost_le
+
+-- Erdos142Lean.KelleyMeka.ExponentTradeoff
+#print axioms Erdos142Lean.KelleyMeka.ExponentTradeoff.rpow_le_div_log_rpow
+#print axioms Erdos142Lean.KelleyMeka.ExponentTradeoff.rothNumberNat_le_of_lt_sixth
+#print axioms Erdos142Lean.KelleyMeka.ExponentTradeoff.volume_exp_le_of_partial_saving
