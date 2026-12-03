@@ -1007,6 +1007,83 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.HarmonicComb.exists_comb_births
 #print axioms Erdos142Lean.CapSet.HarmonicComb.births_threshold_eq
 
+-- Erdos142Lean.CapSet.ThetaBohrFormQ
+#print axioms Erdos142Lean.CapSet.BigJump.funUnique_fin_one
+#print axioms Erdos142Lean.CapSet.BigJump.formTheta_one
+#print axioms Erdos142Lean.CapSet.BigJump.summable_formTheta1C
+#print axioms Erdos142Lean.CapSet.BigJump.formTheta1_eq_re
+#print axioms Erdos142Lean.CapSet.BigJump.cexp_gauss_eq
+#print axioms Erdos142Lean.CapSet.BigJump.formTheta1_eq_tbFac
+#print axioms Erdos142Lean.CapSet.BigJump.formTheta1_shift_term
+#print axioms Erdos142Lean.CapSet.BigJump.stdAddChar_intCast_neg
+#print axioms Erdos142Lean.CapSet.BigJump.formTheta1_eq_tbFac_shift
+#print axioms Erdos142Lean.CapSet.BigJump.gq_cons_block
+#print axioms Erdos142Lean.CapSet.BigJump.formTermC_cons_block
+#print axioms Erdos142Lean.CapSet.BigJump.formTermC_one_funUnique
+#print axioms Erdos142Lean.CapSet.BigJump.formTheta_block
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.appendL_zero_succ
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.wt_append
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.wt_birth
+#print axioms Erdos142Lean.CapSet.BigJump.val_div_N_mem
+#print axioms Erdos142Lean.CapSet.BigJump.tbFac_ge
+#print axioms Erdos142Lean.CapSet.BigJump.gColl_le_one
+#print axioms Erdos142Lean.CapSet.BigJump.GData.sum_wt_le
+#print axioms Erdos142Lean.CapSet.BigJump.GData.sum_wt_sq_le_mass
+#print axioms Erdos142Lean.CapSet.BigJump.gColl_ge_div_mass
+#print axioms Erdos142Lean.CapSet.BigJump.formMass_le_prod
+#print axioms Erdos142Lean.CapSet.BigJump.formDetSize_pos
+#print axioms Erdos142Lean.CapSet.BigJump.prod_inv_sqrt_eq
+#print axioms Erdos142Lean.CapSet.BigJump.formMass_le_det
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.wt_le_pack
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.gColl_ge_div_pack
+#print axioms Erdos142Lean.CapSet.BigJump.birthCollK_eq
+#print axioms Erdos142Lean.CapSet.BigJump.tbTheta_pos
+#print axioms Erdos142Lean.CapSet.BigJump.birthCollK_pos
+#print axioms Erdos142Lean.CapSet.BigJump.gColl_mul_ge
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.gColl_birth_ge
+#print axioms Erdos142Lean.CapSet.BigJump.sum_formP
+#print axioms Erdos142Lean.CapSet.BigJump.gT_ofForm_le_theta
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.theta_mass_le_of_packing
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.gSmooth_of_theta_mass
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.gSmooth_of_packing
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.dropFirst_γ
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.dropFirst_gT
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.dropFirst_gSmooth
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.exists_fibre_ratio_smooth
+
+-- Erdos142Lean.CapSet.ThetaBohrBirthQ
+#print axioms Erdos142Lean.CapSet.BigJump.cast_consEquiv
+#print axioms Erdos142Lean.CapSet.BigJump.formP_block
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.append_c_pos
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.appendL_succ
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.P_append
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.gT_append
+#print axioms Erdos142Lean.CapSet.BigJump.one_lt_tbPsi_zero
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.gT_append_split
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.gT_append_ge
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.append_not_smooth_of_tight
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.gSmooth_append_of_defect
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.gT_le_of_long
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.birthDefect_le_of_long
+#print axioms Erdos142Lean.CapSet.BigJump.sum_wt_sq_pos_of_smooth
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.wt_birth_fun
+#print axioms Erdos142Lean.CapSet.BigJump.glc_form_sized_births
+#print axioms Erdos142Lean.CapSet.BigJump.FormData.gSmooth_append_of_long
+
+-- Erdos142Lean.CapSet.BaselineCS
+#print axioms Erdos142Lean.CapSet.BaselineCS.sum_conv_mul_conv
+#print axioms Erdos142Lean.CapSet.BaselineCS.pair_sq_le
+#print axioms Erdos142Lean.CapSet.BaselineCS.baseline_ge_of_pair
+
+-- Erdos142Lean.CapSet.ThetaDivisible
+#print axioms Erdos142Lean.CapSet.BigJump.pairTerm_nonneg
+#print axioms Erdos142Lean.CapSet.BigJump.summable_pairTerm
+#print axioms Erdos142Lean.CapSet.BigJump.tbPsi_mul_eq
+#print axioms Erdos142Lean.CapSet.BigJump.offdiag_nonneg
+#print axioms Erdos142Lean.CapSet.BigJump.tbPsi_add_le_mul
+#print axioms Erdos142Lean.CapSet.BigJump.sq_ge_of_cast_eq
+#print axioms Erdos142Lean.CapSet.BigJump.offdiag_le
+
 -- Erdos142Lean.CapSet.ThetaBohrPlace
 #print axioms Erdos142Lean.CapSet.BigJump.gqUpper_isUpperTriangular
 #print axioms Erdos142Lean.CapSet.BigJump.gqUpper_diag
