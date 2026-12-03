@@ -4691,6 +4691,89 @@ the moment cores of `RelativeHolder` / `RelativeAlmostPeriodic`, for `w = ν`, `
 
 *Analysed in §38.* The spread case is isolated as (D_fine): old-direction sub-`η` energy of `X`.
 
+## 37. Round 38: multi-dimensional Poisson and general §17.1 data in Lean (2026-12-03)
+
+**Question.** Prove a finite multi-dimensional Poisson summation formula for Gaussian/theta
+weights with non-diagonal width forms on `ZMod N`. Discharge the `GData` fields for genuine
+§17.1 data, and the general-lattice merge plus packing count, so that `GQSized` has a useful
+`K`. If it is not fully closed, leave a single precisely named remaining field.
+
+**Short answer.** Multi-dimensional Poisson positivity and the finite residue expansion on
+`ZMod N` are in Lean (`ThetaBohrForm.lean`), and so are the `GData` fields for the `S = 0`
+§17.1 datum in `U D Uᵀ` coordinates (`FormData`, `GData.ofForm`). A tail bound
+`form_tail_le` (the analytic half of the packing estimate) is proved. `GQSized` with a useful
+`K` is not discharged: the remaining field is `FormCoordQ` (Theorem Q in coordinates).
+
+### 37.1 What is in Lean (`Erdos142Lean/CapSet/ThetaBohrForm.lean`, all in `AxiomCheck`)
+
+| result | content |
+|---|---|
+| `gauss_poisson_cos` | 1-D Poisson summation with a real shift, frequency and phase (cosine form of `Complex.tsum_exp_neg_quadratic`) |
+| `gq`, `summable_gq`, `tsum_gq_cos_nonneg` | A positive-definite form in `U D Uᵀ` coordinates; the theta series is summable, and `Σ_k e^{-πq(k)} cos 2π(k·u) ≥ 0` for every real `u` (Poisson in the first coordinate, then induction on the Schur complement) |
+| `formTheta`, `formTheta_expansion` | Finite multi-dimensional Poisson on `ZMod N`: the periodised form theta equals `Σ_ζ c(ζ) e((ζ·γ)x/N)`, with `c(ζ)` the residue-class tsum |
+| `formP`, `formP_pos`, `formP_rpow_le`, `formCoeff`, `norm_formCoeff_le`, `re_formCoeff_zero` | Residue masses, the power-mean `P_1^t ≤ P_t` (`t ≤ 1`), and the coefficient bounds needed by `GData` |
+| `FormData`, `GData.ofForm` | The §17.1 datum with `S = 0`, real phases, and a non-diagonal width form; all `GData` fields are proved, so Poisson, half, capture and `glc_general` apply |
+| `form_tail_le` | If `π q(k) ≥ T²` for `k ≠ 0`, the off-origin mass is `≤ e^{-T²/2}` times the half-width theta |
+| `FormCoordQ` | The remaining field: a size-controlled re-smoothing of births of smooth `FormData` |
+
+The first milestone was the Poisson positivity (`c0c9a8d`); the second was `FormData` as `GData`
+and the finite expansion (`f5b2670`).
+
+### 37.2 Assumed or open
+
+* `FormCoordQ`, with a useful `K` (Theorem Q(iv): `Q' ≥ Q · ∏β · T^{-r}`). The intended
+  construction is: complete short primitive relations to a unimodular basis, re-factor the
+  form in `U D Uᵀ` coordinates, sum out the relation coordinates by `gauss_poisson_cos` (fibre
+  merge), and restore smoothness by `form_tail_le` at threshold `T`. What is not formalised is
+  the unimodular completion (and the transport of Mathlib's `LDL` decomposition into `gq`)
+  together with a packing count that produces a useful `K` rather than an abstract tail.
+* The `S ≠ 0` datum, as the `β → ∞` limit of `S = 0` measures with `W` scaled by `1/β` on `S`.
+* An explicit dual form `q*` (the full Poisson identity, not just positivity).
+
+### 37.3 Angles tried
+
+1. **Fourier-majorant `GData` (§34).** The spectral facts need only the invariants; adopted as
+   the interface for §17.1 data.
+2. **`x`-space periodised Gaussian with a positive-definite form `A`.** Positivity is free, but
+   the coefficients need n-dimensional Poisson summation. Deferred in favour of angle 3.
+3. **Iterated 1-D Poisson on a `U D Uᵀ` form (adopted).** The first coordinate appears in only
+   one square; `gauss_poisson_cos` plus induction on the Schur complement gives
+   `tsum_gq_cos_nonneg`.
+4. **Mathlib `LDL` / Cholesky.** Every positive-definite matrix has an LDL factorisation
+   (`Matrix.PosDef`, `LDL.lower_conj_diag`). The transport of that factorisation into `gq` is
+   not written, so `FormData` is the §17.1 datum *in coordinates*.
+5. **Diagonal data with real phases only.** Positivity is `tbG_pos`, but the class is not
+   closed under relations other than equal frequencies.
+6. **Full n-dimensional Poisson identity** (an explicit dual form `q*`). The 1-D cosine identity
+   and n-D positivity are proved; the dual form is not assembled.
+7. **Residue regrouping as finite Poisson on `ZMod N` (adopted).** `formTheta_expansion` is the
+   Fourier expansion used by `GData.wt_eq`.
+8. **Point masses (`gqPoint`, §34).** `GQ` alone is vacuous; the content is a size field.
+9. **Duplicate-frequency merge (`tbG_prod_mixture`, §34).** The lattice spanned by `eᵢ − eⱼ`
+   only.
+10. **Fibre merge after a relation is placed in the first coordinate.** 1-D Poisson is ready;
+    a primitive vector must still be completed to a basis of `ℤⁿ`.
+11. **Packing count `(2j+3)^n`.** `form_tail_le` is the analytic half; the packing number that
+    turns `λ₁ ≥ T` into a useful `K` (e.g. `T^{-r}`) is not formalised.
+12. **Lattice-free tail (`theta_tail_le` style).** `form_tail_le` is the form-valued analogue of
+    `exp_tail_le_halving`; converting the half-width theta into a product bound is the same
+    extra `log(1/width)` cost as in §12.
+13. **`S ≠ 0` as a `β → ∞` limit.** Not formalised. Point masses arise from non-saturated full
+    quotients; excluding them is a size statement (`FormCoordQ`).
+14. **Re-widening after a merge.** Keeps smoothness but costs relative mass, again by the
+    packing count.
+
+### 37.4 Plain summary
+
+The general §17.1 datum with a non-diagonal width form and real phases, in `U D Uᵀ`
+coordinates and with `S = 0`, is now a machine-checked `GData`. Its spectral facts and the
+finite Poisson expansion on `ℤ/N` are proved, as is a tail bound for short-vector-free forms.
+What remains of Theorem Q is one named field, `FormCoordQ`: re-smoothing a birth of such a
+datum while keeping a definite fraction of its effective support. The 1-D Poisson step needed
+for a fibre merge is in place; the missing pieces are putting a short relation into
+coordinates and turning the tail bound into a useful size factor `K`.
+
+
 ## 38. Round 36: sub-`η` 4-energy across dyadic levels (C″) (2026-12-03)
 
 *Setting (§36.4).* `μ = 1_X γ/Σ`, `X` KM's almost-period set of density `σ` in the Gaussian

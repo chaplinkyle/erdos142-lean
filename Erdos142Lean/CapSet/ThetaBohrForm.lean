@@ -18,6 +18,12 @@ import Erdos142Lean.CapSet.ThetaBohrGeneral
 * `FormData`, `GData.ofForm`: the §17.1 datum in these coordinates (real phases, `S = 0`),
   with the `GData` fields proved. Residue regrouping is the finite Poisson expansion on
   `ZMod N`.
+* `form_tail_le`: if `π q(k) ≥ T²` for `k ≠ 0`, the off-origin theta mass is at most
+  `e^{-T²/2}` times the half-width theta.
+* `FormCoordQ`: the remaining field of Theorem Q (re-smoothing of births of smooth
+  `FormData` with a size bound). The intended construction is a unimodular completion of
+  short relations, a fibre merge by `gauss_poisson_cos`, and `form_tail_le` at threshold
+  `T`, giving a useful `K` such as `T^{-r}`.
 -/
 
 namespace Erdos142Lean.CapSet.BigJump
@@ -306,6 +312,49 @@ theorem im_cexp_real (a θ : ℝ) :
     (Complex.exp ((a : ℂ) + (θ : ℂ) * Complex.I)).im = Real.exp a * Real.sin θ := by
   rw [Complex.exp_im]
   simp
+
+/-- **Tail bound.** If every nonzero lattice point has `π q(k) ≥ T²`, the off-origin
+theta mass is at most `e^{-T²/2}` times the half-width theta. -/
+theorem form_tail_le {n : ℕ} {c : Fin n → ℝ} (hc : ∀ i, 0 < c i)
+    (L : Fin n → Fin n → ℝ) {T : ℝ}
+    (hq : ∀ k : Fin n → ℤ, k ≠ 0 → T ^ 2 ≤ π * gq n c L k) :
+    (∑' k, Real.exp (-(π * gq n c L k))) - 1 ≤
+      Real.exp (-(T ^ 2 / 2)) *
+        ∑' k, Real.exp (-(π * gq n c L k / 2)) := by
+  classical
+  set f : (Fin n → ℤ) → ℝ := fun k => Real.exp (-(π * gq n c L k))
+  have hs : Summable f := summable_gq n c L hc
+  have hs2 : Summable fun k => Real.exp (-(π * gq n c L k / 2)) :=
+    (summable_gq n (fun i => (1 / 2) * c i) L
+        (fun i => mul_pos (by norm_num) (hc i))).congr
+      fun k => by rw [gq_smul]; congr 1; ring
+  have h0 : f 0 = 1 := by simp [f, gq_zero]
+  have hterm : ∀ k, (if k = (0 : Fin n → ℤ) then 0 else f k) ≤
+      Real.exp (-(T ^ 2 / 2)) * Real.exp (-(π * gq n c L k / 2)) := by
+    intro k
+    split_ifs with hk
+    · exact mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le
+    · have := hq k hk
+      have hcmp : T ^ 2 / 2 + π * gq n c L k / 2 ≤ π * gq n c L k := by
+        linarith
+      have hexp := Real.exp_le_exp.2 (neg_le_neg hcmp)
+      have hadd : Real.exp (-(T ^ 2 / 2 + π * gq n c L k / 2)) =
+          Real.exp (-(T ^ 2 / 2)) * Real.exp (-(π * gq n c L k / 2)) := by
+        rw [← Real.exp_add]; congr 1; ring
+      rw [hadd] at hexp
+      exact hexp
+  have hnn : ∀ k, 0 ≤ if k = (0 : Fin n → ℤ) then 0 else f k := fun k => by
+    split_ifs
+    · exact le_rfl
+    · exact (Real.exp_pos _).le
+  have hsrest := Summable.of_nonneg_of_le hnn hterm (hs2.mul_left _)
+  have heq : ∑' k, f k - 1 =
+      ∑' k, if k = (0 : Fin n → ℤ) then 0 else f k := by
+    rw [hs.tsum_eq_add_tsum_ite 0, h0]
+    ring
+  rw [heq]
+  refine (Summable.tsum_le_tsum hterm hsrest (hs2.mul_left _)).trans_eq ?_
+  rw [tsum_mul_left]
 
 /-! ### Residue classes and the §17.1 datum (`S = 0`) -/
 
@@ -675,6 +724,24 @@ def GData.ofForm (d : FormData N) : GData N where
   rpow_le t ht ht1 ζ := formP_rpow_le d.c_pos d.L ht ht1 ζ
 
 theorem GData.ofForm_wt (d : FormData N) : (GData.ofForm d).wt = d.wt := rfl
+
+
+variable (N) in
+/-- **Theorem Q in coordinates.** A re-smoothing of every birth of a smooth
+`FormData`, smooth and with no loss of relative mass, together with a size bound.
+The intended map completes short primitive relations to a unimodular basis, writes
+the form in `U D Uᵀ` coordinates, sums out the relation coordinates by
+`gauss_poisson_cos`, and restores smoothness by `form_tail_le` at threshold `T`.
+What remains is that construction, with a useful `K` (Theorem Q(iv): `T^{-r}`). -/
+structure FormCoordQ (X : Finset (ZMod N)) (ε ct K : ℝ) where
+  requot : FormData N → ZMod N → ZMod N → FormData N
+  smooth : ∀ d θ s, gSmooth N ε ct (GData.ofForm d) →
+    gSmooth N ε ct (GData.ofForm (requot d θ s))
+  ratio : ∀ d θ s, gSmooth N ε ct (GData.ofForm d) →
+    relRatio X (fun x => (GData.ofForm d).wt x *
+      tbFac N 1 (θ * x - s)) ≤ relRatio X (GData.ofForm (requot d θ s)).wt
+  size : ∀ d θ s, gSmooth N ε ct (GData.ofForm d) →
+    K * gColl (GData.ofForm d) ≤ gColl (GData.ofForm (requot d θ s))
 
 
 end

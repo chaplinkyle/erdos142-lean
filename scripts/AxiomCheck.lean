@@ -844,6 +844,7 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.gq_neg
 #print axioms Erdos142Lean.CapSet.BigJump.gq_smul
 #print axioms Erdos142Lean.CapSet.BigJump.tsum_rpow_le
+#print axioms Erdos142Lean.CapSet.BigJump.form_tail_le
 #print axioms Erdos142Lean.CapSet.BigJump.im_cexp_real
 #print axioms Erdos142Lean.CapSet.BigJump.summable_formP_term
 #print axioms Erdos142Lean.CapSet.BigJump.formP_pos
