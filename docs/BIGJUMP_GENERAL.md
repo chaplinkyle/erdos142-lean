@@ -5840,3 +5840,85 @@ The named conditions for that assembly are therefore three, of which only the fi
 * **Proved (Lean):** the radius product in paid and `e^{-A log σ}` form, and the volume conversions `exp(O(ℒ^6))` and `exp(O(ℒ^6 log ℒ))`, together with the log-log-free `1/6` density implication.
 * **Paper, from the proof of Theorem 1.4.** Every shrink is in the table of §44.2. GLC / theta-Bohr, assuming `FormCoordQ`, makes the regularity *averaging* and the Chang old-width factor constant or paid, and does not create a (D_full) shrink in this argument. The remaining factor is the Croot–Sisask doubling shrink `1/poly(d)` per step (item 7 / R16), which reproduces `ℒ^6 log ℒ`.
 * **Remaining obligation.** An ambient-relative almost-periodicity or doubling lemma at constant shrink, or a paid increment that avoids Theorem 4.9, if the log-log-free `1/6` bound is to follow from this transcription. (D_full) remains a separate obligation on the project's other increment path.
+
+## 46. Round 42: Croot–Sisask at constant shrink, and the large-`K` alternative (2026-12-03)
+
+Round 41 left condition (3): an ambient-relative Croot–Sisask or doubling lemma at constant shrink, so that item 7 of the Theorem 1.4 shrink table (`B⁷ ⊆_{c/d} B⁶`, used for `|B⁶ + B⁷| ≤ 2|B⁶|`) becomes constant. This section tests whether that shrink is needed at all, and whether accepting `K = e^{O(d)}` at a constant dilate makes the extra density cost of `X` fit the per-step budget. (BJ §45 belongs to the concurrent Lean worker and is not edited here.)
+
+The Croot–Sisask input is Theorem 4.9 of [arXiv:2603.27045](https://arxiv.org/abs/2603.27045), which is [9, Theorem 5.1] of Schoen–Sisask, [Forum of Mathematics, Sigma 4 (2016)](https://doi.org/10.1017/fms.2016.2) (arXiv:1408.2568). Bloom–Sisask [arXiv:2309.02353](https://arxiv.org/abs/2309.02353), Theorem 7, records the same bound. Raghavan's ℒ is `ℒ(α) = log(2/α)`.
+
+### 46.1 Lean (`RaghavanVolume.lean`, extended, axiom-clean)
+
+These are real-number identities. They do not formalise Croot–Sisask or Chang, and they do not claim a large-`K` step.
+
+| theorem | content |
+|---|---|
+| `cs_xi_log_le` | `ξ ≥ exp(−C ℒ(η) log(2K))` implies `log(1/ξ) ≤ C ℒ(η) log(2K)` |
+| `cs_xi_log_le_of_logK` | if also `log(2K) ≤ A d + B`, then `log(1/ξ) ≤ C ℒ(η)(A d + B)` |
+| `rank_succ_le` | `d' ≤ d + C(A d + B)` rearranges as `d' ≤ (1+C A)d + C B` |
+| `rank_chain_geom_le` | `d_{j+1} ≤ r d_j + S` with `r ≥ 1` gives `d_n ≤ r^n (d_0 + n S)` |
+| `rank_add_const_le` | `d_{j+1} ≤ d_j + C` gives `d_n ≤ d_0 + n C` (small-`K` budget) |
+| `one_add_mul_sq_pow_le` | `(1 + c ℓ^2)^n ≤ exp(n(log(1+c) + 2 log ℓ))` for `ℓ ≥ 1` |
+| `volume_exp_le_of_held_rank` | if rank stayed `≤ M ℓ^5` and each of `n ≤ N₀ ℓ` steps paid log-volume `C ℓ^2 d`, the product is `exp(O(ℓ^8))` (counterfactual) |
+| `two_pow_neg_le_of_exp_rpow` | `N ≤ exp(K ℓ^p)` implies the log-log-free density shape of exponent `1/p` |
+
+### 46.2 What Theorem 4.9 actually costs
+
+Theorem 4.9 supplies `X ⊆ S` with `|X| ≥ exp(−O(k² ε^{-2} ℒ(η) log(2K)))|S|` whenever `|A+S| ≤ K|A|` and `η = |M|/|L|`. Lemma 4.10 then returns a Bohr set of rank `d + O(ℒ(ξ))` and (classically) radius `Ω(ρ ν/(d² ℒ(ξ)))`. In the proof of Proposition 4.2 one has `k = O(1)`, `ε = 2^{-12}`, `ν = Ω(1)`, `η ≥ α^{O(ℒ(α))}` so `ℒ(η) = O(ℒ(α)²)`, and, with the shrink of item 7,
+
+`|A₂ + B⁷| ≤ |B⁶ + B⁷| ≤ 2|B⁶| ≤ α^{-O(ℒ(α))}|A₂|`,
+
+hence `log(2K) = O(ℒ(α)²)` and `ξ ≥ exp(−O(ℒ(α)⁴))`. The added rank is `O(ℒ(α)⁴)` per step (`rank_add_const_le`), and after `O(ℒ)` steps one has `d = O(ℒ^5)`.
+
+The factor `2` itself is not essential. Any bound with `log K = O(poly(ℒ(α)))` keeps the same shape. The question is whether a constant dilate, which only gives `K = e^{O(d)} α^{-O(ℒ)}` by the crude Bohr volume `|B_{Cρ}|/|B_ρ| ≍ C^{O(d)}`, is affordable.
+
+### 46.3 Angles (13)
+
+1. **Exact `K`-dependence, then Chang.** From Theorem 4.9 and `cs_xi_log_le_of_logK`, a bound `log(2K) ≤ A d + B` produces `ℒ(ξ) = O(ℒ(η)(A d + B))`. Under `FormCoordQ`, the classical `1/(d² ℒ(ξ))` old-width shrink of Lemma 4.10 becomes a constant, but the *rank* increment remains `O(ℒ(ξ))` new frequencies (GLC at threshold `1/2`, §14 angle 4 and §17). The cost is not only a density of `X`; it is charged as rank, then as volume `c^{O(ℒ(ξ))}` of the new Bohr set.
+
+2. **Accept `K = e^{O(d)}` at a constant dilate.** Then `log(2K) = O(d + ℒ(α)²)`, so `ℒ(ξ) = O(ℒ(α)² d + ℒ(α)⁴)`. The rank law is `d' ≤ d(1 + O(ℒ²)) + O(ℒ^4)` (`rank_succ_le`). Over `J = O(ℒ)` steps, `rank_chain_geom_le` and `one_add_mul_sq_pow_le` give `d_J ≤ exp(O(ℒ log ℒ))` times a polynomial in `ℒ`. This is a geometric explosion of rank, not a one-time log-volume `O(d)` factor. The volume of the final Bohr set is then far larger than `exp(O(ℒ^C))` for any fixed `C`, and there is no power-saving bound of the shape `two_pow_neg_le_of_exp_rpow`.
+
+3. **Counterfactual held-rank volume.** If, contrary to angle 2, the rank were held at `d = O(ℒ^5)` and each step paid only log-volume `O(ℒ² d)`, then `volume_exp_le_of_held_rank` would give `exp(O(ℒ^8))` and a log-log-free exponent `1/8` (`two_pow_neg_le_of_exp_rpow`). This bookkeeping is recorded only to name the gap: the large-`K` recurrence does not hold the rank.
+
+4. **Is `|B⁶ + B⁷| ≤ 2|B⁶|` necessary?** For the *small-`K`* budget, no: any `log K = O(poly(ℒ))` is enough, and Raghavan already has `K = α^{-O(ℒ)}` from the density of `A₂`. The factor `2` is a convenient regularity scale. What *is* necessary, in this transcription, is that `log K` not contain a `Θ(d)` term. A constant dilate introduces exactly that term.
+
+5. **Weighted (posterior) Croot–Sisask, no `K` hypothesis** (§16, Lean `exists_shift_posterior_ge`). The doubling constant disappears, effectively `K = 1/α`. The posterior width is `k^{-1/2}` (Gaussians) or `ρ/k` (Bohr boxes), and the uniform `L^p` Hölder factor against a non-flat ambient forces `p ≳ √d`, hence width `d^{-1/4}`. This is R16, and it is a radius shrink, not a constant one.
+
+6. **Gaussian measures, covariance sum, and Prékopa–Leindler.** A Gaussian is log-concave, and the convolution of two Gaussians is a Gaussian of width `√2` (exact covariance addition, Lean `gaussianReal` widths in §14). This is a constant-factor *measure* doubling, not a bound `|A+S| ≤ K|A|` for subsets. A dimension-free isotropic Gaussian Croot–Sisask is false (§14 angle 5): for `A` equal to the ambient, `ε`-almost periods have relative mass `e^{−Θ(d)}`, and Chang returns `Θ(d)` frequencies. That is the large-`K` / small-`ξ` cost of angle 2, and it is tight for this example, not only a worst-case bound.
+
+7. **Bloom–Sisask, arXiv:2309.02353 Theorem 7 and arXiv:2302.07211.** Theorem 7 is the same `exp(−O(ε^{-2} k² ℒ(η) log K))` density. In the integer/Bohr setting they record an additional loss of Bohr size comparable to `d ℒ(α)`, and they identify that loss as the source of the two logs between `𝔽_p^n` and `ℤ`. Their variants still use a small-doubling hypothesis to place `X` inside a Bohr set. They do not supply a constant-shrink, small-`ℒ(ξ)` lemma.
+
+8. **Schoen–Sisask local Croot–Sisask** (arXiv:1408.2568, Theorems 2.1 and 5.1). The local `L^p` form assumes `|A+S| ≤ K|A|` and gives `|T| ≥ 0.99 K^{−C p k²/ε²}|S|`; Theorem 5.1 is the `L^∞` form used by Raghavan, with the same `log(2K)`. Passing to a local statement does not remove the doubling hypothesis.
+
+9. **Sanders' regular-pair trick.** For a regular Bohr set, a dilate of relative radius `≲ κ/d` satisfies `|B + B'| ≤ (1+κ)|B|` (e.g. Schoen, arXiv:1106.1601, Lemma 4.7 and Corollary 4.8). This *is* the shrink of item 7. It is the standard way to arrange small doubling, not a substitute for it.
+
+10. **Comparison with R16.** R16 is the statement that translation almost periodicity relative to an ambient, at constant shrink, costs `d^{−1/4}` (Gaussians) or `d^{−1}` (Bohr boxes). Accepting `K = e^{O(d)}` is the same obstruction in density language: almost periods at constant shrink have mass `e^{−Θ(d)}` (angle 6), and feeding that density to Chang costs `Θ(d)` (or `Θ(ℒ² d)`) new frequencies per step, which compounds (angle 2). The two routes — shrink the radius by `1/poly(d)`, or keep the radius and pay `e^{−Θ(d)}` in `ξ` — are the same cost, accounted differently. This section does not differ from R16, and does not remove it.
+
+11. **The global (`𝔽_q^n`) form.** Raghavan's Theorem 3.4 (and Bloom–Sisask Theorem 5) takes almost periods in the whole group, with no `K`, and `|X| ≥ exp(−O(k² ε^{-2} ℒ(α₁) ℒ(α₂)))|G|`. Combined with a subspace Chang, this is why Theorem 1.5 is `exp(−Ω((log N)^{1/5}))` with no log log. On `ℤ/N` the current ambient is a Bohr set of rank `d`, and almost periods are required to lie in a dilate of that set if the next increment is to remain inside a controlled Bohr set at constant old-width. Replacing `S` by `G` reopens the old-width problem that item 7 and Lemma 4.10 were arranged to close.
+
+12. **Adjusting `k`, `ε`, or `η`.** The tail `2^{1−k}` and the increment `ε = 2^{−12}` force `k = O(1)` and `ε = Θ(1)` in Proposition 4.2. The product `k² ε^{-2} ℒ(η) log(2K)` cannot cancel a `log(2K) = Θ(d)` term without enlarging `k` or `ε^{-1}` enough to reintroduce a shrink or a tail problem.
+
+13. **Charging `ξ` only as a final 3AP volume.** A single factor `exp(−O(ℒ² d))` at the last step would be `exp(−O(ℒ^7))` if `d` were still `O(ℒ^5)`, a log-log-free exponent `1/7`. Intermediate increments, however, need a Bohr set `B^8` on which to continue, so the Chang rank increment of angle 1 is incurred at every step.
+
+### 46.4 Verdict and named conditions
+
+Condition (3) is not obtained by accepting `K = e^{O(d)}` at a constant dilate, nor by the Gaussian covariance-sum or by the Bloom–Sisask, Schoen–Sisask, or Sanders regular-pair variants above.
+
+The exact remaining cost, in this transcription of Theorem 4.9, is as follows.
+
+* If one keeps `log K = O(poly(ℒ))`, one still needs a shrink of the ambient of size `1/poly(d)` per step (item 7, or the posterior width of angle 5). Under `FormCoordQ` and Gaussian divisibility the other shrinks of §44 are constant or paid, and the volume remains `exp(−O(ℒ^6 log ℒ))`, which is Theorem 1.4.
+* If one drops that shrink and accepts `K = e^{O(d)}`, the Chang rank grows by a factor `1 + O(ℒ²)` at each of `O(ℒ)` steps and becomes `exp(O(ℒ log ℒ))`. That is strictly worse, and is the same obstruction as R16.
+
+A log-log-free `1/6` assembly of Raghavan's iteration would still require all three named inputs, of which the third is not known and is not supplied by the large-`K` alternative:
+
+1. `FormCoordQ` (GLC / Chang at constant old-width, new frequencies only);
+2. Gaussian divisibility on `ℤ/N` (regularity averaging at constant shrink; still a sketch, the same smoothing as Theorem Q);
+3. an ambient-relative Croot–Sisask or almost-periodicity lemma at constant shrink with `ξ ≥ exp(−O(poly(ℒ)))` (equivalently, `log K = O(poly(ℒ))` without a `1/poly(d)` radius shrink), which is not known.
+
+No assembled log-log-free `1/6` statement is recorded. The bookkeeping of `volume_exp_le_of_const_radius` remains available if (3) is later supplied in the strong form `ξ ≥ exp(−O(poly(ℒ)))`.
+
+### 46.5 Status
+
+* **Proved (Lean):** the conversion from `log K` to `ℒ(ξ)`, the large-`K` and small-`K` rank recurrences, the `exp(O(ℒ log ℒ))` growth of a `1+O(ℒ²)` factor, the counterfactual `exp(O(ℒ^8))` volume, and the general `1/p` density shape.
+* **Paper.** Every route that stays with translate-based Croot–Sisask at constant shrink either keeps a `1/poly(d)` radius shrink or pays an `e^{−Θ(d)}` density that explodes the rank. This is R16, not a new obstruction.
+* **Remaining obligation.** Condition (3) in the strong form above, or a paid increment that avoids Theorem 4.9. (D_full) remains on the project's other path.
