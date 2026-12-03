@@ -6026,6 +6026,47 @@ The named conditions are unchanged: `FormCoordQ`, Gaussian divisibility on `ℤ/
 * **Paper.** Twelve angles on condition (3), not among R1–R66. All either fail outright or reduce to the same gap: effective dimension `d` for a set dense in a rank-`d` ambient.
 * **Remaining obligation.** Condition (3) in the strong form above, or a paid increment that avoids Theorem 4.9 when energy is spread on the old dual. (D_full) remains on the project's other path.
 
+## 48. Round 43: placing a relation, fibre pick, and a conditional size-controlled GLC on forms (2026-12-03)
+
+**Question.** Finish `FormCoordQ` (§45): apply `exists_basis_of_primitive` and `FormCoords.ofPosDef` so a short primitive relation becomes the first frequency; choose one lower-rank tail without losing relative mass (some mixture component has ratio at least the average); turn `form_tail_le_prod` into a concrete `gColl` factor `K` (e.g. `T^{-r}`); handle `S ≠ 0` by a direct quotient definition; then an unconditional `glc_form_sized`. If the full theorem resists, leave one smaller named field.
+
+**Short answer.** The change of basis, the fibre pick, a direct quotient, a product packing factor, and a *conditional* `glc_form_sized` are in Lean (`ThetaBohrPlace.lean`). A primitive relation is placed as the first frequency by completing it to a `ℤ`-basis and re-factorising the Gram matrix (`FormData.rebasis`, `rebasis_gamma0`, `rebasis_c0`). When that first frequency vanishes, the weight is an `x`-independent mixture of lower-rank `FormData`, and the countable mixture lemma selects a tail with no loss of relative mass (`wt_fibre`, `exists_fibre_ratio`). Dropping the first coordinate is the direct `S ≠ 0` quotient (`dropFirst`, `quotFirst`), staying inside `FormData`. The product `∏ √cᵢ` shrinks by `√c₀` on a drop, and if `π c₀ ≤ T²` this is at least `√π / T` (`inv_sqrt_c_ge`). That factor is not yet a bound on `gColl`. `glc_form_sized` is Theorem GLC with size on `FormData`, but only given a `FormCoordQ`. The remaining field is still `FormCoordQ`: a single re-smoothing map with smoothness, relative mass, and a useful `gColl` factor `K`. There is no unconditional size-controlled GLC on forms.
+
+### 48.1 What was already in place
+
+From §42: a primitive vector of `ℤⁿ` completes to a basis (`exists_basis_of_primitive`), and a real `PosDef` matrix is written in `gq` coordinates (`FormCoords.ofPosDef`). From §45: Poisson in the first coordinate is a non-negative mixture of lower-rank form thetas (`formTheta_fibre`), with `x`-independent weights when `γ 0 = 0` (`formTheta_fibre_relation`), and `form_tail_le` has an explicit product bound (`form_tail_le_prod`). The mixture lemma `exists_relRatio_ge_of_tsum_mixture` was already proved in `ThetaBohrQuotient.lean` (§32).
+
+### 48.2 Lean (`ThetaBohrPlace.lean`, axiom-clean)
+
+| Statement | Content |
+| --- | --- |
+| `gqMatrix`, `gqMatrix_posDef`, `matrixForm_gqMatrix` | The Gram matrix of a `gq` form is `Uᵀ D U` with `U` upper unitriangular; it is positive definite and realises `gq` |
+| `basisMat`, `congrMat_posDef` | A `ℤ`-basis gives a unimodular real matrix; the congruence `Pᵀ S P` stays positive definite |
+| `FormData.rebasis`, `rebasis_gamma0`, `exists_rebasis_relation`, `rebasis_c0` | Rewrite a datum in that basis via `FormCoords.ofPosDef`. If the first basis vector is a relation, the new first frequency is `0`, and the new leading coefficient is the old form of that vector |
+| `FormData.dropFirst`, `FormData.quotFirst` | Drop the first coordinate (the `m = 0` fibre is the direct quotient). This is the `S ≠ 0` datum, staying in `FormData`, without a `β → ∞` limit |
+| `FormData.wt_fibre`, `exists_fibre_ratio` | When `γ 0 = 0`, the weight is the fibre mixture; some tail has relative mass on `X` at least that of the original |
+| `formDetSize`, `dropFirst_formDetSize`, `inv_sqrt_c_ge` | `∏ √cᵢ` drops by `√c₀`; if `π c₀ ≤ T²` then `1/√c₀ ≥ √π / T`. Not a `gColl` bound |
+| `glc_form_sized` | Theorem GLC with size on `FormData`, conditional only on `FormCoordQ` |
+
+### 48.3 Twelve angles
+
+1. *Gram matrix.* The recursive form `gq` is `xᵀ Uᵀ D U x` with `U` upper unitriangular, so Mathlib's `PosDef` and LDL apply to an existing `FormData`, not only to a matrix given in advance.
+2. *Unimodular congruence.* `Basis.toMatrix` of a `ℤ`-basis of `ℤⁿ` has unit determinant, so the realification is injective and `Pᵀ S P` is positive definite.
+3. *Placing a relation.* If `v` is primitive and `∑ vᵢ γᵢ = 0` in `ZMod N`, some basis has `b 0 = v`, and `rebasis` makes the first frequency vanish. This is the wiring of `exists_basis_of_primitive` to `FormData`.
+4. *Leading coefficient.* After the change of basis, `c₀` is the old quadratic form of `v`. If `v` is short, the first dropped coefficient is short.
+5. *Fibre identity on data.* `formTheta_fibre_relation` packages as `wt_fibre`: the original weight is an explicit non-negative combination of `dropFirst m` weights, with coefficients independent of `x`.
+6. *Picking a tail.* The countable mixture lemma gives a fibre with relative mass at least the average. No mass is lost on `X`.
+7. *Direct quotient.* `quotFirst` (the `m = 0` fibre) is a lower-rank `FormData`. After a unimodular change that places relations first, dropping those coordinates stays in the same type. This is the `S ≠ 0` construction, not a `β → ∞` limit.
+8. *Product packing factor.* `formDetSize` shrinks by `√c₀` on a drop. Combined with `rebasis_c0`, a short relation of form `< T²/π` gives a factor at least `√π / T`.
+9. *Not `gColl`.* `formDetSize` is not the collision size `(∑ wt)² / (N ∑ wt²)` used by `FormCoordQ.size` and `GQSized`. The packing product is not hooked to `gColl`.
+10. *Births are not included.* `FormCoordQ.requot` must re-smooth a *birth* `wt · tbFac(θx−s)`, not only a static datum. Representing a birth as a `FormData` with one extra frequency, then placing a relation among the enlarged frequencies, is not formalised.
+11. *Smoothness of a tail.* Phases of a fibre depend on `m`, but `P` and `γ` of the tail do not. Whether a tail of a smooth datum is itself smooth (or can be restored by `form_tail_le`) is not proved, and is needed for `FormCoordQ.smooth`.
+12. *Remaining field.* `FormCoordQ` still asks for one re-smoothed `FormData` that is smooth, loses no relative mass, and has a useful `gColl` factor `K`. `glc_form_sized` is that theorem once `FormCoordQ` is given. There is no unconditional size-controlled GLC on `FormData`.
+
+### 48.4 What this does *not* show
+
+It does not discharge `FormCoordQ`, produce a `gColl` bound of the shape `T^{-r}`, or give an unconditional `glc_form_sized`. The formalised pieces are the change-of-basis placement of a primitive relation, the fibre mixture and a mass-preserving pick, a direct quotient by dropping relation coordinates, a product packing factor on `∏ √cᵢ`, and Theorem GLC with size on forms *conditional* on `FormCoordQ`.
+
 ## 49. Round 44: from Kelley–Meka `L^p` unbalancing to a GLC increment, bypassing Theorem 4.9 (2026-12-03)
 
 Round 43 left open a conversion of the `L^p` bump of Proposition 4.2 to a GLC increment that does not route through Theorem 4.9, *when the energy is spread on the old dual* (R73). This section attacks that conversion. The model increment is
