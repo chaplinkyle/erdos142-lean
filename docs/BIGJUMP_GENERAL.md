@@ -4688,3 +4688,122 @@ the moment cores of `RelativeHolder` / `RelativeAlmostPeriodic`, for `w = ν`, `
   sub-`1/u` coefficients on scales finer than ν's.
   * The high-energy alternative is finer-scale structure (angle 11). It is paid at constant
     depth, and it is open when the excess is spread over `ω(1)` dyadic levels.
+
+*Analysed in §38.* The spread case is isolated as (D_fine): old-direction sub-`η` energy of `X`.
+
+## 38. Round 36: sub-`η` 4-energy across dyadic levels (C″) (2026-12-03)
+
+*Setting (§36.4).* `μ = 1_X γ/Σ`, `X` KM's almost-period set of density `σ` in the Gaussian
+`γ` of width `λ`. `E_P` is the 4-energy of `μ` on `γ`'s ball plus `Spec_new` (`‖μ̂‖ ≥ η`), and
+`E_rest` is the 4-energy outside the ball on coefficients `< η`. (C″) is `E_rest ≤ ¼ E_P` at
+`η = 10^{−8}/u`. Write `e_j` for the share of `E_P` in the annulus
+`2^j K/(2πλ) < ‖ξ‖ ≤ 2^{j+1} K/(2πλ)` on those coefficients, so `E_rest/E_P = Σ_j e_j`.
+
+### 38.1 Lean (`EnergyRefine.lean`, axiom-clean, `--wfail`, in `scripts/AxiomCheck.lean`)
+
+| theorem | content |
+|---|---|
+| `sum_filter_pow_four_le` | 4-energy on `‖c‖ < η` is `≤ η²` times the 2-energy there |
+| `exists_ge_sum_sq_div` | `L²` to `L^∞`: some `i` has `d i ≥ (Σ w d²)/(Σ w d)` |
+| `pow_mul_log_le` | `σ K^n ≤ 1`, `K > 1` ⇒ `n log K ≤ log(1/σ)` (refinement depth) |
+| `card_filter_mul_log_le` | `∏(1 + e_j) ≤ R` ⇒ at most `log R / log(1 + c)` indices have `e_j ≥ c` |
+| `exists_le_of_sum_le` | some level has `e_j ≤ (Σ e)/J` (multi-scale pigeonhole) |
+
+### 38.2 Numerics (e45, `docs/experiments/e45_energy_levels.py`)
+
+`Z/N`, `N = 2²⁰`, `λ = 16w`, `K = 3`. `raw` is `E_rest/E_P` at `η = 0.1` ((C″) needs `≤ ¼`).
+`sub` is the excess over a random set of the same `γ`-density, at `η = 0.1, 0.03, 0.01`.
+`chk` is `E_rest / (η² E_{2,rest})` at `η = 0.03` (`≤ 1` by `sum_filter_pow_four_le`).
+`L` and `T` are the same KM-type proxies as in e44 (`T` is a superlevel set of `1_A ∘ 1_A`).
+
+| family, `X` | `σ` | `raw` | excess at `0.1`, `0.03`, `0.01` | `chk` |
+|---|---|---|---|---|
+| random 0.02, `A` | .020 | .120 | −.002, .000, .000 | .60 |
+| random 0.02, `L` / `T` | .44 / .13 | .003 / .003 | `.003/.001`, `.000`, `.000` | .33 / .29 |
+| blob contrast 2, `A` | .015 | .197 | +.011, −.001, .000 | .62 |
+| blob contrast 2, `L` / `T` | .48 / .23 | .001 / .001 | `.001/.000`, `.000`, `.000` | .30 / .19 |
+| multiscale, `A` | .049 | .034 | +.014, −.004, .000 | .44 |
+| multiscale, `L` / `T` | .59 / .16 | .001 / .005 | `.001/.003`, `.000`, `.000` | .33 / .20 |
+| greedy 3AP-free, `A` / `L` / `T` | .005 / .14 / .20 | .007 / .003 / .011 | all `≤ .006` in abs. | `.66 / .32 / .51` |
+
+* Every row has `raw ≤ 0.20 < ¼`. The KM-type sets `L`, `T` have `raw ≤ 0.011`.
+* Excess over random is `≤ 0.014` at `η = 0.1` and `≈ 0` at `η ≤ 0.03`, on all eight annuli
+  (`j = 0..7`). There is no spread energy in these families.
+* `chk ≤ 0.66 ≤ 1`, as the Lean bound requires.
+
+### 38.3 Angles (new; not R1–R56)
+
+1. **Sub-`η` 4-energy is an `L²` fluctuation.** By `sum_filter_pow_four_le`,
+   `E_rest ≤ η² E_{2,rest}`. Failing (C″) therefore means a definite 2-energy of `μ` outside
+   the ball. In physical space that is the variance of `X` on a partition finer than `λ`, and
+   `exists_ge_sum_sq_div` gives a cell whose density is at least the `L²`/`L¹` ratio. This is a
+   fine-scale density jump of `X`, and, because `X` consists of almost periods, of `A`.
+2. **New versus old frequencies** (best angle). Split the sub-`η` mass into frequencies in new
+   directions and frequencies that refine old directions (finer resolution of the ambient
+   Bohr set).
+   * In new directions, a concentrated mass has Chang rank `O(η^{−2} log(1/σ))`, already
+     budgeted for `η ≥ 10^{−8}/u` (§36 angle 3). A diffuse mass is the noise floor of §36
+     angle 5 (e45: excess `≈ 0` on every mid-window family).
+   * In old directions, a jump at one or a constant number of dyadic levels is the
+     constant-depth case of the scale profile, paid by §30 as corrected in §31.
+   * What remains is old-direction mass spread over `ω(1)` levels.
+3. **Telescoping potential.** A refinement that produces a density factor `1 + Ω(e_j)` raises
+   a potential `Φ = log(density)` by `log(1 + Ω(e_j))`. Since densities stay `≤ 1`,
+   `Σ log(1 + e_j) ≤ log(1/σ)` and `card_filter_mul_log_le` bounds the number of levels with
+   `e_j ≥ c` by `log(1/σ)/log(1 + c) = O(u²)`. Definite-size levels cannot be arbitrarily
+   numerous; the leftover is a cascade with every `e_j < c`.
+4. **BSG in the Gaussian measure.** If `E_rest` is large, Balog–Szemerédi–Gowers for the
+   measure `μ` gives `X′ ⊆ X` with small doubling relative to `γ`. Bogolyubov on `X′` produces
+   a Bohr set at the scale of the energy. This is paid if the new frequencies of `X′` are few
+   (angle 2), and is a fine old-width shrink if they refine old directions — the same split.
+5. **Adaptive `η`.** Walking `η` down from `1/2` to `10^{−8}/u`, either some admissible `η`
+   already satisfies (C″), or there is a first failure, at which a `≥ ¼` share of the 4-energy
+   sits in a single coefficient band. A genuine cascade (no jump) is exactly the spread case
+   of angle 2.
+6. **Inheritance from ν.** For scales coarser than `λ`, `f ≤ ν` is already almost periodic
+   along old directions, so `X − X` consists of almost periods and does not create coarse
+   old-direction energy. Below `λ`, ν has no mid-window coefficients (it is resolved at `λ`)
+   and is silent: it neither forces nor forbids fine energy of `X` (R57).
+7. **Multi-scale pigeonhole.** `exists_le_of_sum_le` finds a quiet level, which is the wrong
+   direction. The useful form is the complement: if `Σ e_j > ¼`, some annulus has
+   `e_j > 1/(4J)`. A one-level increment of this size, with a shrink of `2` (one dyadic step
+   from the *current* width), is paid as a gain only when `1/(4J) ≥ 1/2000`, i.e. `J ≤ 500`.
+   That covers `J = O(log u)` (the annuli between `λ = u^{−O(1)}` and constant width), but not
+   an exponentially long cascade.
+8. **Bloom–Sisask boosting.** Boosting many weak correlations, or a `1/J`-increment, up to a
+   constant increment, requires a further width shrink that depends on the boost and is not
+   a constant factor when the starting increment is `o(1)` (R58).
+9. **One-shot shrink to the finest energetic annulus.** This captures the whole cascade in a
+   single Bohr set of old width `2^{−J}λ`, at log-volume cost `D J`. It is paid only for
+   `J = O(1)`, which is the constant-depth case already treated (R59).
+10. **Refinement depth.** If each taken high-energy step has a definite density factor `K > 1`,
+    `pow_mul_log_le` gives at most `O(log(1/σ)/log K)` such steps. That is `O(u²)` in the
+    worst case, which would overflow the per-step rank budget `M` if every step added rank `M`.
+    Nested (scale-profile) steps share frequencies and do not accumulate rank this way; a
+    non-nested sequence of definite steps is paid only if each adds `o(M/u²)` frequencies, or
+    if their number is `O(1)`.
+11. **e45 and the spread hypothesis.** In every mid-window and KM-type example, the excess is
+    at the noise floor on all eight annuli. The spread cascade is not seen in these families;
+    it remains a structural possibility for a general almost-period set.
+
+### 38.4 Status
+
+* **Proved (Lean):**
+  * the sub-`η` 4-energy / 2-energy comparison;
+  * the `L²` to `L^∞` density jump;
+  * the refinement-depth and level-counting bounds;
+  * the multi-scale pigeonhole.
+* **Paper:**
+  * (C″) splits by new versus old frequencies (angle 2);
+  * new-direction mass is either noise or low-rank, hence paid;
+  * old-direction mass at constant depth is paid by §30/§31;
+  * a telescoping potential caps the number of definite-size levels (angle 3).
+* **Numerics (e45):** `raw ≤ 0.20` for every test set, `raw ≤ 0.011` for KM-type `L` and `T`,
+  and no excess in any of the eight annuli.
+* **Refuted** (`docs/LOGLOG.md` R57–R59):
+  * inheritance of ν's low energy to scales finer than `λ`;
+  * Bloom–Sisask boosting of `o(1)` increments at constant shrink;
+  * a one-shot shrink to the finest energetic annulus, for `J = ω(1)`.
+* **Remaining gap (D_fine).** (C″) reduces to old-direction sub-`η` 4-energy of `X`, spread
+  over `ω(1)` dyadic scales finer than ν's, with each per-level share too small for a one-level
+  paid increment. This is the scale-profile form of (D) inside the almost-period set.
