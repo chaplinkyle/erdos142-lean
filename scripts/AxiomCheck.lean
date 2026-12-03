@@ -950,3 +950,11 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_const_radius
 #print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_log_radius
 #print axioms Erdos142Lean.CapSet.BigJump.two_pow_neg_le_of_exp_pow_six
+#print axioms Erdos142Lean.CapSet.BigJump.cs_xi_log_le
+#print axioms Erdos142Lean.CapSet.BigJump.cs_xi_log_le_of_logK
+#print axioms Erdos142Lean.CapSet.BigJump.rank_succ_le
+#print axioms Erdos142Lean.CapSet.BigJump.rank_chain_geom_le
+#print axioms Erdos142Lean.CapSet.BigJump.rank_add_const_le
+#print axioms Erdos142Lean.CapSet.BigJump.one_add_mul_sq_pow_le
+#print axioms Erdos142Lean.CapSet.BigJump.volume_exp_le_of_held_rank
+#print axioms Erdos142Lean.CapSet.BigJump.two_pow_neg_le_of_exp_rpow

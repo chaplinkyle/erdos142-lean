@@ -26,6 +26,10 @@ do not claim a `log log`-free bound unconditionally.
 * `two_pow_neg_le_of_exp_pow_six`: `N ≤ exp(K ℓ^6)` implies
   `2^{-ℓ} ≤ exp(-log 2 · (log N / K)^{1/6})`, the log-log-free `1/6` density
   shape.
+* §46 (large-`K` Croot–Sisask bookkeeping; not an increment formalisation):
+  `cs_xi_log_le`, `cs_xi_log_le_of_logK`, `rank_succ_le`, `rank_chain_geom_le`,
+  `rank_add_const_le`, `one_add_mul_sq_pow_le`, `volume_exp_le_of_held_rank`,
+  `two_pow_neg_le_of_exp_rpow`.
 -/
 
 open Real Finset
@@ -281,5 +285,179 @@ theorem two_pow_neg_le_of_exp_pow_six {N K ℓ : ℝ}
   calc (2 : ℝ) ^ (-ℓ) = exp (log 2 * (-ℓ)) := rpow_def_of_pos (by norm_num) _
     _ = exp (-log 2 * ℓ) := by congr 1; ring
     _ ≤ exp (-log 2 * (log N / K) ^ ((1 : ℝ) / 6)) := exp_le_exp.2 hcmp
+
+
+/-! ### Large-`K` Croot–Sisask bookkeeping (BJ §46)
+
+Theorem 4.9 of arXiv:2603.27045 gives a relative density
+`ξ ≥ exp(−O(k² ε⁻² ℒ(η) log(2K)))` for the almost-period set. These
+identities convert that bound into a Chang rank increment and iterate
+it. They do not formalise Croot–Sisask or Chang, and they do not claim
+that a large-`K` step is available at constant shrink.
+-/
+
+/-- From `ξ ≥ exp(−C * Lη * log(2K))` one has `log(1/ξ) ≤ C * Lη * log(2K)`. -/
+theorem cs_xi_log_le {ξ K Lη C : ℝ} (hξ : 0 < ξ) (hK : 1 ≤ K)
+    (_hL : 0 ≤ Lη) (_hC : 0 ≤ C)
+    (h : exp (-C * Lη * log (2 * K)) ≤ ξ) :
+    log (1 / ξ) ≤ C * Lη * log (2 * K) := by
+  have h2K : 1 ≤ 2 * K := by linarith
+  have hlogξ : -C * Lη * log (2 * K) ≤ log ξ := by
+    have := log_le_log (exp_pos _) h
+    rwa [log_exp] at this
+  have : log (1 / ξ) = -log ξ := by
+    rw [log_div one_ne_zero hξ.ne', log_one, zero_sub]
+  linarith
+
+/-- If `log(2K) ≤ A d + B`, the same bound is `≤ C * Lη * (A d + B)`. -/
+theorem cs_xi_log_le_of_logK {ξ K Lη C A B d : ℝ} (hξ : 0 < ξ) (hK : 1 ≤ K)
+    (hL : 0 ≤ Lη) (hC : 0 ≤ C)
+    (hξlb : exp (-C * Lη * log (2 * K)) ≤ ξ)
+    (hKbd : log (2 * K) ≤ A * d + B) :
+    log (1 / ξ) ≤ C * Lη * (A * d + B) := by
+  have h0 : 0 ≤ C * Lη := mul_nonneg hC hL
+  have h1 := cs_xi_log_le hξ hK hL hC hξlb
+  have h2 : C * Lη * log (2 * K) ≤ C * Lη * (A * d + B) :=
+    mul_le_mul_of_nonneg_left hKbd h0
+  exact h1.trans h2
+
+/-- A rank step `d' ≤ d + C * (A d + B)` rearranges as
+`d' ≤ (1 + C * A) * d + C * B`. -/
+theorem rank_succ_le {d d' A B C : ℝ}
+    (h : d' ≤ d + C * (A * d + B)) :
+    d' ≤ (1 + C * A) * d + C * B := by
+  linarith
+
+/-- Iterating `d_{j+1} ≤ r * d_j + S` with `r ≥ 1` and `S ≥ 0` gives
+`d_n ≤ r^n (d_0 + n S)`. -/
+theorem rank_chain_geom_le (d : ℕ → ℝ) (r S : ℝ) (n : ℕ)
+    (hr : 1 ≤ r) (hS : 0 ≤ S)
+    (hstep : ∀ j < n, d (j + 1) ≤ r * d j + S) :
+    d n ≤ r ^ n * (d 0 + n * S) := by
+  induction n with
+  | zero =>
+    simp
+  | succ n ih =>
+    have ih' := ih fun j hj => hstep j (Nat.lt_succ_of_lt hj)
+    have hstepn := hstep n (Nat.lt_succ_self n)
+    have hr0 : 0 ≤ r := le_trans (by norm_num) hr
+    have hrn1 : 1 ≤ r ^ (n + 1) := one_le_pow₀ hr
+    have hS' : S ≤ r ^ (n + 1) * S := le_mul_of_one_le_left hS hrn1
+    have hmain : d (n + 1) ≤
+        r ^ (n + 1) * (d 0 + ((n : ℝ) + 1) * S) := by
+      calc d (n + 1) ≤ r * d n + S := hstepn
+        _ ≤ r * (r ^ n * (d 0 + n * S)) + S :=
+            add_le_add (mul_le_mul_of_nonneg_left ih' hr0) le_rfl
+        _ = r ^ (n + 1) * (d 0 + n * S) + S := by
+            rw [← mul_assoc, ← pow_succ']
+        _ ≤ r ^ (n + 1) * (d 0 + n * S) + r ^ (n + 1) * S :=
+            add_le_add le_rfl hS'
+        _ = r ^ (n + 1) * (d 0 + ((n : ℝ) + 1) * S) := by ring
+    convert hmain
+    norm_cast
+
+/-- Bounded frequency additions `d_{j+1} ≤ d_j + C` give `d_n ≤ d_0 + n C`.
+This is the small-`K` rank budget (Raghavan: `+ O(ℒ(α)⁴)` per step). -/
+theorem rank_add_const_le (d : ℕ → ℝ) (C : ℝ) (n : ℕ)
+    (hstep : ∀ j < n, d (j + 1) ≤ d j + C) :
+    d n ≤ d 0 + n * C := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have ih' := ih fun j hj => hstep j (Nat.lt_succ_of_lt hj)
+    have hstepn := hstep n (Nat.lt_succ_self n)
+    have hmain : d (n + 1) ≤ d 0 + ((n : ℝ) + 1) * C := by
+      calc d (n + 1) ≤ d n + C := hstepn
+        _ ≤ d 0 + n * C + C := add_le_add ih' le_rfl
+        _ = d 0 + ((n : ℝ) + 1) * C := by ring
+    convert hmain
+    norm_cast
+
+/-- `(1 + c ℓ^2)^n ≤ exp(n * (log(1+c) + 2 log ℓ))` for `ℓ ≥ 1`, `c ≥ 0`.
+A rank factor `1 + O(ℒ²)` over `O(ℒ)` steps is therefore
+`exp(O(ℒ log ℒ))`. -/
+theorem one_add_mul_sq_pow_le {c ℓ : ℝ} {n : ℕ}
+    (hc : 0 ≤ c) (hℓ : 1 ≤ ℓ) :
+    (1 + c * ℓ ^ 2) ^ n ≤
+      exp ((n : ℝ) * (log (1 + c) + 2 * log ℓ)) := by
+  have hℓ0 : 0 < ℓ := lt_of_lt_of_le (by norm_num) hℓ
+  have hx0 : 0 ≤ 1 + c * ℓ ^ 2 :=
+    add_nonneg (by norm_num) (mul_nonneg hc (sq_nonneg _))
+  have hℓsq : (1 : ℝ) ≤ ℓ ^ 2 := by
+    have : (1 : ℝ) ^ 2 ≤ ℓ ^ 2 := pow_le_pow_left₀ (by norm_num) hℓ 2
+    simpa using this
+  have hbound : 1 + c * ℓ ^ 2 ≤ (1 + c) * ℓ ^ 2 := by
+    calc 1 + c * ℓ ^ 2 = (1 : ℝ) * 1 + c * ℓ ^ 2 := by ring
+      _ ≤ 1 * ℓ ^ 2 + c * ℓ ^ 2 :=
+          add_le_add (mul_le_mul_of_nonneg_left hℓsq (by norm_num)) le_rfl
+      _ = (1 + c) * ℓ ^ 2 := by ring
+  have hpos : 0 < (1 + c) * ℓ ^ 2 :=
+    mul_pos (lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1)
+      (le_add_of_nonneg_right hc)) (pow_pos hℓ0 2)
+  have hpow : (1 + c * ℓ ^ 2) ^ n ≤ ((1 + c) * ℓ ^ 2) ^ n :=
+    pow_le_pow_left₀ hx0 hbound n
+  have hrew : ((1 + c) * ℓ ^ 2) ^ n =
+      exp ((n : ℝ) * (log (1 + c) + 2 * log ℓ)) := by
+    have h1c : 0 < 1 + c := lt_of_lt_of_le (by norm_num) (le_add_of_nonneg_right hc)
+    have hℓsq0 : 0 < ℓ ^ 2 := pow_pos hℓ0 2
+    calc ((1 + c) * ℓ ^ 2) ^ n
+        = exp (log (((1 + c) * ℓ ^ 2) ^ n)) := (exp_log (pow_pos hpos n)).symm
+      _ = exp ((n : ℝ) * log ((1 + c) * ℓ ^ 2)) := by
+          rw [log_pow]
+      _ = exp ((n : ℝ) * (log (1 + c) + log (ℓ ^ 2))) := by
+          rw [log_mul h1c.ne' hℓsq0.ne']
+      _ = exp ((n : ℝ) * (log (1 + c) + 2 * log ℓ)) := by
+          rw [log_pow]; ring_nf
+  exact hpow.trans (le_of_eq hrew)
+
+/-- If rank stayed `≤ M ℓ^5` (counterfactual for large `K`) and each of
+`n ≤ N₀ ℓ` steps paid log-volume `C ℓ^2 d`, the product is
+`exp(O(ℓ^8))`. -/
+theorem volume_exp_le_of_held_rank {C ℓ d M n N₀ : ℝ}
+    (hC : 0 ≤ C) (hℓ : 1 ≤ ℓ) (hd0 : 0 ≤ d) (_hM : 0 ≤ M)
+    (_hn0 : 0 ≤ n) (hN : 0 ≤ N₀)
+    (hd : d ≤ M * ℓ ^ 5) (hn : n ≤ N₀ * ℓ) :
+    exp (n * (C * ℓ ^ 2 * d)) ≤
+      exp (C * N₀ * M * ℓ ^ 8) := by
+  have hℓ0 : 0 ≤ ℓ := le_trans (by norm_num) hℓ
+  have hℓ2 : 0 ≤ ℓ ^ 2 := sq_nonneg ℓ
+  have hcost : 0 ≤ C * ℓ ^ 2 * d :=
+    mul_nonneg (mul_nonneg hC hℓ2) hd0
+  have h1 : n * (C * ℓ ^ 2 * d) ≤
+      (N₀ * ℓ) * (C * ℓ ^ 2 * (M * ℓ ^ 5)) :=
+    mul_le_mul hn
+      (mul_le_mul_of_nonneg_left hd (mul_nonneg hC hℓ2))
+      hcost (mul_nonneg hN hℓ0)
+  have h2 : (N₀ * ℓ) * (C * ℓ ^ 2 * (M * ℓ ^ 5)) =
+      C * N₀ * M * ℓ ^ 8 := by
+    ring
+  exact exp_le_exp.2 (h1.trans (le_of_eq h2))
+
+/-- If `N ≤ exp(K ℓ^p)` with `ℓ, K, p > 0`, then
+`2^{-ℓ} ≤ exp(-log 2 · (log N / K)^{1/p})`. -/
+theorem two_pow_neg_le_of_exp_rpow {N K ℓ p : ℝ}
+    (hN : 1 ≤ N) (hK : 0 < K) (hℓ : 0 < ℓ) (hp : 0 < p)
+    (h : N ≤ exp (K * ℓ ^ p)) :
+    (2 : ℝ) ^ (-ℓ) ≤ exp (-log 2 * (log N / K) ^ (1 / p)) := by
+  have hN0 : 0 < N := lt_of_lt_of_le (by norm_num) hN
+  have hlogN : 0 ≤ log N := log_nonneg hN
+  have hlogle : log N ≤ K * ℓ ^ p := by
+    have := log_le_log hN0 h
+    rwa [log_exp] at this
+  have hdiv : log N / K ≤ ℓ ^ p := (div_le_iff₀ hK).2 (by linarith)
+  have hroot : (log N / K) ^ (1 / p) ≤ ℓ := by
+    have hnn : 0 ≤ log N / K := div_nonneg hlogN hK.le
+    have hp0 : 0 < 1 / p := one_div_pos.2 hp
+    have : (log N / K) ^ (1 / p) ≤ (ℓ ^ p) ^ (1 / p) :=
+      rpow_le_rpow hnn hdiv hp0.le
+    have hrw : (ℓ ^ p) ^ (1 / p) = ℓ := by
+      rw [← rpow_mul hℓ.le, mul_div_cancel₀ _ hp.ne', rpow_one]
+    rwa [hrw] at this
+  have hcmp : -log 2 * ℓ ≤ -log 2 * (log N / K) ^ (1 / p) := by
+    have : 0 < log 2 := log_pos (by norm_num)
+    nlinarith
+  calc (2 : ℝ) ^ (-ℓ) = exp (log 2 * (-ℓ)) := rpow_def_of_pos (by norm_num) _
+    _ = exp (-log 2 * ℓ) := by congr 1; ring
+    _ ≤ exp (-log 2 * (log N / K) ^ (1 / p)) := exp_le_exp.2 hcmp
 
 end Erdos142Lean.CapSet.BigJump
