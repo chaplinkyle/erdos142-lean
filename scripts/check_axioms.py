@@ -24,7 +24,8 @@ bad = sorted({a.strip() for d in deps for a in d.split(",")} - allowed)
 errors = len(re.findall(r"\berror(?:\([^)\s]*\))?:", raw))
 floor_path = (sys.argv[2] if len(sys.argv) > 2 else
               os.path.join(os.path.dirname(os.path.abspath(__file__)), "axiom_floor.txt"))
-floor = int(open(floor_path).read().split()[0]) if os.path.exists(floor_path) else 1
+floor_tokens = open(floor_path).read().split() if os.path.exists(floor_path) else []
+floor = int(floor_tokens[0]) if floor_tokens else 1
 n = len(deps)
 print(f"{n} theorems checked (floor {floor}); disallowed axioms: {bad or 'none'}; "
       f"errors: {errors}")
