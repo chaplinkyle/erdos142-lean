@@ -19,9 +19,9 @@ Elementary lemmas used in the (PD_d)/(LV) analysis of §66.
 * `card_filter_forall_ge`: the union (Bonferroni) bound for a box of events.
 * `shell_box_gain_le`, `shell_box_gain_lt`: in the equal-variance Gaussian (local CLT) model
   of a microcanonical shell at excess `s` standard deviations, a box whose events do not change
-  the variance (approximately so for the heavy-arc boxes of (PD_d)) has gain `exp(s x − x²/2) ≤ exp(s²/2)`, so
-  (PD_d) fails once `exp(s²/2) < 1 + g`. Narrow, variance-reducing boxes are *not* covered
-  (`docs/BIGJUMP_GENERAL.md` §68 correction).
+  the variance (approximately so for the heavy-arc boxes of (PD_d)) has gain
+  `exp(s x − x²/2) ≤ exp(s²/2)`, so (PD_d) fails once `exp(s²/2) < 1 + g`. Narrow,
+  variance-reducing boxes are *not* covered (`docs/BIGJUMP_GENERAL.md` §68 correction).
 -/
 
 namespace Erdos142Lean.CapSet.ArcDependence
