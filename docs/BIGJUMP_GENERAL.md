@@ -8577,7 +8577,7 @@ Setting and notation as in §61: `a = |μ̂_A|`, `ĥ = a²`, weak class `C`, `κ
    i.e. exponential in `ℒ`, and its `≲_α` notation hides unspecified `log(4/α)^C = ℒ^C` losses.
 4. Round 3 (F2 + F4) is still deferred, since (BH‴) is not closed.
 
-### 62.1 Bloom–Sisask, read from the text (literature; arXiv:2007.03528v3)
+### 62.1 Bloom–Sisask, read from the text (literature; arXiv:2007.03528, current version)
 
 * **Notation (§2).** "`X ≲_α Y` means `|X| ≤ C₁ log(4/α)^{C₂} Y`", with `C₁, C₂` unspecified.
   "Density increment of strength `[δ, d; C]`" means an increment of `≫ δ` (up to `C`) on a Bohr
