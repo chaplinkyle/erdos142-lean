@@ -709,6 +709,15 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * Behrend-type sets satisfy it. Almost-periodicity routes lose `1/d` (L∞) or `1/√d` (L²).
 * The axiom audit is hardened (error lines, zero count, floor 1151).
 
+*Status (round 9, BJ §69).*
+* Lean: the localised energy criterion is equivalent to the paid step. Small-sumset and
+  averaged (random-`P`) criteria imply it.
+* *Correction:* the global energy criterion has boundary baseline `(1 − θ/3)^d` and is the wrong
+  target at large rank.
+* The gap is the constant-width form of Kelley–Meka Q6.2 (Bloom–Sisask answer Q6.2 at width
+  `≍ 1/d`).
+* Twelve non-almost-periodicity angles each meet the Bohr boundary. Floor 1163.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

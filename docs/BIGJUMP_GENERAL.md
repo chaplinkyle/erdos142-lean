@@ -9539,3 +9539,141 @@ construction passes this test: shrinking its box by half in every direction alwa
 density by a fixed factor, however many directions there are. What remains is to show that
 *every* 3AP-free set behaves that way. All the standard tools lose a factor that grows with the
 number of directions, and that factor is the `log log`.
+
+## 69. Round 9: non-almost-periodicity angles on the paid step; three sufficient criteria and a localised equivalence in Lean; the global energy criterion is exponentially wasteful (2026-12-04)
+
+**Headline.**
+* **Lean, `KelleyMeka/EnergyCriteria.lean`** (12 theorems, axiom-clean, floor raised to 1163).
+  * `sum_sq_card_translate_eq`: the collision count is a self-correlation of `A`, weighted by
+    the overlap function of `P`:
+    `Σ_y #{a ∈ A : y − a ∈ P}² = Σ_{a,a' ∈ A} #{p ∈ P : p + (a − a') ∈ P}`.
+  * **Small-sumset criterion** (`sq_card_mul_le_card_sumset_mul_energy`,
+    `energy_ge_of_small_sumset`, `SumsetStepAt ⟹ EnergyStepAt ⟹ WidthStepAt`):
+    Cauchy–Schwarz on the support gives `(|A||P|)² ≤ |A + P| · Σ_y c(y)²`. So
+    `(1+g)|A + P| ≤ |B|` already gives the paid step.
+  * **Averaged (random-`P`) criterion** (`AvgEnergyStepAt ⟹ EnergyStepAt`): it is enough that
+    the collision inequality holds *on average* over a finite family of admissible
+    `(Λ, δ, θ)`, e.g. `Λ` drawn at random from the large spectrum. This is the first-moment form
+    of the second-moment angle.
+  * **Localised energy ⟺ paid step** (`exists_ge_of_local_energy`, `LocalEnergyStepAt`,
+    `paidTranslateAt_of_localEnergyStepAt`, `localEnergyStepAt_of_paidTranslateAt`): summing
+    `c(y)²` only over a chosen set `Y` of centres gives a criterion *equivalent* to
+    `PaidTranslateAt` (for `α > 0`, `g > −1`).
+* **Correction to §68 (normalisation of the energy criterion).** `EnergyStepAt` sums over *all*
+  `y`, boundary translates included. For `A` uniform on a box-like `B` of rank `d` and
+  `P = B_θ`, the per-coordinate ratio is `∫o²/(θ∫o) = 1 − θ/3`, where `o` is the overlap
+  profile. So the baseline is `(1 − θ/3)^d`: checked exactly in `scratch/r9/energy_baseline.py`,
+  where it is `0.8333` per coordinate at `θ = 1/2` and `1.1·10⁻⁴` at `d = 50`. The same holds
+  for `SumsetStepAt`, since `|A + P| ≈ (1+θ)^d|B|`. At constant `θ` and large rank, the global
+  criteria therefore ask for a gain `(1+g)(1 − θ/3)^{−d}` over their own baseline. They are
+  sufficient but exponentially stronger than the paid step, and are the wrong target in the
+  high-rank regime. The right target is the localised form, which is equivalent to the paid
+  step: `Y` inside the interior `x + B_{1−θ}`, where the uniform baseline is exactly `1`.
+  (When `Γ = ∅`, i.e. `B = G`, there is no boundary and the two forms agree.)
+* **Gap (unchanged in substance, sharper in form).** `PaidTranslateAt` for every 3AP-free `A`,
+  equivalently `LocalEnergyStepAt` with `Y` interior. This is exactly the constant-width
+  ("paid") strengthening of Kelley–Meka's Question 6.2; see 69.2(11).
+
+### 69.1 Lean table
+
+| theorem | content |
+|---|---|
+| `sum_sq_card_translate_eq` | energy expansion over pairs `(a, a')` |
+| `mem_add_of_card_ne_zero` | support of `c` lies in `A + P` |
+| `sq_card_mul_le_card_sumset_mul_energy` | `(|A||P|)² ≤ |A+P| Σ c²` |
+| `energy_ge_of_small_sumset` | `(1+g)|A+P| ≤ B ⟹` collision bound |
+| `nonempty_bohrW_widthsW` | ledger Bohr set `∋ 0` |
+| `energyStepAt_of_sumsetStepAt`, `widthStepAt_of_sumsetStepAt` | covering form ⟹ paid width step |
+| `energyStepAt_of_avgEnergyStepAt`, `widthStepAt_of_avgEnergyStepAt` | averaged family ⟹ one member |
+| `exists_ge_of_local_energy` | `K Σ_Y c ≤ Σ_Y c² ⟹ ∃ y ∈ Y, c y ≥ K` |
+| `paidTranslateAt_of_localEnergyStepAt`, `localEnergyStepAt_of_paidTranslateAt` | localised energy ⟺ paid step |
+
+### 69.2 Angles (12), none using almost-periodicity
+
+Statements of papers were read from the arXiv HTML this round where cited as "read".
+
+1. **Single-scale counting / dense model.** Green–Tao and RTTV-type dense-model transference
+   turns a pseudorandomness hypothesis on the ambient into a counting lemma; it does not
+   produce an increment. Using it contrapositively ("no paid increment ⟹ `A` is
+   U²-uniform relative to `B` ⟹ many 3APs") needs a counting lemma for
+   `x, x+t, x+2t` with `x ∈ B`, `t ∈ B_θ`. With convolution-based Fourier analysis that needs
+   `B + 2B_θ ≈ B`, i.e. Bourgain regularity with `θ ≲ 1/d`. *Verdict:* reduces to angle 7, and
+   the width loss reappears as regularity, not as almost-periodicity.
+2. **Entropy / KL increment.** `D(μ_A ‖ μ_B) = log(1/α)`. Pushing forward to the cells of
+   `Λ`-arcs, `1 + χ²(push μ_A ‖ push μ_B)` is the *cell* energy ratio. A χ² lower bound
+   `≥ g` gives a cell with ratio `≥ 1 + g`: the partition form of `exists_ge_sum_sq_div_sum`.
+   3AP-freeness enters through `(X+Y)/2 ∉ A` for independent `X, Y ~ μ_A`. To transfer this to
+   cells one needs `φ((x+y)/2) = (φx + φy)/2` for the cell map `φ`. This fails for a fraction
+   of pairs comparable to the cell-boundary mass, which for constant-width cells in `d` old
+   directions is the §67 wall loss. Sub-additivity over
+   directions gives a per-direction KL of `log(1/α)/d`, a gain of `1/d`, not a constant.
+   *Verdict:* inherits the wall loss, or with threshold cells (§67) the depth cost.
+3. **Polynomial method / slice rank.** Croot–Lev–Pach and Ellenberg–Gijswijt give
+   `|A| ≤ 3·2.756ⁿ` in `𝔽₃ⁿ` with no increment at all. Over `ℤ/N` the slice rank of the
+   3AP tensor is at least the size of any diagonal restriction, so `≥ r₃(N) ≥ N e^{−c√log N}`
+   (Behrend). No power saving and no analogue. *What it suggests:* in `𝔽_qⁿ` subspaces have no
+   boundary, which is why codimension-type increments are free. Raghavan's Thm 1.5
+   (`𝔽_qⁿ`, read) has exponent `1/5` and no `log log`. The `log log` is a Bohr-boundary
+   phenomenon.
+4. **Spectral boosting (Bourgain, Sanders, Bloom 2016, Bloom–Sisask 2020).** Chang's lemma and
+   additive energy of the large spectrum reduce the *number* of new directions or the *number*
+   of steps. In the Bohr-set versions of these arguments the old widths still shrink through
+   regularity by a factor with a `1/d` in it (compare Bloom–Sisask Thm 5,
+   `ρ ≍ cδα/(dk)`, angle 11). *Verdict:* improves `ℒ` powers, not the per-step width factor.
+5. **Random `P` from the spectrum (second moment).** Lean reduces this to the averaged
+   criterion. With `E(P) = |G|^{-1}Σ_γ |1̂_A(γ)|²|1̂_P(γ)|²`, the old-frequency part of
+   `E_Λ |1̂_P|²` is the `B`-boundary-weighted term. This is exactly where the `(1 − θ/3)^d`
+   baseline sits, so the global (average-over-all-`y`) version fails at large `d` (correction
+   above). The localised version is equivalent to the paid step. *Verdict:* the random choice
+   helps on new directions only. The old-direction loss is the boundary again.
+6. **Hypergraph removal.** Ruzsa–Szemerédi via triangle removal gives `r₃ = o(N)`. Fox's
+   removal bound needs tower height `O(log 1/ε)`. It is single-scale but quantitatively far
+   worse. *Verdict:* not competitive; no ledger shape.
+7. **U² inverse with constant width.** On `G` (no old directions), `‖1_A − α‖_{U²}` large gives
+   one Fourier coefficient and hence an increment on `Bohr({γ}, δ)` at **constant** `δ`, so the
+   width is paid. But the gain is `1 + cα` (Roth/Meshulam), not a constant `1 + g`. Relative to
+   `B` the counting lemma needs regularity (`θ ≲ 1/d`, angle 1). *Verdict:* constant width with
+   gain `α`, or constant gain only via KM-sifting and almost-periodicity, which is excluded here.
+8. **Dichotomy with the Behrend branch.** Branch 1: `A` correlates with a level set of a convex
+   function of the old coordinates. Then a constant shrink is a paid increment (§68 numerics:
+   gain ≈ 1.8 at `θ = 1/2`, any `d`). Branch 2 must show "3AP-free + spread at constant width"
+   is impossible, which is the whole gap. *Verdict:* a clean reformulation; no new leverage.
+9. **Counterexample attempt** (`scratch/r9/greedy_energy.py`, `control_random.py`). These are
+   random-greedy maximal 3AP-free sets in `ℤ/4001` with `|A| ≈ 125`, `Γ = ∅` and `M = 1`.
+   * At arc width `0.25`: best gain `1.64`, global energy ratio `1.08–1.11`, and
+     `|A + P| = N`, so the sumset criterion is useless here.
+   * At arc width `0.1`: gain `2.2–2.4`.
+   * *Control:* random sets of the same size, not 3AP-free, give gains `1.7–2.7` and energy
+     ratios `1.1–1.3`.
+
+   At this size the fluctuations dominate, so these numerics are **no evidence either way**.
+   No 3AP-free set failing the paid step was found.
+10. **Covering / sumset angle.** Lean: `(1+g)|A + P| ≤ |B|` suffices. 3AP-free sets need not
+    have small `A + P`: heuristically, Behrend shells thickened by a constant-width cube cover
+    most of the cube (not checked), and the greedy sets above have `A + P = G` (checked). *Verdict:* valid but too weak.
+11. **Kelley–Meka Question 6.2 and the Bloom–Sisask answer (read).** KM (arXiv:2302.05537,
+    §6) ask for an increment `(1 + Ω(1))μ` onto a Bohr set of rank `r + poly(d)` and size
+    `≥ 2^{−poly(r,d)}|B|`. Bloom–Sisask (arXiv:2302.07211) answer it affirmatively. Their
+    Theorem 5 produces `B' = B_ρ` with `ρ ∈ (½, 1)·cδα/(dk)`, so the `1/d` is present. A
+    constant-width shrink costs size `λ₀^r`, which fits inside `2^{−poly(r)}`. **The paid step
+    is a strictly stronger, constant-width form of Q6.2.** I found no source that asks or
+    answers this form (quick search; no novelty claimed for the question either).
+12. **KM's `ℤ^r` Freiman-lift framework** (KM Def. 6.3, read). Containers are boxes
+    `∏[N_i] ⊂ ℤ^r` with an order-2 Freiman injection, rank growth `≤ Kd^c` and size loss
+    `≤ Kd^c + Kr^c` bits per step. Boxes in `ℤ^r` still have boundaries, and the size-loss
+    allowance is polynomial in `r`, not `O(r)`. *Verdict (judgement, not a proof):* the same
+    budget issue in different clothing.
+
+### 69.3 Status
+
+* Lean: `EnergyCriteria.lean`, 12 theorems; `lake build --wfail` green; audit OK at floor 1163.
+* The remaining gap, stated precisely: **`PaidTranslateAt G α g λ₀ M δ_min D T` for all
+  3AP-free `A`**. Equivalently: a localised collision bound
+  `Σ_{y∈Y} c(y)² ≥ (1+g)α_B|P| Σ_{y∈Y} c(y)` for some interior set `Y` and some
+  `P = B_{Γ∪Λ}(θρ ∧ δ)` with `θ ≥ λ₀` and `|Λ| ≤ M = O(u⁴)`. This is the constant-width
+  strengthening of KM Q6.2.
+* The obstruction met by every non-almost-periodicity angle is the same: on a Bohr set of rank
+  `d`, the comparison "`A` against uniform on `B`" at a constant shrink is boundary-dominated,
+  with factor `(1 − θ/3)^d` for energy and `(1+θ)^d` for sumsets. Fourier/counting arguments
+  remove this only by shrinking to `θ ≲ 1/d` (regularity).
+* No novelty claimed.

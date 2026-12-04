@@ -588,6 +588,25 @@ gap 1 = constant-width non-uniformity of 3AP-free sets.**
   * The 3AP deficit at constant `θ` only sees an exponentially small centre.
   * *Correction to §4h:* the `e^{s²/2}` cap holds for equal-variance (heavy-arc) boxes only.
 
+## 4k. Round 9: non-almost-periodicity angles; localised energy ⟺ paid step (BJ §69, 2026-12-04)
+
+*Status.* **Three sufficient criteria and one equivalence in Lean; the global energy criterion
+is exponentially wasteful at constant width; gap = constant-width form of KM Question 6.2.**
+* **Lean `KelleyMeka/EnergyCriteria.lean`** (12 theorems; floor 1163):
+  * the energy expansion;
+  * the small-sumset criterion `(1+g)|A+P| ≤ |B|`;
+  * the averaged / random-`P` criterion;
+  * `LocalEnergyStepAt ⟺ PaidTranslateAt`.
+* *Correction to §4j:* `EnergyStepAt` sums over boundary translates. Its baseline for uniform
+  `A` is `(1 − θ/3)^d`, so at large rank it is far stronger than the paid step. Use the
+  localised form instead.
+* Twelve angles are recorded in BJ §69.2: dense model, entropy, slice rank, spectral boosting,
+  random `P`, removal, U² inverse, the Behrend dichotomy, counterexamples, sumsets, KM Q6.2 and
+  Bloom–Sisask, and the KM `ℤ^r` lift. Each meets the Bohr boundary: regularity `θ ≲ 1/d`,
+  the wall loss, or the depth cost.
+* The paid step is a constant-width strengthening of Kelley–Meka Q6.2. Bloom–Sisask answer
+  Q6.2 with width `cδα/(dk)`.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
