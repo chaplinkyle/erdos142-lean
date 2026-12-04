@@ -686,7 +686,8 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * Width-vector Bohr geometry in Lean (volume lemma, doubling, shrink cost, regular scale).
 * `WidthKMStep ⟹ LedgerRateSupply K ⟹` log-log-free `1/6` (Lean, explicit `K`).
 * `WidthKMStep` = KM step on width-vector Bohr sets (paper) + paid shrink ((BH‴), F5, F6).
-* F₃ sign rule in Lean. ℤ/N lift: (BH‴) ⇐ positive dependence (PD_d) of light-arc events. Open.
+* F₃ sign rule in Lean. ℤ/N lift: (BH‴) ⇐ positive dependence (PD_d) of light-arc events plus
+  the level condition (LV) (deficit at levels `≳ ℒ⁻⁴`). Both are open.
 
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;

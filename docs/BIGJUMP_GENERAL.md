@@ -9020,11 +9020,15 @@ These are elementary, and no novelty is claimed.
   Bohr set of rank `d` with *constant* widths, so it is a **short** window and its cost in the
   ledger is `O(d)`. If the events were positively dependent,
   `(PD_d)  P_A(E)/P_G(E) ≥ c·∏(1 + c′r_i)`,
-  then `d ≈ g/(c′√t₀) ≈ ℒ³/(2¹⁵log ℒ)` directions would give a constant gain. Since `d ≤ M₀u⁴`,
-  that would be a paid step. Faint `ℓ³ ≥ 0.044` forces `Σ_F r ≥ 0.044/t₀`, so enough
-  directions exist.
-
-  So **(BH‴) ⇐ (PD_d) for some `d ≤ M₀u⁴` deficit directions** (paper, conditional). (PD_d) is
+  then `d` directions with `Σ r_i ≥ g/c′` would give a constant gain. If they come from a
+  dyadic level `r ≈ ρ`, that needs `d ≈ g/(c′ρ)`. This fits the budget `d ≤ M₀u⁴` only when
+  `ρ ≳ g/(c′M₀u⁴)`, i.e. at levels `≳ ℒ⁻⁴`. Faint means `ρ < √t₀ ≈ 2¹⁵ℒ⁻³log ℒ`, so this is a
+  window of about one power of `ℒ`. Faint `ℓ³` mass at levels `≪ ℒ⁻⁴` is **not** covered: it
+  would need more directions than the rank budget allows. Nothing known rules that case out, and
+  Parseval allows it.
+  So **(BH‴) ⇐ (PD_d) + (LV)** (paper, conditional). Here (LV) says a fixed fraction of the
+  faint–faint deficit sits at levels `|μ̂| ≳ ℒ⁻⁴`, and (PD_d) is for `d ≤ M₀u⁴` of those
+  directions. (PD_d) is
   a statement about the joint `d`-dimensional marginal. That marginal is controlled by the
   coefficients of `μ` on the span of the `γ_i`, i.e. by the additive closure of the faint
   spectrum. Nothing known forces positive dependence. Sparse sets can have arbitrary joint
@@ -9041,12 +9045,13 @@ These are elementary, and no novelty is claimed.
   * `WidthKMStep ⟹ LedgerRateSupply ⟹` log-log-free `1/6` is one Lean implication, with an
     explicit constant.
   * The F₃ sign rule is in Lean.
-  * (BH‴) is reduced, on paper, to the positive-dependence statement (PD_d).
+  * (BH‴) is reduced, on paper, to positive dependence (PD_d) plus the level condition (LV).
 * **Remaining gap.**
   1. `WidthKMStep`, which bundles:
      * (a) the KM step on width-vector Bohr sets (standard on paper, not in Lean);
      * (b) the paid shrink, which needs (BH‴) excluded, plus F5 and F6.
-  2. For (BH‴): (PD_d), or any other route to a paid window.
+  2. For (BH‴): (PD_d) and (LV), or any other route to a paid window. Deficit at levels
+     `≪ ℒ⁻⁴` is a separate sub-case that (PD_d) does not reach.
 
 *Plain language.* The bookkeeping half of the proof is now complete in Lean, using
 "stretchable" zoom-ins where every direction has its own width. Lean checks the volume rules,

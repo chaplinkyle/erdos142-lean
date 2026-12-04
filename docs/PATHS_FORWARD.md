@@ -524,7 +524,8 @@ So the trade-off stepping stone is complete, and only `1/6` itself remains, cond
   (BH‴) + F5 + F6.
 * **Lean `CapSet/CosetSign.lean`.** `Re(b₀+b₁ω+b₂ω²)³ = (27/2)b₀b₁b₂`.
 * **ℤ/N lift.** Deficit directions have flat-topped circle marginals. (BH‴) ⇐ (PD_d), positive
-  dependence of `d ≤ M₀u⁴` light-arc events (paper, conditional). (PD_d) is open.
+  dependence of `d ≤ M₀u⁴` light-arc events, *plus* (LV): the deficit sits at levels
+  `≳ ℒ⁻⁴` (paper, conditional). Both are open.
 
 ## 5. Seeds judged and set aside
 
