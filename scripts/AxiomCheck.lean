@@ -1260,3 +1260,22 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.CosetSign.omega3_cube
 #print axioms Erdos142Lean.CapSet.CosetSign.re_coset_cube
 #print axioms Erdos142Lean.CapSet.CosetSign.re_coset_cube_neg_iff
+
+-- Erdos142Lean.KelleyMeka.WidthSplit
+#print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_split
+#print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_kmStepPolyAt
+#print axioms Erdos142Lean.KelleyMeka.card_lt_of_kmStepPolyAt
+#print axioms Erdos142Lean.KelleyMeka.widthRate_zero_eq
+#print axioms Erdos142Lean.KelleyMeka.widthKMStep_of_split
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_split
+
+-- Erdos142Lean.CapSet.ArcDependence
+#print axioms Erdos142Lean.CapSet.ArcDependence.one_add_sum_le_prod
+#print axioms Erdos142Lean.CapSet.ArcDependence.gain_of_pd
+#print axioms Erdos142Lean.CapSet.ArcDependence.exists_level_ge
+#print axioms Erdos142Lean.CapSet.ArcDependence.card_ge_of_level
+#print axioms Erdos142Lean.CapSet.ArcDependence.card_ge_of_cube_level
+#print axioms Erdos142Lean.CapSet.ArcDependence.sum_cube_le_of_le
+#print axioms Erdos142Lean.CapSet.ArcDependence.card_filter_forall_ge
+#print axioms Erdos142Lean.CapSet.ArcDependence.shell_box_gain_le
+#print axioms Erdos142Lean.CapSet.ArcDependence.shell_box_gain_lt

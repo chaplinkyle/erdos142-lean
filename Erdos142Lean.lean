@@ -71,6 +71,7 @@ import Erdos142Lean.KelleyMeka.LogLogPaid
 import Erdos142Lean.KelleyMeka.LogLogPaidGain
 import Erdos142Lean.KelleyMeka.Ledger
 import Erdos142Lean.KelleyMeka.WidthLedger
+import Erdos142Lean.KelleyMeka.WidthSplit
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
@@ -147,6 +148,7 @@ import Erdos142Lean.CapSet.LargeSpectrumGreedy
 import Erdos142Lean.CapSet.FaintPairs
 import Erdos142Lean.CapSet.BohrRankWindow
 import Erdos142Lean.CapSet.CosetSign
+import Erdos142Lean.CapSet.ArcDependence
 import Erdos142Lean.CapSet.KFoldStability
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound
