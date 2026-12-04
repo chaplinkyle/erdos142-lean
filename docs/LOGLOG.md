@@ -750,6 +750,14 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * Doubling = drift − KL (Lean): regularity is the `d`-free KL part.
 * Still missing: a KL-relative structuring lemma feeding `KernelPaidTranslateAt`. Floor 1194.
 
+*Status (round 14, BJ §74).*
+* Lean: an abstract dense model over any weight (`⌈1/ε²⌉` distinguishers, `d`-free). The paid
+  step may use centre-dependent frequencies (`LocalFreqPaidTranslateAt ⟺ KernelPaidTranslateAt`).
+* Transference needs `ν` pseudorandom (false by design), or density-weighted linear forms
+  (`e^{Θ(d)}`), or fixed-shift stability (`TV → 1`).
+* Additive advantages give `α^{−O(1)}` frequencies. Still missing: a multiplicative-advantage
+  local distinguisher counted with a moved-centre triple measure. Floor 1202.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

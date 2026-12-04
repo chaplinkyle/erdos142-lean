@@ -688,6 +688,23 @@ including the `d`-free-regular scale mixtures. It cannot be the weighing-only cu
   (≤ 0.15) and the drift is extensive.
 * Gap: a drift-free (KL-relative) structuring lemma feeding `KernelPaidTranslateAt`.
 
+## 4p. Round 14: dense models relative to the ambient; centre-dependent frequencies (BJ §74, 2026-12-04)
+
+*Status.* **Dense models and boosting are `d`-free relative to any ambient, but they only
+consume distinguishers. Transference fails: it needs either pseudorandomness of `ν` (false by
+design) or fixed-shift stability (`TV → 1`).**
+* **Lean `KelleyMeka/DenseModel.lean`** (8 theorems; floor 1202):
+  * energy-increment dense model over any weight, with at most `⌈1/ε²⌉` distinguishers;
+  * `LocalFreqPaidTranslateAt ⟺ KernelPaidTranslateAt` (frequencies may depend on the
+    centre), bridged to the `1/6` bound.
+* **Read.** RTTV Thm 1.1 (GTZ), Gowers Prop 3.7 and Thm 3.8, BHK/Vadhan–Zheng
+  (`O(KL/ε²)` rounds), Conlon–Fox–Zhao (linear forms condition), Conlon–Fox
+  (`2^{Ω(ε^{−2})}` is tight).
+* Numerics: the density-weighted linear-forms ratio is `(4/3)^{d/2}` for the Gaussian and
+  `e^{Θ((dσ)²)}` for mixtures. Fixed-shift TV is `2Φ(c√d) − 1`.
+* Gap: a multiplicative-advantage local distinguisher (`LocalFreqPaidTranslateAt`) counted with
+  a moved-centre triple measure.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

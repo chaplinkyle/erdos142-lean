@@ -10224,3 +10224,144 @@ and arXiv:2404.02244).
   identity is an elementary rearrangement. Papers read (statements): arXiv:2311.05762
   (Thms 1.2, 1.3, 1.8), arXiv:2404.02244 (Thm 1.1), arXiv:0906.4387 (abstract/main theorem),
   arXiv:2306.13403 (abstract).
+
+## 74. Round 14: dense models and transference relative to the ambient; centre-dependent frequencies in Lean (2026-12-04)
+
+Target (from §73.3): a structuring lemma that uses only KL/TV information about the ambient.
+The lead was dense-model and transference theorems, whose cost depends on the distinguisher
+class and on `ε`, not on dimension.
+
+### 74.1 Statements read
+
+* **Green–Tao–Ziegler dense model theorem**, as stated by Reingold–Trevisan–Tulsiani–Vadhan
+  (arXiv:0806.0381, Thm 1.1). Fix `ε > 0`. Then there are `k = (1/ε)^{O(1)}` and
+  `ε′ = exp(−(1/ε)^{O(1)})` such that the following holds. If `ν` is `ε′`-pseudorandom against
+  `F^k` (products of at most `k` distinguishers) and `g ≤ ν`, then there is a bounded `g₁` with
+  `E g₁ = E g` that is `ε`-indistinguishable from `g` against `F`. Here *pseudorandom means
+  indistinguishable from the constant function `1_X`*, i.e. from the uniform measure. RTTV
+  (ECCC TR08-045) give a proof whose reduction is polynomial in the distinguishing probability.
+* **Gowers, arXiv:0811.3103.**
+  * Prop 3.7: `‖f‖₂ ≤ 1` gives `f = f₁ + f₂ + f₃` with `‖f₁‖_* ≤ Cᵢ`, `‖f₂‖ ≤ η(Cᵢ)` and
+    `‖f₃‖₂ ≤ ε`, for some `i ≤ ⌈2/ε⌉`.
+  * Thm 3.8: given an inverse theorem (every bounded `f` with `‖f‖ ≥ ε` correlates `c(ε)` with
+    some `σ ∈ Σ`), `f = Σ λᵢσᵢ + f₂ + f₃` with `Σ|λᵢ| ≤ C ≤ C₀(η, θ)`.
+  * The constants depend only on `ε` and `η`, not on `n`.
+* **Impagliazzo hardcore lemma, uniform version** (Barak–Hardt–Kale; restated by Vadhan–Zheng,
+  ePrint 2013/437, Thm 3.1). Multiplicative weights plus KL projections take
+  `S ≥ (log N − min H(V))/ε²` rounds, i.e. `O(KL/ε²)`. This gives the optimal
+  `O(log(1/δ)/ε²)` complexity blow-up.
+* **Conlon–Fox–Zhao, relative Szemerédi** (arXiv:1305.5440). The majorant must satisfy a
+  *linear forms condition* relative to the uniform measure on `ℤ_N`. That is weaker than
+  Green–Tao's correlation condition.
+* **Conlon–Fox** (arXiv:1107.4829). A Frieze–Kannan weak partition may need `2^{Ω(ε^{−2})}`
+  parts, so `Θ(ε^{−2})` distinguishers is tight in general.
+
+### 74.2 Answers
+
+* **(a) Does a dense model of the sifted measure exist at `d`-free cost? Yes. Does its
+  structured part give `KernelPaidTranslateAt`? Not at `poly(ℒ)` frequencies.**
+  * Lean: `weak_regularity` and `weak_regularity_ceil` work *relative to any weight `μ`*,
+    including `ν`. For any `f` with `‖f‖²_μ ≤ 1`, at most `⌈1/ε²⌉` distinguishers model `f` to
+    within `ε` against the whole class. The count is independent of `X`, `μ` and `|F|`.
+  * Multiplicative weights (BHK) give `O(KL(f‖ν)/ε²) = O(log(1/α)/ε²)` instead.
+  * The structured part is a function of `T` distinguishers whose advantages are *additive*,
+    and `ε` must be `α^{O(1)}` before the model can see a 3AP deficit. So `T = α^{−O(1)}`
+    frequencies: the Roth–Bourgain regime, not `poly(ℒ)`.
+  * With distinguishers = rank-`r` Bohr translates and a *multiplicative* advantage `g`,
+    boosting is just the density-increment iteration (`O(ℒ/log(1+g))` steps, already in the
+    ledger). Each step needs a distinguisher to exist, which is the paid step itself.
+    Dense-model theorems use up distinguishers; they do not produce them.
+* **(b) Does transference need `ν` to be pseudorandom? Yes, and the condition fails.** It is
+  not `d`-free for scale mixtures, in any of the three forms:
+  * *Relative to uniform* (GTZ, CFZ). With characters as distinguishers, `F^k` is again
+    characters, so the hypothesis is `|ν̂(γ)| ≤ exp(−(1/ε)^{O(1)})` for all `γ ≠ 0`. `ν`
+    violates this by design: it correlates at constant level with the old frequencies `Γ`.
+  * *Relative to `ν`, density-weighted count* (weights on all three points). The normalised
+    linear-forms ratio `R₀ = E_ν[ν²]/(E_ν ν)²` (the `c → 0` limit) is `(4/3)^{d/2}` for the
+    Gaussian. For the log-normal scale mixture it grows like `e^{Θ((dσ)²)}`.
+    `scratch/r14/linforms.py` uses Laplace asymptotics, cross-checked by quadrature at small
+    `d`:
+
+    | σ | d = 10 | 100 | 1000 |
+    |---|---|---|---|
+    | 0 | 1.44 | 14.4 | 144 |
+    | 0.1 | 1.61 | 31.1 | 1811 |
+    | 0.3 | 2.94 | 164 | 1.5·10⁴ |
+    | 1.0 | 18.1 | 1681 | — |
+
+    (entries are `log R₀`). Mixing makes it worse. This is the non-flatness of rounds 10–11.
+  * *Relative to `ν`, Kelley–Meka count* `E_{x∼ν, d∼ν_c} f(x)f(x+d)f(x+2d)` with bounded `f`.
+    The Cauchy–Schwarz counting lemma needs the joint law of `(x+2d, d)` to be close to
+    `ν ⊗ ν_c`, i.e. stability under a *fixed* shift. For a Gaussian component,
+    `TV(τ_u γ, γ) = 2Φ(|u|/2) − 1`. With `|u| ≈ 2c√d` and `c = ½` this is 0.886, 1 − 6·10⁻⁷,
+    1, 1 at `d = 10, 10², 10³, 10⁴` (`scratch/r14/shift_tv.out`). The `d`-free regularity of §70,
+    `TV(ν ∗ ν_c, ν)`, averages over the shift and does not give this.
+  * *Correction (round 13 framing):* "KL-only" hypotheses on `ν ∗ ν_c` are not enough to feed a
+    transference counting lemma. Counting needs a covariant (moved-centre) triple measure, as in
+    §71.
+* **(c) Does the boosting count stay `poly(ℒ, 1/ε)`? Yes, it is `⌈1/ε²⌉`, independent of `d`
+  (Lean).** But `poly(ℒ)` characters forces `ε ≥ ℒ^{−O(1)}`, while a 3AP deficit only certifies
+  additive advantage `α^{O(1)}`. Conlon–Fox show that `Θ(ε^{−2})` is tight for weak regularity
+  in general, so no accounting improvement is available. Only multiplicative advantages (the
+  Kelley–Meka currency) can give `poly(ℒ)`.
+
+### 74.3 Angles (12)
+
+1. **GTZ/RTTV with characters as distinguishers.** The pseudorandomness hypothesis fails for
+   `ν` by design. Closed.
+2. **Dense model relative to `ν`** (Lean `weak_regularity`). Exists at `d`-free cost, but with
+   additive advantages.
+3. **Mirror descent / multiplicative weights / entropy-regularised boosting** (BHK).
+   `O(KL/ε²)` rounds; the KL is `d`-free (`log 1/α`). The model is `ν·exp(Σ ηₜφₜ)/Z`: the
+   structured part is an exponential family in the `φₜ`. Same additive-advantage limitation.
+4. **Gowers' Hahn–Banach with a KL/Orlicz norm.** In the `L log L(ν)` ball of radius
+   `log(1/α)` the dual is `exp L`, and the decomposition's structured part is again an
+   exponential family: the multiplicative-weights model. Thm 3.8 needs an inverse theorem for
+   the chosen norm. For the `ν`-relative `U²` norm on windows `x + B_c`, the inverse theorem is
+   `d`-free (Parseval on each window), but the frequency depends on the window.
+5. **Centre-dependent frequencies are harmless** (Lean `LocalFreqPaidTranslateAt ⟺
+   KernelPaidTranslateAt`). An averaged increment over moved centres, each with its own
+   `Λᵢ, δᵢ, θᵢ`, gives one paying centre. So local-character "patchwork" distinguishers feed
+   the ledger, bridged to `rothNumberNat_le_of_localFreqPaidTranslate`.
+6. **Impagliazzo hardcore.** Equivalent to the dense model (RTTV). Density `δ = α`, count
+   `O(log(1/α)/ε²)`. Same as 3.
+7. **Conlon–Fox–Zhao relative removal.** Needs the linear forms condition relative to uniform:
+   fails. Relative to `ν`, density-weighted: `log R₀ ≍ d` (Gaussian) or `≍ (dσ)²` (mixture).
+   Closed.
+8. **Kelley–Meka-weighted counting.** Needs fixed-shift stability: `TV → 1` like
+   `2Φ(c√d) − 1`. Only moved-centre (Mehler) triple measures avoid this (§71). Open.
+9. **Arithmetic regularity in new directions only.** `ν` does not depend on the new directions,
+   so there it is the classical lemma with a `d`-free count, as found in round 12
+   (§72: new directions are free). All cost is in the old directions.
+10. **Multiplicative-advantage boosting.** This is the density-increment iteration with
+    `O(ℒ/log(1+g))` steps (ledger). It reduces to the existence of the per-step distinguisher,
+    which is circular.
+11. **Talagrand / transportation-cost for scale mixtures.** `T₁` is equivalent to Gaussian
+    concentration of Lipschitz functions (Bobkov–Götze). `|X| = t|G| ≈ t√d` fluctuates by
+    `≈ σ√d`, so any `T₁/T₂` constant is `≳ dσ²`. For untruncated log-normal scales, `|X|` is
+    not sub-Gaussian at all. KL `≤ ε` then gives transport distance only `≲ σ√(dε)`, which is
+    extensive. Closed.
+12. **Barrier attempt for transference routes.** Additive-advantage routes need `Θ(ε^{−2})`
+    pieces in the worst case (Conlon–Fox, for graphs). With `ε = α^{O(1)}` that is
+    `α^{−O(1)} ≫ poly(ℒ)`. Fixed-shift counting pays `TV ≈ 1`. Density-weighted counting pays
+    `e^{Θ(d)}`. This is a barrier for *the method's accounting* only. It is not a theorem about
+    3AP-free sets: no 3AP-free set realising the Conlon–Fox lower bound was constructed.
+
+### 74.4 Status
+
+* Lean: `KelleyMeka/DenseModel.lean`, 8 theorems. `wip_self_nonneg`, `wip_energy_step`,
+  `weak_regularity` and `weak_regularity_ceil` are the abstract dense model over any weight,
+  with count `⌈1/ε²⌉`. `paidTranslateAt_of_localFreqPaidTranslateAt`,
+  `localFreqPaidTranslateAt_of_kernelPaidTranslateAt`,
+  `localFreqPaidTranslateAt_iff_kernelPaidTranslateAt` and
+  `rothNumberNat_le_of_localFreqPaidTranslate` cover centre-dependent frequencies, bridged to
+  the `1/6` bound. `lake build --wfail` is green and the audit is OK at floor 1202.
+* **Remaining gap (sharper).** A *multiplicative-advantage local distinguisher*. From
+  Kelley–Meka sifting output in `ν`, find a family of moved centres `yᵢ`, each with `poly(ℒ)`
+  local frequencies `Λᵢ` (which may depend on `i`), whose averaged count beats `(1+g)α`. That
+  is `LocalFreqPaidTranslateAt`. The counting behind it must use a moved-centre triple measure,
+  because fixed-shift transference fails (`TV → 1`) and density-weighted transference costs
+  `e^{Θ(d)}`. Dense-model and boosting machinery supply the iteration and the bookkeeping at
+  `d`-free cost, but not the distinguisher.
+* No novelty claimed. The energy-increment lemma is Frieze–Kannan / TTV. The centre-dependent
+  bridge is an averaging (mediant) argument.
