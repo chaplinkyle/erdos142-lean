@@ -705,6 +705,24 @@ design) or fixed-shift stability (`TV → 1`).**
 * Gap: a multiplicative-advantage local distinguisher (`LocalFreqPaidTranslateAt`) counted with
   a moved-centre triple measure.
 
+## 4q. Round 15: local moved-centre analysis; deficit-centre bridge (BJ §75, 2026-12-04)
+
+*Status.* **Locally, the old directions are absorbed: on a moved Gaussian window of relative
+width `θ`, the scale-mixture ambient is KL `≈ θ²` from a single window, `d`-free. Average
+control is `d`-free too. The local structuring step still pays.**
+* **Lean `KelleyMeka/LocalDeficit.lean`** (4 theorems; floor 1206):
+  * Markov selection of deficit centres (factor 2, no shared shift);
+  * bridge: global moved-centre deficit + per-centre deficit ⟹ increment gives
+    `LocalFreqPaidTranslateAt`.
+* **Read.** Chang–Sanders (Bloom–Sisask Lemma 6.6, radius `1/d²`), Bloom–Sisask Thm 6.7
+  (needs `|A+S| ≤ K|A|`), Bloom Thm 5.1 / Lemmas 5.2–5.3 (only average control is used),
+  Bourgain regularity, Stein–Strömberg / Aldaz / Criado maximal bounds.
+* The conflict: a single window is flat but not regular (`KL = (d/2)(r² − log(1+r²))`). A
+  mixture window is regular but its components' centres spread along `ŷ` by `≈ 2θσ_w√d`
+  widths. The conflict sits in one radial direction plus scale.
+* Gap: a local Kelley–Meka structuring lemma, with no in-window doubling, tolerant of the
+  radial/scale discrepancy.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

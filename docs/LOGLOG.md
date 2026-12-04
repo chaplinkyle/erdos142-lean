@@ -758,6 +758,14 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * Additive advantages give `α^{−O(1)}` frequencies. Still missing: a multiplicative-advantage
   local distinguisher counted with a moved-centre triple measure. Floor 1202.
 
+*Status (round 15, BJ §75).*
+* Lean: Markov selection of deficit centres (factor 2) and a bridge from a moved-centre
+  deficit plus per-centre increments to `LocalFreqPaidTranslateAt`.
+* Local flatness (KL `≈ θ²`) and average control are `d`-free. A single window fails
+  convolution regularity; a mixture window spreads centres along `ŷ` by `≈ 2θσ_w√d` widths.
+* Still missing: a local Kelley–Meka structuring lemma with no in-window doubling.
+  Floor 1206.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

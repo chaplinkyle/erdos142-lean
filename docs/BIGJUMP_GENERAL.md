@@ -10365,3 +10365,133 @@ class and on `ε`, not on dimension.
   `d`-free cost, but not the distinguisher.
 * No novelty claimed. The energy-increment lemma is Frieze–Kannan / TTV. The centre-dependent
   bridge is an averaging (mediant) argument.
+
+## 75. Round 15: local (moved-centre) analysis toward `LocalFreqPaidTranslateAt`; deficit-centre bridge in Lean (2026-12-04)
+
+Target: `LocalFreqPaidTranslateAt` (§74), counted with a moved-centre triple measure (§71),
+starting from Kelley–Meka sifting output in the scale mixture `ν`.
+
+### 75.1 Statements read
+
+* **Chang–Sanders local Chang lemma**, as stated in Bloom–Sisask arXiv:1810.12791,
+  Lemma 6.6. Take `B = Bohr(Γ, ρ)` regular of rank `d` and `X ⊆ B`. There is `Λ` with
+  `|Λ| ≪ δ⁻² log(2/μ_B(X))` and a radius `ρ′ ≫ ρνδ²/(d² log(2/μ_B(X)))` such that
+  `|1 − γ(t)| ≤ ν` for all `γ ∈ Spec_δ(μ_X)` and all `t ∈ Bohr(Γ ∪ Λ, ρ′)`.
+* **Bloom–Sisask Thm 6.7** (almost periodicity relative to Bohr-compatible measures). Needs
+  `|A + S| ≤ K|A|`. Gives a radius `ρδη^{1/2}/(d²d′)` with
+  `d′ ≪ mε⁻² log²(2/δη) log(2K) + log(1/μ_B(S))`.
+* **Bloom arXiv:1405.5800.**
+  * Thm 5.1: `|Λ| ≤ 2¹⁶ L(τ)(να)⁻¹`. If `B″` has `(4|Λ|)⁻¹`-control of `Λ`,
+    `|(2B″ + B) \ B| ≤ 2⁻¹⁷ να|B|` and `|(B″ + B′) \ B′| ≤ 2⁻⁴ exp(−24 L(τ)L(να))|B′|`,
+    then some translate has `|(A − x) ∩ B″| ≥ (1 + 2⁻¹⁶ν)α|B″|`.
+  * Lemma 5.2 (`B̂(γ) ≥ |B|/2` from control) and Lemma 5.3 (control from
+    `|(B + B′) \ B| ≤ cε|B|`).
+  * §7: Bourgain regularity, `||B_{ρ(1+κ)}| − |B_ρ|| ≤ 2⁶ d|κ| |B_ρ|` for `|κ| ≤ 2⁻⁶/d`.
+* **Maximal functions.**
+  * Stein–Strömberg (Ark. Mat. 1983): Euclidean-ball maximal operator, `L^p` bounds
+    dimension-free for `p > 1` (Stein), weak (1,1) `O(n)`.
+  * Aldaz (Ann. Math. 2011): for cubes the weak (1,1) constant `→ ∞`.
+  * Criado (arXiv:0907.4326, Thm 1.1): for finite measures with radially decreasing density,
+    `C_{μ,p} > c αⁿ` for `1 ≤ p < p₀`.
+
+### 75.2 Findings
+
+1. **Local flatness: the old directions are absorbed by the centre's own component** (positive,
+   `d`-free). Let `ν` be the log-normal scale mixture and let the window be a Gaussian of
+   relative width `θ` at a typical centre `y` (`|y| = t√d`). The local ambient `ν·w_y` is
+   then KL-close to **one** Gaussian window at the moved centre `y(1 − θ²)`, of width
+   `θt√(1 − θ²)` (posterior-mode component `t′² = t²(1 − θ²)`). Convexity bound,
+   `scratch/r15/window2.out`, `d = 10 … 10⁵`:
+
+   | θ | σ = 0.3 | σ = 1 |
+   |---|---|---|
+   | 0.5 | 0.17 → 0.389 | 0.43 → 0.389 |
+   | 0.25 | 0.043 → 0.069 | 0.067 → 0.069 |
+   | 0.1 | 0.0067 → 0.0102 | 0.0097 → 0.0102 |
+
+   The values saturate in `d`, at `≈ 1.0 θ²` for small `θ`. Gaussian windows are closed under
+   products, so this holds at every scale (multiscale / wave-packet form).
+2. **Average control is `d`-free** (positive). The increment in Bloom's Thm 5.1 and Lemma 5.2
+   uses only `B̂″(γ) ≥ |B″|/2`, i.e. an average of `|1 − γ(t)|` over `B″`, not a supremum.
+   Take `B″` Gaussian at relative width `r` of the window and `γ ∈ Spec_{1/8}(window)`, i.e.
+   `|ξ| ≤ 0.325/w`. Then `E|1 − γ(t)| ≤ 2π·0.325·√(2/π)·r ≈ 1.63 r`, independent of `d`.
+   New frequencies need `(4|Λ|)⁻¹`-control, which costs `δ ≍ 1/poly(ℒ)`. That is allowed in
+   new directions.
+   *Not checked:* whether the `1/d²` in Lemma 6.6 comes only from pointwise control and
+   regularity in Sanders' proof. I did not re-derive it line by line.
+3. **Obstruction: the local window must also be convolution-regular** (Bloom's
+   `|(2B″+B) \ B| ≤ 2⁻¹⁷ να|B|`, with `B` the local window).
+   * *Single Gaussian windows* fail at constant width:
+     `KL(γ_w ∗ γ_{rw} ‖ γ_w) = (d/2)(r² − log(1+r²))`. At `r = ¼` this is
+     0.0094, 0.094, 0.94, 9.4, 94 at `d = 10 … 10⁵` (`window.out`). This needs
+     `r ≲ (να)^{1/2} d^{−1/4}`: the round-11 log-concave barrier, now local.
+   * *Scale-mixture windows* are regular (`d`-free, §70), but they lose local flatness. By the
+     Gaussian product formula, component `s` of the window has its centre at
+     `−yθ²s²t²/(t′² + θ²s²t²)`. The centres spread along `ŷ` by `≈ 2θσ_w√d` window widths.
+     The convexity bound to a single window is `0.15, 1.1, 10, 101` (`σ_w = 0.1`) and
+     `0.97, 9.3, 92, 921` (`σ_w = 0.3`) at `d = 10 … 10⁴` (`mixwindow.out`; upper bounds).
+   * So locally the conflict is concentrated in **one direction, the radial direction `ŷ` at
+     the centre, together with scale**.
+4. **Local three-window count.** Take `x ∼ N(y′, w²I)` and `u ∼ N(0, c²w²I)`. The triple
+   `(x, x+u, x+2u)` then has *exact* marginals on three concentric windows of widths `w`,
+   `w√(1+c²)` and `w√(1+4c²)`. One-point terms vanish when `h` is balanced on each window.
+   * Unequal densities on the three windows give an increment on one of them. These are
+     constant-width concentric windows, so the increment is paid; this is the local form of the
+     round-12 annulus dichotomy.
+   * A two-point term means `h` correlates with its own `g_{cw}`-smoothing. That gives an
+     increment on sub-windows of relative width `c` at moved centres, which by item 1 is
+     `d`-free (sketch).
+   * A three-point term means a large local `U²` norm, which by Parseval on the window gives a
+     local large spectrum.
+5. **Local Chang dimension.** At level `η ≍ α` (Roth-type), Chang plus average control is
+   `d`-free, with dimension `α⁻² log(1/α)`: the Bourgain regime. `poly(ℒ)` needs Kelley–Meka
+   sifting plus structuring *inside the window*. That is Bloom–Sisask Thm 6.7, which needs
+   `|A + S| ≤ K|A|` in a `d`-dimensional window, so the round-12 barrier
+   (`K ≥ (1+c)^d` for boxes) and the round-11 information cost apply unchanged. *Local
+   windows do not lower the structuring cost.*
+6. **Pigeonholing over centres** (Lean). `heavy_deficit`: a global deficit `η` puts `η/2` of
+   the expected mass on centres with local deficit `η/2`. There is no shared shift and the
+   only loss is a factor `2`.
+7. **Bourgain's local increment, re-read.** The regularity width `|κ| ≤ 2⁻⁶/d` is intrinsic to
+   flat rank-`d` windows. Per-centre frequencies do not change it.
+8. **Multiscale / wavelets.** Gaussian wave packets (window × character) are self-similar
+   under products, so item 1 holds at every scale. Each scale's convolution step pays item 3.
+9. **Stopping time / Calderón–Zygmund.** Maximal-function selection relative to `ν` is
+   exponentially costly near `p = 1`: Gaussians and Gaussian scale mixtures have radially
+   decreasing densities, so Criado's theorem applies. But the ledger needs one good centre,
+   not a maximal inequality, and `heavy_deficit` makes the selection at factor 2. Closed as
+   unnecessary.
+10. **Toy numerics** (`scratch/r15/toy.out`). Setup: `ℤ/N`, `N = 100003`, random rank
+    `d = 1 … 6` Bohr sets with `|B| ≈ 6000`, greedy 3AP-free `A` (random order and centre-out
+    order). Best translate ratio `|A ∩ (y + P)|/(α|P|)` at `θ = ½`:
+
+    | Order | no new frequency | one new frequency (top 30 Fourier coefficients) |
+    |---|---|---|
+    | random | 1.02–1.9 | 1.7–4.8 |
+    | centre-out | 1.4–5.0 (radial structure) | — |
+
+    Constant-width increments exist in every toy. *Caveat:* `|P| ≤ 107` at `d = 6` (`θ = ½`),
+    so maxima are noisy, and this size cannot test the scaling in `d`.
+11. **Break attempt.** A deficit carried by frequencies inside the window's dual ball
+    (`|ξ| ≲ 1/w`, the old directions) produces a two-point smoothing increment (item 4).
+    Radial (Behrend-type) structure produces a concentric-window increment. So a
+    counterexample would need a deficit carried only by new frequencies whose structured part
+    has `≫ poly(ℒ)` dimension at every centre. None was found.
+
+### 75.3 Status
+
+* Lean: `KelleyMeka/LocalDeficit.lean`, 4 theorems: `heavy_deficit`,
+  `exists_deficit_centre`, `weighted_sum_le_of_forall` and
+  `localFreqPaidTranslateAt_of_deficitCentres`. The last says that a moved-centre global
+  deficit plus a per-centre step (local deficit ⟹ local increment with that centre's own `Λᵢ`)
+  gives `LocalFreqPaidTranslateAt`, and hence the `1/6` bound via §74.
+  `lake build --wfail` is green and the audit is OK at floor 1206.
+* **Remaining gap (sharper).** The per-centre step at level `poly(ℒ)`: a *local
+  Kelley–Meka structuring lemma*. On a moved-centre window it must turn a local deficit into a
+  local increment with `poly(ℒ)` new frequencies. Its counting must tolerate the one-direction
+  (radial `ŷ`) plus scale discrepancy between the convolution-regular window (a scale
+  mixture) and the locally flat window (a single Gaussian), and it must use no set doubling
+  inside the window. Everything else in the local chain is `d`-free: the selection of centres
+  (Lean), local flatness, average control, and the two-point and concentric increments.
+* No novelty claimed. The Gaussian product algebra and the Markov selection are elementary;
+  the cited lemmas are as read above.
