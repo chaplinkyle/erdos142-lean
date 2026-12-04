@@ -67,6 +67,7 @@ import Erdos142Lean.KelleyMeka.Roth6
 import Erdos142Lean.KelleyMeka.ExponentTradeoff
 import Erdos142Lean.KelleyMeka.LogLog
 import Erdos142Lean.KelleyMeka.LogLogPaid
+import Erdos142Lean.KelleyMeka.LogLogPaidGain
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
@@ -140,6 +141,7 @@ import Erdos142Lean.CapSet.WeakPairs
 import Erdos142Lean.CapSet.BirthBudget
 import Erdos142Lean.CapSet.SiftedAmbient
 import Erdos142Lean.CapSet.LargeSpectrumGreedy
+import Erdos142Lean.CapSet.FaintPairs
 import Erdos142Lean.CapSet.KFoldStability
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound

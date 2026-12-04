@@ -1195,3 +1195,20 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.LargeSpectrumGreedy.bloom_constant
 #print axioms Erdos142Lean.CapSet.LargeSpectrumGreedy.pair_sum_le
 #print axioms Erdos142Lean.CapSet.LargeSpectrumGreedy.pair_sum_le_of_le
+
+-- Erdos142Lean.KelleyMeka.LogLogPaidGain
+#print axioms Erdos142Lean.KelleyMeka.kmStepSupplyPaid_iff_gain
+#print axioms Erdos142Lean.KelleyMeka.kmStepSupplyPaidGain_mono
+#print axioms Erdos142Lean.KelleyMeka.exists_gain_nat
+#print axioms Erdos142Lean.KelleyMeka.km_group_bound_of_paid_supply_gain
+#print axioms Erdos142Lean.KelleyMeka.km_growth_gain
+#print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_of_group_bound
+#print axioms Erdos142Lean.KelleyMeka.km_card_lt_exp_of_paid_supply_gain
+#print axioms Erdos142Lean.KelleyMeka.logLogFreePaidStepGain_one
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_logLogFreePaidStepGain
+#print axioms Erdos142Lean.KelleyMeka.kappa_half_gain_fits
+
+-- Erdos142Lean.CapSet.FaintPairs
+#print axioms Erdos142Lean.CapSet.FaintPairs.sq_mul_le_cube
+#print axioms Erdos142Lean.CapSet.FaintPairs.faint_pair_sum_le
+#print axioms Erdos142Lean.CapSet.FaintPairs.faint_strong_le
