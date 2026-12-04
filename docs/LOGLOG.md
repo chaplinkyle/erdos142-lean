@@ -744,6 +744,12 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * Still missing: a measure-relative structuring lemma feeding `KernelPaidTranslateAt`.
   Floor 1188.
 
+*Status (round 13, BJ §73).*
+* Entropic doubling is `≥ (d/2)log(1+c²)` (EPI) and additive over coordinates (Lean). It is
+  extensive even for scale mixtures, so it cannot replace set doubling as a `d`-free currency.
+* Doubling = drift − KL (Lean): regularity is the `d`-free KL part.
+* Still missing: a KL-relative structuring lemma feeding `KernelPaidTranslateAt`. Floor 1194.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

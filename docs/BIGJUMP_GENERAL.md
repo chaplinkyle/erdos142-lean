@@ -10109,3 +10109,118 @@ Statements of papers were read from the arXiv HTML this round where cited as "re
 * No novelty claimed. The barrier is Cauchy–Davenport applied coordinatewise, a standard
   observation. Papers read this round: arXiv:2504.07006 (Def. 2.1, the sifting summary,
   Thm A.1) and arXiv:1011.0107 (Thm 1.1).
+
+## 73. Round 13: entropic doubling as the weighing-only structuring currency; product additivity in Lean (2026-12-04)
+
+Target (from §72.3): a structuring lemma using only weights (measures), no set doubling and no
+shared-shift pigeonhole. The lead was entropic doubling `H(X+Y) − H(X)` (Ruzsa; Tao
+arXiv:0906.4387; Green–Manners–Tao arXiv:2306.13403; Gowers–Green–Manners–Tao arXiv:2311.05762
+and arXiv:2404.02244).
+
+### 73.1 Answers
+
+* **(a) Is entropic doubling `d`-free for the scale-mixture ambient? No.** It is extensive,
+  even though the TV-regularity of the same ambient is `d`-free (§70).
+  * *Lower bound for every law on `ℝ^d`* (entropy power inequality, Shannon–Stam). Let `Y = cX'`
+    with `X'` an independent copy of `X`. Then `e^{2h(X+Y)/d} ≥ (1+c²) e^{2h(X)/d}`, so
+    `h(X+Y) − h(X) ≥ (d/2) log(1+c²)`. Equality holds for Gaussians. This is a one-line
+    *entropic barrier*, the analogue of the Lean set barrier `d log(1+c)` (§72). Per coordinate:
+    Gaussian `½log(1+c²) = 0.112` at `c = ½`; uniform box `[0,1]+c[0,1]` gives exactly `c/2 = 0.25`;
+    the set barrier is `log(1+c) = 0.405`.
+  * *Numerics* (`scratch/r13/entdoubling.py`, `c = ½`). The ambient is the log-normal scale
+    mixture `ν = law of e^{σZ}·G`, `G` standard Gaussian on `ℝ^d`. "Doubling" means
+    `h(X + cX′) − h(X)`:
+
+    | σ | d = 10 | 100 | 1000 | 10⁴ | doubling / d |
+    |---|---|---|---|---|---|
+    | 0 (Gaussian) | 1.11 | 11.19 | 111.5 | 1116 | 0.112 |
+    | 0.3 | 1.29 | 14.10 | 139.8 | 1406 | 0.14 |
+    | 1.0 | 3.50 | 38.4 | 376.5 | 3600 | 0.36–0.38 |
+
+    The rate *increases* with σ. Mixing does not help.
+  * *Why: doubling = drift − KL* (Lean, `entDoubling_eq_drift_sub_relEnt`). For any reference `ν`,
+    `H(X+Y) − H(X) = (E_{X+Y}[−log ν] − E_X[−log ν]) − KL(P_{X+Y} ‖ ν)`. The KL term is `d`-free
+    for the scale mixture. By data processing (`X + cX′ = s·G` with `s² = t² + c²t′²`),
+    `KL ≤ KL(law log s ‖ law log t)`. This is `0.147` (σ = 0.3) and `0.114` (σ = 1), computed in
+    `scratch/r13/kl_scale.out`. The KL column in `entdoubling.out` exceeds this at `d ≥ 10³`;
+    those values are quadrature error from the 400-node scale grid and are not used. The drift
+    term is extensive: the sum spreads out, which costs `≈ (d/2)log(1+c²)` of `−log ν`.
+    **Regularity is the KL side and is `d`-free. Doubling also charges the drift, which is
+    extensive.**
+  * *KM sifting outputs.* `A₁, A₂` of relative density `α^{O(ℒ)}` in `ν` satisfy
+    `H(μ_{A₁}) ≥ H(ν) − O(ℒ log 1/α)`, minus a drift correction. Their doubling is at least the
+    EPI bound, so it is `≥ (d/2) log(1+c²)` again: no relief.
+* **(b) Is there an entropic structure theorem polynomial in entropic doubling? Not one with a
+  Bohr or coset-progression conclusion in our setting.** Statements read:
+  * GGMT 2311.05762 Thm 1.8 (entropic PFR, `𝔽₂ⁿ`, constant 11) and Thm 1.3. Thm 1.3 is weak PFR
+    over `ℤ^D`: `|A+A| ≤ K|A|` gives `A′ ⊆ A` with `|A′| ≥ K^{−C₁/2}|A|` and `dim A′ ≤ C₂ log K`.
+    The output is a *dimension* bound only, with no progression or Bohr set. At `log K ≍ d` it
+    gives density `e^{−Θ(d)}` and dimension `O(d)`: worthless here.
+  * GGMT 2404.02244 Thm 1.1 (torsion `m`): the cost is `(2K)^{O(m³)}` cosets. For `ℤ/N` with
+    `N` prime the torsion is `N`, so it is vacuous.
+  * Tao 0906.4387: entropic inverse theorem. `Ent(X₁+X₂) = Ent(X) + O(1)` implies `X = U + Z`
+    with `U` uniform on a bounded-rank coset progression. The bounds are qualitative in the
+    `O(1)`. With doubling `Θ(d)` the rank conclusion is `≥ Θ(d)` anyway.
+  * GMT 2306.13403: entropic doubling contracts under homomorphisms. It gives skew-dimension
+    and dimension results over `ℤ^D`, and PFR(`𝔽₂`) ⟹ weak PFR(`ℤ`). Strong (coset-progression)
+    PFR over `ℤ` remains open (Tao's slides). The best bounds are Konyagin's
+    `log^{3+o(1)} K` rank (via Sanders).
+  * So every known structure theorem takes doubling as input, and that input is `Θ(d)` here.
+    Polynomial-in-doubling structure would give `poly(d)` frequencies, the same as sets.
+* **(c) Can it feed `KernelPaidTranslateAt` with `poly(ℒ)` new frequencies? No**, by (a) and (b).
+  The input currency is already extensive in `d`.
+
+### 73.2 Angles (12)
+
+1. **EPI / entropic barrier** (above). Any doubling-type quantity of a `d`-dimensional
+   continuous-like ambient under a constant-`c` dilate-sum is `≥ (d/2)log(1+c²)`. This is a
+   barrier for *every* entropic-doubling route, whatever the ambient.
+2. **Discrete analogue in Lean.** `entDoubling_prodPmf`: entropic doubling is additive over
+   coordinates. In a product ambient on `(ℤ/N)^d`-type coordinates, the doubling is `d` times
+   the one-coordinate doubling. This is the exact entropic twin of
+   `pow_doubling_le_card_piFinset_add`.
+3. **Entropy Croot–Sisask.** Sampling `k` points of `X` and matching under a shift, the entropic
+   cost is the mutual information between the samples and the shift. This is the round-11 law
+   `(d/2) log(1 + kc²)` (§71). It is the same quantity, so nothing new.
+4. **Entropic Plünnecke–Ruzsa** (Ruzsa; Tao 0906.4387; GMT). `H(nX) − H(X) ≤ O(n)·(H(X+X′)−H(X))`
+   is *linear* in doubling. It propagates an extensive input linearly, with no gain.
+5. **KL cost (round 11) vs entropy cost.** Identity in Lean: doubling = drift − KL.
+   Round-11 regularity costs are KL/TV, hence `d`-free. Entropic doubling adds the drift.
+   *Correction to the round-13 brief's hope:* entropic doubling is not a refinement of the KL
+   cost. It is the KL cost plus an extensive term.
+6. **Drift-free variant.** Replace `H(X+Y) − H(X)` by `KL(P_{X+Y} ‖ ν)` (stationarity defect).
+   This is `d`-free, but it is just the TV/KL regularity hypothesis already in §72.3. No known
+   theorem extracts Bohr structure from it. It is the open lemma restated.
+7. **Ruzsa distance relative to the ambient.** `d_ent(X, ν) = H(X − ν′) − ½H(X) − ½H(ν)`. For
+   `X = ν` this is the doubling of `ν`, which is `Θ(d)` (dilate `c = 1` gives
+   `(d/2)log 2 ≈ 0.35d`). Ruzsa distance to the ambient is extensive. Closed.
+8. **Entropic Bogolyubov.** Bogolyubov-type statements (`2A − 2A ⊇` Bohr) route through Chang /
+   Sanders with rank `poly(log K)`. At `log K ≍ d` this is `poly(d)`, as in §72. No entropic
+   version improves the rank dependence on doubling below polylog. Closed.
+9. **Homomorphism contraction (GMT).** Doubling contracts under `π : ℤ/N → ℤ/N` only for
+   homomorphisms. Dilations `x ↦ λx` are automorphisms, so the doubling is unchanged. Projection
+   to a quotient by a Bohr set is not a homomorphism. No gain.
+10. **Conditioning on the scale.** Given `s`, the component is Gaussian, so the conditional
+    doubling is `(d/2)log(1+c²)` exactly. Mixing over `s` adds only the `d`-free `I(s; X)`. The
+    conditional structure is Gaussian (no structure to extract beyond the ball).
+11. **Low-entropy sifted sets.** Could a sifting output have *lower* doubling than the ambient?
+    Only by concentrating. A relative density of `α^{O(ℒ)}` loses at most `O(ℒ log 1/α)` of
+    entropy. That is too little to beat `Θ(d)` when `d ≫ ℒ`, so the EPI bound still applies.
+12. **Barrier scope.** The EPI barrier is unconditional for entropic doubling. It does *not*
+    obstruct KL-type (stationarity) hypotheses, which are `d`-free (§70). So the barrier
+    family of rounds 12–13 is: set doubling ≥ `d log(1+c)` (Lean), shared-shift information
+    `(d/2)log(1+kc²)` (§71), entropic doubling ≥ `(d/2)log(1+c²)` (EPI; Lean additivity).
+
+### 73.3 Status
+
+* Lean: `KelleyMeka/EntropyDoubling.lean`, 6 theorems: `ent_prodPmf`, `sum_conv`,
+  `conv_prodPmf`, `entDoubling_prodPmf`, `ent_eq_crossEnt_sub_relEnt`,
+  `entDoubling_eq_drift_sub_relEnt`. `lake build --wfail` is green and the audit is OK at floor 1194. No new ledger step: the target interface is still `KernelPaidTranslateAt` (§71).
+* **Remaining gap (sharper).** A *KL-relative (drift-free) structuring lemma*. Hypotheses:
+  sifting output plus `KL(ν ∗ ν_c ‖ ν) ≤ ε`. Conclusion: `KernelPaidTranslateAt` with
+  `poly(ℒ)` new frequencies. The proof must not route through any doubling quantity (set,
+  entropic, or Ruzsa distance to the ambient), since all are `Θ(d)`.
+* No novelty claimed. The EPI bound and entropy additivity are textbook. The drift − KL
+  identity is an elementary rearrangement. Papers read (statements): arXiv:2311.05762
+  (Thms 1.2, 1.3, 1.8), arXiv:2404.02244 (Thm 1.1), arXiv:0906.4387 (abstract/main theorem),
+  arXiv:2306.13403 (abstract).

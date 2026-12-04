@@ -674,6 +674,20 @@ measure-relative structuring lemma.**
 * Gap: structuring from sifting output under TV-regularity hypotheses alone, with output
   `KernelPaidTranslateAt`.
 
+## 4o. Round 13: entropic doubling; product additivity (BJ §73, 2026-12-04)
+
+*Status.* **Entropic doubling is extensive: `≥ (d/2)log(1+c²)` for every law on `ℝ^d` (EPI),
+including the `d`-free-regular scale mixtures. It cannot be the weighing-only currency.**
+* **Lean `KelleyMeka/EntropyDoubling.lean`** (6 theorems; floor 1194):
+  * entropy is additive on products;
+  * convolution commutes with products, so entropic doubling is additive over coordinates;
+  * doubling = drift − KL.
+* **Read.** GGMT entropic/weak PFR over `ℤ^D` gives dimension bounds only. Torsion PFR is
+  vacuous for `ℤ/N`. Tao's entropic inverse theorem is qualitative.
+* Numerics: doubling/d ≈ 0.11 (Gaussian), 0.14 (σ = 0.3), 0.36 (σ = 1). The KL part is `d`-free
+  (≤ 0.15) and the drift is extensive.
+* Gap: a drift-free (KL-relative) structuring lemma feeding `KernelPaidTranslateAt`.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
