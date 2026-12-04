@@ -17,9 +17,11 @@ Elementary lemmas used in the (PD_d)/(LV) analysis of §66.
 * `card_ge_of_level`, `card_ge_of_cube_level`: a level budget, `|S| ≥ s/ρ` (resp. `m/ρ³`).
 * `sum_cube_le_of_le`: below level `τ` the cubic mass is `≤ τ ·` (ℓ² mass).
 * `card_filter_forall_ge`: the union (Bonferroni) bound for a box of events.
-* `shell_box_gain_le`, `shell_box_gain_lt`: in the Gaussian (local CLT) model of a
-  microcanonical shell at excess `s` standard deviations, every box has gain
-  `exp(s x − x²/2) ≤ exp(s²/2)`, so (PD_d) fails once `exp(s²/2) < 1 + g`.
+* `shell_box_gain_le`, `shell_box_gain_lt`: in the equal-variance Gaussian (local CLT) model
+  of a microcanonical shell at excess `s` standard deviations, a box whose events do not change
+  the variance (approximately so for the heavy-arc boxes of (PD_d)) has gain `exp(s x − x²/2) ≤ exp(s²/2)`, so
+  (PD_d) fails once `exp(s²/2) < 1 + g`. Narrow, variance-reducing boxes are *not* covered
+  (`docs/BIGJUMP_GENERAL.md` §68 correction).
 -/
 
 namespace Erdos142Lean.CapSet.ArcDependence
@@ -102,8 +104,8 @@ theorem card_filter_forall_ge {α ι : Type*} [DecidableEq α] (A : Finset α) (
   push_cast at h4
   linarith
 
-/-- **Shell box-gain cap** (Gaussian model): `s x − x²/2 ≤ s²/2`, hence
-`exp(s x − x²/2) ≤ exp(s²/2)` for every box shift `x`. -/
+/-- **Shell box-gain cap** (equal-variance Gaussian model): `s x − x²/2 ≤ s²/2`, hence
+`exp(s x − x²/2) ≤ exp(s²/2)` for every shift `x` of a variance-preserving box. -/
 theorem shell_box_gain_le (s x : ℝ) : exp (s * x - x ^ 2 / 2) ≤ exp (s ^ 2 / 2) :=
   exp_le_exp.mpr (by nlinarith [sq_nonneg (x - s)])
 
