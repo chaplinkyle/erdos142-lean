@@ -1326,3 +1326,15 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.exists_ge_of_local_energy
 #print axioms Erdos142Lean.KelleyMeka.paidTranslateAt_of_localEnergyStepAt
 #print axioms Erdos142Lean.KelleyMeka.localEnergyStepAt_of_paidTranslateAt
+
+-- Erdos142Lean.KelleyMeka.WeightedStep
+#print axioms Erdos142Lean.KelleyMeka.sum_sq_weighted_eq
+#print axioms Erdos142Lean.KelleyMeka.sum_mixture_translate
+#print axioms Erdos142Lean.KelleyMeka.sum_mixture_mass
+#print axioms Erdos142Lean.KelleyMeka.exists_of_weighted_sum_le
+#print axioms Erdos142Lean.KelleyMeka.paidTranslateAt_of_weightedPaidTranslateAt
+#print axioms Erdos142Lean.KelleyMeka.weightedPaidTranslateAt_of_paidTranslateAt
+#print axioms Erdos142Lean.KelleyMeka.weightedPaidTranslateAt_of_weightedLocalEnergyStepAt
+#print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_weightedPaidTranslateAt
+#print axioms Erdos142Lean.KelleyMeka.widthKMStep_of_weightedPaidTranslate
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_weightedPaidTranslate
