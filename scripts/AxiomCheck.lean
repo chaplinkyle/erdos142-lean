@@ -1212,3 +1212,9 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.FaintPairs.sq_mul_le_cube
 #print axioms Erdos142Lean.CapSet.FaintPairs.faint_pair_sum_le
 #print axioms Erdos142Lean.CapSet.FaintPairs.faint_strong_le
+
+-- Erdos142Lean.CapSet.BohrRankWindow
+#print axioms Erdos142Lean.CapSet.BohrRankWindow.cos_l1_combo_ge
+#print axioms Erdos142Lean.CapSet.BohrRankWindow.window_radius_paid
+#print axioms Erdos142Lean.CapSet.BohrRankWindow.chang_l3
+#print axioms Erdos142Lean.CapSet.BohrRankWindow.mass_le_card_mul_parts

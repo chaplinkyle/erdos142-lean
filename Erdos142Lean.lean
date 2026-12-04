@@ -142,6 +142,7 @@ import Erdos142Lean.CapSet.BirthBudget
 import Erdos142Lean.CapSet.SiftedAmbient
 import Erdos142Lean.CapSet.LargeSpectrumGreedy
 import Erdos142Lean.CapSet.FaintPairs
+import Erdos142Lean.CapSet.BohrRankWindow
 import Erdos142Lean.CapSet.KFoldStability
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound
