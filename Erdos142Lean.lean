@@ -80,6 +80,7 @@ import Erdos142Lean.KelleyMeka.WeightedStep
 import Erdos142Lean.KelleyMeka.KernelStep
 import Erdos142Lean.KelleyMeka.DoublingBarrier
 import Erdos142Lean.KelleyMeka.EntropyDoubling
+import Erdos142Lean.KelleyMeka.DenseModel
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep

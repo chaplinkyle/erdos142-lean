@@ -1365,3 +1365,13 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.entDoubling_prodPmf
 #print axioms Erdos142Lean.KelleyMeka.ent_eq_crossEnt_sub_relEnt
 #print axioms Erdos142Lean.KelleyMeka.entDoubling_eq_drift_sub_relEnt
+
+-- Erdos142Lean.KelleyMeka.DenseModel
+#print axioms Erdos142Lean.KelleyMeka.wip_self_nonneg
+#print axioms Erdos142Lean.KelleyMeka.wip_energy_step
+#print axioms Erdos142Lean.KelleyMeka.weak_regularity
+#print axioms Erdos142Lean.KelleyMeka.weak_regularity_ceil
+#print axioms Erdos142Lean.KelleyMeka.paidTranslateAt_of_localFreqPaidTranslateAt
+#print axioms Erdos142Lean.KelleyMeka.localFreqPaidTranslateAt_of_kernelPaidTranslateAt
+#print axioms Erdos142Lean.KelleyMeka.localFreqPaidTranslateAt_iff_kernelPaidTranslateAt
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_localFreqPaidTranslate
