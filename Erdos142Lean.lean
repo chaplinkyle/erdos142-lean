@@ -61,6 +61,7 @@ import Erdos142Lean.PrimeField.FiniteField
 import Erdos142Lean.KelleyMeka.StepSupply
 import Erdos142Lean.KelleyMeka.StepSupplyPow
 import Erdos142Lean.Bohr.Weighted
+import Erdos142Lean.Bohr.WidthVector
 import Erdos142Lean.Bohr.Multiples
 import Erdos142Lean.Barrier.Sphere
 import Erdos142Lean.KelleyMeka.Roth6
@@ -69,6 +70,7 @@ import Erdos142Lean.KelleyMeka.LogLog
 import Erdos142Lean.KelleyMeka.LogLogPaid
 import Erdos142Lean.KelleyMeka.LogLogPaidGain
 import Erdos142Lean.KelleyMeka.Ledger
+import Erdos142Lean.KelleyMeka.WidthLedger
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep

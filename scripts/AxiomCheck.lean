@@ -1226,3 +1226,30 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_card_bound
 #print axioms Erdos142Lean.KelleyMeka.card_lt_of_ledgerSupply
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_ledgerSupply
+
+-- Erdos142Lean.Bohr.WidthVector
+#print axioms Erdos142Lean.Bohr.bohrW_mono
+#print axioms Erdos142Lean.Bohr.zero_mem_bohrW
+#print axioms Erdos142Lean.Bohr.bohrW_nonempty
+#print axioms Erdos142Lean.Bohr.card_le_mul_cells
+#print axioms Erdos142Lean.Bohr.cells_le_eleven
+#print axioms Erdos142Lean.Bohr.card_bohrW_inter_ge
+#print axioms Erdos142Lean.Bohr.card_bohrW_two_mul_le
+#print axioms Erdos142Lean.Bohr.card_bohrW_le_pow
+#print axioms Erdos142Lean.Bohr.card_bohrW_le_of_shrink
+#print axioms Erdos142Lean.Bohr.exists_regular_scaleW
+
+-- Erdos142Lean.KelleyMeka.WidthLedger
+#print axioms Erdos142Lean.KelleyMeka.ledger_rate_iteration
+#print axioms Erdos142Lean.KelleyMeka.exp_bound_of_rate
+#print axioms Erdos142Lean.KelleyMeka.card_lt_of_ledgerRateSupply
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_ledgerRateSupply
+#print axioms Erdos142Lean.KelleyMeka.ledgerRateSupply_of_ledgerSupply
+#print axioms Erdos142Lean.KelleyMeka.card_le_of_widthStep
+#print axioms Erdos142Lean.KelleyMeka.width_cost_le
+#print axioms Erdos142Lean.KelleyMeka.pow81_eq
+#print axioms Erdos142Lean.KelleyMeka.exists_widthLedger
+#print axioms Erdos142Lean.KelleyMeka.card_lt_of_widthStepAt
+#print axioms Erdos142Lean.KelleyMeka.widthRate_le
+#print axioms Erdos142Lean.KelleyMeka.ledgerRateSupply_of_widthKMStep
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_widthKMStep
