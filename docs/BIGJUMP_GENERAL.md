@@ -9822,3 +9822,165 @@ Statements of papers were read from the arXiv HTML this round where cited as "re
   lemma (§16.4(a)) remains the most direct way around (T).
 * No novelty claimed. Scale mixtures and smoothing parameters are standard objects; no source
   using them for Bohr regularity was found in a quick search.
+
+## 71. Round 11: covariant (Mehler-type) almost periodicity; kernel paid step in Lean; where Raghavan's chain charges the ambient (2026-12-04)
+
+**Headline.**
+* **Lean, `KelleyMeka/KernelStep.lean`** (9 theorems, axiom-clean, floor 1182).
+  * `sum_kernel_transpose`, `sum_mul_kernel_eq_of_reversible`: the adjoint identity and
+    detailed balance `⟹` self-adjointness in `L²(ν)`.
+  * `abs_sub_kernel_pairing_le`, `kernel_transfer`: if `‖ψ − Kψ‖_{L¹(μ)} ≤ εM` (the covariant
+    almost-periodicity hypothesis) and `⟨μ, ψ⟩ ≥ (1+2ε)M`, then `⟨K^*μ, ψ⟩ ≥ (1+ε)M`. This is
+    §16 angle 8's reduction, now proved.
+  * `KernelPaidTranslateAt`: an averaged increment over moved centres `y_i` (weights
+    `π_i ≥ 0`) on one constant-shrink ledger Bohr set. This is the output shape of a Mehler
+    step on `ℤ/N`, whose rows are `μ_P(· − m(z))`. It is **equivalent** to `PaidTranslateAt`.
+  * The bridge `⟹ WidthStepAt ⟹ WidthKMStep ⟹` the `log log`-free `1/6` bound
+    (`rothNumberNat_le_of_kernelPaidTranslate`).
+
+  So any covariant lemma whose kernel rows are translates of a constant-shrink Bohr set feeds
+  the ledger with no further loss. The lemma itself is the open part.
+* **Where Raghavan's chain charges the ambient** (Prop. 4.2, Lemma 4.4, Thm 4.9, Lemma 4.10,
+  re-read this round from the round-10 copy of arXiv:2603.27045).
+  * **The Hölder step of Lemma 4.4 costs nothing in any ambient.** It is
+    `|⟨f, μ_C⟩| ≤ γ^{−1/p₀}‖f‖_{p₀(μ_{B'})}`, with `γ` the density of `C` *relative to the same
+    measure*. For a non-flat ambient `ν'` with `μ_C = 1_C ν'/ν'(C)` it holds verbatim with
+    `ν'(C)^{−1/p₀}`. The rest of Lemma 4.4 and Lemma A.7 uses `L¹` convolution regularity
+    (Lemma A.5), which is `d`-free for scale mixtures (§70).
+  * **The cost sits in Thm 4.9 (Schoen–Sisask, `L^∞`).** Its hypothesis `|A₂ + S| ≤ K|A₂|` is a
+    *set* statement, and `log K` enters the density of `X` and, through Lemma 4.10, the rank
+    increase `O(k²ε^{−2}ℒ(η) log 2K)`. For any ambient whose typical set is a union of shells
+    (Gaussian, scale mixture), a set `S` of relative width `c` gives
+    `|shell_r + S| / |shell_r| ≈ (1 + c²)^{d/2}`, so `log K ≈ c²d/2`. Set sizes see each shell's
+    radial expansion, which measure-level mixing averages away. The box ambient has `K ≤ 2` only
+    at width `c/d` (Raghavan's `B⁷ ⊆_{c/d} B⁶`).
+  * **Refinement of §70.** Round 10 attributed the flatness cost to "the Hölder step against the
+    ambient". That is right for §16's uniform-`L^p` Croot–Sisask route (factor
+    `exp(c(q−1) Var log ν)`). In Raghavan's actual chain the Hölder step is free and the
+    ambient is charged through Thm 4.9's set doubling `log K`. The conclusion, no
+    constant-width step, is unchanged.
+* **Covariant moves do not change that cost** (angles 3–4).
+  * *Set level.* A Mehler move `z ↦ sz + cg` (`s² + c² = 1`) has Jacobian `s^d`. The doubling of
+    the images `T_g(A₂)` inside the typical region is `s^{−d} = (1−c²)^{−d/2}`, so
+    `log K ≈ c²d/2`, the same to first order as the translate sumset `(1+c²)^{d/2}`. Croot–Sisask
+    holds in any group (Croot–Sisask arXiv:1003.2978 Prop. 1.1, read: `|B·S| ≤ K|B|`). In the
+    affine group the Haar doubling includes this Jacobian.
+  * *Measure level.* The pigeonhole pays the mutual information between the common parameter
+    and the `k`-tuple. Per coordinate, translates `a_j + cg` give `½ log(1 + kc²)`, and
+    common-noise Mehler tuples `s a_j + cg` give `½ log(1 + kc²/s²)`. Over `d` coordinates the
+    cost is `(d/2) log(1 + kc²/s²)`, the same law. It forces `c ≲ (B/dk)^{1/2}` for a budget `B`.
+    This is §16's posterior width `k^{−1/2}` in information form. Independent-noise Mehler moves
+    have no common parameter, so there is nothing to pigeonhole (§23 angle 6).
+  * *Common dilations* in a scale mixture cost only `½ log(1 + kσ_λ²/σ²)`, which is `d`-free.
+    But their rows are radial smears, not Bohr translates, so they give no ledger increment
+    (angle 6).
+* **Two `d`-free positives, and the trade-off they hit.**
+  * *Counting* (e-r11 N2). With a scale-mixture ambient (`log t ~ N(0, σ²)`), independent
+    `x, z ~ ν_mix` and `y = (x+z)/2`, the fraction of triples with all three points in the
+    central 95% radial window is `0.90` for `σ ≥ 1` at `d = 10², 10³, 10⁴`, and `y`'s law is
+    within a factor 2 of `ν_mix` on `97%` of its mass. Differences have full ambient width.
+    For `σ = 0` it is `0`, and at `σ = 0.1` it falls `0.125 → 0.006`. So §18 angle 3's
+    parallelogram barrier, which assumed one common shell, is lifted at constant `σ`. The
+    midpoint shell `t/√2` belongs to another component (cf. erratum X7).
+  * *Discrete OU on the lattice* (e-r11 N3). Rows are discrete Gaussians on `hℤ` of width `c`,
+    centred at the *real* point `s·x` (§18 angle 6). The per-coordinate stationarity defect is
+    `5·10⁻⁹` at `h = c` and `8·10⁻¹⁴` at `h = 0.8c` (`s = 0.6`), consistent with
+    `exp(−2π²c²/h²)`. A `d`-coordinate product chain has defect `≤ 10⁻²` for `d ≤ 10⁶` at
+    `h = c`. Lattice smoothness at the noise width therefore suffices, with no `d`-dependent
+    refinement, given a well-rounded lattice (Theorem Q type, §12).
+  * *Trade-off.* Counting wants `σ = Ω(1)`. Thm 4.9 wants `log K ≲ ℒ^{O(1)}`, i.e. relative
+    translate width `c ≲ ℒ^{O(1)}/√d`, whatever the ambient. The scale mixture does not touch
+    the latter.
+
+### 71.1 Lean table
+
+| theorem | content |
+|---|---|
+| `sum_kernel_transpose` | `Σ_z μ(z)(Kψ)(z) = Σ_y (K^*μ)(y)ψ(y)` |
+| `sum_mul_kernel_eq_of_reversible` | detailed balance `⟹ ⟨f, Kg⟩_ν = ⟨Kf, g⟩_ν` |
+| `abs_sub_kernel_pairing_le` | `|⟨μ,ψ⟩ − ⟨μ,Kψ⟩| ≤ Σ μ|ψ − Kψ|` |
+| `kernel_transfer` | covariant AP plus ambient gain `⟹` gain on `K^*μ` |
+| `paidTranslateAt_of_kernelPaidTranslateAt`, `kernelPaidTranslateAt_of_paidTranslateAt` | kernel paid step `⟺` paid step |
+| `widthStepAt_of_kernelPaidTranslateAt`, `widthKMStep_of_kernelPaidTranslate`, `rothNumberNat_le_of_kernelPaidTranslate` | bridge into the width ledger and the `1/6` bound |
+
+### 71.2 Angles (12)
+
+1. **Kernel transfer and ledger bridge** (Lean; positive). Above. Moved-centre rows are
+   group translates, so the covariant route needs no new ledger notion.
+2. **OU as dilation plus Gaussian averaging** (exact identity).
+   * `Kψ(z) = E_g ψ(sz + cg) = (ψ ∗ γ_c)(sz)`. So
+     `‖Kψ − ψ‖ ≤ ‖ψ∗γ_c − ψ‖_{L^p(D_s#ν)} + ‖ψ∘D_s − ψ‖_{L^p(ν)}`.
+   * A function of the direction `z/|z|` alone is exactly dilation-invariant, so the second
+     term only sees radial (scale) structure, which is paid (§18 angle 9).
+   * The first term is Gaussian-averaged translation stability at constant `c`, i.e. the
+     `(S)`-type statement of §23. **OU therefore fixes the radial drift (as §18 found) and
+     reduces the rest to the existing gap.**
+3. **Common-parameter information cost** (computation; negative). `(d/2) log(1 + kc²)` for
+   translates and `(d/2) log(1 + kc²/s²)` for common-noise Mehler moves: the same law.
+4. **Set-level doubling in Thm 4.9** (computation; negative). Shell sumsets and Mehler Jacobians
+   both give `log K ≈ c²d/2`. The Croot–Sisask pigeonhole in a non-abelian (affine) group gives
+   nothing new.
+5. **Raghavan's Hölder steps with covariant moves.** Lemma 4.4's Hölder is measure-relative and
+   free. The A.5/A.7 regularity uses are `d`-free for mixtures. The ambient is charged in
+   Thm 4.9 (angle 4). If a covariant Thm 4.9 existed, its output (an increment on `K^*μ_{A₂}`)
+   would feed the 3AP density increment by `kernel_transfer` and `KernelPaidTranslateAt`.
+6. **Random dilations within the mixture** (negative). They are `ν_mix`-quasi-invariant
+   (TV `O(|log λ|/σ)`), with `d`-free information cost. But the rows `δ_{λz}` averaged over
+   `λ` are radial segments, not Bohr translates. They detect radial structure only, which is
+   already paid.
+7. **Croot–Sisask with the ambient as sampling measure** (partial). Standard entropy fact:
+   `D(μ‖γ) ≥ D(N(m,Σ)‖γ) = ½(tr Σ + |m|² − d − log det Σ)`. So a set `X` of ambient density `ξ`
+   has `|m| ≤ √(2ℒ(ξ))ρ` and `Σ_i (λ_i − 1 − log λ_i) ≤ 2ℒ(ξ)`. Hence the covariance is within
+   constant factors of the ambient's except in `O(ℒ(ξ))` directions, `d`-free. Thus `μ_X^{∗k}`
+   matches a constant-width Gaussian at Hermite levels `≤ 2`. Piece constancy needs the high
+   levels (§21 angle 5), so this does not close the gap.
+8. **KL-cost shifting, scale-mixture analogue** (computation). Shifting the mixing variable
+   costs `(Δ log t)²/2σ²`, which is `d`-free. Translation costs `π d x²` (§16). The OU scale map
+   `t'² = s²t² + c²` is a `d`-free move on the mixing law. This is consistent with §18 A and
+   adds no new obstruction or gain.
+9. **Discrete `ℤ/N` OU via Bohr-coordinate rescaling** (numerics N3; positive bookkeeping).
+   Real-centred lattice Gaussians have stationarity defect `exp(−2π²c²/h²)` per coordinate. No
+   rounding of `s·φ(z)` is needed, so there is no `d`-dependent rounding error. This property
+   is weaker than detailed balance; §18 B measured detailed balance separately.
+10. **Brascamp–Lieb / Prékopa–Leindler for log-concave ambients** (rigorous modulo cited
+    theorems; negative).
+    * Prékopa–Leindler: `ν ∗ ν_θ` is log-concave, with covariance `(1+θ²)Σ` when `ν_θ` is the
+      `θ`-dilate.
+    * Klartag–Lehec thin shell ("Thin-shell bounds via parallel coupling", Thm 1.1, read:
+      `Var|X|² ≤ Cn` for isotropic log-concave `X`), applied to `Q = xᵀΣ^{−1}x`. With a threshold
+      at `d(1 + θ²/2)` and Chebyshev,
+      `TV(ν, ν∗ν_θ) ≥ 1 − 4C(1 + (1+θ²)²)/(θ⁴d)`. So `θ_crit ≤ C'd^{−1/4}` for **every**
+      log-concave ambient: boxes, Gaussians, convex-body Bohr models.
+    * Nguyen/Wang (stated as Thm 2.3 in Fradelizi–Madiman–Wang arXiv:1508.04093, read): the
+      varentropy is `≤ d`, so these ambients are flat.
+    * Scale mixtures have a density that is completely monotone in `|x|²`, hence log-convex in
+      `|x|²` (Bernstein). They are never log-concave unless `P` is a point mass.
+
+    The BL/PL tools are therefore unavailable exactly where `d`-free regularity holds. This
+    upgrades §70's measured Gaussian-family trade-off to the whole log-concave class.
+11. **3AP counting in wide mixtures** (numerics N2; partial positive). The barrier is lifted at
+    `σ ≳ 0.3–1`, `d`-free, with full-width differences. It conflicts with angle 4, not with
+    Hölder.
+12. **Break attempts** (heuristic computations; no counterexample to the paid step).
+    * (a) For `A₁` a point and noise-sensitive `F`, pointwise covariant AP fails. So the density
+      `α₁ ≥ e^{−poly ℒ}` is essential.
+    * (b) Block parities: `A₁ = {z : ∏_{i∈b} sign z_i = 1 ∀ b}` with `m = ℒ²` blocks of size `d/m`
+      has density `2^{−m}`. Each parity is noise-sensitive at constant `c`, since
+      `((2/π) arcsin s)^{d/m} → 0`. But `μ_{A₁} ∗ 1_L` for `L` of the same type is nearly
+      constant: its block correlations are products of `d/m` factors `< 1`. So it is stable.
+    * (c) A radial comb of radial spacing `c²√d ρ/2` survives ambient smoothing (radial
+      smearing `O(ρ)`) and is dilation-unstable for `c ≫ d^{−1/4}`. It is radial, so it is paid.
+
+### 71.3 Status
+
+* Lean: `KernelStep.lean`, 9 theorems; `lake build --wfail` green; audit OK at floor 1182.
+* **Remaining gap (same target, sharper form).** A *covariant replacement for Thm 4.9*: an `L^∞`
+  (or `L^p`, `p ≍ L`) almost-periodicity statement for `μ_{A₁} ∗ μ_{A₂} ∗ 1_S` whose cost does
+  not grow like `c²d`. Any such statement with moved-centre Bohr rows gives
+  `KernelPaidTranslateAt` and hence the `1/6` bound. Both natural pigeonholes cost `Θ(c²d)` per
+  step: the set-level one through the Jacobian or shell expansion, the measure-level one through
+  mutual information. A proof must use a different source of structure than common-parameter
+  sampling.
+* No novelty claimed. The identities are elementary. The thin-shell and varentropy inputs are
+  cited theorems. A quick search found no covariant (Mehler-type) Croot–Sisask lemma in the
+  literature.

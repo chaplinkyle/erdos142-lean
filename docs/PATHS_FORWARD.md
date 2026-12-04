@@ -633,6 +633,28 @@ flatness.**
   translation routes, but the obstruction is flatness and translation, not convolution
   regularity.
 
+## 4m. Round 11: covariant almost periodicity; kernel paid step (BJ §71, 2026-12-04)
+
+*Status.* **The kernel (moved-centre) paid step is in Lean, equivalent to the paid step, and
+bridges to the `1/6` bound. Covariant moves do not lower the cost of Raghavan's Thm 4.9.**
+* **Lean `KelleyMeka/KernelStep.lean`** (9 theorems; floor 1182):
+  * adjoint and reversibility identities;
+  * `kernel_transfer` (covariant AP plus ambient gain `⟹` gain on `K^*μ`);
+  * `KernelPaidTranslateAt ⟺ PaidTranslateAt`;
+  * the bridge to `WidthKMStep` and the `1/6` bound.
+* **Raghavan, re-read.** Lemma 4.4's Hölder step is measure-relative and free in any ambient.
+  The ambient is charged in Thm 4.9 through the set doubling `log K ≈ c²d/2` at relative width
+  `c` (shell expansion). This refines §4l / BJ §70, which blamed Hölder.
+* **Covariant moves.** The Mehler Jacobian `s^{−d}` gives the same `log K`. In measure form the
+  pigeonhole costs `(d/2) log(1 + kc²/s²)`, the same law as for translates. Dilations are cheap
+  in mixtures but do not give Bohr-translate rows.
+* **Positives.**
+  * Wide scale mixtures lift the 3AP parallelogram barrier, `d`-free (N2).
+  * Lattice OU needs only smoothness at the noise width (N3).
+* **No-go.** No log-concave ambient has convolution regularity beyond `d^{−1/4}`
+  (Klartag–Lehec thin shell), and all are flat (varentropy `≤ d`).
+* Gap: a covariant Thm 4.9 whose cost does not grow like `c²d`.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

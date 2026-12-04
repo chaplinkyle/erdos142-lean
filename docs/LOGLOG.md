@@ -728,6 +728,14 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * Still missing: an ambient that is flat, constant-width regular and translate-stable, or
   covariant almost periodicity. Floor 1173.
 
+*Status (round 11, BJ §71).*
+* Lean: the moved-centre kernel paid step is equivalent to the paid step and bridges to the
+  `1/6` bound. Covariant AP would feed the ledger with no loss.
+* In Raghavan's chain the ambient is charged by Thm 4.9's set doubling (`log K ≈ c²d/2`), not
+  by Hölder. Mehler moves give the same cost (Jacobian / mutual information).
+* Wide mixtures fix the counting. Log-concave ambients are provably stuck at `d^{−1/4}`.
+* Still missing: a covariant Thm 4.9 with cost `o(c²d)`. Floor 1182.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
