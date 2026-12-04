@@ -8559,3 +8559,129 @@ not just a weak frequency pattern spread over many directions. It must be extrem
 the square of the previous threshold, and it has to carry about the square of the previous total
 weight. Anything stronger is caught by a known 2016 structural theorem, applied repeatedly. We
 still have neither an example of the very weak configuration nor a proof that it cannot occur.
+
+## 62. Round 2: attacking (BH‴); arbitrary-gain paid steps in Lean (2026-12-04)
+
+Setting and notation as in §61: `a = |μ̂_A|`, `ĥ = a²`, weak class `C`, `κ = 2·10⁻⁷`,
+`t₀ = (2¹⁵ℒ_B/D₁)²`, `u′ = ℒ_B/D₁`, and (NW_κ) is the no-window hypothesis. Claims are marked
+**(Lean)**, **(paper)**, **(literature)**.
+
+**Verdict.**
+1. **Lean.** The gain constant in the paid step is no longer hard-coded. `LogLogFreePaidStepGain q`
+   is a paid step with gain `1 + 1/(2000q)` and `q` times the step budget, and it still gives
+   `r₃(N) ≤ 12N exp(−log 2·(log N/B)^{1/6})` with `B = 5·10⁶⁰(1 + log(1/λ₀) + C₀)q⁶`. So the §61
+   small step (`κ/2 = 10⁻⁷`, `q = 5000`) fits the Lean chain.
+2. **(BH‴) sharpened, not closed.** Faint–strong pairs are now excluded too. What is left is a
+   single number: the **faint `ℓ³` mass** `Σ_{0<ĥ<t₀}|μ̂|³ ≥ 0.044` (62.2).
+3. **Bloom–Sisask does not apply at this scale** (62.1). Its increments have rank `≥ α^{-1/k}`,
+   i.e. exponential in `ℒ`, and its `≲_α` notation hides unspecified `log(4/α)^C = ℒ^C` losses.
+4. Round 3 (F2 + F4) is still deferred, since (BH‴) is not closed.
+
+### 62.1 Bloom–Sisask, read from the text (literature; arXiv:2007.03528v3)
+
+* **Notation (§2).** "`X ≲_α Y` means `|X| ≤ C₁ log(4/α)^{C₂} Y`", with `C₁, C₂` unspecified.
+  "Density increment of strength `[δ, d; C]`" means an increment of `≫ δ` (up to `C`) on a Bohr
+  set of rank `+O(d)`.
+* **Model sketch (§3).** At level `η` (`|1̂_A(γ)| ≥ ηα`, the same as our `|μ̂| ≥ η`), dyadic
+  pigeonholing gives `|Δ_η∖{0}| ≳_α η⁻³`, and the hard case is `η ≈ α`. The dichotomy is: small
+  increment `[K^{-O(1)}, K^{O(1)}]`, or large increment `[K, K⁻¹α⁻¹]`, with `K = α^{-c}`.
+* **Proposition 8.1 (exact form).**
+  * Alternatives (1)–(3): many progressions, or small increment `[1, α^{-1/k}; Õ_α(h log t)]`,
+    or large increment `[α^{-1/k}, α^{-1+1/k}; Õ_α(h log t)]`.
+  * Alternative (4), a non-smoothing large spectrum: a set `Δ` with
+    `α^{-3+O(1/k)} ≪ |Δ| ≲_α α⁻³`, an additive framework of height `h` and tolerance `t`, and
+    robust `(τ, k′)`-additive non-smoothing with `τ ≈ α^{2±O(1/k)}`.
+* **Theorem 9.1 and Proposition 11.8** (the non-smoothing structure and spectral boosting) turn
+  alternative (4) into an increment of the same `α`-power shape.
+* **Lemma 7.10** (higher-energy lower bound):
+  `E_{2m}(ω; Δ_{1/2}(B′)) ≫ η^{2m}α‖ω‖₁^{2m}` for `ω` supported on `Δ_η(f)`. This is the
+  relative form of the inequality behind Bloom 2016, Theorem 4.1.
+
+*Consequence.* Even the "small" increment costs rank `α^{-1/k} = e^{ℒ/k}`, far beyond our step
+budget `D₁ = ℒ⁴/log ℒ`. The suppressed `ℒ^{C₂}` factors alone would exceed any `ℒ⁴` budget
+unless `C₂ < 4` were made explicit. So the machinery that goes below Bloom's threshold does so at
+Roth scale (rank `α^{-1+c}`), not at Kelley–Meka scale (rank `polylog(1/α)`). Using it as a
+black box cannot close (BH‴). A quantitative KM-scale analogue of Theorem 9.1 would be a new
+theorem; we have not found one in the literature.
+
+### 62.2 Faint–strong pairs are cheap (Lean core + paper)
+
+Round 1 bounded the pairs with `ĥ(γ) < t₀ ≤ ĥ(2γ)` only through Cauchy–Schwarz (61.5(ii)). Now:
+* for such a pair, `ĥ(γ)a(2γ) ≤ t₀a(2γ) ≤ √t₀·ĥ(2γ)` (Lean `faint_strong_le`);
+* `γ ↦ 2γ` is injective, so the sum is `≤ √t₀·m(t₀) < max(2κ√t₀, K′/√t₀) ≤ 2¹³κ = 0.0017`
+  (Prop. 61.3).
+
+Together with 61.4 (`≤ 0.036`), faint–faint pairs therefore carry
+`≥ 0.082 − 0.036 − 0.0017 ≥ 0.044` of the weak-weak deficit.
+
+**Theorem 62.2 (the faint `ℓ³` criterion).** Under (NW_κ), with
+`F = {γ ≠ 0 : ĥ(γ) < t₀}`:
+* **(Lean `faint_pair_sum_le`)**, from `a²b ≤ (2a³+b³)/3` and injectivity of doubling:
+  `Σ_{γ∈F} |μ̂(γ)|³ ≥ Σ_{γ, 2γ ∈ F} a(γ)²a(2γ) ≥ 0.044`;
+* the faint `ĥ`-mass is `≥ 0.044/√t₀ = 0.044/(2¹⁵u′) ≈ 1.3·10⁻⁶ℒ³/(1+log(ℒ+1))`. This doubles
+  the constant of 61.5(ii), and the case split there is no longer needed.
+
+**(BH‴), final form: the exact remaining gap.** There is a weak-weak configuration with
+(NW_κ) and faint `ℓ³` mass `Σ_{0<ĥ<t₀}|μ̂_A|³ ≥ 0.044`, where `t₀ ≈ 2³⁰ℒ⁻⁶log²ℒ`, carried by
+faint–faint pairs `(γ, 2γ)`. The low cut of §61 still applies: `γ` with `a(γ) ≤ α/100` carry
+`≤ 0.01`, so the relevant levels are `ĥ ∈ [α²/10⁴, t₀)`, about `2ℒ` dyadic layers.
+
+### 62.3 The angles
+
+| # | angle | outcome |
+|---|---|---|
+| 1 | Bloom–Sisask non-smoothing (Prop 8.1 (4), Thm 9.1) | **scale mismatch** (62.1): rank `≥ α^{-1/k}`, hidden `ℒ^{C₂}` |
+| 2 | Bloom–Sisask spectral boosting (Prop 11.8) | same: it converts `|Δ| ≈ α⁻³` structure into increments of `α`-power strength and rank |
+| 3 | Higher energy `E_{2m}` (BS Lemma 7.10, Shkredov) on faint layers | the lower bound needs `ω` on a level set. Dyadic faint layers give exactly Bloom's `ℒ/η`, so nothing beyond §61 |
+| 4 | Height upper bound on the faint energy | `E_{2k}(ĥ1_F) ≤ E_{2k}(ĥ) = ‖h‖_{2k}^{2k} ≤ ℒ^{2kc′}` (positivity), but the only lower bound, `‖ω‖₁^{2k}/|kF|`, is weak because `F` is huge. No contradiction |
+| 5 | Multiscale Bloom, budget recycled via big jumps | below `t₀` the big-jump budget `ℒ⁴` works only down to `t₁ = 2³⁰ℒ⁻⁶` (a `log²ℒ` window), and the pair bound there is `≈ 4.6·10⁵ℒ^{c′}`, not small. Fails |
+| 6 | Faint–strong pairs via the strong side | **works**: 62.2, `≤ 2¹³κ` |
+| 7 | AM-GM / `ℓ³` reformulation | **works**: Theorem 62.2, a single scalar target |
+| 8 | Kelley–Meka sifting on the faint carrier (`h_F = Σ_F ĥγ`) | the deficit is a correlation of `h_F` with the dilate of `μ_A`; increments on superlevel sets of `h_F` are measured ambients, so the Path 9 companion cost `≥ dim/8` applies. Circular |
+| 9 | Chang-extremal niveau (Hamming-ball) sets as counterexamples | weight-`k` characters in dimension `n`: level `(ℒ/n)^k`, mass `ℒ^k/k!`. Their faint `ℓ³` mass is `ℒ^{3k/2}/(k!n^{k/2}) ≤ ℒ^{-k/2}/k!` for `n ≥ ℒ⁴`. **Excluded** |
+| 10 | Behrend-type sets | the strong Bessel bump `|ξ| ≲ d/R` is low-dimensional (`≲ d log d`, `d ≲ ℒ`), so it is a paid window. Caveat: the digit continuum makes `dim_±` large (`≈ d log M`) while the Bohr rank stays `≤ d`, so `dim_±` overcounts rank-structured carriers (open, below) |
+| 11 | Random sets / random sampling (Bateman–Katz) | random sets have no deficit. Sampling is the first case of Bloom's proof |
+| 12 | Counterexample with controlled height | none found. A candidate must be 3AP-poor with faint `ℓ³ ≥ 0.044` at `ĥ < ℒ⁻⁶`, and all standard families fail (9–11) |
+| 13 | Gain plumbing (Lean) | **done**: 62.4 |
+
+**Open caveat (angle 10).** (NW_κ) is phrased with `dim_±`, which counts `{0,±1}`-generators.
+Carriers of Bohr rank `≤ D₁` but large `dim_±` (digit continua) are not excluded by (NW_κ), but
+they might be payable by a Bohr window of rank `r` at radius `1/X`. Its radius cost `log X` must
+then be paid by the gain, `(α/α′)^{C₀}`. Whether such carriers can carry faint `ℓ³` mass is part
+of (BH‴).
+
+### 62.4 Lean (`KelleyMeka/LogLogPaidGain.lean`, `CapSet/FaintPairs.lean`, axiom-clean)
+
+* `KmStepSupplyPaidGain g`: the paid step with gain `1+g`.
+  * `kmStepSupplyPaid_iff_gain`: the old step is `g = 1/2000` (`Iff.rfl`).
+  * `kmStepSupplyPaidGain_mono`: a larger gain implies any smaller one (the bridge).
+  * `exists_gain_nat`: every `g > 0` dominates some `1/(2000q)`.
+* `km_group_bound_of_paid_supply_gain`: the iteration for any gain `g` and step count `K` with
+  `2^{ℓ+1} ≤ (1+g)^K`.
+* `km_growth_gain`: `K = kmIt(q(ℓ+1)−1) = 2000q(ℓ+1)` works for `g = 1/(2000q)`.
+* `km_card_lt_exp_of_group_bound` and `km_card_lt_exp_of_paid_supply_gain`: the gain version is
+  reduced to the existing arithmetic at the padded level `ℓ′ = q(ℓ+1)−1`.
+* `LogLogFreePaidStepGain q C₀ λ₀`, `rothNumberNat_le_of_logLogFreePaidStepGain`,
+  `logLogFreePaidStepGain_one` (the old hypothesis is `q = 1`), and `kappa_half_gain_fits`
+  (`q = 5000` covers `κ/2`).
+* `sq_mul_le_cube`, `faint_pair_sum_le`, `faint_strong_le`.
+
+`scripts/check_axioms.py`: 1071 theorems, no disallowed axioms. `lake build --wfail` is green.
+
+### 62.5 Status
+
+* **Progress.** The gain plumbing is in Lean, and (BH‴) is now a single scalar condition
+  (faint `ℓ³` mass `≥ 0.044` below `t₀`, under (NW_κ)).
+* **Remaining gap.**
+  * Faint `ℓ³` (62.2), including the rank-versus-`dim_±` caveat.
+  * F6 (relative versions).
+* **Next.** A KM-scale structure theorem for faint spectra: dimension `≪ ℒ/η^{1−c}` per unit
+  relative mass at `η ≈ ℒ⁻³`, with explicit `ℒ`-powers. Alternatively, a Bohr-rank (instead of
+  `dim_±`) version of (NW) together with a radius-paid window.
+
+*Plain language.* Two things moved. First, the Lean machinery no longer insists that each step
+gains a fixed amount: any fixed gain, however small, now feeds into the same final bound. That is
+what the round-1 steps need. Second, the leftover bad case is now one number: the total "cubed
+size" of the very faint frequencies must be at least 0.044. The strongest known tool for
+going past this, the Bloom–Sisask machinery, works at a much coarser scale than we need, so it
+can't be used off the shelf. There is still no example and no proof.

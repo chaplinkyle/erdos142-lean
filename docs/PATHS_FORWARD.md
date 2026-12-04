@@ -464,6 +464,22 @@ So the trade-off stepping stone is complete, and only `1/6` itself remains, cond
   boosting.
 * Round 2 (F2 + F4) is deferred until (BH‴) moves.
 
+## 4d. Round 2: (BH‴) and arbitrary-gain paid steps (BJ §62, 2026-12-04)
+
+*Status.* **Lean plumbing done; (BH‴) sharpened to one scalar, not closed.**
+* **Lean `LogLogPaidGain.lean`.** Paid steps with gain `1 + 1/(2000q)` (budget `q` times larger)
+  give the same `log log`-free `r₃` bound with `B·q⁶`. The §61 step `κ/2` fits with `q = 5000`.
+  The old `LogLogFreePaidStep` is the case `q = 1`.
+* **Faint–strong pairs are cheap** (`≤ 2¹³κ`, Lean `faint_strong_le`).
+* **Remaining gap (BH‴).** Under (NW_κ), faint `ℓ³` mass `Σ_{0<ĥ<t₀}|μ̂|³ ≥ 0.044`
+  (Lean `faint_pair_sum_le`).
+* **Bloom–Sisask (arXiv:2007.03528)**, read in full at Prop 8.1, Thm 9.1, Prop 11.8 and
+  Lemma 7.10, works at Roth scale: increments of rank `≥ α^{-1/k}`, with hidden
+  `log(4/α)^{C}` factors. It is not usable at the KM scale `ℒ⁴`.
+* Thirteen angles are in BJ 62.3. Niveau, Behrend and random families are excluded as
+  counterexamples, with an open caveat that `dim_±` overcounts Bohr-rank-structured carriers.
+* Round 3 (F2 + F4) is deferred.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

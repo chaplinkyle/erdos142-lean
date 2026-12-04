@@ -664,6 +664,11 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * It needs carrier mass `≳ ℒ³/log ℒ`.
 * Lean core: `CapSet/LargeSpectrumGreedy.lean`. Still open: (BH‴) and F6.
 
+*Status (round 2, BJ §62).*
+* Lean now accepts paid steps of any constant gain (`LogLogFreePaidStepGain q`, constant `B·q⁶`).
+* (BH‴) is reduced to one scalar: faint `ℓ³` mass `Σ_{0<ĥ<t₀}|μ̂|³ ≥ 0.044` under (NW_κ).
+* Bloom–Sisask's non-smoothing machinery works at Roth scale and does not apply here.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
