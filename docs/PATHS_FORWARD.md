@@ -548,6 +548,29 @@ So the trade-off stepping stone is complete, and only `1/6` itself remains, cond
 * **Correction.** The first Round-6 shell run used non-deficit directions. It is superseded by
   `shell_phi.py`.
 
+## 4i. Round 7: threshold-set ambients (BJ §67, 2026-12-04)
+
+*Status.* **Threshold-set geometry in Lean; `ThresholdPairs ⟹ bound`; one-boundary L²
+almost-periods are `d`-free; the `log log` re-enters through old cube walls or through depth.**
+* **Lean `Bohr/Threshold.lean`.**
+  * Size bound.
+  * L∞ almost-periods (`T_s + t ⊆ T_{s−η}`).
+  * The L² shift identity `Σ(f(x+t)−f(x))² = |G|/2 Σwᵢ²‖χᵢ(t)−1‖²` and the one-boundary
+    crossing bound.
+  * Regular threshold, double-counting transfer, step cost identity.
+* **Lean `KelleyMeka/ThresholdStep.lean`.** `ThresholdPairs` (constant shrink `θ ≥ λ₀`, pair
+  count) `⟹ WidthKMStep ⟹` log-log-free `1/6`; it meets `PaidUpgrade`.
+* **Paper.**
+  * Inside the Bohr-state ledger the old cube's `|Γ|θ` wall loss returns. Taking `E = A`,
+    `ThresholdPairs` becomes a constant-width self-correlation statement.
+  * In a threshold-state ledger the companion width is `ε^{3/2}/κ`, which is `d`-free and
+    non-accumulating. By Borell / Gaussian isoperimetry, no ambient beats `ε/√V`.
+* **Numerics.**
+  * Linear-term CV `≈ 1.4/√d` at `κ = 1`.
+  * Single half-space (forgetting) ambient: about 2× the quadrant cost, saturating in depth.
+* **Prior art.** Ruzsa niveau sets (1991), Green–Ruzsa, Sanders (2011), Croot–Łaba–Sisask,
+  KM, Bloom–Sisask, quadratic level sets (arXiv:2409.07962). No novelty is claimed.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

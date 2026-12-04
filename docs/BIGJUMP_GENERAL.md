@@ -9197,3 +9197,200 @@ part. We tested the idea that many weak signals reinforce each other like indepe
 natural family of models they do not, and no small box captures the gain. What does capture it
 there is a "threshold set": the points where the many weak signals add up past a cutoff. That
 points the next attack at threshold sets rather than boxes.
+
+## 67. Round 7: threshold-set ambients in Lean; a threshold step feeds the width ledger; where the `log log` re-enters (2026-12-04)
+
+**Headline.**
+* **Lean, `Bohr/Threshold.lean`.** Volume, almost-period and regularity theory for threshold
+  (niveau) sets `T_s = {x : Σ_{i∈S} wᵢ Re χᵢ(x) ≥ s}`, analogous to `Bohr/WidthVector.lean`.
+* **The structural advantage, proved in Lean.** A threshold set has **one boundary**.
+  * `sum_sq_cosSum_shift_eq`: `Σₓ (f(x+t) − f(x))² = |G|/2 · Σ wᵢ²‖χᵢ(t) − 1‖²`.
+  * `card_cross_le`: `#{f(·+t) ≥ s > f} ≤ shell + Σ(Δf)²/η²`.
+  * Together these give L² almost-periods whose per-direction width does **not** depend on the
+    number of directions `d`. A Bohr set has `d` boundaries, so it needs width `≍ 1/d`.
+* **Lean, `KelleyMeka/ThresholdStep.lean`.** `ThresholdPairs ⟹ WidthKMStep ⟹` log-log-free
+  `1/6`. A threshold step with an L²-type pair count and a **constant** shrink `θ ≥ λ₀` meets
+  `PaidUpgrade` (`paidUpgradeAt_of_thresholdPairsAt`). The transfer is pure double counting; no
+  containment `E + P ⊆ E′` is needed.
+* **Where the `log log` re-enters (paper).**
+  1. Inside the Bohr-state ledger, the *old* Bohr state is a cube with `|Γ|` boundaries. For an `A`
+     spread over it, the pair count at constant `θ` loses a fraction `≈ |Γ|θ`. That is Bourgain's
+     `1/d` again.
+  2. In a threshold-state ledger the companion width is `≍ ε^{3/2}/κ` (`κ` = depth). By Gaussian
+     isoperimetry / Borell noise stability (classical), half-spaces are optimal. So in the CLT
+     regime no ambient of volume `e^{-V}` does better than `≍ ε/√V`, a `½ log V ≈ ½ log ℒ` cost
+     per direction. It does not accumulate, though.
+
+### 67.1 Prior art (quick search, record only; no novelty claimed)
+
+* **Niveau sets.** Ruzsa (Acta Arith. 60, 1991), threshold sets of `Σ cos(2πaⱼx/p)` for
+  `K`-independent `aⱼ`; their CLT behaviour gives the `exp((log p)^{2/3+ε})` sumset
+  construction. Green's survey "Spectral structure of sets of integers" gives the `𝔽₂ⁿ` version
+  (Green–Ruzsa). Sanders, "Green's sumset problem at density one half" (Acta Arith. 146, 2011),
+  uses niveau sets with measure concentration.
+* **Almost-periodicity.** Croot–Łaba–Sisask (CPC 22, 2013), `L^p` almost-periodicity of
+  convolutions on Bohr sets of rank `Cp/ε²`, radius `cε`. Kelley–Meka (spectral positivity,
+  sifting, almost-periodicity); Bloom–Sisask (arXiv:2309.02353, exponent `1/9`).
+* **Level sets as ambients.** Sanders ("On certain other sets of integers", arXiv:1007.5444)
+  describes Bohr sets as intersections of approximate character level sets. A recent paper runs
+  density increments relative to *quadratic* level sets in `𝔽_pⁿ` (arXiv:2409.07962).
+* **Not found** in this quick search: a density-increment iteration for 3APs on linear-phase
+  threshold ambients `{Σ wᵢ cos ≥ s}`. Gowers–Wolf (true complexity) is not about ambients. This
+  is a search note, not a novelty claim.
+
+### 67.2 Lean (`Bohr/Threshold.lean`, `KelleyMeka/ThresholdStep.lean`; 20 theorems, axiom-clean)
+
+| Lemma | Content |
+|---|---|
+| `cosSum`, `thr`, `mem_thr`, `thr_anti` | definitions; `T_{s′} ⊆ T_s` for `s ≤ s′` |
+| `sum_cosSum_eq_zero` | mean zero for nontrivial characters |
+| `card_ge_of_mean_zero` | **size:** `Σf²/(2W) − s|G| ≤ W·|T_s|` for mean-zero `|f| ≤ W` |
+| `re_shift_le`, `cosSum_shift_le`, `thr_add_mem` | **L∞ almost-periods:** `T_s + t ⊆ T_{s−η}` if `Σ|wᵢ|‖χᵢ(t)−1‖ ≤ η` |
+| `card_filter_abs_ge_mul_le` | Chebyshev |
+| `card_cross_le` | **one-boundary crossing:** `#{F′ ≥ s > F} ≤ #{s−η ≤ F < s} + Σ(F′−F)²/η²` |
+| `re_sq_eq`, `sum_sq_re_eq` | orthogonality: `Σₓ(Re Σcᵢχᵢ)² = |G|/2 Σ‖cᵢ‖²` (distinct, non-opposite `χᵢ`) |
+| `sum_sq_cosSum_shift_eq` | **L² shift identity** `Σₓ(f(x+t)−f(x))² = |G|/2 Σ wᵢ²‖χᵢ(t)−1‖²` |
+| `exists_ratio_le_thr` | **regularity:** a regular threshold exists among `J` levels |
+| `exists_translate_ge_of_pairs` | **transfer:** `m` good pairs `⟹` some `y` with `|E|·#{a : y−a ∈ P} ≥ m` |
+| `log_vol_eq` | **step cost identity:** `log(|G|/|T|) = log gain + log(|A|/|A∩T|)` |
+| `neg_mem_bohrW` | width-vector Bohr sets are symmetric |
+| `ThresholdPairsAt`, `widthStepAt_of_thresholdPairsAt` | named hypothesis `⟹ WidthStepAt` (paid, any `C₀ ≥ 0`) |
+| `paidUpgradeAt_of_thresholdPairsAt` | it meets (b) `PaidUpgradeAt` |
+| `widthKMStep_of_thresholdPairs`, `rothNumberNat_le_of_thresholdPairs` | global chain to the log-log-free `1/6` |
+
+The axiom check covers 1144 theorems with no disallowed axioms; `lake build --wfail` is green.
+
+*Tooling note.* During this round a malformed `AxiomCheck.lean` (truncated by my own edit, then
+restored from git) produced `0 theorems checked; errors: 0`. `check_axioms.py` does not count
+Lean `error:` lines. Worth hardening, but I did not change it this round.
+
+### 67.3 Threshold-set theory (paper, on top of the Lean lemmas)
+
+* **Size.**
+  * Generally (Lean): `|T_s| ≥ (σ²/(2W) − s)|G|/W` with `σ² = Σf²/|G|` and `W = ‖f‖_∞`. This is
+    only nontrivial for `s ≲ σ²/W`.
+  * For `K`-independent frequencies (Ruzsa), `f/σ` is approximately Gaussian and
+    `|T_{κσ}| ≈ Q(κ)|G|`. The volume cost is `≈ κ²/2`.
+* **Almost-periods.**
+  * L∞ version (Lean): the Bohr set `B_S(η/Σ|w|)`. For flat weights this is width `η/d`.
+  * L² version (Lean identity + Chebyshev): for `t` with `‖χᵢ(t) − 1‖ ≤ δ` for all `i`, we get
+    `|T Δ (T+t)| ≤ shell(η) + |G|δ²σ²/η²`.
+  * For depth `κ` the shell has relative size `≈ κη/σ`. Choosing `η = εσ/κ` and
+    `δ = ε^{3/2} Q(κ)^{1/2}/κ` makes `|TΔ(T+t)| ≤ 2ε|T|`.
+  * **No dependence on `d`.** A Bohr cube of rank `d` needs `δ ≍ ε/d`, because each of its `d`
+    faces contributes.
+* **Pointwise version** (needed for transfer). For a fixed `a`, as `t` ranges over the Bohr
+  companion `P`, `f(a+t) − f(a)` has variance `≤ ‖M‖_op Σwᵢ²`. Here `M` is the Gram matrix of the
+  phases on `P`. Call the condition `‖M‖_op ≲ δ²` **second-moment isotropy (ISO)**. It holds when
+  the phase vector is near-uniform on a box, e.g. for `K`-independent frequencies with
+  `K ≳ 1/δ`. It fails for strongly related frequencies; that is the low-dimensional, Chang-type
+  case.
+* **Regularity** (Lean). Among `J` threshold levels with total volume ratio `R`, one has
+  consecutive ratio `≤ R^{1/J}`.
+* **Step cost** (Lean identity). Moving to `T` costs `log gain + log(1/P_A(T))`, so the step is
+  paid iff `A` keeps a `gain^{-O(1)}` fraction of its mass in `T`. If `A` concentrates in the
+  shell, the shell itself is a paid step: its gain and its cost are both `≈ log(1/shell)`.
+
+### 67.4 Squaring with Theorem 59.4 (companion cost)
+
+Theorem 59.4 says `log(N/|AP|) ≥ dim_η/8`. The threshold companion `B_{S}(δ)` with `d`-free
+`δ` costs `d log(1/δ) = d·O(log(κ/ε))`. That is consistent with `≥ d/8`, so there is no
+contradiction. Threshold sets meet the 59.4 lower bound up to the factor `log(κ/ε)`, whereas
+Bohr cubes pay `log(d/ε)`. In the language of §59, this is **(MA3) in part**: the
+almost-periodicity is still translation-based, but L² rather than L∞, and it is charged to the
+one boundary instead of `d` boundaries.
+
+### 67.5 Angles (12), including counterexample attempts
+
+1. **L∞ almost-periods** (Lean `thr_add_mem`). Width `η/Σ|w|`, i.e. `1/d` for flat weights.
+   This is no better than Bohr sets.
+2. **L² almost-periods** (Lean identity + crossing bound). The width is `d`-free and depends on
+   the depth `κ`. This is the main structural gain.
+3. **Transfer without containment** (Lean `exists_translate_ge_of_pairs`). A pair count
+   suffices, so the L² version can be used in the ledger.
+4. **Plugging into the Bohr ledger** (Lean `ThresholdStep.lean`). `ThresholdPairs` with constant
+   `θ ≥ λ₀` gives paid `WidthStepAt` / `PaidUpgrade`.
+5. **Obstruction inside the Bohr ledger (paper).** The pair set `P` includes the old directions
+   `Γ` at width `θρ`. For `A` spread over the old cube `B`, the fraction of pairs leaving the
+   increment region is `≈ |Γ|θ`. Constant `θ` then needs a gain `≥ e^{Ω(θ|Γ|)}`, which is
+   Bourgain's `1/d` regularity again.
+   * Taking `E = A` turns `ThresholdPairs` into "the `P`-average of `|A∩(A−p)|/|A|` is
+     `≥ (1+g)α_B`", a constant-width self-correlation statement. KM-type spectral positivity is
+     the natural source for it, and it is open at constant width.
+   * Random `A` in `B` violates it, but random `A` is not 3AP-free. So this is not a
+     counterexample: as with (PD_d), any proof must use 3AP-freeness.
+6. **Counterexample attempt: planted nested cubes.** Take `A ⊆ B_k ⊂ … ⊂ B_1` with cube-shaped
+   increments. A threshold set containing a rank-`d` cube has volume `≥ C^d` times the cube's
+   (an ℓ²-ball around an ℓ∞-box), so cube-shaped increments cannot be represented by threshold
+   sets. They force Bohr states. A 3AP-free version (Behrend content inside `B_k`) is
+   consistent with the bound, so it is an obstruction to *threshold-only* iteration, not to the
+   theorem.
+7. **Single-scale count** (`scratch/r7/niveau_cv.py`, `N = 200003`). The linear-term size, the
+   CV of `1_T∗1_T(2·)` on `T`, is:
+   * `κ = 1`: 0.72, 0.39, 0.21, 0.107 at `d = 4, 16, 64, 256`, i.e. `≈ 1.4/√d`;
+   * `κ = 2`: 1.65, 1.03, 0.77, 0.66.
+
+   The 3AP density of `T` is `μ³(1 + O(e^{cκ²}/d))`. So threshold ambients are single-scale
+   pseudorandom only to *polynomial* accuracy in `d`. An adversarial `A′` placed where
+   `1_T∗1_T(2·)` is low makes the linear term an increment onto a weighted ambient, which is
+   the §59.3 loop. (MA2) is not solved.
+8. **Forgetting ambient: a single half-space ("Neyman–Pearson")** (`scratch/r7/np_halfspace.py`,
+   `np_bigk.py`, Gaussian model). After a tilt `b` in a new direction, compare the next ambient
+   as a quadrant `T ∩ {g ≥ t}` (two boundaries) with a single half-space
+   `{F cos φ + g sin φ ≥ s}` (one boundary).
+   * Minimal cost for gain 1.5 at `b = 0.3`: quadrant 1.74; half-space 2.52, 2.83, 3.13, 3.37,
+     3.60, 3.52 at depth `k = 0, 1, 3, 6, 10, 20`.
+   * So the one-boundary ambient costs about **2× per step and saturates in `k`**. Forgetting is
+     affordable in this model. It is a model of a tilt, not of an arbitrary `A`.
+9. **Isoperimetric lower bound (paper, classical tools).** In the CLT regime, Borell's noise
+   stability (half-spaces are the most stable sets) shows that every ambient of Gaussian volume
+   `e^{-V}` has relative boundary `≳ √(2V)`. So the companion width cannot beat `≍ ε/√V`.
+   Threshold sets are optimal, and the depth cost `log √V` is intrinsic to translation
+   companions in this regime.
+10. **Bookkeeping in a threshold-state ledger (paper, conditional).**
+    * The ambient volume `V` is paid by gains at rate `≈ 2` (angle 8), so `V = O(ℒ)` and
+      `κ ≈ √(2V)`.
+    * The companion `P` (all `D` directions, width `ε^{3/2}/κ`) is not nested. Its cost
+      `D log(κ/ε^{3/2})` enters each step's count but **does not accumulate**.
+    * If a threshold-state KM step existed with `M = O(u⁴)` new directions per step, the final
+      count would need `log N ≳ V + D log κ ≈ u⁵ log u`.
+    * That beats both the target and the known exponents (Bloom–Sisask `1/9`), so the
+      hypothesis is surely at least as hard as the problem. It is recorded as bookkeeping only.
+11. **K-independence vs Chang dichotomy (paper).** (ISO) holds for `K`-independent directions.
+    Strong additive relations among the directions mean low `K`-dimension, which is
+    Chang-cheaper. A quantitative dichotomy "ISO or a cheaper rank" is not available.
+12. **Gibbs (soft-threshold) ambients** `ν ∝ e^{tf}`. These have no boundary, but
+    `‖ν(·+t) − ν‖₁ ≈ tδσ` with `t ≈ κ/σ` gives the same `ε/κ` width. They are equivalent to
+    threshold sets for this purpose.
+
+### 67.6 Status and exact remaining gap
+
+* **Progress.**
+  * Threshold-set geometry is in Lean: size, L∞ and L² almost-periods, regularity, transfer and
+    step cost.
+  * `ThresholdPairs ⟹ WidthKMStep ⟹` log-log-free `1/6` is in Lean, so a threshold step with a
+    constant-`θ` pair count meets `PaidUpgrade`.
+  * One-boundary L² almost-periods are `d`-free (Lean identity), which beats Bohr cubes (`1/d`).
+* **Remaining gap**, either:
+  1. **`ThresholdPairs` for 3AP-free `A`** in the Bohr-state ledger. That is a constant-width
+     self-correlation / pair count that beats the old cube's `|Γ|θ` boundary loss. Random `A`
+     violates it, so 3AP-freeness must be used; or
+  2. **a threshold-state ledger**, with states that are threshold sets. Its pieces:
+     * a KM step whose output is again a threshold set;
+     * (ISO) for the companion;
+     * a two-scale count with the `d`-free companion.
+
+     The depth cost `log(κ/ε)` is then non-accumulating, but by isoperimetry it is
+     unavoidable.
+  3. Separately, (a) `KMStepPoly` is still not in Lean.
+
+*Plain language.* We built the theory of "threshold rooms": regions where a sum of many waves
+exceeds a cutoff. Lean now checks how big such rooms are, how far you can shift them while
+staying mostly inside, and how to hand a threshold room to the existing bookkeeping as a
+cheap zoom-in. The good news is that a threshold room has a single wall, so the allowed shift
+does not shrink as the number of waves grows. A box-shaped Bohr room has one wall per wave, and
+that is where the extra `log log` has always come from. The catch is that the existing
+bookkeeping still lives in box rooms, whose walls come back. Moving the bookkeeping entirely to
+threshold rooms leaves a smaller cost: the deeper the room, the thinner its wall. A classical
+geometric fact says no room shape avoids that cost. Unlike before, though, it no longer piles
+up from step to step.
