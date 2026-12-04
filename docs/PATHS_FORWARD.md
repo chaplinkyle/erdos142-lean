@@ -447,6 +447,23 @@ So the trade-off stepping stone is complete, and only `1/6` itself remains, cond
      implication.
   3. (MA1) forgetting ambients, by numerics and Theorem 59.4 across several steps.
 
+## 4c. Round 1: settling (BH″) (BJ §61, 2026-12-04)
+
+*Status.* **Sharp reduction, not settled.**
+* Bloom's weighted large-spectrum theorem (J. LMS 2016, Thm 4.1), run greedily, bounds the
+  `ĥ`-mass at every level `t ≥ t₀ ≈ 2³⁰ℒ⁻⁶log²ℒ` whenever no `D₁`-dimensional piece has mass
+  `κ = 2·10⁻⁷`: `m(t) < max(2κ, 2²⁸κℒ_B/(tD₁))`. If such a piece does exist, Lemma 58.6 gives a
+  paid small step.
+* So weak-weak pairs with `ĥ(γ) ≥ t₀` carry `≤ 0.036` of the `0.082` deficit.
+* **Remaining gap (BH‴).** Deficit `≥ 0.041` on `γ` with `|μ̂(γ)| < 2¹⁵ℒ_B/D₁`, on mass
+  `≳ ℒ³/log ℒ`, with no `D₁`-dimensional piece of mass `κ`.
+* **Lean.** The greedy, level-mass and pair-sum core is in `CapSet/LargeSpectrumGreedy.lean`
+  (axiom-clean), with Bloom's theorem as an explicit hypothesis.
+* Thirteen angles are tabulated in BJ 61.6. The two that worked are the greedy weighted Bloom
+  extraction and the mixed-pair bound. The next lead is Bloom–Sisask non-smoothing / spectral
+  boosting.
+* Round 2 (F2 + F4) is deferred until (BH‴) moves.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

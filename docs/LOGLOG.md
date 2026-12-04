@@ -657,6 +657,13 @@ small steps gives `ℒ⁶(log ℒ)^{1−γ}`, i.e. a gauge `(log log N)^{−(1�
 proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathematics), then F2–F7
 (Lean engineering or paper-to-Lean), listed in BJ §60.5.
 
+*Status (round 1, BJ §61).* (BH″) is reduced to **(BH‴)**.
+* Greedy use of Bloom's weighted large-spectrum theorem (2016, Thm 4.1) shows that, absent a
+  paid `D₁`-dimensional window, weak-weak deficit can only live at `ĥ(γ) < t₀ ≈ 2³⁰ℒ⁻⁶log²ℒ`.
+  This squares the old threshold `ℒ⁻³log ℒ`.
+* It needs carrier mass `≳ ℒ³/log ℒ`.
+* Lean core: `CapSet/LargeSpectrumGreedy.lean`. Still open: (BH‴) and F6.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

@@ -8407,3 +8407,155 @@ traced to one kind of configuration: weak frequency patterns spread over more th
 directions with no small concentrated piece. Equivalently, on the other route, ambients that cannot
 forget their old directions. The other missing pieces are bookkeeping and translation into Lean.
 We have neither an example of the bad configuration nor a proof that it can't occur.
+
+## 61. Round 1: settling (BH″) (2026-12-04)
+
+Target: the exact gap (BH″) of §58.9 / F1 of §60.5. Setting is §54/§58 (TG-0, `G = ℤ/N`, `N`
+odd, `ĥ = |μ̂_A|²`, `a = |μ̂_A|`, `ĥ_f ≤ ĥ`, weak-weak pairs carry
+`W = Σ_{weak-weak} ĥ_f(γ)a(2γ) ≥ 0.082` at level `u₀′ = 2ℒ^{-3}(1+log(ℒ+1))`,
+`D₁ = ℒ⁴/(1+log(ℒ+1))`). Claims are marked **(Lean)**, **(paper)**, **(literature)**,
+**(numerics, scratch only)**.
+
+**Verdict.** (BH″) is neither excluded nor realised, but it is **sharply reduced**. Bloom's
+weighted large-spectrum theorem, run greedily, excludes every weak-weak configuration whose deficit
+sits at `ĥ(γ) ≥ t₀ := (2¹⁵ℒ_B/D₁)² ≈ 2³⁰(1+log(ℒ+1))²ℒ⁻⁶`. Only the **very weak** regime
+(BH‴) below is left. Its carrier must have `ĥ`-mass `≳ ℒ³/log ℒ` (the (BH″) carrier only needed
+`≍ ℒ^{3/2}/√log ℒ`), sitting entirely at `|μ̂| < 2¹⁵ℒ_B/D₁`.
+
+### 61.1 Literature input: Bloom's Theorem 4.1 (literature, verified from the text)
+
+T. F. Bloom, *A quantitative improvement for Roth's theorem on arithmetic progressions*,
+J. LMS 93 (2016), arXiv:1405.5800, **Theorem 4.1** (with `B = G`, so `Δ_ε(B) = {0}`):
+
+> Let `f : G → ℂ`, `α = ‖f‖₁/(‖f‖_∞|G|)`, and `ω ≥ 0` supported on
+> `Δ_η(f) = {γ : |f̂(γ)| ≥ η‖f‖₁}`. Then some `Δ′ ⊆ Δ_η(f)` has `Σ_{Δ′}ω ≥ 2⁻¹²η‖ω‖₁` and is
+> `2¹⁴ℒ_B(α)η⁻¹`-covered, i.e. `Δ′ ⊆ ⟨Λ⟩ = {Σ ε_λλ : ε_λ ∈ {0,±1}}` with
+> `|Λ| ≤ 2¹⁴ℒ_B(α)/η`. Here `ℒ_B(δ) = 2 + ⌈log(1/δ)⌉`.
+
+Theorem 1.6 there is the special case `ω = 1_{Δ_η}`. The point for us is that the weight is
+**arbitrary**, so we may take `ω = ĥ·1_R` for any `R ⊆ {ĥ ≥ t}∖{0}` (`η = √t`, `f = 1_A`).
+Replacing `Δ′` by `Δ′ ∩ R` keeps the mass, and `⟨Λ⟩`-covering passes to subsets. Bloom's own
+§5 applies this theorem dyadically. So the use below is standard, not new.
+
+### 61.2 The no-window hypothesis
+
+**(NW_κ).** Every `S ⊆ Ĝ∖{0}` with `dim_±(S) ≤ D₁` has `Σ_S ĥ < κ`.
+
+If (NW_κ) fails, Lemma 58.6 (which holds for **any** `P ⊆ Ĝ∖{0}`, not just the carrier) gives a
+step of gain `≥ 1 + κ/2` with `≤ D₁` births. That is a Path 8 small step. The constant `ε/4` of
+58.6(2) becomes `κ/2`, which multiplies the number of small steps by a constant factor only.
+The second and third (BH″) conditions are both implied by (NW_κ) once `κ ≤ ε/2`. So we argue
+under (NW_κ) with an absolute constant `κ`, fixed in 61.4.
+
+### 61.3 Level-mass bound (Lean core + literature)
+
+Let `m(t) = Σ_{γ≠0, ĥ(γ) ≥ t} ĥ(γ)`.
+
+**Proposition 61.3.** Under (NW_κ), for every `t ≥ t₀ = (2¹⁵ℒ_B/D₁)²`:
+`m(t) < max(2κ, K′/t)` with `K′ = 2²⁸κℒ_B/D₁ = 2²⁸κu′`, `u′ := ℒ_B/D₁ ≈ ℒ⁻³(1+log(ℒ+1))`.
+
+*Proof.*
+* Take `S = {ĥ ≥ t}∖{0}` and weight `w = ĥ`. Theorem 4.1 is the oracle `hext`, with
+  `c = 2⁻¹²√t` and `d₀ = 2¹⁴ℒ_B/√t`. `dim_±` is subadditive (`⟨Λ₁⟩ ∪ ⟨Λ₂⟩ ⊆ ⟨Λ₁∪Λ₂⟩`).
+* `t ≥ t₀` is exactly `2d₀ ≤ D₁`.
+* **(Lean `greedy_cover`)** `k` rounds leave mass `≤ (1−c)ᵏm` at dimension `≤ kd₀`.
+* **(Lean `exists_window`)** If `m ≥ 2κ` and `cmk ≥ 2κ`, some piece of dimension `≤ kd₀` has
+  mass `≥ κ`. The proof uses `(1−c)ᵏ(1+ck) ≤ 1`.
+* **(Lean `mass_lt_of_no_window`)** With `k = ⌈2κ/(cm)⌉`, (NW_κ) forces `m < 2κ` or
+  `mcD₁ < 4κd₀`.
+* **(Lean `bloom_constant`)** With Bloom's `c`, `d₀`, the bound `4κd₀/(cD₁)` equals
+  `2²⁸κℒ_B/(tD₁)`. ∎
+
+Bloom's theorem is a hypothesis of the Lean lemmas, not formalised.
+
+### 61.4 The deficit above `t₀` is small (paper; constant checked numerically)
+
+Write the weak-weak deficit as `W ≤ Σ_{γ∈C} ĥ(γ)a(2γ)` over the weak-weak class `C` (using
+`ĥ_f ≤ ĥ`). Split `C` by the level of `γ`.
+
+1. **`ĥ(γ) ≥ t₀`, `ĥ(2γ) ≥ t₀`.** Use dyadic layers `I_j = {ĥ ∈ [2^{-j-1}, 2^{-j})}`, with
+   masses `ℓ_j ≤ L_j := max(2κ, 2K′2^j)` by 61.3.
+   * For `γ ∈ I_j`, `2γ ∈ I_k`, **(Lean `pair_sum_le`)** plus injectivity of `γ ↦ 2γ` gives
+     `S_{jk} ≤ 2^{-j/2}√(L_jL_k)`.
+   * **(Lean `pair_sum_le_of_le`)** gives `S_{jk} ≤ 2^{-k/2}L_j`.
+   * Taking the minimum, in the `K′` regime `Σ_k S_{jk} ≤ 2K′·5.84·2^{j/2}`. Summing to the last
+     layer above `t₀` gives `≤ 28.3K′/√t₀ = 28.3·2¹³κ`. The `2κ` regime adds `≤ 40κ`.
+   * Exact summation over all layers, with `L_j = 2κ + 2K′2^{j+1}` and `u′` from `10⁻⁵` to
+     `10⁻²⁰` (scratch `r1_constant.py`), gives `≤ 1.66·10⁵κ`.
+2. **`ĥ(γ) ≥ t₀ > ĥ(2γ)`.** `pair_sum_le_of_le` with `s = √t₀` gives
+   `≤ √t₀·m(t₀) ≤ max(2κ√t₀, K′/√t₀) ≤ 2¹³κ`.
+
+So pairs with `ĥ(γ) ≥ t₀` carry `≤ 1.8·10⁵κ` in total. **Fix `κ = 2·10⁻⁷`**, which makes this
+`≤ 0.036 < 0.041`.
+
+### 61.5 What is left: (BH‴) (paper)
+
+**Theorem 61.5.** Suppose (NW_κ) holds with `κ = 2·10⁻⁷` (otherwise there is a paid small step).
+Then the very-weak carrier `P₃ = {γ ∈ C : ĥ(γ) < t₀}` satisfies:
+* (i) `Σ_{P₃} ĥ_f(γ)a(2γ) ≥ 0.041`;
+* (ii) `M₃ := Σ_{P₃}ĥ ≥ 6·10⁻⁷/u′ = 6·10⁻⁷ℒ⁴/(ℒ_B(1+log(ℒ+1))) ≈ 6·10⁻⁷ℒ³/(1+log(ℒ+1))`;
+* (iii) every subset of dimension `≤ D₁` has mass `< κ`.
+
+*Proof of (ii).* Split (i) by the level of `2γ`.
+* `ĥ(2γ) < t₀` contributes `≤ √t₀M₃`.
+* `ĥ(2γ) ≥ t₀` contributes `≤ √t₀√M₃√m(t₀) ≤ √(M₃·max(2κt₀, K′))` (Lean `pair_sum_le`, `s = √t₀`).
+* Hence `M₃ ≥ min(0.0205/√t₀, 0.041²/(4K′))`. With `√t₀ = 2¹⁵u′` this is `≥ 6.2·10⁻⁷/u′`. ∎
+
+**(BH‴), the exact remaining gap.** A weak-weak configuration in which deficit `≥ 0.041` is
+carried by `γ` with `|μ̂_A(γ)| < 2¹⁵ℒ_B/D₁`, on `ĥ`-mass `≳ ℒ³/log ℒ`, with no `D₁`-dimensional
+piece of mass `κ`. Compared with (BH″):
+* the level drops from `ĥ ≲ ℒ⁻³log ℒ` to `ĥ ≲ ℒ⁻⁶log²ℒ`;
+* the required mass rises from `ℒ^{3/2}` to `ℒ³` (up to logs);
+* Chang allows such sets to span up to `2ℒ/t₀ ≈ ℒ⁷` dimensions, so (BH‴) is not excluded by
+  counting.
+
+**Why the method stops at `t₀`.** One Bloom round at level `t` costs `2¹⁴ℒ_B/√t` dimensions. At
+`t₀` this equals `D₁/2`, the whole small-step budget. Below `t₀` a single round is already over
+budget. The big-jump budget (`dim ≤ ℒ⁴`, mass `2ℒ^{c′}`) moves the edge only by `log²ℒ`, and the
+resulting pair bound `≍ 2¹⁴ℒ^{c′}` is not small. To go lower one needs a large-spectrum structure
+theorem with dimension `≪ ℒ/η^{1−c}` per unit relative mass at `η ≈ ℒ⁻³`, which is beyond
+Theorem 4.1. The natural lead is the additive non-smoothing / spectral-boosting machinery of
+Bloom–Sisask (arXiv:2007.03528, §§8–11; literature, record only). It targets exactly the
+"large spectrum, Bloom's lemma not enough" case, but its gains are of the form `η^{c}` with a tiny
+`c` and are not quantified for this range.
+
+### 61.6 The angles (ten-plus)
+
+| # | angle | outcome |
+|---|---|---|
+| 1 | Bloom-style iterated Chang (weighted Thm 4.1, greedy) | **works**: 61.3–61.5, reduction to (BH‴) |
+| 2 | Energy increment on the carrier (Shkredov / Bateman–Katz `E_{2m}`) | is the engine of Thm 4.1. `E_{2m}(Δ) ≥ αη^{2m}|Δ|^{2m}` is all a pure carrier yields, so nothing beyond angle 1 |
+| 3 | Sanders' local Chang (math/0605520) / relative Chang | Thm 4.1 is already relative (`Δ_ε(B)`-covering for a Bohr set `B`), so 61.3 transfers to TG-d with the §54.8 control caveats. This is partial F6 evidence, paper only |
+| 4 | Bogolyubov–Ruzsa on the large spectrum | needs small doubling of the spectrum, which a (BH‴) carrier need not have. With energy instead it collapses to angle 2 |
+| 5 | Almost-periodicity relative to the carrier | the companion cost `≥ dim_η/8` (Thm 59.4) applies unchanged, so no gain at `dim > ℒ⁴` |
+| 6 | Entropy / sifting decomposition | the dual of sifting is the random subset in the first case of Bloom's proof (`‖ω‖₂` large), already inside angle 1 |
+| 7 | Slice-rank / polynomial-method analogue | no `ℤ/N` analogue. In `F₃ⁿ` Ellenberg–Gijswijt makes the question moot |
+| 8 | Random-subspace / random-quotient restriction | `ℤ/N` (prime) has no subgroups. Random dilation + projection loses mass in proportion to dimension (§52 note). No gain |
+| 9 | Arithmetic-regularity dichotomy | tower-type complexity, far over the `ℒ⁴` budget |
+| 10 | Big-jump budget instead of `D₁` | moves `t₀` by `log²ℒ` only; the pair bound `≍ 2¹⁴ℒ^{c′}` is not small (61.5) |
+| 11 | Mixed-level pairs (`ĥ(γ) ≥ t₀ > ĥ(2γ)`) | **works**: `≤ 2¹³κ` (61.4.2), so only `γ` itself needs to be very weak |
+| 12 | Counterexample search, numerics (`scratch/r1_levels.py`, not committed) | greedy 3AP-free `A ⊆ ℤ/20011` (`α = 0.015`, deficit `0.78`) and greedy cap in `F₃⁸` (`α = 0.040`, deficit `0.90`): `≥ 80%` / `≥ 92%` of `Σ ĥ a(2γ)` sits at `ĥ < 0.01` / `< 0.025`, i.e. `ĥ ≈ α²…α`. At these sizes `ℒ⁻⁶ ≈ α²`, so the regimes collapse. Consistent with (BH‴) but no asymptotic information |
+| 13 | Explicit constructions (Behrend, Riesz products) | Behrend-type sets have spectral dimension `≲ ℒ` (digits), so they are covered. The §57 products give deficit `≤ 8ℒ⁻²`. No candidate for (BH‴) |
+
+### 61.7 Lean (`CapSet/LargeSpectrumGreedy.lean`, axiom-clean, in `scripts/AxiomCheck.lean`)
+
+`greedy_cover`, `exists_window`, `mass_lt_of_no_window`, `bloom_constant`, `pair_sum_le`,
+`pair_sum_le_of_le`. These are the finitary core of 61.3–61.5. The literature input (Bloom
+Thm 4.1) is the explicit hypothesis `hext`. The dyadic summation constant of 61.4 is paper plus
+numerics.
+
+### 61.8 Status
+
+* **Progress.** (BH″) is reduced to (BH‴), with the level squared and the carrier mass squared.
+  The mixed pairs are excluded.
+* **Remaining gap.** (BH‴) of 61.5, plus F6 (relative versions). The step constant `ε/4` becomes
+  `κ/2 = 10⁻⁷` (paper: constant factor in the step count).
+* **Round 2 (F2 + F4 plumbing) not started.** (BH″) is reduced, not settled. The single Lean
+  implication "`LogLogFreePaidStep` ⇐ (BH‴) ∧ F5 ∧ F6" would also need `LogLogFreePaidStep`'s
+  gain constant `1/2000` relaxed to an arbitrary absolute constant.
+
+*Plain language.* The bad configuration is now much more specific. The leftover obstruction is
+not just a weak frequency pattern spread over many directions. It must be extremely weak, about
+the square of the previous threshold, and it has to carry about the square of the previous total
+weight. Anything stronger is caught by a known 2016 structural theorem, applied repeatedly. We
+still have neither an example of the very weak configuration nor a proof that it cannot occur.

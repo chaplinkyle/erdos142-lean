@@ -1187,3 +1187,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.ExponentTradeoff.rpow_le_div_log_rpow
 #print axioms Erdos142Lean.KelleyMeka.ExponentTradeoff.rothNumberNat_le_of_lt_sixth
 #print axioms Erdos142Lean.KelleyMeka.ExponentTradeoff.volume_exp_le_of_partial_saving
+
+-- Erdos142Lean.CapSet.LargeSpectrumGreedy
+#print axioms Erdos142Lean.CapSet.LargeSpectrumGreedy.greedy_cover
+#print axioms Erdos142Lean.CapSet.LargeSpectrumGreedy.exists_window
+#print axioms Erdos142Lean.CapSet.LargeSpectrumGreedy.mass_lt_of_no_window
+#print axioms Erdos142Lean.CapSet.LargeSpectrumGreedy.bloom_constant
+#print axioms Erdos142Lean.CapSet.LargeSpectrumGreedy.pair_sum_le
+#print axioms Erdos142Lean.CapSet.LargeSpectrumGreedy.pair_sum_le_of_le

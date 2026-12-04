@@ -139,6 +139,7 @@ import Erdos142Lean.CapSet.DoublingLadder
 import Erdos142Lean.CapSet.WeakPairs
 import Erdos142Lean.CapSet.BirthBudget
 import Erdos142Lean.CapSet.SiftedAmbient
+import Erdos142Lean.CapSet.LargeSpectrumGreedy
 import Erdos142Lean.CapSet.KFoldStability
 import Erdos142Lean.CapSet.SymmetricJump
 import Erdos142Lean.CapSet.CosetBound
