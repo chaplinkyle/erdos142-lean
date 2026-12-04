@@ -1303,3 +1303,12 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.paidUpgradeAt_of_thresholdPairsAt
 #print axioms Erdos142Lean.KelleyMeka.widthKMStep_of_thresholdPairs
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_thresholdPairs
+
+-- Erdos142Lean.KelleyMeka.PairEnergy
+#print axioms Erdos142Lean.KelleyMeka.card_pairs_singleton
+#print axioms Erdos142Lean.KelleyMeka.sum_card_translate
+#print axioms Erdos142Lean.KelleyMeka.exists_ge_sum_sq_div_sum
+#print axioms Erdos142Lean.KelleyMeka.exists_translate_ge_of_energy
+#print axioms Erdos142Lean.KelleyMeka.thresholdPairsAt_iff_paidTranslateAt
+#print axioms Erdos142Lean.KelleyMeka.paidTranslateAt_of_energyStepAt
+#print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_energyStepAt
