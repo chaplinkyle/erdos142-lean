@@ -1381,3 +1381,13 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.exists_deficit_centre
 #print axioms Erdos142Lean.KelleyMeka.weighted_sum_le_of_forall
 #print axioms Erdos142Lean.KelleyMeka.localFreqPaidTranslateAt_of_deficitCentres
+
+-- Erdos142Lean.KelleyMeka.AverageControl
+#print axioms Erdos142Lean.KelleyMeka.avgCtrl_nonneg
+#print axioms Erdos142Lean.KelleyMeka.norm_one_sub_mul_le
+#print axioms Erdos142Lean.KelleyMeka.avgCtrl_mul_le
+#print axioms Erdos142Lean.KelleyMeka.avgCtrl_inv
+#print axioms Erdos142Lean.KelleyMeka.avgCtrl_one
+#print axioms Erdos142Lean.KelleyMeka.avgCtrl_prod_le
+#print axioms Erdos142Lean.KelleyMeka.re_sum_ge_of_avgCtrl
+#print axioms Erdos142Lean.KelleyMeka.avg_form_lemma52
