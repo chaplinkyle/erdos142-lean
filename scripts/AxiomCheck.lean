@@ -1357,3 +1357,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.prod_doubling_le_card_piFinset_add
 #print axioms Erdos142Lean.KelleyMeka.pow_doubling_le_card_piFinset_add
 #print axioms Erdos142Lean.KelleyMeka.annulus_dichotomy
+
+-- Erdos142Lean.KelleyMeka.EntropyDoubling
+#print axioms Erdos142Lean.KelleyMeka.ent_prodPmf
+#print axioms Erdos142Lean.KelleyMeka.sum_conv
+#print axioms Erdos142Lean.KelleyMeka.conv_prodPmf
+#print axioms Erdos142Lean.KelleyMeka.entDoubling_prodPmf
+#print axioms Erdos142Lean.KelleyMeka.ent_eq_crossEnt_sub_relEnt
+#print axioms Erdos142Lean.KelleyMeka.entDoubling_eq_drift_sub_relEnt
