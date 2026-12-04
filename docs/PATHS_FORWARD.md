@@ -723,6 +723,10 @@ control is `d`-free too. The local structuring step still pays.**
 * Gap: a local Kelley–Meka structuring lemma, with no in-window doubling, tolerant of the
   radial/scale discrepancy.
 
+### 4r. Per-centre structuring on 2-D axial windows (round 16, BJ §76)
+
+*Status: partial.* The Chang–Sanders 1/d² is two factors: Lemma 4.12 regularity and Lemma 4.8 pointwise control. Only the second is max-vs-average. Both vanish on Gaussian and 2-D axial-mixture windows in measure form (cf. Sanders arXiv:1011.0104 Lemma 3.5, already μ-relative; no novelty claim). The hybrid (tangential-Gaussian) window is flat but not regular: tangential KL is ((d−1)/2)(2r² − log(1+2r²)). The 2-D family F = {∫N(aŷ, vI)dπ} is closed and regular (d-free by data processing), and Sanders Lemma 5.2 in measure form works on it. Lean: `AverageControl.lean`, the average-form Lemma 5.2. **Open:** a dense almost-period lemma with log(1/μ(T)) = poly(ℒ) in a d-dimensional window, avoiding the shared-shift information cost (d/2)log(1 + c²Σs_i^{-2}) − O(k log d).
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

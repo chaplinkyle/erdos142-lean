@@ -766,6 +766,8 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * Still missing: a local Kelley–Meka structuring lemma with no in-window doubling.
   Floor 1206.
 
+*Status (round 16, BJ §76).* Per centre, flatness, regularity, average-form Chang (both factors of d removed) and the ℓ²→ℓ∞ increment are all d-free on 2-D axial-mixture windows. Tangential-Gaussian hybrids fail regularity. The log log factor now rests on a single step: the almost-periodicity (dense T) step, whose shared-shift sampling pays ≈ (d/2)log(1 + kc²) for any window shape.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
