@@ -9216,8 +9216,11 @@ points the next attack at threshold sets rather than boxes.
   1. Inside the Bohr-state ledger, the *old* Bohr state is a cube with `|Γ|` boundaries. For an `A`
      spread over it, the pair count at constant `θ` loses a fraction `≈ |Γ|θ`. That is Bourgain's
      `1/d` again.
-  2. In a threshold-state ledger the companion width is `≍ ε^{3/2}/κ` (`κ` = depth). By Gaussian
-     isoperimetry / Borell noise stability (classical), half-spaces are optimal. So in the CLT
+  2. In a threshold-state ledger the companion width is `≍ ε^{3/2}/κ` (`κ` = depth). This holds
+     *under (CV_T)*: the shift increment `f(x+t) − f(x)` has the same variance on `T` as on `G`.
+     The Lean-backed global Chebyshev bound gives only `ε^{3/2}Q(κ)^{1/2}/κ`, a cost of about
+     `V/2` per direction. By Gaussian isoperimetry / Borell noise stability (classical),
+     half-spaces are optimal. So in the CLT
      regime no ambient of volume `e^{-V}` does better than `≍ ε/√V`, a `½ log V ≈ ½ log ℒ` cost
      per direction. It does not accumulate, though.
 
@@ -9276,7 +9279,13 @@ Lean `error:` lines. Worth hardening, but I did not change it this round.
   * L² version (Lean identity + Chebyshev): for `t` with `‖χᵢ(t) − 1‖ ≤ δ` for all `i`, we get
     `|T Δ (T+t)| ≤ shell(η) + |G|δ²σ²/η²`.
   * For depth `κ` the shell has relative size `≈ κη/σ`. Choosing `η = εσ/κ` and
-    `δ = ε^{3/2} Q(κ)^{1/2}/κ` makes `|TΔ(T+t)| ≤ 2ε|T|`.
+    `δ = ε^{3/2} Q(κ)^{1/2}/κ` makes `|TΔ(T+t)| ≤ 2ε|T|`, provably from the Lean lemmas.
+  * The factor `Q(κ)^{1/2} = e^{-κ²/4}` comes from counting bad `x` over all of `G`. It costs
+    about `V/2` per direction.
+  * Under **(CV_T)**, i.e. `Var_{x∈T}(f(x+t) − f(x)) ≲ Var_{x∈G}`, the bad count is relative to
+    `|T|`, and `δ = ε^{3/2}/κ` suffices. (CV_T) holds in the CLT regime, where `Δf` is nearly
+    independent of `f(x)`: their covariance is `−½Σwᵢ² Re(1 − χᵢ(t)) = O(δ²σ²)`. It is not in
+    Lean.
   * **No dependence on `d`.** A Bohr cube of rank `d` needs `δ ≍ ε/d`, because each of its `d`
     faces contributes.
 * **Pointwise version** (needed for transfer). For a fixed `a`, as `t` ranges over the Bohr
@@ -9294,7 +9303,8 @@ Lean `error:` lines. Worth hardening, but I did not change it this round.
 ### 67.4 Squaring with Theorem 59.4 (companion cost)
 
 Theorem 59.4 says `log(N/|AP|) ≥ dim_η/8`. The threshold companion `B_{S}(δ)` with `d`-free
-`δ` costs `d log(1/δ) = d·O(log(κ/ε))`. That is consistent with `≥ d/8`, so there is no
+`δ` costs `d log(1/δ) = d·O(log(κ/ε))` under (CV_T), or `d·(V/2 + O(log(κ/ε)))` from the Lean
+bound alone. That is consistent with `≥ d/8`, so there is no
 contradiction. Threshold sets meet the 59.4 lower bound up to the factor `log(κ/ε)`, whereas
 Bohr cubes pay `log(d/ε)`. In the language of §59, this is **(MA3) in part**: the
 almost-periodicity is still translation-based, but L² rather than L∞, and it is charged to the
@@ -9350,7 +9360,7 @@ one boundary instead of `d` boundaries.
 10. **Bookkeeping in a threshold-state ledger (paper, conditional).**
     * The ambient volume `V` is paid by gains at rate `≈ 2` (angle 8), so `V = O(ℒ)` and
       `κ ≈ √(2V)`.
-    * The companion `P` (all `D` directions, width `ε^{3/2}/κ`) is not nested. Its cost
+    * The companion `P` (all `D` directions, width `ε^{3/2}/κ` under (CV_T)) is not nested. Its cost
       `D log(κ/ε^{3/2})` enters each step's count but **does not accumulate**.
     * If a threshold-state KM step existed with `M = O(u⁴)` new directions per step, the final
       count would need `log N ≳ V + D log κ ≈ u⁵ log u`.
@@ -9377,7 +9387,7 @@ one boundary instead of `d` boundaries.
      violates it, so 3AP-freeness must be used; or
   2. **a threshold-state ledger**, with states that are threshold sets. Its pieces:
      * a KM step whose output is again a threshold set;
-     * (ISO) for the companion;
+     * (ISO) and (CV_T) for the companion;
      * a two-scale count with the `d`-free companion.
 
      The depth cost `log(κ/ε)` is then non-accumulating, but by isoperimetry it is

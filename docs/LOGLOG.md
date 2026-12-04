@@ -699,7 +699,8 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * Threshold-set geometry in Lean. `ThresholdPairs ⟹ WidthKMStep ⟹` log-log-free `1/6`.
 * One-boundary L² almost-periods have `d`-free width (Lean identity). The `log log` re-enters
   through the old Bohr cube's `|Γ|` walls (Bohr-state ledger), or through the depth `log(κ/ε)`
-  (threshold-state ledger; non-accumulating, and unavoidable by Gaussian isoperimetry).
+  (threshold-state ledger, under (CV_T); non-accumulating, and unavoidable by Gaussian
+  isoperimetry).
 
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;

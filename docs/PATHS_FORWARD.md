@@ -563,8 +563,8 @@ almost-periods are `d`-free; the `log log` re-enters through old cube walls or t
 * **Paper.**
   * Inside the Bohr-state ledger the old cube's `|Γ|θ` wall loss returns. Taking `E = A`,
     `ThresholdPairs` becomes a constant-width self-correlation statement.
-  * In a threshold-state ledger the companion width is `ε^{3/2}/κ`, which is `d`-free and
-    non-accumulating. By Borell / Gaussian isoperimetry, no ambient beats `ε/√V`.
+  * In a threshold-state ledger the companion width is `ε^{3/2}/κ` under (CV_T), which is
+    `d`-free and non-accumulating. The Lean-only bound has an extra `e^{-κ²/4}`. By Borell / Gaussian isoperimetry, no ambient beats `ε/√V`.
 * **Numerics.**
   * Linear-term CV `≈ 1.4/√d` at `κ = 1`.
   * Single half-space (forgetting) ambient: about 2× the quadrant cost, saturating in depth.
