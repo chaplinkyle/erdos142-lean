@@ -484,7 +484,7 @@ So the trade-off stepping stone is complete, and only `1/6` itself remains, cond
 
 *Status.* **Payment rule proved; concentration not forced; (BH‴) open.**
 * **Lean `BohrRankWindow.lean`.** A window `⟨Λ⟩_X` (`|Λ| ≤ M`, `ℓ¹` length `X`) is a paid step
-  in `LogLogFreePaidStepGain` iff, roughly, `8Xλ₀ ≤ (1+m/2)^{C₀}` (`window_radius_paid`,
+  in `LogLogFreePaidStepGain` if `8Xλ₀ ≤ (1+m/2)^{C₀}` (`window_radius_paid`,
   `cos_l1_combo_ge`). Short windows (`X = O(1)`) are in-chain. Long windows (`X ≈` rank, which
   is what Chang and Bloom produce) need gain `≳ ℒ^{4/C₀}` or the partial-saving gauge.
 * **Correction to §62.** The §61 small steps are long windows. Their gain fits `LogLogPaidGain`,
