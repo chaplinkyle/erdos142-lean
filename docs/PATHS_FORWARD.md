@@ -495,6 +495,21 @@ So the trade-off stepping stone is complete, and only `1/6` itself remains, cond
   This resolves the Round-2 caveat.
 * 12 angles in BJ 63.3. Round 4 (F2 + F4) is deferred.
 
+## 4f. Round 4: F3 volume ledger; phases (BJ §64, 2026-12-04)
+
+*Status.* **F3 ledger in Lean; long windows paid; (BH‴) open.**
+* **Lean `KelleyMeka/Ledger.lean`.** `ledger_iteration` mixes small steps and big jumps paid in
+  log-volume. `LedgerSupply K ⇒ r₃(N) ≤ 12N exp(-log 2·(log N/(K+4))^{1/6})` is one
+  implication, with no `log log`. `window_cost_le` shows a long window (`X ≤ K₃u⁴`) costs
+  `O(u⁵)`. This is standard Bourgain/Bloom bookkeeping (Bloom 2016 §7); no novelty claimed.
+* **Still to instantiate:** `LedgerSupply` from anisotropic Bohr sets (width vectors, volume
+  lemma, regularity, KM step with paid shrink).
+* **Phases.**
+  * Exact `𝔽₃ⁿ` sign rule `Re μ̂(γ)³ = (27/2)b₀b₁b₂`: deficit directions have one light coset.
+  * Riesz-product designed phases cannot carry faint deficit.
+  * Neither closes (BH‴). 12 angles are in BJ 64.3.
+* F2 + F4 is deferred.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

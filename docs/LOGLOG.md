@@ -675,6 +675,13 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * §61 small steps therefore also need F3 (the partial-saving iteration).
 * `ℓ³`-Chang in Lean. Behrend is excluded (sketch). (BH‴) is unchanged.
 
+*Status (round 4, BJ §64).*
+* F3 ledger in Lean (`KelleyMeka/Ledger.lean`). `LedgerSupply K ⇒` log-log-free `1/6` with
+  `B = K + 4`. Long windows cost `O(u⁵)` there.
+* Remaining: instantiate `LedgerSupply` on anisotropic Bohr sets; (BH‴); F5, F6.
+* Phases give an exact `𝔽₃ⁿ` sign rule and rule out Riesz-product faint carriers. (BH‴) is
+  unchanged.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

@@ -1222,6 +1222,7 @@ run_cmd do
 -- Erdos142Lean.KelleyMeka.Ledger
 #print axioms Erdos142Lean.KelleyMeka.ledger_iteration
 #print axioms Erdos142Lean.KelleyMeka.ledger_rate
+#print axioms Erdos142Lean.KelleyMeka.window_cost_le
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_card_bound
 #print axioms Erdos142Lean.KelleyMeka.card_lt_of_ledgerSupply
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_ledgerSupply

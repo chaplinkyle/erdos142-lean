@@ -8813,3 +8813,111 @@ checked that Behrend's classical construction is no threat. What remains is the 
 number as before: the very faint frequencies would need a total cubed size of at least 0.044.
 Nothing we know forces them into the cheap, short form, and we found no example where they avoid
 it.
+
+## 64. Round 4: F3 volume ledger in Lean; phases of faint–faint pairs (2026-12-04)
+
+Notation as in §§61–63: `u = ℓ + 1`, `α ≥ 2^{-ℓ}`, `t₀ = (2¹⁵ℒ_B/D₁)²`, faint means
+`ĥ = |μ̂|² < t₀`. Claims are marked **(Lean)**, **(paper)**, **(numerics, scratch only)**.
+
+**Verdict.**
+1. **F3 is in Lean at the ledger level.** `KelleyMeka/Ledger.lean` iterates log-volume instead of
+   one radius. Any mix of small steps (gain `1+g`, log-volume cost `c_s`) and big jumps (gain `B`,
+   cost `c_b`) ends with `|G| < T·exp(c·log(1/α))` when `c_s ≤ c log(1+g)`, `c_b ≤ c log B`.
+   `LedgerSupply K ⟹ r₃(N) ≤ 12N exp(-log 2·(log N/(K+4))^{1/6})` is one Lean implication.
+   It has no `log log`.
+2. **The Round-3 debt for long windows is paid inside the ledger** (Lean arithmetic,
+   `window_cost_le`). A window of length `X ≤ K₃u⁴` costs `M log(16X) = O(u⁴ log u)` for its own
+   `M` new frequencies. The old widths pay only their per-step shrink. With anisotropic widths
+   the length no longer multiplies into the old `D ≈ u⁵` frequencies.
+3. **(BH‴) is not closed.** Phase information gives an exact sign rule in `𝔽₃ⁿ` (64.2).
+   It also shows that bounded-density "designed-phase" (Riesz-product) examples cannot carry
+   faint deficit (64.3 #7). Neither forces the faint deficit onto a paid window. The gap is
+   unchanged in content.
+
+Prior art. Width vectors `ρ: Γ → [0,2]`, `ρ ∧ ρ′`, and an iteration that tracks
+`|B_{i+1}| ≥ exp(−cost)|B_i|` are in Bloom 2016 §7 (statement read from the stored full
+text, around Lemma 7.1). Both go back to Bourgain 1999. The ledger theorem is a formal
+packaging of that standard bookkeeping. No novelty is claimed.
+
+### 64.1 F3 in Lean (`KelleyMeka/Ledger.lean`, axiom-clean)
+
+* `ledger_iteration`. State machine `(dens, vol, Good, Inv)`. Bad states have `vol < T`. A good
+  state steps either to `dens′ ≥ (1+g)dens, vol ≤ e^{c_s}vol′` or to
+  `dens′ ≥ B·dens, vol ≤ e^{c_b}vol′`. The potential `log(vol₀/vol) − c log(dens/dens₀)` never
+  increases. Termination comes from `density_iteration` with gain `min(g, B−1)`. Conclusion:
+  `vol₀ < T·exp(c log(1/α))`.
+* `ledger_rate`. `c = max(c_s/log(1+g), c_b/log B)` pays both step types.
+* `window_cost_le`. Cost of a long window: `D s + M log(16X) ≤ (K₁s + K₂(log(16K₃)+4))u⁵`.
+* `LedgerSupply K` (def), `card_lt_of_ledgerSupply`
+  (`2N+1 < exp((K+4)u⁶)`), `rothNumberNat_le_of_card_bound` (generic wrapper),
+  `rothNumberNat_le_of_ledgerSupply`.
+
+**What the ledger does not do.** `LedgerSupply` is abstract. It says a ledger *exists*, and
+it is not yet instantiated with anisotropic Bohr sets. Instantiating it is the remaining F2/F3
+engineering:
+* Bohr sets `B_ρ(Γ)` with width vectors;
+* the volume lemma `|B ∩ B(Λ, δ)| ≥ (δ/2)^{|Λ|}|B(1/2)|` (Tao–Vu ch. 4 type);
+* regularity for width vectors (Bloom Lemma 7.1);
+* the KM step inside such a set.
+
+Because the hypothesis is abstract, `LedgerSupply` alone is close to restating the bound. Its
+value lies in the costs it allows: rate `c ≤ Ku⁵` and mixed step types. The KM step must still
+shrink the old widths by a **paid** factor `λ₀(α/α′)^{C₀}` (cost `D·C₀·log(gain)`, which
+telescopes). An unpaid `poly(ℒ)` shrink per step costs `D log ℒ` per step, which is
+`u⁶ log u` in total. That is the original `log log` source, and F1/(BH‴) is about it.
+Iterating `volume_exp_le_of_partial_saving` as such is therefore not needed for long windows.
+The partial-saving gauge remains the fallback for the KM step's own shrink.
+
+### 64.2 Exact sign rule in `𝔽₃ⁿ` (paper, elementary)
+
+For `γ ≠ 0` let `b_j = |A ∩ {γ·x = j}|/|A| − 1/3`, so `Σb_j = 0`. Then
+`μ̂(γ) = b₀ + b₁ω + b₂ω²` and **`Re μ̂(γ)³ = (27/2)·b₀b₁b₂`** (checked symbolically,
+`scratch/r4/phase.py`). In `𝔽₃ⁿ` we have `−2γ = γ`, so the 3AP count is `Σ_γ μ̂(γ)³`.
+* A direction lowers the count iff `b₀b₁b₂ < 0`: exactly one light coset and two heavy ones.
+* Directions with one heavy coset (the Meshulam increment) *raise* the count.
+* For a cap set, `Σ_{γ≠0} Re μ̂(γ)³ = −1 + 1/(α²3ⁿ)`. So
+  `(27/2)Σ_{F₋}|b₀b₁b₂| = 1 − 1/(α²3ⁿ) + (27/2)Σ_{F₊}b₀b₁b₂`.
+* Magnitude-wise this is still the `ℓ³` criterion restricted to `F₋`, so there is no new size
+  information.
+
+### 64.3 Angles (≥ 10)
+
+| # | Angle | Outcome |
+|---|---|---|
+| 1 | Sign-aware 3AP count (64.2) | Exact sign rule in `𝔽₃ⁿ`. Deficit directions are "one light coset"; no magnitude gain |
+| 2 | Cauchy–Schwarz on `⟨μ̂², μ̂(2·)⟩_F` | `≤ (Σ_F|μ̂|⁴)^{1/2}(Σ|μ̂|²)^{1/2} ≤ √t₀/α`: useless (Parseval mass `1/α`) |
+| 3 | Large sieve | In a finite group the dual large sieve is Parseval; the localized versions are Chang (already used) |
+| 4 | Halász–Montgomery large values | `Σ_Γ|μ̂|² ≤ α⁻¹(1 + |Γ|·max off-diag)`: the TT* form of Chang/energy; nothing at faint levels |
+| 5 | TT* / trilinear form | `S_F = ⟨μ−1, P_F(μ∗μ)(2·)⟩`: this is exactly the KM input, so circular for window structure |
+| 6 | Symmetric carriers | If `A` is symmetric about `x₀`, phases are trivial and only `sign μ̂(2γ)` matters (anti-concentration on `2·`). No bound |
+| 7 | Designed-phase counterexample (Riesz products on chains `γ, 2γ, 4γ…`, phases `θ_{j+1}=2θ_j+π`) | Each link gives deficit `≤ 2(a/2)³`, and density `≤ 1/α` forces `n ≲ ℓ/a` factors. Total `≲ ℓ t₀ ≈ 2³⁰ℒ⁻⁵log²ℒ ≪ 0.044`. **Bounded-density designed phases cannot carry faint deficit.** This matches the exact need `Σ_F|μ̂|² ≥ 0.044/√t₀` (§62): faint deficit is a sparse-set phenomenon |
+| 8 | Bispectrum invariance | Only `2φ(γ) − φ(2γ)` is translation-invariant; no constraint beyond the identity `Σβ = −1 + …` |
+| 9 | Dilation orbits `{2ʲγ}` | Along orbits, AM–GM gives `Σ r_j²r_{j+1} ≤ Σ r_j³`, the same `ℓ³` bound |
+| 10 | Sign-restricted Bloom greedy | Bloom Thm 4.1 is about level sets of `|μ̂|`; restricting to `F₋` only lowers mass |
+| 11 | Higher-order (U³) phases | The 3AP deficit is controlled by U²; quadratic phases are irrelevant here |
+| 12 | Coherence numerics | Faint–faint coherence `−ΣRe β/Σ|β|`, with `t` = 0.1, is 0.14–0.15 for random-greedy sets in `ℤ/3⁹` and greedy caps in `𝔽₃⁷`, and 0.57 for the Szekeres set. Heavy cancellation; not asymptotically informative |
+
+### 64.4 Status and exact remaining gap
+
+* **Progress.**
+  * F3 at ledger level in Lean (§64.1), with the end-to-end implication
+    `LedgerSupply K ⇒` log-log-free `1/6`.
+  * Long windows are paid in the ledger (`window_cost_le`).
+  * There is an exact sign rule in `𝔽₃ⁿ`.
+  * Designed-phase Riesz examples are ruled out as faint carriers.
+* **Remaining gap.**
+  1. **(BH‴)** (unchanged): under (NW_κ), faint–faint `Re Σ μ̂(γ)²μ̂(−2γ) ≤ −0.044` must be
+     shown to give a paid window. Phases did not force this.
+  2. **F2/F3 instantiation**: `LedgerSupply K` from anisotropic Bohr sets (width vectors, volume
+     lemma, regularity, KM step with paid shrink).
+  3. **F5, F6** as before.
+* F2 + F4 plumbing is deferred, because (BH‴) did not close.
+
+*Plain language.* We built the general accounting system in Lean. It lets the proof mix small
+zoom-ins, big jumps, and the "long" zoom-ins that last round could not pay for. It shows that if
+every step pays at a fixed exchange rate, the 1/6 bound follows with no `log log`. Long zoom-ins
+now fit, because each new direction is given its own width and the old ones are not squeezed.
+We also studied the signs of the faint frequencies. In one model we found an exact rule for
+which directions help. We also showed that a natural kind of "engineered" example cannot hide
+the deficit in faint frequencies. But we still cannot prove that the faint part always reduces
+to a cheap zoom. That single question is still the gap.

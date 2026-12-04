@@ -18,6 +18,8 @@ whose new frequencies sit at their own (small) widths are paid in **log-volume**
   `|G| = vol x₀ < T · exp(c log (1/α))`. Big jumps and small steps mix freely: the potential
   `log vol − c log dens` never increases.
 * `ledger_rate`: `c = max(c_s/log(1+g), c_b/log B)` pays both kinds of step.
+* `window_cost_le`: a long window (`X ≤ K₃u⁴`) costs `O(u⁵)` log-volume when only its own
+  `M` new frequencies sit at width `1/(16X)`.
 * `LedgerSupply K`: for every odd cyclic group `ℤ/(2N+1)` and every `3`-AP-free `A` of density
   `≥ 2^{-ℓ}`, such a state machine exists with `T ≤ e^{4u}` and `c ≤ K u⁵`, `u = ℓ + 1`.
 * `rothNumberNat_le_of_card_bound`: the generic `|G| < exp(B u⁶)` ⟹ `r₃` wrapper.
@@ -111,6 +113,42 @@ theorem ledger_rate {g Bg cs cb : ℝ} (hg : 0 < g) (hB : 1 < Bg) :
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) h1.le
   · calc cb = cb / log Bg * log Bg := by field_simp
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) h2.le
+
+/-- **Cost of a long window in the ledger.** A step that shrinks `D ≤ K₁u⁵` old widths at cost
+`s` each and adds `M ≤ K₂u⁴` new frequencies at width `1/(16X)`, `X ≤ K₃u⁴`, costs
+`≤ (K₁ s + K₂ (log(16K₃) + 4)) u⁵` in log-volume. The window length enters only through
+`M log(16X)`, not through the old widths. -/
+theorem window_cost_le {D M X s K₁ K₂ K₃ u : ℝ} (hu : 1 ≤ u) (hM0 : 0 ≤ M)
+    (hs : 0 ≤ s) (hD : D ≤ K₁ * u ^ 5) (hM : M ≤ K₂ * u ^ 4) (hX : 1 ≤ X)
+    (hX' : X ≤ K₃ * u ^ 4) (hK₃ : 1 ≤ 16 * K₃) :
+    D * s + M * log (16 * X) ≤ (K₁ * s + K₂ * (log (16 * K₃) + 4)) * u ^ 5 := by
+  have hu0 : 0 < u := by linarith
+  have hK₃0 : 0 < K₃ := by linarith
+  have hlogu : log u ≤ u := (log_le_sub_one_of_pos hu0).trans (by linarith)
+  have hl16 : 0 ≤ log (16 * K₃) := log_nonneg hK₃
+  have hlogX : log (16 * X) ≤ log (16 * K₃) + 4 * u := by
+    calc log (16 * X) ≤ log (16 * K₃ * u ^ 4) :=
+          log_le_log (by linarith) (by nlinarith)
+      _ = log (16 * K₃) + 4 * log u := by
+          rw [log_mul (by positivity) (by positivity), log_pow]; push_cast; ring
+      _ ≤ _ := by linarith
+  have hlogX0 : 0 ≤ log (16 * X) := log_nonneg (by linarith)
+  have hK₂0 : 0 ≤ K₂ := by
+    by_contra h; push Not at h
+    have : K₂ * u ^ 4 < 0 := mul_neg_of_neg_of_pos h (by positivity)
+    linarith
+  have h1 : D * s ≤ K₁ * u ^ 5 * s := mul_le_mul_of_nonneg_right hD hs
+  have h2 : M * log (16 * X) ≤ K₂ * u ^ 4 * (log (16 * K₃) + 4 * u) :=
+    mul_le_mul hM hlogX hlogX0 (by positivity)
+  have h3 : K₂ * u ^ 4 * (log (16 * K₃) + 4 * u) ≤ K₂ * (log (16 * K₃) + 4) * u ^ 5 := by
+    have hu4 : u ^ 4 ≤ u ^ 5 := pow_le_pow_right₀ hu (by norm_num)
+    have e : K₂ * u ^ 4 * (log (16 * K₃) + 4 * u) =
+        K₂ * log (16 * K₃) * u ^ 4 + 4 * K₂ * u ^ 5 := by ring
+    rw [e]
+    have : K₂ * log (16 * K₃) * u ^ 4 ≤ K₂ * log (16 * K₃) * u ^ 5 :=
+      mul_le_mul_of_nonneg_left hu4 (mul_nonneg hK₂0 hl16)
+    nlinarith
+  nlinarith
 
 /-- **Generic wrapper.** If every `3`-AP-free `A ⊆ ℤ/(2N+1)` of density `≥ 2^{-ℓ}` forces
 `2N + 1 < exp(B (ℓ+1)⁶)` (`B > 0`), then `r₃(N) ≤ 12 N exp(-log 2 · (log N / B)^(1/6))`. -/
