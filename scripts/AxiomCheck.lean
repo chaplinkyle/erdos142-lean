@@ -1349,3 +1349,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_kernelPaidTranslateAt
 #print axioms Erdos142Lean.KelleyMeka.widthKMStep_of_kernelPaidTranslate
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_kernelPaidTranslate
+
+-- Erdos142Lean.KelleyMeka.DoublingBarrier
+#print axioms Erdos142Lean.KelleyMeka.piFinset_add_piFinset
+#print axioms Erdos142Lean.KelleyMeka.card_piFinset_add
+#print axioms Erdos142Lean.KelleyMeka.prod_le_card_piFinset_add
+#print axioms Erdos142Lean.KelleyMeka.prod_doubling_le_card_piFinset_add
+#print axioms Erdos142Lean.KelleyMeka.pow_doubling_le_card_piFinset_add
+#print axioms Erdos142Lean.KelleyMeka.annulus_dichotomy
