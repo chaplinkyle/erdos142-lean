@@ -1375,3 +1375,9 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.localFreqPaidTranslateAt_of_kernelPaidTranslateAt
 #print axioms Erdos142Lean.KelleyMeka.localFreqPaidTranslateAt_iff_kernelPaidTranslateAt
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_localFreqPaidTranslate
+
+-- Erdos142Lean.KelleyMeka.LocalDeficit
+#print axioms Erdos142Lean.KelleyMeka.heavy_deficit
+#print axioms Erdos142Lean.KelleyMeka.exists_deficit_centre
+#print axioms Erdos142Lean.KelleyMeka.weighted_sum_le_of_forall
+#print axioms Erdos142Lean.KelleyMeka.localFreqPaidTranslateAt_of_deficitCentres
