@@ -75,6 +75,7 @@ import Erdos142Lean.KelleyMeka.WidthSplit
 import Erdos142Lean.Bohr.Threshold
 import Erdos142Lean.KelleyMeka.ThresholdStep
 import Erdos142Lean.KelleyMeka.PairEnergy
+import Erdos142Lean.KelleyMeka.EnergyCriteria
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep

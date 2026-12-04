@@ -1312,3 +1312,17 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.thresholdPairsAt_iff_paidTranslateAt
 #print axioms Erdos142Lean.KelleyMeka.paidTranslateAt_of_energyStepAt
 #print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_energyStepAt
+
+-- Erdos142Lean.KelleyMeka.EnergyCriteria
+#print axioms Erdos142Lean.KelleyMeka.sum_sq_card_translate_eq
+#print axioms Erdos142Lean.KelleyMeka.mem_add_of_card_ne_zero
+#print axioms Erdos142Lean.KelleyMeka.sq_card_mul_le_card_sumset_mul_energy
+#print axioms Erdos142Lean.KelleyMeka.energy_ge_of_small_sumset
+#print axioms Erdos142Lean.KelleyMeka.nonempty_bohrW_widthsW
+#print axioms Erdos142Lean.KelleyMeka.energyStepAt_of_sumsetStepAt
+#print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_sumsetStepAt
+#print axioms Erdos142Lean.KelleyMeka.energyStepAt_of_avgEnergyStepAt
+#print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_avgEnergyStepAt
+#print axioms Erdos142Lean.KelleyMeka.exists_ge_of_local_energy
+#print axioms Erdos142Lean.KelleyMeka.paidTranslateAt_of_localEnergyStepAt
+#print axioms Erdos142Lean.KelleyMeka.localEnergyStepAt_of_paidTranslateAt
