@@ -718,6 +718,16 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
   `≍ 1/d`).
 * Twelve non-almost-periodicity angles each meet the Bohr boundary. Floor 1163.
 
+*Status (round 10, BJ §70).*
+* The `log log` is Raghavan's per-step radius factor `(c/2dℒ)^{O(log σ)}`, which comes from
+  four subgroup substitutes. The three old-direction ones are regularity nestings.
+* Lean: the weighted (smoothed-Bohr) paid step is equivalent to the paid step and bridges
+  to the `1/6` bound.
+* Smooth ambients: Gaussians reach `d^{−1/4}`. Scale mixtures are `d`-free in TV but non-flat
+  (`Var log ν ≈ (dσ)²`).
+* Still missing: an ambient that is flat, constant-width regular and translate-stable, or
+  covariant almost periodicity. Floor 1173.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

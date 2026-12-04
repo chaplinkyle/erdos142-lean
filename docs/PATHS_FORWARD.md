@@ -607,6 +607,32 @@ is exponentially wasteful at constant width; gap = constant-width form of KM Que
 * The paid step is a constant-width strengthening of Kelley–Meka Q6.2. Bloom–Sisask answer
   Q6.2 with width `cδα/(dk)`.
 
+## 4l. Round 10: Raghavan's subgroup steps; smooth Bohr measures; weighted paid step (BJ §70, 2026-12-04)
+
+*Status.* **The `log log` is located in four places in Raghavan's Prop. 4.2. The weighted paid
+step is in Lean and equivalent to the paid step. Smooth ambients trade regularity against
+flatness.**
+* Raghavan's `𝔽_qⁿ` proof uses subgroups:
+  * in the restart of the iteration;
+  * in sifting with no localisation;
+  * in almost periodicity with `X ⊆ G`;
+  * in the exact annihilator.
+
+  On `ℤ/N` each costs `c/d` (Def. 4.1, Lemmas 4.8, 4.10, Thm 4.9, App. A). Heuristically
+  (not proved), only the old-direction regularity matters for the ledger.
+* **Lean `KelleyMeka/WeightedStep.lean`** (10 theorems; floor 1173):
+  * the weighted energy expansion;
+  * `WeightedPaidTranslateAt ⟺ PaidTranslateAt`;
+  * weighted localised energy `⟹` the weighted step;
+  * the bridge to `WidthKMStep` and the `1/6` bound.
+* **Numerics (continuous model).**
+  * `θ_crit`: box `1/d`; Fejér `≈ d^{−0.7}`; Gaussian `0.60 d^{−1/4}`.
+  * Gaussian scale mixtures are `d`-free in TV. They are non-flat, with `Var log ν ≈ (dσ)²`,
+    so the Hölder steps bring `d^{−1/4}` back.
+* *Refinement of the Gaussian caveat (§§14–16):* it is right for single Gaussians and for
+  translation routes, but the obstruction is flatness and translation, not convolution
+  regularity.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

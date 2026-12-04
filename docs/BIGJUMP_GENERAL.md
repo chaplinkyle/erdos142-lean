@@ -9677,3 +9677,148 @@ Statements of papers were read from the arXiv HTML this round where cited as "re
   with factor `(1 − θ/3)^d` for energy and `(1+θ)^d` for sumsets. Fourier/counting arguments
   remove this only by shrinking to `θ ≲ 1/d` (regularity).
 * No novelty claimed.
+
+## 70. Round 10: where Raghavan's `𝔽_qⁿ` proof uses subgroups; smooth Bohr measures; weighted paid step in Lean (2026-12-04)
+
+**Headline.**
+* **Pinpointed (Raghavan, arXiv:2603.27045, §§3–4 and App. A, read this round).** The
+  `𝔽_qⁿ` proof (Prop. 3.1, Thm 1.5) uses subgroups in four places, and the `ℤ/N` proof
+  (Prop. 4.2, Thm 1.4) pays a factor `c/d` for each:
+  1. **Iteration restarts in a group.** Prop. 3.1 is applied "with `V_J` in place of `G`". On
+     `ℤ/N`, Prop. 4.2 needs nested regular Bohr sets `B¹ ⊆_{c/d} B`, `B² ⊆_{c/2d} B¹`
+     (Def. 4.1) and the regularity lemmas A.5–A.7. These are `L¹`/pointwise forms of
+     `μ_B ∗ μ_{B'} ≈ μ_B` at `B' = B_{O(1/d)}`.
+  2. **Sifting with no localisation.** Lemma 3.3 sifts with `C₁ = C₂ = G` and then relative to
+     `μ_{A^j} ∘ μ_{A^j}`. On `ℤ/N`, Lemma 4.8 needs `A₁ ⊆ B'`, `A₂ ⊆ B'' + t` with
+     `B' = B¹_ρ`, `ρ ≥ (c/2d)²` and `B'' ⊆_{c/d} B'`: "one narrower than the other".
+  3. **Almost periodicity with `X ⊆ G`.** Thm 3.4 needs no container. On `ℤ/N`, Thm 4.9
+     (Schoen–Sisask) is applied with `X ⊆ B⁷ ⊆_{c/d} B⁶`.
+  4. **Exact annihilator.** Lemma 3.5 gives `V = Δ_{1/2}(X)^⊥` of codimension `O(ℒ(ξ))`, with
+     `|γ(t) − 1| = 0` on `V`. On `ℤ/N`, Lemma 4.10 (Schoen–Sisask Prop. 5.3) gives radius
+     `Ω(ρν/(d²ℒ(ξ)))`.
+
+  Together these give the per-step radius factor `(c/2dℒ(α))^{O(log σ)}` (Prop. 4.2(2)). With
+  `J = O(ℒ)` steps and rank `d = O(ℒ⁵)`, `ρ_J ≥ exp(−O(ℒ log ℒ))` and, by Prop. A.4
+  `|B_ρ| ≥ (ρ/4)^d|B|`, the final size is `exp(−O(ℒ⁶ log ℒ))`. This is the `log log`. In `𝔽_qⁿ`
+  the total codimension is `O(ℒ⁵)`, which gives `1/5`. With a *constant* per-step shrink the
+  integer bound would be `exp(−O(ℒ⁶))`, i.e. exponent `1/6`. This matches Raghavan's remark
+  (§2.2) that one logarithm is lost between the two settings in any Bohr-set increment.
+* **Lean, `KelleyMeka/WeightedStep.lean`** (10 theorems, axiom-clean, floor 1173).
+  * The weighted energy expansion
+    `Σ_y (Σ_{a∈A} w(y−a))² = Σ_{a,a'∈A} Σ_z w(z) w(z + (a − a'))`, for any real weight.
+  * Mixture bookkeeping for `w = Σ_k c_k 1_{P_k}`.
+  * `WeightedPaidTranslateAt`: a paid step on a smoothed Bohr weight, i.e. a mixture of
+    constant-shrink ledger Bohr sets. Bourgain/Sanders-type averages of dilates are of this
+    form, and so is any decreasing function of `max_γ ‖γx‖/width_γ`. It is **equivalent** to
+    `PaidTranslateAt`.
+  * `WeightedLocalEnergyStepAt ⟹ WeightedPaidTranslateAt`.
+  * The bridge `⟹ WidthStepAt ⟹ WidthKMStep ⟹` the `log log`-free `1/6` bound
+    (`rothNumberNat_le_of_weightedPaidTranslate`).
+
+  Smoothing by dilates therefore neither weakens nor strengthens the target. It can only help
+  inside a proof of the step.
+* **Smooth Bohr measures, continuous model** (`scratch/r10/*.py`). Hard edges set the
+  regularity scale `θ_crit` (the shrink at which `TV(μ ∗ μ_θ, μ) = 0.1`):
+
+  | ambient | `θ_crit` | source |
+  |---|---|---|
+  | Bohr box | `≍ 1/d` | Bourgain; 1-D Hellinger `∝ θ^{1.0}` |
+  | Fejér product `∏ K_δ(λ_i x)` | `≍ d^{−0.7}` (heavy tails) | 1-D Hellinger `∝ θ^{1.44}` |
+  | single Gaussian `exp(−Σ‖λ_i x‖²/ρ²)` | `= 0.60·d^{−1/4}` | exact chi-square TV, `d = 10…10⁵` |
+  | **scale mixture** `∫ N(0, t²ρ²I) dP(t)` | **`d`-free**: TV `0.196` (`θ = ½`), `0.050` (`θ = ¼`) for `d = 10…10⁴`, `log t ~ N(0, 0.3²)` | data processing: TV `≤ TV(P, law √(t²+θ²))` |
+
+  The edge baseline `(1 − θ/3)^d` of §69 also disappears in the *measure* formulation (track
+  `sup_y ⟨1_A, μ_P(· − y)⟩` without cutting `A`). For `1_A ≡ α` the localised weighted baseline
+  is exactly `1` at every `y`.
+* **But the trade-off of §16 angle 6 comes back, now measured** (`mixture_flatness.py`,
+  `tradeoff.py`).
+  * The scale mixture is far from flat: `Var log ν(X) ≈ (dσ)²`, against `d/2` for one
+    Gaussian. This was checked for `d = 10²…10⁴` with ratio `0.99–1.05` at `σ = 0.3`.
+  * Shrinking the spread `σ` restores flatness but raises the regularity error. At
+    `d = 10⁴, θ = ¼` the TV is `0.05, 0.13, 0.39` for `σ = 0.3, 0.1, 0.03`.
+  * The Hölder step against the ambient (§16 angle 5, factor `exp(c(q−1)·Var log ν)`) therefore
+    forces `σ ≲ √p/d`, and then the TV forces `θ ≲ d^{−1/4}`-type shrinks again.
+  * In addition, almost periods are single *translates*, and translation is not absorbed by
+    scale mixing (§16 angles 4–5, `KL = π d x²`).
+  * *Verdict:* smooth measures move the `1/d` to `d^{−1/4}`, i.e. a constant factor `4` in
+    `log(1/θ)`. They do not remove it unless the flatness, translation and smoothness costs are
+    paid together.
+* **Correction / refinement of the "Gaussian ambient only saves a constant" caveat**
+  (§§14–16). It is right for a single Gaussian (`θ_crit = 0.60 d^{−1/4}`, measured), and right
+  for every translation-based route. It is *not* a statement about convolution regularity in
+  general: scale mixtures have `d`-free convolution regularity. Their obstruction is
+  flatness, not regularity.
+
+### 70.1 Lean table
+
+| theorem | content |
+|---|---|
+| `sum_sq_weighted_eq` | weighted energy expansion |
+| `sum_mixture_translate`, `sum_mixture_mass` | count and mass of `Σ_k c_k 1_{P_k}` |
+| `exists_of_weighted_sum_le` | weighted averaging with a `c_k > 0` witness |
+| `paidTranslateAt_of_weightedPaidTranslateAt`, `weightedPaidTranslateAt_of_paidTranslateAt` | weighted paid step `⟺` paid step |
+| `weightedPaidTranslateAt_of_weightedLocalEnergyStepAt` | localised weighted energy `⟹` weighted step |
+| `widthStepAt_of_weightedPaidTranslateAt`, `widthKMStep_of_weightedPaidTranslate`, `rothNumberNat_le_of_weightedPaidTranslate` | bridge into the width ledger and the `1/6` bound |
+
+### 70.2 Angles (12)
+
+1. **Raghavan `𝔽_qⁿ` vs `ℤ/N`** (read): the four subgroup uses above. All four `ℤ/N`
+   replacements carry `c/d`, three through regularity (items 1–3) and one through local Chang
+   (item 4).
+2. **Single Gaussian Bohr measure** (exact semigroup `μ_ρ ∗ μ_{θρ} = μ_{ρ√(1+θ²)}`). The
+   regularity scale is `0.60 d^{−1/4}`, so the per-step shrink cost is `(d/4) log d + O(d)`.
+   This confirms the earlier caveat and gives it a constant.
+3. **Fejér products** `∏ K_δ(λ_i x)`. Heavy tails add scale almost linearly: 1-D Hellinger
+   `∝ θ^{1.44}`, worse than Gaussian (`θ^{3.76}`) and close to the box (`θ^{1.04}`).
+4. **Bourgain/Sanders smoothed Bohr sets** (dilate averages). Lean: the weighted step is
+   equivalent to the paid step. Heuristic, not checked: an empirical-coordinate-profile test
+   separates `∏` trapezoids from `∏` uniforms once `θ ≫ d^{−1/2}`, so dilate averaging moves
+   `1/d` to about `d^{−1/2}`.
+5. **Gaussian scale mixtures.** `d`-free convolution regularity (table above). This is the one
+   construction this round where the `d`-dependence disappears.
+6. **Flatness trade-off for scale mixtures.** `Var log ν ≈ (dσ)²` (measured). The Hölder cost
+   rules out `σ` constant (§16 angle 5).
+7. **Re-examining the Gaussian caveat**: see the correction above.
+8. **Green–Sanders-type "Bohr sets as `𝔽_qⁿ`" models** (general principle, no paper statement
+   relied on). The analogy `B + B' ≈ B` holds at width `c/d` in set form. In `L¹` form it holds
+   at constant width only for radially mixed measures, which are not flat. A "Bohr set behaves
+   like a subspace at constant width" lemma would need a flat *and* convolution-regular
+   ambient. In `ℝ^d` this is impossible by the measured trade-off, at least in the Gaussian
+   family.
+9. **KM `ℤ^r` lift with smooth weights** (KM Def. 6.3, read in round 9). In `ℤ^r` the lattice
+   is `ℤ^r`, so discrete Gaussians with widths `≫ √log r` behave continuously, and Gaussian
+   volumes are determinants (no `k^{−k}` GAP-in-Bohr loss). The same flatness trade-off and
+   the translation cost of almost periods remain. New Bohr constraints inside `ℤ^r` give
+   lattice Gaussians whose smoothing depends on small relations among the new frequencies.
+   This is a new technical condition, stated here only heuristically.
+10. **Chang step with Gaussian measures.** `μ̂_P(Σ εᵢ dᵢ) ≈ exp(−2π²ν²|supp ε|)` forces
+    new-direction widths `ν ≲ ℒ(ξ)^{−1/2}`. This touches only *new* directions, which the
+    ledger already allows (`δ_min = 1/(X₀u⁴)` costs `M·O(log u) ≤ u⁵` per step). Raghavan's
+    Lemma 4.10 uses one radius for all directions, so its `ρν/(d²ℒ)` also hits the old ones.
+    *Heuristically*, in width-vector form the `ℒ` part belongs to the new directions and the
+    `d²` to the regularity of the container. On that reading items 1–3 (old-direction
+    regularity) are the obstruction and item 4 is not. This split is not proved.
+11. **Edge baseline in the localised test.** It is gone in the measure formulation (baseline
+    `1`). The Lean ledger tracks sets `A ⊆ x + B`, and its weighted step uses box mixtures, so
+    there the edge persists. A measure-state ledger is not built.
+12. **Counterexample attempt.** Behrend shells are radial structure. In a scale-mixture ambient
+    they give radial increments onto a Gaussian of the matching radius at `O(1)` mass cost, so
+    they are paid again (as in §§14, 16 and 68). No 3AP-free set failing the paid step was
+    found.
+
+### 70.3 Status
+
+* Lean: `WeightedStep.lean`, 10 theorems; `lake build --wfail` green; audit OK at floor 1173.
+* **Remaining gap (unchanged target, sharper location).** `PaidTranslateAt`, equivalently
+  `WeightedPaidTranslateAt`, for all 3AP-free `A`. Concretely: Raghavan's Prop. 4.2 with the
+  old-direction factors `c/d` of items 1–3 replaced by constants. The smooth-measure route
+  needs an ambient that is at the same time
+  * (F) flat: `Var log ν = O(d)` or better, for the Hölder steps;
+  * (R) convolution-regular at constant `θ`, for the nestings;
+  * (T) stable under the single translates produced by almost periodicity.
+
+  In the Gaussian family (F)+(R) are incompatible beyond `θ ≍ d^{−1/4}` (measured trade-off),
+  and (T) fails for every isotropic ambient (§16). A covariant (Mehler-type) almost-periodicity
+  lemma (§16.4(a)) remains the most direct way around (T).
+* No novelty claimed. Scale mixtures and smoothing parameters are standard objects; no source
+  using them for Bohr regularity was found in a quick search.
