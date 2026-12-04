@@ -1279,3 +1279,27 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.ArcDependence.card_filter_forall_ge
 #print axioms Erdos142Lean.CapSet.ArcDependence.shell_box_gain_le
 #print axioms Erdos142Lean.CapSet.ArcDependence.shell_box_gain_lt
+
+-- Erdos142Lean.Bohr.Threshold
+#print axioms Erdos142Lean.Bohr.mem_thr
+#print axioms Erdos142Lean.Bohr.thr_anti
+#print axioms Erdos142Lean.Bohr.sum_cosSum_eq_zero
+#print axioms Erdos142Lean.Bohr.card_ge_of_mean_zero
+#print axioms Erdos142Lean.Bohr.re_shift_le
+#print axioms Erdos142Lean.Bohr.cosSum_shift_le
+#print axioms Erdos142Lean.Bohr.thr_add_mem
+#print axioms Erdos142Lean.Bohr.card_filter_abs_ge_mul_le
+#print axioms Erdos142Lean.Bohr.card_cross_le
+#print axioms Erdos142Lean.Bohr.re_sq_eq
+#print axioms Erdos142Lean.Bohr.sum_sq_re_eq
+#print axioms Erdos142Lean.Bohr.sum_sq_cosSum_shift_eq
+#print axioms Erdos142Lean.Bohr.exists_ratio_le_thr
+#print axioms Erdos142Lean.Bohr.exists_translate_ge_of_pairs
+#print axioms Erdos142Lean.Bohr.log_vol_eq
+
+-- Erdos142Lean.KelleyMeka.ThresholdStep
+#print axioms Erdos142Lean.KelleyMeka.neg_mem_bohrW
+#print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_thresholdPairsAt
+#print axioms Erdos142Lean.KelleyMeka.paidUpgradeAt_of_thresholdPairsAt
+#print axioms Erdos142Lean.KelleyMeka.widthKMStep_of_thresholdPairs
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_thresholdPairs
