@@ -1218,3 +1218,10 @@ run_cmd do
 #print axioms Erdos142Lean.CapSet.BohrRankWindow.window_radius_paid
 #print axioms Erdos142Lean.CapSet.BohrRankWindow.chang_l3
 #print axioms Erdos142Lean.CapSet.BohrRankWindow.mass_le_card_mul_parts
+
+-- Erdos142Lean.KelleyMeka.Ledger
+#print axioms Erdos142Lean.KelleyMeka.ledger_iteration
+#print axioms Erdos142Lean.KelleyMeka.ledger_rate
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_card_bound
+#print axioms Erdos142Lean.KelleyMeka.card_lt_of_ledgerSupply
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_ledgerSupply
