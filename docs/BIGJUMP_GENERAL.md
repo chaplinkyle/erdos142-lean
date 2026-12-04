@@ -8685,3 +8685,131 @@ what the round-1 steps need. Second, the leftover bad case is now one number: th
 size" of the very faint frequencies must be at least 0.044. The strongest known tool for
 going past this, the Bloom–Sisask machinery, works at a much coarser scale than we need, so it
 can't be used off the shelf. There is still no example and no proof.
+
+## 63. Round 3: Bohr-rank windows with paid radius; testing faint `ℓ³` concentration (2026-12-04)
+
+Notation as in §§61–62. `M = 10¹⁶u⁴` is the per-step rank budget of `LogLogFreePaidStepGain`, and
+`q`, `C₀`, `λ₀` are its constants. Claims are marked **(Lean)**, **(paper)**, **(numerics,
+scratch only)**.
+
+**Verdict.**
+1. The Bohr-rank restatement is done, and it gives a clean **dichotomy of windows**:
+   * *short* windows (bounded `ℓ¹` length) are fully paid inside the Lean chain;
+   * *long* windows (length `≈` rank, which is what Chang and Bloom produce) are paid only by a
+     gain `≥ (8λ₀X)^{1/C₀}` or by the partial-saving volume gauge.
+2. **Correction to §62.** The §61 small step is a long window: `dim_±` windows at radius
+   `1/(8D₁)`. Its gain fits `LogLogFreePaidStepGain`, but its radius loss `8D₁ ≈ 8ℒ⁴` does not,
+   since paying it would need `C₀ ≳ 10⁷ log ℒ`. It is payable only through the §58 mixed-births /
+   §60 partial-saving gauge (Lean lever `volume_exp_le_of_partial_saving`), whose iteration
+   wrapper is plumbing item F3. So "§61 step fits the Lean chain" (62 verdict 1) holds for the
+   gain only.
+3. **Concentration test: negative.** No available tool forces the faint `ℓ³` mass onto a short
+   low-rank window. Dissociated pieces of the faint carrier carry `ℓ³ ≲ ℒ⁻²log ℒ` (Lean
+   `chang_l3`), so the carrier needs `≳ ℒ²/log ℒ` dissociated parts, but this does not give a
+   short window.
+4. The Round-2 caveat about Behrend digits is resolved: Behrend carriers are low-dimensional at
+   every relevant level (63.4).
+
+### 63.1 Windows by Bohr rank and length (Lean + paper)
+
+* A **window** `(Λ, X)` is `W = ⟨Λ⟩_X = {Σ n_λλ : n ∈ ℤ^Λ, ‖n‖₁ ≤ X}` with `|Λ| ≤ M`.
+  * For `x ∈ B(Λ, 1/(8X))` and `γ ∈ W`, `Re γ(x) ≥ √2/2` (Lean `cos_l1_combo_ge`, the
+    `ℓ¹` form of `cos_combo_ge`).
+  * By positivity (58.6), `A` has density `≥ α(1 + m/2)` on a translate, with
+    `m = Σ_{W∖0}ĥ`.
+* **Payment (Lean `window_radius_paid`).** The radius ratio `1/(8X)` satisfies the paid-step
+  inequality `ρ′ ≥ λ₀(α/α′)^{C₀}ρ` as soon as `8Xλ₀ ≤ (1 + m/2)^{C₀}`. The gain must also be
+  `≥ 1 + 1/(2000q)`, i.e. `m ≥ 1/(1000q)`.
+* **(NWB) (Bohr-rank no-window).** For every `Λ` with `|Λ| ≤ M` and every `X ≥ 1`,
+  `Σ_{⟨Λ⟩_X∖0} ĥ < m*(X) := max(1/(1000q), 2((8λ₀X)^{1/C₀} − 1))`. If (NWB) fails, there is
+  a paid step **inside** `LogLogFreePaidStepGain`, with no plumbing beyond F2.
+* **Dichotomy.**
+  * *Short* windows (`X ≤ X₀`, a constant): `m*` is a constant, so these are small steps.
+  * *Long* windows (`X ≈ ℒ⁴`): `m* ≈ 2(8λ₀)^{1/C₀}ℒ^{4/C₀}`, so they need a growing gain.
+  * The `{0,±1}`-span of `r` generators has length `r`. So (NW_κ) windows are long
+    (`X = D₁`), and through this route they are paid only by the volume gauge (verdict 2).
+
+### 63.2 Does faint `ℓ³` concentrate on a short low-rank window? (paper)
+
+* **Short windows capture little faint mass.** `|⟨Λ⟩_X| ≤ (2|Λ|+1)^X`. On the faint set
+  (`ĥ < t₀`), a short window captures `< (2M+1)^X t₀`.
+  * For `X = 1` this is `≲ 10¹⁶ℒ⁴·2³⁰ℒ⁻⁶log²ℒ → 0`, so `X = 1` windows never pay.
+  * For `X ≥ 2` there is room in principle (`(2M)²t₀ ≍ ℒ²log²ℒ`), but nothing forces it.
+* **What the structure tools give.**
+  * **Chang:** generators `≤ 2ℒ/t`, so at `t < t₀` there are `≳ ℒ⁷` of them, over the rank
+    budget.
+  * **Bloom (§61):** rank `2¹⁴ℒ/√t ≈ ℒ⁴`, but length `X = rank` and piece mass `≈ 2⁻¹²√t·m_t`,
+    which is at most the layer's `ℓ³` mass, a constant. The payment needs mass
+    `≳ ℒ^{4/C₀}`. **Fails.**
+  * **`ℓ³`-Chang (Lean `chang_l3`).** A dissociated `Λ ⊆ F` has
+    `Σ_Λ|μ̂|³ ≤ √t₀·2ℒ_B = 2¹⁶ℒ_Bu′ ≈ 2¹⁶(1+log(ℒ+1))ℒ⁻²`. So by Lean
+    `mass_le_card_mul_parts`, any cover of `F` by dissociated sets has
+    `≥ 0.044ℒ²/(2¹⁶(1+log(ℒ+1)))` parts. `F` is therefore far from dissociated, i.e. it has many
+    additive relations. But "many relations" is again `dim_±` information, and it yields long
+    windows only.
+* **Conclusion.** Spectral size information (Parseval, Chang, Bloom, `ℓ³`-Chang) does not force
+  short windows. Forcing them needs 3AP-poorness *at the faint level*, which is exactly (BH‴).
+
+### 63.3 The angles
+
+| # | angle | outcome |
+|---|---|---|
+| 1 | Bohr-rank (NWB) with radius paid by the gain | **done** (63.1): exact payment rule (Lean). Short windows are in-chain, long windows are not |
+| 2 | Chang-type bound for `ℓ³` with explicit `ℒ`-powers | **done** (Lean `chang_l3`): dissociated faint pieces carry `≲ 2¹⁶ℒ⁻²log ℒ` of `ℓ³`, so `≳ ℒ²/log ℒ` parts are needed. Structure, but not a window |
+| 3 | Dual `ℓ³` / third-moment Bohr argument | the faint–faint deficit is `Λ₃(f_F) = E_y (f_F∗f_F)(2y)\,\overline{f_F(y)}` for the faint projection `f_F`. `‖f_F∗f_F‖_∞ ≤ M_F` and `‖f_F‖₁ ≤ √M_F` only give `M_F^{3/2}`. No physical-side gain without `L^∞` control of `f_F` |
+| 4 | 3AP count restricted to faint pairs | equals `Λ₃(f_F)` up to the cut terms. `|Λ₃(f_F)| ≤ ‖f̂_F‖_∞‖f_F‖₂²` is attained only if the `ℓ³` mass sits at the top faint level `≈ t₀`. Not forced |
+| 5 | Restriction to random Bohr sets (rank `≤ M`, constant radius) | the relative spectrum is `ĥ` times Bohr multipliers `≤ 1`, so faint stays faint. No gain |
+| 6 | Shkredov / Bateman–Katz higher energy on faint layers | `E_{2m}(Δ) ≥ αη^{2m}|Δ|^{2m}` (BS Lemma 7.10) with sampling gives subsets of relative size `≈ η` and dimension `ℒ^{O(1)}/η`, i.e. long windows again. Bloom's version is the sharp one we already use |
+| 7 | Gaussian (theta) ambient, `ℓ²` length instead of `ℓ¹` | in a theta window a `{0,±1}`-combination of `r` generators needs width `≈ 1/√r`, not `1/r`. The radius loss is `√D₁ ≈ ℒ²`, still not constant. A constant-factor saving in the §58 gauge only (paper) |
+| 8 | Big-gain capture of the whole faint carrier | gain `≈ M_F/2 ≳ 10⁻⁶ℒ³/log ℒ` would pay length up to `X ≈ λ₀⁻¹(M_F/2)^{C₀}`. But capturing `F` needs rank `≥` its dissociated cover number, and Chang allows `≈ ℒ⁷` generators at `t₀`, over `M`. Not forced below `M` |
+| 9 | Behrend digits + faint carrier, explicit rank count | 63.4. Behrend is low rank / low `dim_±`. Products `B × R` have deficit `T(B)T(R)`-structured, so the faint part reduces to `R`'s own faint carrier with ranks adding. No counterexample |
+| 10 | Numerics (scratch `r3/behrend.py`, Behrend `d = 5, 6, 8`, `N ≤ 1.7·10⁷`) | `Σ a²a(2γ)` is spread over the whole digit box (`|n_i| ≤ M`) at toy sizes. Consistent with 63.4, since at toy sizes every `q ≤ M` is a relevant major arc. `Σ|terms| ≈ 80–110` against deficit `≈ 1`, i.e. heavy cancellation. No asymptotic information |
+| 11 | Cancellation instead of absolute values | the real deficit is `|Σ μ̂²μ̂(−2·)|`, not `Σ a²a(2·)`. Using phases could only shrink the faint contribution, but no phase-structure theorem is available. Recorded as a lever |
+| 12 | F2 + F4 plumbing | deferred: (BH‴) is not closed |
+
+### 63.4 Behrend carriers (paper, circle-method sketch; not a theorem here)
+
+Take `A` = lattice sphere `{x ∈ [M]^d : |x|² = r}`, embedded in base `2M`, so `N = (2M)^d` and
+`α ≈ e^{-cd}` (density loss `≈ M⁻²/d`), hence `d ≲ ℒ`. Its Fourier transform at digit frequency
+`ξ ∈ (ℝ/ℤ)^d` is a theta-type sum.
+* Near `ξ ≈ a/q`, the size is `≈ q^{-d/2}` times a Bessel factor decaying like
+  `(|ξ − a/q|R)^{-(d−1)/2}`, with `R ≈ √(r)`.
+* Levels `≥ α` therefore need `q ≤ e^{2ℒ/d} = O(1)` and `|ξ − a/q|R ≲ d·O(1)`.
+* In generators `λ′_i = (2M/q)λ_i`, every such frequency has coefficients `|a_i| ≤ q` plus a
+  `√d`-box offset. Over the `O(1)` relevant `q`:
+  * Bohr rank `O(d) = O(ℒ)`;
+  * `ℓ¹` length `O(d^{3/2})`;
+  * `dim_± = O(d log d) = O(ℒ log ℒ) ≤ D₁`.
+
+So Behrend-type carriers are **inside** (NW_κ) windows (long, but low-dimensional) at all relevant
+levels. The Round-2 worry ("digit continuum, `dim_± ≈ d log M`") overcounted: the generators can
+be rescaled by `2M/q`. Toy numerics cannot see this (63.3 #10).
+
+### 63.5 Lean (`CapSet/BohrRankWindow.lean`, axiom-clean)
+
+`cos_l1_combo_ge`, `window_radius_paid`, `chang_l3`, `mass_le_card_mul_parts`.
+`check_axioms`: 1075 theorems, no disallowed axioms. `lake build --wfail` is green.
+
+### 63.6 Status and exact remaining gap
+
+* **Progress.**
+  * The payment rule for Bohr windows is in Lean, splitting windows into short (in-chain) and
+    long (gauge-paid).
+  * `ℓ³`-Chang: the faint carrier needs `≳ ℒ²/log ℒ` dissociated parts.
+  * Behrend is excluded (sketch).
+  * The §62 overstatement is corrected.
+* **Remaining gap (BH‴), unchanged in content.** Under (NW_κ), faint `ℓ³`
+  `Σ_{0<ĥ<t₀}|μ̂|³ ≥ 0.044` on faint–faint pairs. The only thing that would close it via (NWB) is
+  a theorem forcing faint `ℓ³` onto a short window (`X = O(1)`, rank `≤ M`), and spectral size
+  information alone does not force this (63.2).
+* **Plumbing debt, now explicit.** The small steps of §61 need F3 (the anisotropic-width /
+  partial-saving iteration in Lean) in addition to `LogLogPaidGain`.
+
+*Plain language.* We worked out exactly when a "zoom-in" step can pay for itself. A zoom built
+from a few frequencies combined in short ways is fully paid by its density gain, and that is now
+checked in Lean. The zooms that the known theorems actually produce are long combinations, and
+those are only paid by a separate volume bookkeeping that is not yet wired into Lean. We also
+checked that Behrend's classical construction is no threat. What remains is the same single
+number as before: the very faint frequencies would need a total cubed size of at least 0.044.
+Nothing we know forces them into the cheap, short form, and we found no example where they avoid
+it.

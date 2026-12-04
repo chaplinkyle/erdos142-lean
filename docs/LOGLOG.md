@@ -669,6 +669,12 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * (BH‴) is reduced to one scalar: faint `ℓ³` mass `Σ_{0<ĥ<t₀}|μ̂|³ ≥ 0.044` under (NW_κ).
 * Bloom–Sisask's non-smoothing machinery works at Roth scale and does not apply here.
 
+*Status (round 3, BJ §63).*
+* Bohr-rank windows: paid from the gain iff `8Xλ₀ ≤ (1+m/2)^{C₀}` (Lean). Short windows are
+  in-chain; the long windows that Chang/Bloom give are not.
+* §61 small steps therefore also need F3 (the partial-saving iteration).
+* `ℓ³`-Chang in Lean. Behrend is excluded (sketch). (BH‴) is unchanged.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
