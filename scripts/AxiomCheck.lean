@@ -1253,3 +1253,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.widthRate_le
 #print axioms Erdos142Lean.KelleyMeka.ledgerRateSupply_of_widthKMStep
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_widthKMStep
+
+-- Erdos142Lean.CapSet.CosetSign
+#print axioms Erdos142Lean.CapSet.CosetSign.sqrt3_mul_self
+#print axioms Erdos142Lean.CapSet.CosetSign.omega3_sum
+#print axioms Erdos142Lean.CapSet.CosetSign.omega3_cube
+#print axioms Erdos142Lean.CapSet.CosetSign.re_coset_cube
+#print axioms Erdos142Lean.CapSet.CosetSign.re_coset_cube_neg_iff

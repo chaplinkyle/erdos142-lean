@@ -510,6 +510,22 @@ So the trade-off stepping stone is complete, and only `1/6` itself remains, cond
   * Neither closes (BH‴). 12 angles are in BJ 64.3.
 * F2 + F4 is deferred.
 
+## 4g. Round 5: width-vector Bohr sets; one named hypothesis (BJ §65, 2026-12-04)
+
+*Status.* **Ledger inputs in Lean; `WidthKMStep ⟹ bound`; (BH‴) open.**
+* **Lean `Bohr/WidthVector.lean`.** Covering, the volume lemma
+  `∏(δ/11)²|B_Γ(ρ/2)| ≤ |B_Γ(ρ) ∩ B_Λ(δ)|`, doubling `81^{|Γ|}`, shrink cost, and a regular
+  scale, all for width-vector Bohr sets.
+* **Lean `KelleyMeka/WidthLedger.lean`.** `WidthKMStep ⟹ LedgerRateSupply K ⟹ r₃(N) ≤
+  12N exp(-log 2(log N/(K+4))^{1/6})` with explicit `K`. States, invariants, rank budget and
+  volume accounting are all proved.
+* **What `WidthKMStep` bundles.** The KM step on width-vector Bohr sets (standard on paper, not
+  in Lean) plus the paid shrink ((BH‴) excluded, F5, F6). It is not yet *only*
+  (BH‴) + F5 + F6.
+* **Lean `CapSet/CosetSign.lean`.** `Re(b₀+b₁ω+b₂ω²)³ = (27/2)b₀b₁b₂`.
+* **ℤ/N lift.** Deficit directions have flat-topped circle marginals. (BH‴) ⇐ (PD_d), positive
+  dependence of `d ≤ M₀u⁴` light-arc events (paper, conditional). (PD_d) is open.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

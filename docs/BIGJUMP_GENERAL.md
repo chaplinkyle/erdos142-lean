@@ -8921,3 +8921,139 @@ We also studied the signs of the faint frequencies. In one model we found an exa
 which directions help. We also showed that a natural kind of "engineered" example cannot hide
 the deficit in faint frequencies. But we still cannot prove that the faint part always reduces
 to a cheap zoom. That single question is still the gap.
+
+## 65. Round 5: width-vector Bohr sets in Lean; one named hypothesis ⇒ bound; coset signs lifted to ℤ/N (2026-12-04)
+
+Notation as in §§61–64: `u = ℓ + 1`, `α = 2^{-ℓ}`, `t₀ = (2¹⁵ℒ_B/D₁)²`, faint means
+`|μ̂|² < t₀`. Claims are marked **(Lean)**, **(paper)**, **(numerics, scratch only)**.
+
+**Verdict.**
+1. **The ledger inputs are now in Lean, on width-vector Bohr sets** (`bohrW Γ ρ`, one width per
+   frequency, which already existed in `Bohr/Weighted.lean`):
+   * a covering lemma;
+   * the volume lemma `∏_{χ∈Λ}(δ_χ/11)²·|B_Γ(ρ/2)| ≤ |B_Γ(ρ) ∩ B_Λ(δ)|`;
+   * doubling `|B_Γ(2ρ)| ≤ 81^{|Γ|}|B_Γ(ρ)|`;
+   * a shrinking cost `|B_Γ(ρ)| ≤ 81^{|Γ|k}|B_Γ(θρ)|` when `2^{-k} ≤ θ`;
+   * a regular-scale lemma.
+   The volume lemma has `(δ/11)^{2|Λ|}` in place of `(δ/2)^{|Λ|}`. That is the same shape with
+   a different constant, and it only changes `K`.
+2. **One Lean implication:**
+   `WidthKMStep g C₀ λ₀ M₀ X₀ ⟹ LedgerRateSupply K ⟹ r₃(N) ≤ 12N exp(-log 2·(log N/(K+4))^{1/6})`
+   with an explicit `K = widthK g C₀ λ₀ M₀ X₀`, and no `log log`. `WidthKMStep` is the single
+   named hypothesis. Lean builds everything else: states, invariants, the rank budget, the volume
+   accounting and the ledger.
+3. **(BH‴) is not closed.** The F₃ sign rule is now in Lean (`CapSet/CosetSign.lean`). Its ℤ/N
+   lift (65.3) turns (BH‴) into a precise positive-dependence statement, but that statement is
+   not proved.
+
+### 65.1 Lean
+
+`Bohr/WidthVector.lean` (axiom-clean):
+* `bohrW_mono`, `zero_mem_bohrW`, `bohrW_nonempty`;
+* `card_le_mul_cells` (covering by cells);
+* `card_bohrW_inter_ge` (volume lemma);
+* `card_bohrW_two_mul_le` (doubling);
+* `card_bohrW_le_pow`, `card_bohrW_le_of_shrink`;
+* `exists_regular_scaleW` (regularity, pigeonhole form, same shape as `exists_regular_radius`).
+
+The proofs reuse the grid argument of `card_univ_le_bohrW` and `exists_ratio_le`.
+
+`KelleyMeka/WidthLedger.lean` (axiom-clean):
+* `ledger_rate_iteration`. Steps of any gain `≥ 1+g` paying volume `(gain)^c` give
+  `vol₀ < T·exp(c log(1/α))`. `LedgerRateSupply K` generalizes `LedgerSupply K`
+  (`ledgerRateSupply_of_ledgerSupply`). `rothNumberNat_le_of_ledgerRateSupply`.
+* `card_le_of_widthStep`. The step `B_Γ(ρ) → B_{Γ∪Λ}(θρ ∧ δ)` costs
+  `≤ 81^{|Γ|k}·∏_Λ(11/δ)²` when `2^{-k} ≤ θ/2`. This combines the volume lemma and the shrink.
+* `width_cost_le`, `widthRate`. With a paid shrink `θ ≥ λ₀(α/α′)^{C₀}`, the step's volume
+  exponent is `≤ c·log(α′/α)`, where
+  `c = (D log 81 (2 + log(1/λ₀)/log 2) + 2M log(11/δ_min))/log(1+g) + D log 81·C₀/log 2`.
+* `WidthStepAt` (the named hypothesis in one group), `exists_widthLedger`,
+  `card_lt_of_widthStepAt`. The states are `(Γ, ρ, A, x)` with `A ⊆ x + B_Γ(ρ)`, widths in
+  `(0,1]`, and `A` 3AP-free. The invariant is `|Γ| ≤ M(1 + log(dens/α)/log(1+g))`, so the rank
+  budget is *derived*, not assumed. The ledger starts at `B_∅ = G`.
+* `WidthKMStep`, `widthK`, `widthRate_le` (`c ≤ K u⁵`), `ledgerRateSupply_of_widthKMStep`,
+  `rothNumberNat_le_of_widthKMStep`.
+
+`check_axioms`: 1109 theorems, no disallowed axioms. `lake build --wfail` is green.
+
+**What `WidthKMStep` says, exactly.** Take any `3`-AP-free `A ⊆ x + B_Γ(ρ)` in `ℤ/(2N+1)` with
+widths in `(0,1]`, relative density `≥ 2^{-ℓ}`, `|Γ| ≤ M₀u⁴(1 + u/log(1+g))` and
+`|B_Γ(ρ)| ≥ e^{4u}`. For every such `A` there must exist:
+* `≤ M₀u⁴` new frequencies `Λ`, disjoint from `Γ`, with widths in `[1/(X₀u⁴), 1]`;
+* a common shrink `θ ∈ (0,1]` of the old widths;
+* a `3`-AP-free `A′ ⊆ y + B_{Γ∪Λ}(θρ ∧ δ)` of density `α′ ≥ (1+g)α`;
+* a **paid** shrink: `θ ≥ λ₀(α/α′)^{C₀}`.
+
+The threshold `e^{4u}` is far above the trivial-AP threshold `≈ α^{-2}`, so the hypothesis is
+never asked for a step where none can exist.
+
+**What it bundles.** It is one hypothesis, but not *only* (BH‴) + F5 + F6. It also contains the
+Kelley–Meka step itself, in width-vector form: almost-periodicity and sifting relative to a
+width-vector Bohr set, and use of a regular scale. That step is standard on paper (Bloom 2016 §7
+for width vectors) but not in this repository's Lean. The step *with a paid shrink* is not
+known: the known KM step shrinks the old widths by `poly(ℒ)`, which is the `log log`. So
+`WidthKMStep` = (KM step on width-vector Bohr sets, paper → Lean) + (paid shrink: (BH‴) excluded,
+F5, F6). Splitting it further means formalizing the KM step itself, which is out of scope this
+round.
+
+### 65.2 Coset sign rule in Lean (`CapSet/CosetSign.lean`)
+
+* `omega3_sum`, `omega3_cube`.
+* `re_coset_cube`: `Re(b₀ + b₁ω + b₂ω²)³ = (27/2)b₀b₁b₂` when `Σb_j = 0`.
+* `re_coset_cube_neg_iff`: the sign rule.
+
+These are elementary, and no novelty is claimed.
+
+### 65.3 Lifting the sign rule to ℤ/N via Bohr cosets (paper)
+
+* **Exact per-direction form.** Let `ν_γ` be the pushforward of `μ` under `x ↦ γx/N ∈ ℝ/ℤ`.
+  Then `μ̂(γ)²·conj μ̂(2γ) = ν̂_γ(1)²·conj ν̂_γ(2)`, and
+  `Re = r₁²r₂ cos 2π(2φ₁ − φ₂)`. The term is negative iff the second harmonic of the marginal is
+  anti-aligned with the square of the first, i.e. the marginal is **flat-topped**. Example: the
+  indicator of an arc of length `L` has `sign ν̂(2) = sign sin 2πL`, which is negative for
+  `L ∈ (1/2, 1)`. Such a set avoids an arc of length `< 1/2`. This is the ℤ/N analogue of "one
+  light coset". The light arc is a rank-1 Bohr coset of constant width.
+* **One direction is not a step.** A faint deficit direction has bias `r ≤ √t₀ ≈ 2¹⁵ℒ⁻³log ℒ`.
+  The heavy arcs carry a density gain `1 + O(r)`, far below a constant `1 + g`.
+* **Aggregation, and the precise missing statement.** Take `d` faint deficit directions with
+  biases `r_i`, and the box `E = ⋂{γ_i x ∈ heavy arc_i}`. This box is a translate of a width-vector
+  Bohr set of rank `d` with *constant* widths, so it is a **short** window and its cost in the
+  ledger is `O(d)`. If the events were positively dependent,
+  `(PD_d)  P_A(E)/P_G(E) ≥ c·∏(1 + c′r_i)`,
+  then `d ≈ g/(c′√t₀) ≈ ℒ³/(2¹⁵log ℒ)` directions would give a constant gain. Since `d ≤ M₀u⁴`,
+  that would be a paid step. Faint `ℓ³ ≥ 0.044` forces `Σ_F r ≥ 0.044/t₀`, so enough
+  directions exist.
+
+  So **(BH‴) ⇐ (PD_d) for some `d ≤ M₀u⁴` deficit directions** (paper, conditional). (PD_d) is
+  a statement about the joint `d`-dimensional marginal. That marginal is controlled by the
+  coefficients of `μ` on the span of the `γ_i`, i.e. by the additive closure of the faint
+  spectrum. Nothing known forces positive dependence. Sparse sets can have arbitrary joint
+  marginals subject to the pairwise data.
+* **Numerics (scratch only, `scratch/r5_pd.py`).** Greedy cap in `𝔽₃⁷`, 540 deficit directions.
+  For random 8-tuples of the strongest deficit directions, the actual density gain on the box
+  tracks the product prediction (for example 2.53 vs 2.52, 3.04 vs 2.88, 2.12 vs 2.64). These are
+  strong directions in tiny dimension, so the test says nothing about the faint regime.
+
+### 65.4 Status and exact remaining gap
+
+* **Progress.**
+  * Width-vector geometry is in Lean.
+  * `WidthKMStep ⟹ LedgerRateSupply ⟹` log-log-free `1/6` is one Lean implication, with an
+    explicit constant.
+  * The F₃ sign rule is in Lean.
+  * (BH‴) is reduced, on paper, to the positive-dependence statement (PD_d).
+* **Remaining gap.**
+  1. `WidthKMStep`, which bundles:
+     * (a) the KM step on width-vector Bohr sets (standard on paper, not in Lean);
+     * (b) the paid shrink, which needs (BH‴) excluded, plus F5 and F6.
+  2. For (BH‴): (PD_d), or any other route to a paid window.
+
+*Plain language.* The bookkeeping half of the proof is now complete in Lean, using
+"stretchable" zoom-ins where every direction has its own width. Lean checks the volume rules,
+the step-by-step accounting and the final bound. It all hangs on one clearly stated assumption:
+each zoom-in step exists and costs only a fixed fraction of its gain. That assumption contains
+the known zoom-in machinery (on paper, not yet in Lean) plus the open part. On the open part, we
+turned the 𝔽₃ⁿ sign rule into an exact rule for the integers. Directions that help are those
+where the set's shadow on a circle is flat-topped. The rest would follow if those many weak
+"flat-top" signals reinforced each other the way independent ones do. We cannot yet prove that
+they do.
