@@ -1338,3 +1338,14 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_weightedPaidTranslateAt
 #print axioms Erdos142Lean.KelleyMeka.widthKMStep_of_weightedPaidTranslate
 #print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_weightedPaidTranslate
+
+-- Erdos142Lean.KelleyMeka.KernelStep
+#print axioms Erdos142Lean.KelleyMeka.sum_kernel_transpose
+#print axioms Erdos142Lean.KelleyMeka.sum_mul_kernel_eq_of_reversible
+#print axioms Erdos142Lean.KelleyMeka.abs_sub_kernel_pairing_le
+#print axioms Erdos142Lean.KelleyMeka.kernel_transfer
+#print axioms Erdos142Lean.KelleyMeka.paidTranslateAt_of_kernelPaidTranslateAt
+#print axioms Erdos142Lean.KelleyMeka.kernelPaidTranslateAt_of_paidTranslateAt
+#print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_kernelPaidTranslateAt
+#print axioms Erdos142Lean.KelleyMeka.widthKMStep_of_kernelPaidTranslate
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_kernelPaidTranslate
