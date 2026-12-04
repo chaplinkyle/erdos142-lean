@@ -571,6 +571,23 @@ almost-periods are `d`-free; the `log log` re-enters through old cube walls or t
 * **Prior art.** Ruzsa niveau sets (1991), Green–Ruzsa, Sanders (2011), Croot–Łaba–Sisask,
   KM, Bloom–Sisask, quadratic level sets (arXiv:2409.07962). No novelty is claimed.
 
+## 4j. Round 8: `ThresholdPairs` identified; energy criterion; gap 1 (BJ §68, 2026-12-04)
+
+*Status.* **Audit hardened; `ThresholdPairs ⟺ PaidTranslate` (Lean); energy criterion (Lean);
+gap 1 = constant-width non-uniformity of 3AP-free sets.**
+* **Audit.** `check_axioms.py` fails on any Lean error line (including `error(code):`), on zero
+  theorems, and below the committed floor `scripts/axiom_floor.txt` (1151). CI uses `pipefail`.
+* **Lean `KelleyMeka/PairEnergy.lean`.**
+  * `thresholdPairsAt_iff_paidTranslateAt`: `E` adds no generality. *Correction to §4i:*
+    ThresholdPairs is the paid step itself, not a weaker hypothesis.
+  * `EnergyStepAt ⟹ WidthStepAt` (collision count criterion).
+* **Paper / numerics.**
+  * Behrend spheres gain about 1.8 under a constant shrink of every old coordinate, for any `d`;
+    they are paid.
+  * Variance-reduction increments exist but need `k ≍ d` directions.
+  * The 3AP deficit at constant `θ` only sees an exponentially small centre.
+  * *Correction to §4h:* the `e^{s²/2}` cap holds for equal-variance (heavy-arc) boxes only.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

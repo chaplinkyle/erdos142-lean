@@ -9404,3 +9404,138 @@ bookkeeping still lives in box rooms, whose walls come back. Moving the bookkeep
 threshold rooms leaves a smaller cost: the deeper the room, the thinner its wall. A classical
 geometric fact says no room shape avoids that cost. Unlike before, though, it no longer piles
 up from step to step.
+
+## 68. Round 8: hardened axiom audit; `ThresholdPairs` ⟺ paid translate increment; energy criterion; gap 1 attacked (2026-12-04)
+
+**Headline.**
+* **Audit hardened** (commits `8e4ff9b`, `876dbb1`). `scripts/check_axioms.py` now fails on:
+  * any Lean error line, including `error(<code>):`, which the old `"error:"` count missed;
+  * zero theorems;
+  * a theorem count below the committed floor `scripts/axiom_floor.txt`, now 1151.
+
+  CI already ran the script. Its step now sets `pipefail`.
+  * *Correction to §67's tooling note:* the old script did exit non-zero on the truncated file,
+    because of its zero-theorems check. It only miscounted the errors.
+* **Lean, `KelleyMeka/PairEnergy.lean`.**
+  * `thresholdPairsAt_iff_paidTranslateAt`: **`ThresholdPairs` is equivalent to a `(1+g)α_B`
+    density increment on one translate of the constant-shrink Bohr set `P`**. Taking `E` to be a
+    singleton loses nothing. So §67's pair-count hypothesis is *not* weaker than a paid step;
+    it restates it. *Correction to §67:* the threshold machinery is a possible *method* for
+    proving the step, not a weaker hypothesis.
+  * `EnergyStepAt ⟹ PaidTranslateAt ⟹ WidthStepAt`: a collision lower bound
+    `Σ_y #{a ∈ A : y−a ∈ P}² ≥ (1+g)α_B|A||P|²` suffices (Lean: `exists_ge_sum_sq_div_sum`,
+    `sum_card_translate`, `exists_translate_ge_of_energy`).
+* **Paper / numerics.**
+  * Known 3AP-free constructions (Behrend type) have **paid constant-width increments**. These
+    come from a constant shrink of the digit cube (gain ≈ 1.8 at `θ = 1/2`, independent of `d`)
+    and from variance reduction.
+  * The 3AP deficit at constant `θ` only constrains `A` on an exponentially small central
+    sub-cube. So it does not by itself produce the constant-width correlation.
+  * Gap 1 is exactly "3AP-free ⟹ non-uniform at constant width in `≤ M` new directions",
+    which is (BH‴) + F5 + F6 in its cleanest form.
+* **Correction to §66.**
+  * The box-gain cap `e^{s²/2}` (`shell_box_gain_le`) is for the *equal-variance* Gaussian
+    model, i.e. for the heavy-arc boxes of (PD_d).
+  * *Narrow* boxes reduce variance. On `k` coordinates they gain
+    `(1 − (k/d)(1 − v_h/v_u))^{-1/2}`, e.g. 1.29 at `k = d/2` with arc width 0.1, for any `d`.
+  * So "no box of any size gains more than `e^{s²/2}`" was wrong as stated. What stands: (PD_d)
+    for heavy-arc events fails, and within a budget `k ≤ M ≪ d` narrow boxes gain only
+    `1 + O(M/d)`.
+
+### 68.1 Lean (`KelleyMeka/PairEnergy.lean`, 7 theorems, axiom-clean)
+
+| Lemma | Content |
+|---|---|
+| `card_pairs_singleton` | with `E = {y}` the pair count is `#{a ∈ A : y − a ∈ P}` |
+| `PaidTranslateAt`, `thresholdPairsAt_iff_paidTranslateAt` | `ThresholdPairsAt ⟺` a paid translate increment |
+| `exists_ge_sum_sq_div_sum` | `f ≥ 0` ⟹ some `f(i) ≥ Σf²/Σf` |
+| `sum_card_translate` | `Σ_y #{a ∈ A : y − a ∈ P} = |A||P|` |
+| `exists_translate_ge_of_energy` | collision count `≥ c|A||P|²` ⟹ a translate with `≥ c|P|` points of `A` |
+| `EnergyStepAt`, `paidTranslateAt_of_energyStepAt`, `widthStepAt_of_energyStepAt` | energy step ⟹ paid `WidthStepAt` |
+
+The axiom check covers 1151 theorems (floor 1151) with no disallowed axioms; `lake build
+--wfail` is green.
+
+### 68.2 Angles on gap 1 (12), including counterexample attempts
+
+1. **General `E`** (Lean). `E` adds no generality: `ThresholdPairs ⟺ PaidTranslate`. Any proof
+   must exhibit a dense translate of a constant-shrink Bohr set.
+2. **`E = A`, i.e. energy** (Lean criterion). For `A` random in `B`, the collision ratio is
+   `≈ (1 − |Γ|θ)_+` from the interior plus `1/(α_B|P|)` from the diagonal. That falls short of
+   `1+g`. Random `A` is not 3AP-free, so this is a sanity check, not a counterexample.
+3. **Spectral form.**
+   * `Σ_y #(…)² = N⁻¹ Σ_γ |1̂_A(γ)|²|1̂_P(γ)|²`. The zero frequency contributes the ratio
+     `|B||P|/N`, which is negligible.
+   * So `P` must capture a `g`-fraction of `A`'s spectral energy *relative to `B`*.
+   * The 3AP deficit puts cubic mass `≥ ½` on `Spec_{α/2}`, whose Chang dimension is
+     `≍ α^{-2}ℒ`. L² capture with `≤ u⁴` directions is impossible in general; this is the
+     Bourgain / Heath-Brown–Szemerédi regime.
+4. **Using the 3AP deficit directly at constant `θ`.**
+   * `Λ_B(B) = Σ_x w(x)` with `w(x) = |B′ ∩ (B−x) ∩ ½(B−x)|`. For constant `θ` this is
+     dominated by the central sub-cube `B((1−2θ)ρ)`, of relative size `≈ (1−2θ)^{|Γ|}`.
+   * 3AP-freeness therefore constrains `A` only there. The linear-term weight `w` is a product
+     over the old coordinates, so a wall-concentration increment lives on a *threshold set* of
+     `Σ_γ log h(x_γ)`, not on a Bohr box.
+   * Its gain is tiny, because the `w`-mass sits on an exponentially small centre. The deficit
+     does not by itself give a constant-width correlation.
+5. **Dilate by 2.** 3AP-free means `1_A∗1_A` vanishes on `2·A` off the diagonal. KM's spectral
+   positivity converts this into an `L^p` upward deviation of `μ_A∘μ_A`. Its level set lies in
+   `A − A`, not in a `P`-translate; moving to `P` needs almost-periodicity, which costs width
+   (angle 6).
+6. **KM sifting output as `E`, then Croot–Sisask.**
+   * The Chang step writes spectrum elements as `γ = Σ εⱼλⱼ`. That gives width `ε/d` in L∞, or
+     `ε/√d` in L² under (ISO) (random-box phases add like a random walk).
+   * So the `log` is halved, not removed.
+7. **Threshold companion from `A`'s large spectrum.** Inside the ledger, `P` must be a `bohrW`
+   set, and by angle 1 any `E` reduces to a translate increment. Nothing is gained over angle 6.
+8. **Hybrid: smoothed walls.** This arises naturally in angle 4, since `w` is a product and gives
+   a threshold envelope. But the ledger state stays a cube, and the envelope increment is tiny.
+9. **Variance reduction** (`scratch/r8/shell_narrow.py`).
+   * Narrow arcs (mean-centred) on `k = fd` coordinates give a `d`-independent gain
+     `(1 − f(1 − v_h/v_u))^{-1/2}`:
+     * arc width 0.1: 1.04, 1.29, 1.87 at `f = 0.1, 0.5, 0.9`;
+     * arc width 0.05: 1.05, 1.38, 2.59.
+   * This is a genuine constant-width mechanism, but it needs `k ≍ d` directions. Within the
+     budget `k ≤ M` it gives `1 + O(M/d)`.
+10. **Behrend sanity check** (`scratch/r8/behrend_box.py`, `m = 48`).
+    * For the modal sphere in `[0,m)^d`, the best diagonal sub-cube with *every* old coordinate
+      shrunk to relative width `θ = 1/2` has gain 1.92, 1.85, 1.80 at `d = 4, 8, 16`. That is a
+      constant, so the step is paid in the ledger sense with `C₀ = 1`.
+    * Restricting `M` digit directions to half-circles gives the cube increment `2^M` at cost
+      `M log 2`.
+    * Behrend-type sets are therefore not counterexamples, consistent with §63.
+11. **Counterexample attempt: a φ-shell in `d ≫ u⁴` directions at modal radius.** It is uniform
+    at constant width within budget (angles 9 and §66). But it is not 3AP-free, because a
+    periodic `φ` is not convex. Making it 3AP-free in Behrend's way (convex `φ` on `[0,½)`)
+    forces a box in the same directions, and that box is itself a paid increment (`2^M`). A
+    counterexample would need a 3AP-free set whose 3AP-freeness does not come from a box. None
+    is known to me.
+12. **Clean reformulation.** Gap 1 is equivalent to: every 3AP-free `A` of relative density `α`
+    in a regular `B` is **non-uniform at constant width**. That is, it has density `(1+g)α` on a
+    translate of `B_{Γ∪Λ}(θρ ∧ δ)` with `θ ≥ λ₀`, `δ ≥ δ_min`, `|Λ| ≤ M`. This is
+    `PaidTranslateAt` (Lean), or `EnergyStepAt` as a sufficient condition.
+
+### 68.3 Status and exact remaining gap
+
+* **Progress.**
+  * The audit is hardened.
+  * In Lean, `ThresholdPairs` is identified exactly (it is the paid translate increment), and
+    the energy criterion is proved.
+  * The Behrend family is checked to have paid constant-width increments.
+  * The §66 cap is corrected and the variance-reduction mechanism identified.
+* **Remaining gap.** Exactly `PaidTranslateAt` for all 3AP-free `A`: constant-width
+  non-uniformity using `≤ M = O(u⁴)` new directions. Every route tried passes through
+  almost-periodicity, whose Chang step costs width `1/d` (L∞) or `1/√d` (L², under (ISO)).
+  Removing that factor needs one of:
+  * a constant-width almost-periodicity;
+  * a structure theorem saying that 3AP-freeness forces a box (as in all known constructions).
+
+*Plain language.* First, the safety check on the proofs is tighter: it now refuses to pass if
+Lean reports any error, if nothing was checked, or if the number of checked results drops. On
+the mathematics, last round's "threshold" condition turned out to be just a different way of
+saying "find a slightly smaller box where the set is denser". Lean now proves the two are
+equivalent, and gives a simple counting test that guarantees such a box. Every known 3AP-free
+construction passes this test: shrinking its box by half in every direction always raises the
+density by a fixed factor, however many directions there are. What remains is to show that
+*every* 3AP-free set behaves that way. All the standard tools lose a factor that grows with the
+number of directions, and that factor is the `log log`.

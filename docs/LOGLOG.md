@@ -702,6 +702,13 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
   (threshold-state ledger, under (CV_T); non-accumulating, and unavoidable by Gaussian
   isoperimetry).
 
+*Status (round 8, BJ §68).*
+* `ThresholdPairs ⟺` a paid translate increment (Lean). `EnergyStepAt ⟹ WidthStepAt` (Lean).
+* The gap is exactly constant-width non-uniformity of 3AP-free sets, with `≤ O(u⁴)` new
+  directions.
+* Behrend-type sets satisfy it. Almost-periodicity routes lose `1/d` (L∞) or `1/√d` (L²).
+* The axiom audit is hardened (error lines, zero count, floor 1151).
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
