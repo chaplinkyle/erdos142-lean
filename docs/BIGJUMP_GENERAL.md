@@ -9062,3 +9062,138 @@ turned the 𝔽₃ⁿ sign rule into an exact rule for the integers. Directions 
 where the set's shadow on a circle is flat-topped. The rest would follow if those many weak
 "flat-top" signals reinforced each other the way independent ones do. We cannot yet prove that
 they do.
+
+## 66. Round 6: `WidthKMStep` split in Lean; (PD_d) and (LV) attacked from 13 angles (2026-12-04)
+
+**Headline.**
+* `WidthKMStep` is now split in Lean into two named hypotheses, and `(a) ∧ (b) ⟹ WidthKMStep ⟹`
+  the log-log-free `1/6` bound is one Lean implication:
+  * (a) a poly-shrink KM step, `KMStepPoly`;
+  * (b) a paid upgrade, `PaidUpgrade`.
+* Lean also shows that (a) alone gives a ledger rate affine in `log(1/θ_KM)`. That is exactly
+  where the `log log` enters.
+* On (BH‴): (PD_d) as stated is **false in a natural model class**. The class is microcanonical
+  shells whose directions are genuine deficit directions, and in those models every box gain is
+  capped at `e^{s²/2}` (Lean). The models are not 3AP-free, so this does not refute (BH‴). It
+  shows that (PD_d) cannot follow from per-direction or pairwise data. In the same models the
+  increment lives on a **niveau set**, not a box.
+
+### 66.1 Lean
+
+* **`KelleyMeka/WidthSplit.lean`.**
+  * `KMStepPolyAt G α g θ_KM M δ_min D T` is (a). It has the same data as `WidthStepAt`, but
+    the shrink condition is only `θ_KM ≤ θ`. Globally, `KMStepPoly g c₁ C₁ M₀ X₀` uses
+    `θ_KM = (c₁/u)^{C₁}`. This is the `1/poly(ℒ)` shrink in the format of Bloom 2016 §7
+    (width vectors, `ρ ∧ ρ′`). Its source is Raghavan Thm 1.4 (BJ §44).
+  * `PaidUpgradeAt` / `PaidUpgrade` is (b). For every state, and every output of (a) whose
+    shrink is unpaid (`θ < λ₀(α/α′)^{C₀}`), there is a paid output.
+  * `widthStepAt_of_split`, `widthKMStep_of_split` and `rothNumberNat_le_of_split` give
+    (a) ∧ (b) ⟹ `WidthKMStep` ⟹ `r₃(N) ≤ 12N exp(-log 2 (log N/(K+4))^{1/6})`.
+  * `widthStepAt_of_kmStepPolyAt`: (a) *is* `WidthStepAt` with `C₀ = 0, λ₀ = θ_KM`.
+  * `card_lt_of_kmStepPolyAt`: (a) alone gives `|G| < T exp(c log(1/α))` with
+    `c = widthRate D M g 0 θ_KM δ_min`.
+  * `widthRate_zero_eq`: that `c` is affine in `log(1/θ_KM)`, with slope
+    `D log 81/(log 2 · log(1+g))`. With `D ≍ u⁵` and `θ_KM = (c₁/u)^{C₁}`, this gives
+    `c ≍ u⁵ log u`. That is the `log log` (the final `r₃` wrapper for that shape is not
+    formalised).
+  * *Honesty note.* (b) is stated at the level of steps. Mathematically it is "(BH‴) excluded +
+    F5 + F6", but it is not a Fourier-level formalisation of (BH‴). (a) remains a named
+    hypothesis: the Bloom §7 KM step on width-vector Bohr sets is standard on paper, and
+    formalising it is a large separate project.
+* **`CapSet/ArcDependence.lean`** (elementary pieces of the (PD_d)/(LV) analysis):
+  * `one_add_sum_le_prod`: `1+Σx ≤ ∏(1+x)`.
+  * `gain_of_pd`: (PD_d) plus `Σr ≥ s` gives gain `≥ c(1+c′s)`.
+  * `exists_level_ge`: dyadic pigeonhole.
+  * `card_ge_of_level`, `card_ge_of_cube_level`: rank budgets `|S| ≥ s/ρ`, `m/ρ³`.
+  * `sum_cube_le_of_le`: `Σ r³ ≤ τ Σ r²` below level `τ`.
+  * `card_filter_forall_ge`: the Bonferroni box bound.
+  * `shell_box_gain_le`, `shell_box_gain_lt`: the box-gain cap `exp(sx − x²/2) ≤ exp(s²/2)`.
+* Build `--wfail` green; the axiom check covers 1124 theorems with no disallowed axioms.
+
+### 66.2 A correction to the first shell experiment
+
+The first scratch run (`scratch/r6/shell_clt.py`) put a constraint on `Σθ_i²` (a Behrend-type
+sphere). A small tilt `1 + ε(θ² − 1/12)` has Fourier coefficients `(−1)^k/(2π²k²)`. So
+`ν̂(1)² ν̂(2) > 0`, and those directions are **not** deficit directions. That run is therefore
+not evidence about (PD_d) for deficit directions.
+
+The corrected model (`scratch/r6/shell_phi.py`) constrains `Σφ(θ_i)` with
+`φ = −cos 2πθ − cos 4πθ`. Here `f̂(1)² f̂(2) = −1/8 < 0`, so every direction is a genuine
+deficit (flat-topped) direction.
+
+### 66.3 Thirteen angles on (PD_d) and (LV)
+
+1. **FKG/Harris.** These need a distributive lattice with a log-supermodular measure. `μ_A` on
+   the torus image has no such structure, and the events `{γ_i x ∈ heavy arc}` are not monotone
+   in any order compatible with `μ_A`. Not applicable.
+2. **Janson / Suen / LLL.** Each needs a product space, or a dependency graph, under the
+   measure in question. Under `μ_A` the arc events are all mutually dependent through the
+   additive closure of the spectrum. Not applicable.
+3. **Box Fourier expansion.** `P_A(E)/P_G(E) = Σ_k w_k μ̂(k·γ)` with `Σ|w_k| ≈ (1+C)^d`. A
+   product lower bound needs the companions `μ̂(k·γ)` (for `k` with ≥2 nonzero coordinates) to be
+   exponentially small in `d`. Nothing forces this.
+4. **Bohr-coset product structure.** Assuming that `A` is near a product of the `d` circle
+   marginals is the conclusion of a structure theorem we do not have. This is circular.
+5. **Hypercontractivity / log-Sobolev** on `𝕋^d`. These control `L^q` norms of low-degree
+   parts by `L²`. In the sparse regime `‖1_A/α‖₂² = 1/α = e^ℒ`, so every resulting bound is
+   vacuous.
+6. **Brascamp–Lieb.** It gives *upper* bounds on multilinear integrals. Reverse BL (Barthe)
+   needs log-concavity, which `μ_A` lacks. It gives no lower bound on `P_A(E)`.
+7. **Microcanonical φ-shell (the counterexample model).** Take the constraint
+   `Σ_{i≤d} φ(θ_i) ∈ [R, R+w]` with `R = s·√d·σ_φ`. A local CLT gives
+   `P(E_S)/P_G(E_S) ≈ exp(s x − x²/2)` with `x = |S|Δm/(σ√d)`. The product prediction is
+   `exp(s x)`. Numerics (`shell_phi.py`, `d = 10³…10⁵`):
+   * at `s = 0.3`, the box at the `d′` predicted to reach gain 1.1 gives about 1.05, and at
+     `3d′` it gives 0.82–0.87 against a predicted 1.33–1.35;
+   * at `s ≥ 1` the product prediction holds up to the needed `d′`.
+8. **Box-gain cap (Lean, `shell_box_gain_le`).** `sx − x²/2 ≤ s²/2`, so **no box of any size**
+   in the shell has gain above `e^{s²/2}`. For `s < √(2 log(1+g))`, (PD_d) fails for every `d`.
+   Meanwhile each marginal is biased by about `0.65 s/√d`, which is faint when `d` is large.
+   So per-direction data plus deficit signs cannot imply (PD_d).
+9. **Canonical (Gibbs) tilt / equivalence of ensembles.** Under the product tilt `∏e^{λφ(θ_i)}`,
+   (PD_d) holds exactly. The microcanonical shell agrees with it only while `x ≪ s`. That is the
+   classical equivalence-of-ensembles picture (cf. Diaconis–Freedman, finite exchangeable
+   sequences), applied here, with no novelty claimed.
+10. **Niveau sets instead of boxes.** In the shell model the set itself is a niveau set
+    `{Σφ(γ_i x) ≥ R}` of a sum of `d` weak cosines. Its density gain there is about
+    `1/P_G(tail)`, which is large. Increments exist, but they live on niveau sets, not Bohr
+    boxes. This points (BH‴) at the measured-ambient / niveau-set route (Path 9, MA1/MA2) rather
+    than at (PD_d). The cost is a ledger for niveau ambients, which is not in place.
+11. **(LV) by dyadic pigeonhole** (Lean `exists_level_ge`, `card_ge_of_cube_level`).
+    * Over `J ≈ log ℒ` dyadic levels below `√t₀`, some level `ρ` carries cubic deficit mass
+      `≥ 0.044/J`, and so contains `≥ 0.044/(Jρ³)` directions.
+    * A box at that level needs about `g/(c′ρ)` directions (rank budget `M₀u⁴`).
+    * A niveau set at that level needs about `ρ⁻²` directions, because constant gain needs
+      `s ≍ ρ√d ≍ 1`.
+    * The pigeonhole does not choose the level, so (LV) is not forced.
+12. **(LV) by ℓ³/ℓ² mass** (Lean `sum_cube_le_of_le`). If (LV) fails at `τ = ℒ⁻⁴`, then the
+    low-level ℓ² mass is `≥ 0.044·ℒ⁴/2`. Parseval allows up to `1/α = e^ℒ`, so there is no
+    contradiction. Companion costs give no extra constraint without (3).
+13. **Paley–Zygmund on the 3AP count.** This produces increments on threshold (niveau) sets of
+    the convolution, the same structure as in angle 10, not on Bohr boxes. It is consistent with
+    angle 10 but does not give a paid Bohr window.
+
+### 66.4 Status and exact remaining gap
+
+* **Progress.**
+  * In Lean, the chain is `KMStepPoly ∧ PaidUpgrade ⟹ WidthKMStep ⟹ LedgerRateSupply ⟹`
+    log-log-free `1/6`.
+  * Also in Lean: `KMStepPoly` alone gives a rate `∝ log(1/θ_KM)`, which isolates the `log log`
+    to one parameter.
+  * (PD_d) is shown to need 3AP-freeness itself (it fails in the shell model class), and the
+    natural increments in that class are niveau sets.
+* **Remaining gap.**
+  1. (a) `KMStepPoly` in Lean (paper-standard: Bloom §7 with Raghavan Thm 1.4).
+  2. (b) `PaidUpgrade` = (BH‴) excluded + F5 + F6. For (BH‴), (PD_d) + (LV) is now a doubtful
+     route. The leading candidate is a niveau-set (measured-ambient) step with its own ledger.
+     The open input there is a volume/regularity theory for niveau ambients comparable to
+     `Bohr/WidthVector.lean`.
+
+*Plain language.* The proof's one remaining assumption is now cut into two named pieces, and
+Lean checks that the two pieces together give the improved bound. The first piece is the
+standard "zoom in" step from the literature. Lean also confirms that this piece alone gives only
+the old bound with the extra `log log`. The second piece, a cheap zoom-in, is the genuinely open
+part. We tested the idea that many weak signals reinforce each other like independent ones. In a
+natural family of models they do not, and no small box captures the gain. What does capture it
+there is a "threshold set": the points where the many weak signals add up past a cutoff. That
+points the next attack at threshold sets rather than boxes.

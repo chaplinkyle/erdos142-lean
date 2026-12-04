@@ -689,6 +689,12 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * F₃ sign rule in Lean. ℤ/N lift: (BH‴) ⇐ positive dependence (PD_d) of light-arc events plus
   the level condition (LV) (deficit at levels `≳ ℒ⁻⁴`). Both are open.
 
+*Status (round 6, BJ §66).*
+* Lean: `KMStepPoly` (poly shrink) `∧ PaidUpgrade` ((BH‴) excluded + F5 + F6, step form) `⟹
+  WidthKMStep ⟹` log-log-free `1/6`. (a) alone gives a rate `∝ log(1/θ_KM)`, the `log log`.
+* (PD_d) fails in microcanonical φ-shells with deficit directions (box gain `≤ e^{s²/2}`, Lean).
+  (LV) is not forced. Next target: a niveau-set (measured-ambient) step for (BH‴).
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

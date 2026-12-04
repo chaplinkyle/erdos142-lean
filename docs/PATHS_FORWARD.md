@@ -527,6 +527,27 @@ So the trade-off stepping stone is complete, and only `1/6` itself remains, cond
   dependence of `d ≤ M₀u⁴` light-arc events, *plus* (LV): the deficit sits at levels
   `≳ ℒ⁻⁴` (paper, conditional). Both are open.
 
+## 4h. Round 6: `WidthKMStep` split; (PD_d) tested (BJ §66, 2026-12-04)
+
+*Status.* **(a) ∧ (b) ⟹ bound in Lean; (PD_d) fails in a model class; next target: niveau sets.**
+* **Lean `KelleyMeka/WidthSplit.lean`.** `KMStepPoly` (a: poly shrink `(c₁/u)^{C₁}`, Bloom §7
+  format) and `PaidUpgrade` (b: step form of (BH‴) excluded + F5 + F6). The chain
+  `widthKMStep_of_split` / `rothNumberNat_le_of_split` is proved. `card_lt_of_kmStepPolyAt`
+  shows that (a) alone gives a rate affine in `log(1/θ_KM)`, which is the `log log`.
+* **Lean `CapSet/ArcDependence.lean`.** It contains:
+  * PD ⟹ gain;
+  * the dyadic pigeonhole;
+  * the level/rank budgets;
+  * the `ℓ³ ≤ τℓ²` bound;
+  * Bonferroni;
+  * the shell box-gain cap `e^{s²/2}`.
+* **(PD_d).** It fails for genuine deficit directions in microcanonical φ-shells (local-CLT
+  numerics plus the Lean cap). Those models are not 3AP-free, so (BH‴) is untouched, but (PD_d)
+  must use 3AP-freeness. There the increments live on niveau sets.
+* **(LV).** It is not forced by pigeonhole or by Parseval.
+* **Correction.** The first Round-6 shell run used non-deficit directions. It is superseded by
+  `shell_phi.py`.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
