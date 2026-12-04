@@ -655,6 +655,25 @@ bridges to the `1/6` bound. Covariant moves do not lower the cost of Raghavan's 
   (Klartag–Lehec thin shell), and all are flat (varentropy `≤ d`).
 * Gap: a covariant Thm 4.9 whose cost does not grow like `c²d`.
 
+## 4n. Round 12: replacing Thm 4.9; doubling barrier (BJ §72, 2026-12-04)
+
+*Status.* **A formal barrier: every step paid for by a set doubling constant costs
+`≥ d log(1+c)` in box ambients. Measure-relative steps are `d`-free. The gap is now a
+measure-relative structuring lemma.**
+* **Lean `KelleyMeka/DoublingBarrier.lean`** (6 theorems; floor 1188):
+  * box sumsets are boxes;
+  * Cauchy–Davenport for boxes, so `K ≥ (1+c)^d`;
+  * the annulus dichotomy.
+* **Read.**
+  * Jaber–Liu–Lovett–Ostuni–Sawhney (corners): grid-norm sifting gives increments with no
+    almost periodicity, but the structuring step (Thm A.1) has radius `∝ 1/d³`.
+  * Sanders, Bogolyubov–Ruzsa: needs `|A+S| ≤ K|A|`, so the rank is `O((d+ℒ)⁶)` here.
+* Twelve angles: sifting, grid norms and positivity are `d`-free. Almost periodicity,
+  Bogolyubov–Ruzsa, BSG and container iteration pay doubling or shift information. Shell
+  increments are paid only through mixture components.
+* Gap: structuring from sifting output under TV-regularity hypotheses alone, with output
+  `KernelPaidTranslateAt`.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

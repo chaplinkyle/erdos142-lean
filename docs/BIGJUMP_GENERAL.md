@@ -9984,3 +9984,128 @@ Statements of papers were read from the arXiv HTML this round where cited as "re
 * No novelty claimed. The identities are elementary. The thin-shell and varentropy inputs are
   cited theorems. A quick search found no covariant (Mehler-type) Croot–Sisask lemma in the
   literature.
+
+## 72. Round 12: replacing Thm 4.9 without a shared-shift pigeonhole; a doubling barrier in Lean (2026-12-04)
+
+**Headline.**
+* **Lean, `KelleyMeka/DoublingBarrier.lean`** (6 theorems, axiom-clean, floor 1188).
+  * `piFinset_add_piFinset`, `card_piFinset_add`: sumsets of boxes in `ι → ℤ` are boxes.
+  * `prod_le_card_piFinset_add`, `prod_doubling_le_card_piFinset_add`,
+    `pow_doubling_le_card_piFinset_add`: by Mathlib's Cauchy–Davenport in `ℤ`,
+    `|∏A_i + ∏S_i| ≥ ∏(|A_i| + |S_i| − 1)`. So a box container against a shift box of relative
+    width `c` has doubling `K ≥ (1+c)^d`, i.e. **`log K ≥ d log(1+c)`**. This is a formal
+    lower bound for every step whose cost is a function of a set doubling constant: the
+    container hypothesis of Croot–Sisask / Schoen–Sisask (Raghavan Thm 4.9), and Sanders'
+    Bogolyubov–Ruzsa lemma. It makes §71's `log K ≈ c²d/2` rigorous for boxes, with
+    `log(1+c)` in place of `c²/2`.
+  * `annulus_dichotomy`: a gain `g` on an annulus `B₁ ∖ B₂` with `2|B₂| ≤ |B₁|` gives a gain
+    `g|B₂|/2|B₁|` on `B₁` or a decrement `g/2` on `B₂`.
+* **The ten-plus angles split cleanly.**
+  * *Measure-relative steps are `d`-free:* Kelley–Meka sifting (dependent random choice),
+    Hölder lifting, Bloom–Sisask spectral positivity, and the Kelley–Lovett–Meka grid-norm
+    sifting. Each costs a power of the *relative* density and never mentions a doubling
+    constant.
+  * *Structuring steps pay doubling or shared-shift information:* almost periodicity (§71),
+    Bogolyubov–Ruzsa, BSG and energy, and the containers needed to iterate. In box ambients the
+    Lean barrier gives `≥ d log(1+c)`.
+  * Every route read this round that reaches a Bohr set passes through a structuring step.
+* **Corners precedent (read: Jaber–Liu–Lovett–Ostuni–Sawhney, arXiv:2504.07006).**
+  * Grid-norm sifting gives density increments on unstructured `(X, D)`-sets with no
+    almost periodicity. The paper says that "to this point in the argument we have made no
+    use of the tools of almost periodicity".
+  * But to iterate, the paper applies almost periodicity (its Thm A.1, quoting Schoen–Sisask
+    Thm 5.4 via Bloom–Sisask). That gives a Bohr set of radius `r₂·εβ/(24d³d′)`, so the
+    `d`-dependence returns at the structuring step, here as `d³`.
+* **Sanders, Bogolyubov–Ruzsa (arXiv:1011.0107, Thm 1.1, read).** From `|A + S| ≤ K min(|A|,|S|)`,
+  `(A−A)+(S−S)` contains a `d(K)`-dimensional coset progression of size `exp(−h(K))|A+S|`, with
+  `d(K) = O(log⁶ 2K)` and `h(K) = O(log⁶ 2K · log log 2K)`. For `A` dense in a rank-`d` box,
+  `log K ≥ d log(1+c)` (Lean, product case) or `≈ d log 2` for `S = A` (Brunn–Minkowski
+  heuristic). The rank becomes `O(d⁶)`, and `h(K)` carries its own `log log`.
+
+### 72.1 Lean table
+
+| theorem | content |
+|---|---|
+| `piFinset_add_piFinset`, `card_piFinset_add` | box sumsets are boxes; cardinality is a product |
+| `prod_le_card_piFinset_add` | Cauchy–Davenport for boxes |
+| `prod_doubling_le_card_piFinset_add`, `pow_doubling_le_card_piFinset_add` | doubling barrier `K ≥ ∏(1 + (|S_i|−1)/|A_i|)`, `≥ (1+c)^d` |
+| `annulus_dichotomy` | shell increment `⟹` outer gain or inner decrement |
+
+### 72.2 Angles (12)
+
+1. **KM sifting straight to a spectral/Bohr conclusion.** Sifting gives `A₁, A₂` (relative
+   density `α^{O(p)}`) with `⟨μ_{A₁}∘μ_{A₂}, 1_S⟩ ≥ 1 − ε`. That is an increment of
+   `μ_A∘μ_A` on `A₁ − A₂`, an unstructured set. Kelley–Meka, Bloom–Sisask and Raghavan all
+   then structure it by almost periodicity plus Chang. No spectral conclusion follows from
+   sifting alone: the large spectrum of `A₁` relative to its container needs local Chang
+   (Lemma 4.10, radius `ρν/d²ℒ`). Negative.
+2. **Kelley–Lovett–Meka grid norms / spectral positivity (via JLLOS, read).** Increments on
+   `(X, D)`-sets cost `exp(−O(ℒ²))` density, which is `d`-free. Structuring them uses Thm A.1,
+   radius `∝ 1/d³`. Negative for the structuring step, positive evidence that the increment
+   step itself never needs `d`.
+3. **Iterating on unstructured containers** (Lean barrier; negative). Replace Bohr sets by
+   arbitrary containers `C`. Hölder lifting relative to `C` needs a narrow `C′` with
+   `μ_C ∗ μ_{C′} ≈ μ_C`. In set form that is `|C + C′| ≤ (1+ε)|C|`, which the barrier forbids at
+   constant relative width for boxes. In measure form (TV), scale mixtures achieve it `d`-free
+   (§70). So the iteration must be measure-relative throughout.
+4. **Dependent random choice with a Bohr-coordinate sampler; multi-shift and polynomial
+   shifts.** Any sampler with a common hidden parameter pays its mutual information (§71:
+   `(d/2) log(1 + kc²)`). `m` independent shifts pay `m` times that. Polynomial shifts
+   `(t, 2t, t²)` either reduce to translations (`2t`) or lose the group structure (`t²` on
+   `ℤ/N` expands phases). Negative.
+5. **Bogolyubov via Sanders / Konyagin with explicit `ℒ`.** See the headline: the doubling
+   hypothesis gives `log K ≥ d log(1+c)`, so the rank is `O((d + ℒ)⁶)`. Negative.
+6. **Energy / Balog–Szemerédi–Gowers in Bohr coordinates.** BSG loses `K^{O(1)}` and gains
+   only `poly(α)` (Roth-type). With `K ≥ (1+c)^d` it is useless. Negative.
+7. **Croot–Lev–Pach rank on Bohr cells.** Slice rank needs `𝔽_q`-linear structure. Bohr cells
+   carry `ℤ`-structure, and Behrend's construction rules out power savings in `ℤ`. No rank
+   statement relative to a cell was found that avoids reproducing Behrend-compatible bounds.
+   Negative (heuristic).
+8. **Local-to-global regularity in the new directions only.** New directions are already
+   free in the ledger (`δ_min = 1/(X₀u⁴)`, §70 angle 10). The cost is entirely old-direction,
+   so a regularity lemma confined to new directions does not touch it. Arithmetic regularity
+   lemmas give tower-type bounds. Negative.
+9. **Direct radial/shell increment** (Lean `annulus_dichotomy`; partial).
+   * For a box `B₁ = B(ρ)` and `B₂ = B(ρ(1−η))`, the mass ratio is `(1−η)^d`. It stays `≥ ½` only
+     for `η ≲ log 2/d`, i.e. for thin shells.
+   * Since `A ⊆ B₁` has density exactly `α` on `B₁`, the dichotomy forces the decrement branch on
+     `B₂`.
+   * Turning a decrement on `B₂` into an increment on a translate of a narrower Bohr set needs
+     regularity at the shell scale `η ≍ 1/d`, the barrier again.
+   * In a scale-mixture ambient a shell *is* a mixture component, so radial increments are paid
+     (§§18, 70). Radial structure is handled; general structure is not.
+10. **Spectral positivity alone (Bloom–Sisask, §21 angle 2).** Small within-copy covariance gives
+    a `C₀ = 0` energy increment. Large within-copy covariance needs off-ball mass, which costs
+    shrink `≍ 1/p` (`log L` per step). No change.
+11. **Barrier attempt for all shift-free methods.**
+    * (a) Proved (Lean) for doubling-based steps in box ambients: `≥ d log(1+c)`.
+    * (b) Computed for common-parameter pigeonholes: `(d/2) log(1 + kc²)`, for Gaussian components.
+    * (c) **Not provable by these means for measure-relative methods.** Sifting, Hölder and
+      positivity are `d`-free, and §70 shows `d`-free TV regularity exists (scale mixtures).
+      A barrier for every method would amount to a 3AP-free set violating `PaidTranslateAt`.
+      None was found.
+
+    So the barrier result is: any replacement for Thm 4.9 must be stated and proved with
+    measure (TV / relative-density) hypotheses only, never set doubling or shared-shift
+    counting.
+12. **Counterexample attempt in the product model `[m]^d`.**
+    * Behrend spheres and thick shells gain `≍ 1/θ` on a box of width `θ` meeting the sphere, so
+      they are paid.
+    * Product sets `A₁ × [m]^{d−1}` reduce to one-dimensional Roth increments, also paid.
+    * No 3AP-free set failing the paid step was found.
+
+### 72.3 Status
+
+* Lean: `DoublingBarrier.lean`, 6 theorems; `lake build --wfail` green; audit OK at floor 1188.
+  No new ledger step this round: the round-11 bridge (`KernelPaidTranslateAt ⟹ 1/6`) is the
+  target interface, and the barrier constrains how it can be supplied.
+* **Remaining gap (sharper).** A *measure-relative structuring lemma*. Its input is Kelley–Meka
+  sifting output (`A₁, A₂` of relative density `α^{O(ℒ)}` in an ambient `ν` with
+  `TV(ν ∗ ν_c, ν) ≤ ε` at constant `c`, and `⟨μ_{A₁}∘μ_{A₂}, 1_S⟩ ≥ 1 − ε`). Its output is an
+  increment of `A` on moved-centre translates of a constant-shrink Bohr set
+  (`KernelPaidTranslateAt`) with `poly(ℒ)` new frequencies. Its proof may use no set doubling
+  constant and no shared-shift pigeonhole: the first costs `≥ d log(1+c)` (Lean barrier), the
+  second `(d/2) log(1+kc²)` (§71).
+* No novelty claimed. The barrier is Cauchy–Davenport applied coordinatewise, a standard
+  observation. Papers read this round: arXiv:2504.07006 (Def. 2.1, the sifting summary,
+  Thm A.1) and arXiv:1011.0107 (Thm 1.1).

@@ -736,6 +736,14 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 * Wide mixtures fix the counting. Log-concave ambients are provably stuck at `d^{−1/4}`.
 * Still missing: a covariant Thm 4.9 with cost `o(c²d)`. Floor 1182.
 
+*Status (round 12, BJ §72).*
+* Lean barrier: box sumsets give `K ≥ (1+c)^d`, so any doubling-paid step (Croot–Sisask
+  container, Bogolyubov–Ruzsa) costs `≥ d log(1+c)`.
+* Sifting, Hölder and spectral positivity are `d`-free. The corners proof (JLLOS) still pays
+  `d³` when it structures.
+* Still missing: a measure-relative structuring lemma feeding `KernelPaidTranslateAt`.
+  Floor 1188.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
