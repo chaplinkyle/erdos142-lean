@@ -1414,3 +1414,9 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.sum_abs_le_sqrt_mass_mul
 #print axioms Erdos142Lean.KelleyMeka.sum_abs_sq_sub_sq_le
 #print axioms Erdos142Lean.KelleyMeka.tv_modulated_le
+-- Erdos142Lean.KelleyMeka.LocalHKL
+#print axioms Erdos142Lean.KelleyMeka.gibbs_sum_le
+#print axioms Erdos142Lean.KelleyMeka.lee_upper_rel
+#print axioms Erdos142Lean.KelleyMeka.kl_le_log_of_le
+#print axioms Erdos142Lean.KelleyMeka.tv_conv_contract
+#print axioms Erdos142Lean.KelleyMeka.affinity_avg_le_conv
