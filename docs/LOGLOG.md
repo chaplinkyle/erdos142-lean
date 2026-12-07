@@ -810,6 +810,14 @@ linear components, and a `LogLogFreePaidStep` variant with ℒ-dependent lam. It
 3AP bound was found in a prior-art search. The level-k inequality alone yields b ~ 1/ℒ at best, which
 reproduces Raghavan's log log.
 
+*Round 27 (BJ §87).* The bookkeeping half of the log log log route is now in Lean.
+`rothNumberNat_le_of_widthLogKMStep` (width ledger) and `rothNumberNat_le_of_logLogLogPaidStep` (paid
+step) turn a step with λ ≥ c/(1 + log(ℓ+1)) into r₃(N) ≤ 12N·exp(−log 2·(log N/B_N)^{1/6}) with
+B_N ≍ log log log N. Both are conditional on that step, exactly as the 1/6 bridge is conditional on its
+step. The step needs (D), (Jmp), (Asym), (G0-in″) and the Bohr slab placement (BJ §87); none is proved. In
+particular, the box-to-window transfer with a full-rank narrow factor costs λ ≈ u^{−8} and would bring back
+log log. No improvement is claimed.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

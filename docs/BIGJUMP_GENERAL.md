@@ -11277,3 +11277,135 @@ No 3AP bound of log log log shape was found, and none is claimed here.
 
 Scratch (uncommitted): scratch/r26/{exact.py, exact.out, exact_log.py, exact_log.out, build.log,
 audit.log, rag.html}.
+
+
+## §87. Round 27: the log log log bookkeeping, slab increments, and the one-sided split
+
+**Progress.**
+
+**(G-chain) is done (Lean, conditional on its step hypothesis).** `LogLogLogPaid.lean` has 5 theorems:
+* `rothNumberNat_le_of_paidStep_upTo`: the 1/6 bridge only needs the step at levels with
+  ℓ·log 2 < log(4N+2), so λ₀ may depend on N.
+* `LogLogLogPaidStep C₀ c` / `rothNumberNat_le_of_logLogLogPaidStep`: with λ ≥ c/(1 + log(ℓ+1)),
+  r₃(N) ≤ 12N·exp(−log 2·(log N/B_N)^{1/6}), where B_N = 5·10⁶⁰(1 + log((1 + log U_N)/c) + C₀) and
+  U_N = log(4N+2)/log 2 + 1.
+* `WidthLogKMStep` / `rothNumberNat_le_of_widthLogKMStep`: the same through the width ledger, with
+  K_N = widthK g C₀ (c/(1 + log U_N)) M₀ X₀. Supporting lemmas: `rothNumberNat_le_of_card_bound_at`
+  (the generic wrapper at one N) and `widthK_anti` (widthK is antitone in λ₀). Levels with
+  ℓ·log 2 ≥ log(4N+2) are handled trivially.
+
+Since log U_N ≍ log log N, both constants are ≍ log log log N. This is a log log log **shape conditional on
+the step**; the step itself is not proved.
+
+**(Slab) is proved in abstract form (Lean).** `SlabSplit.lean` has 12 theorems:
+* `slab_tail_mass` and `slab_gain`: a statistic φ ≤ R with mean ≥ m > 0 under μ_A, and window tail
+  ν(φ ≥ m/2) ≤ e^{−m²/8}, gives μ_A(φ ≥ m/2) ≥ m/(2R) and gain ≥ (m/(2R))·e^{m²/8} on the slab.
+* `exists_piece_ratio`: cutting the slab into pieces keeps the gain on some piece (positive mass). So
+  the width in the new character's direction is free.
+* `paid_of_gain_ge_inv`: gain G ≥ max(1, 1/θ) pays a radius ratio θ in the paid clause
+  (λG^{−C₀} ≤ θ for λ ≤ 1, C₀ ≥ 1).
+* `eff_degree_split`: Σ p_k k x^k ≤ T·Σ p_k x^k + Σ_{k≥T} k x^k.
+
+**(G1-deg″) is reduced, in the symmetric case, to one analytic statement (Lean reduction).**
+`pair_symm_identity`, `abs_exp_sub_exp_le`, `clip_sub_abs_le`, `clip_bounds`, `clip_of_mem`,
+`pair_split_pointwise` and `onesided_split` give, for any symmetric pair kernel J (the Mehler pair
+measure) and density e^g:
+
+  Σ J e^{g(y)}·(h(g y) − h(g y')) ≤ ½ e^{τ₁+1}·Σ J (ĝ(g y) − ĝ(g y'))²
+      + (τ₁ − τ₀)·Σ J e^{g(y)}·1[|g y − g y'| ≥ 1, h(g y) ≠ h(g y')],
+
+where h = clip to [τ₀, τ₁] and ĝ = clip to [τ₀−1, τ₁+1]. The left side is (τ₁ − τ₀) times the one-sided
+loss averaged over thresholds τ ∈ [τ₀, τ₁] (random thresholds are legal, §83). The right side is the
+Dirichlet energy of the clipped level function plus the mass of jumps of size ≥ 1 that cross the band.
+For the Mehler kernel the Dirichlet energy of a bounded function is ≈ b·Σ_k k‖ĝ^{=k}‖², i.e. b times its
+variance times its effective degree.
+
+**Numerics** (scratch/r27/mix.py, mix2.py; the exact d → ∞ model of §86).
+* **(a) Superpositions** A = {√(1−p)·T_{k₁} + √p·T_{k₂} ≥ c}. Exactly one-dimensional, with coupling
+  s² = Σ p_k 2^{−k} and Mehler β = (Σ p_k 2^{−k} ρ^k)/s². Loss/b at b = 1/1024, scanning p ∈ [0, 1],
+  never exceeds the single-degree worst at the same ℒ:
+
+  | ℒ | worst superposition | worst single degree |
+  |---|---|---|
+  | 18.4 | 2.78 (k = 6, p = 0) | 2.8 |
+  | 73.7 | 3.71 (k = 8, p = 0) | 3.7 |
+  | 295 | 4.65 (k = 10, p = 1) | 4.6 |
+
+  Interior mixtures peak at 3.04 at ℒ = 73.7 and 4.01 at ℒ = 295.
+* **(b) Unions** {T_{k₁} ≥ c} ∪ {T_{k₂} ≥ c} (exact two-dimensional). Loss/b = 1.07–1.55 for ℒ ≤ 13.8,
+  below the single-degree worst (2.2 at ℒ = 9.2).
+* **(c) The split holds in all 36 cases** (ℒ ∈ {9.2, 36.8, 147}, k = 2–12, b ∈ {1/1024, 1/64}):
+  - the Dirichlet term is ≈ 100× the loss, with the same log ℒ scaling (worst Dir/b = 249, 352, 458 against
+    worst loss/b = 2.2, 3.1, 4.0);
+  - the crossing-jump term is ≤ 5.3·b, and ≤ 0.5·b at b = 1/1024.
+
+**Angles (≥ 10).**
+1. *Localised bridge* (Lean). The paid step is only used for ℓ ≤ log₂(4N+2), so an N-dependent λ₀ is
+   legal. This is the key to (G-chain).
+2. *Width-ledger version* (Lean). `widthK` is antitone in λ₀, and the out-of-range levels are trivial.
+3. *Slab gain* (Lean). Gain ≥ (m/2R)·e^{m²/8} from a one-sided mean shift m and a sub-Gaussian window tail.
+4. *Width freedom* (Lean, `exists_piece_ratio`). Cutting the slab keeps the ratio, so the new character
+   (rank +1) can take any width ≥ δmin; this goes through the width ledger's δmin channel, which allows
+   polynomial widths.
+5. *Paid-clause fit.* Moving the slab increment onto a sub-Bohr set shrinks the old frequencies by the
+   regularity ratio θ ≍ ε/rank ≍ u^{−4}. By `paid_of_gain_ge_inv` this is paid once
+   (m/2R)e^{m²/8} ≥ u⁴/ε, i.e. m ≥ m* ≈ √(32 log u + 8 log(1/ε)). For m < m* the Mehler loss of a linear
+   component is ≈ C·b·m (§86: the k = 1 loss ∝ λb) ≤ C·b·√(log ℒ), which is inside the b ≍ δ/log ℒ budget.
+   So linear components fit at the target budget. *Caveat:* the sub-Bohr averaging step is the standard
+   regular-Bohr argument and is not formalised here.
+6. *Superpositions.* Exact one-dimensional reduction plus `eff_degree_split`: the coupling-weighted degree
+   exceeds the coupling degree by at most Σ_{k≥T} k2^{−k}. Numerics: no superposition beats the
+   single-degree worst.
+7. *Unions.* Exact two-dimensional; milder than single structures.
+8. *Generator / Dirichlet split* (Lean, `onesided_split`). This turns the d/db derivative heuristic into a
+   finite inequality. Random thresholds supply the coarea averaging, and reversibility supplies the
+   cancellation.
+9. *Fisher information is too crude.* The unclipped bound b·E_f|∇g|² ≈ b·kθ² blows up for strongly tilted
+   structures (k = 2 at large ℒ) whose actual loss is 0. Clipping to the band and the crossing-jump
+   refinement fix this (numerics (c)).
+10. *Asymmetric measures.* Sifting gives y ∼ μ_{A₁}∘μ_{A₂}, while the level set comes from μ_A∘μ_A, so
+    f₁₂ ≠ e^g. `pair_symm_identity` still applies, but `pair_split_pointwise` needs f to be monotone in g.
+    The asymmetric case is open. Options: symmetrise the sifting output, or take the level set from f₁₂
+    itself.
+11. *(G0-in′) check: does not fit as stated.*
+    - Additive transfer (`bohr_conv_dens_close`, §86) relative to density α needs δ/ρ ≲ εα/rank,
+      i.e. λ ≈ α, which is fatal.
+    - A ring dichotomy removes α: if A carries more than its share of the ring B_{ρ+δ}∖B_{ρ−δ}, there is
+      an increment on a translate of B_δ with gain ≈ ε/(δ·rank/ρ); this is paid for C₀ ≥ 2 when
+      δ/ρ ≈ (ε/rank)².
+    - But the window's narrow factor then has old-frequency ratio ≈ (ε/rank)² ≍ u^{−8}. The next step's
+      increment lands on rows of κ (§84), so the per-step λ is ≈ u^{−8} and log log comes back.
+    - The only escape seen: confine the narrow factor κ′ to the **new** frequencies (δmin channel). Then
+      the Mehler kernel moves only along new directions, and (G1) would have to be proved for that partial
+      kernel.
+
+**Corrections.**
+* §86 said (G0-in′) was "the same narrow-scale cost as Kelley–Meka and Bloom–Sisask, but whether it fits the
+  ledger's λ budget has not been checked". Now checked: it does **not** fit with a full-rank narrow factor
+  (see angle 11).
+* §86 and the round-26 LOGLOG note listed three pieces for the conditional log log log route. There are
+  more: the asymmetric-measure case (angle 10) and the new-frequency-only window (angle 11) are additional
+  requirements.
+* §86 wrote λ ≍ (log ℒ)^{−O(1)}. The Lean statement covers λ ≥ c/(1 + log(ℓ+1)); any (1 + log u)^{−O(1)}
+  gives the same B ≍ log log log N shape.
+
+**Precise remaining gap (for the conditional log log log route).**
+* **(D) Dirichlet bound.** For the clipped level function ĝ = clip_{[τ₀−1, τ₁+1]}(g),
+  E_b(ĝ) ≤ C·b·(1 + log ℒ), i.e. effective degree O(log ℒ). This must hold after linear components are
+  removed by paid slab increments (angle 5), and is supported only by the toy models.
+* **(Jmp) Crossing jumps.** Jumps of size ≥ 1 that cross the band have f-mass ≤ δ/4.
+* **(Asym)** Extend `onesided_split` to y ∼ μ_{A₁}∘μ_{A₂}.
+* **(G0-in″)** Windows whose narrow factor uses only new frequencies, with (D)/(Jmp) for the corresponding
+  partial Mehler kernel; or another α-free, λ ≥ c/log ℒ transfer.
+* **(Bohr-slab)** Formalise the regular-Bohr averaging that places the slab increment on a translate of
+  bohrW(Γ ∪ {γ}, ·).
+* **Bridge.** If all of these hold, the result is `WidthLogKMStep` and hence the Lean bound
+  `rothNumberNat_le_of_widthLogKMStep`.
+
+**Read.** Raghavan arXiv:2603.27045 v3; Kelley–Meka; Bloom–Sisask arXiv:2309.02353 (regular Bohr sets,
+B′ = B_{cδα/dk}); Ledoux's Ornstein–Uhlenbeck semigroup notes (generator and integration by parts, standard).
+The prior-art search of §86 was repeated: no 3AP bound of log log log shape was found. **No improvement is
+claimed:** the r₃ statement here is conditional on an unproved step, exactly as the existing 1/6 bridge is.
+
+Scratch (uncommitted): scratch/r27/{mix.py, mix2.py, mix_a.out, mix_b.out, mix_b2.out, mix_c.out,
+build.log, axioms.out, audit.log}.

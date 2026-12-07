@@ -805,6 +805,25 @@ budget and the Bohr box-to-window transfer are in Lean (`DegreeBudget.lean`, 10 
   with lam(ℒ); the multiplicative transfer at δ/ρ ≍ εα/rank.
 * *Conditional on all of these:* a log log log shape. Not claimed.
 
+### 4ac. The conditional log log log chain, slab increments, one-sided split (round 27, BJ §87)
+
+*Status.*
+* *(G-chain), Lean.* `rothNumberNat_le_of_logLogLogPaidStep` and `rothNumberNat_le_of_widthLogKMStep`:
+  λ ≥ c/(1 + log(ℓ+1)) gives B_N ≍ log log log N, conditional on the step.
+* *(Slab), Lean, abstract form.* Gain (m/2R)e^{m²/8}, free width on the new character, and the paid check.
+  It fits when m ≳ √(log ℒ); below that, the Mehler loss is ≈ b·m, inside the budget.
+* *(G1-deg″), Lean reduction (symmetric case).* Threshold-averaged one-sided loss ≤ Dirichlet energy of the
+  clipped g plus crossing jumps. Numerics: the reduction keeps the log ℒ scaling, and superpositions and
+  unions are no worse than single structures.
+* *(G0-in′).* Does not fit with a full-rank narrow factor (λ ≈ u^{−8}). The window must narrow only new
+  frequencies.
+
+*Next.*
+* (D): effective degree O(log ℒ) for the clipped level function.
+* (Asym): μ_{A₁}∘μ_{A₂}.
+* (G0-in″).
+* The regular-Bohr slab placement.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
