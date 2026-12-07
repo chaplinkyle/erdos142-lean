@@ -777,6 +777,11 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 - **What survives:** measure-level modulated windows are d-free approximate eigenvectors in TV (Lean `tv_modulated_le`).
 - **New prior art:** Hosseini–Kelley–Lovett (arXiv:2612.03344) give TV almost periods in global groups, so the gap is the local version.
 
+*Round 20 (BJ §80).* Local HKL as written reproduces the log log.
+- The common-shift orbit pigeonhole loses ≈ c·d_j in Chang rank per step.
+- Keeping the rank growth at (1 + 1/ℒ) forces r ≲ (ℒM²)^{−1/4}, a per-step radius loss polynomial in ℒ.
+- Over J = O(ℒ) steps that is exp(−O(ℒ log ℒ)).
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

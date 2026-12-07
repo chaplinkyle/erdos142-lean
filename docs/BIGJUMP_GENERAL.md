@@ -10714,3 +10714,71 @@ Then (G2) (entropy→Bohr with O(1) old-width loss) still remains.
 - Daubechies–Jaffard–Journé 1991 (statement).
 
 Scratch (uncommitted): scratch/r19/{cert.py, cert.out, hell.py, hell.out, br.pdf, br.txt}.
+
+## §80. Round 20: a local Hosseini–Kelley–Lovett, lemma by lemma (Dec 7, 2026)
+
+**Progress first.**
+- New Lean file `Erdos142Lean/KelleyMeka/LocalHKL.lean` with 5 theorems, all axiom-clean (floor 1230 → 1235):
+  - `gibbs_sum_le`: Σφ log(π/φ) ≤ Σπ − Σφ for π > 0.
+  - `lee_upper_rel`: **HKL Lemma 8's upper bound relative to an arbitrary reference probability ν > 0.** For π = νeʰ/Z, Σ(φ − π)h ≤ KL(φ‖ν). No dimension enters.
+  - `kl_le_log_of_le`: KL(φ‖ν) ≤ log R when φ ≤ Rν (R = 1/α′ for μ_A of relative density α′ in a window).
+  - `tv_conv_contract`: ℓ¹ contraction under convolution, for HKL Thm 2 Step 2.
+  - `affinity_avg_le_conv`: the averaged per-shift Hellinger affinity is at most the affinity of the convolution.
+- Together these make HKL Lemma 8 and Thm 2 Steps 1–2 local-ready in Lean form, with the window ν as reference.
+- **Numerics locate the remaining d-cost exactly.**
+  - It sits in the orbit pigeonhole of Lemma 9, and only because the M samples share one shift.
+  - For a single window sample, the shift-density loss is the convolution ratio (τ∗ν)(c)/ν(c). On log-scale mixtures it is 0.00 at d = 10², 10³ and 10⁴ (scratch/r20/orbit3.out, scale grid of 1000 points).
+  - For an i.i.d. M-tuple with a common shift it is ≈ 0.022·d (2.1 / 22.3 / 227.5 at M = 50, r = ¼). For Gaussian windows it is exactly d·ψ(Mr²), with ψ(x) = ½log(1+x) − x/(2(1+x)), which importance sampling confirms (orbit2.out).
+
+**HKL audit (from scratch/r19/br.txt): which steps are local-ready.**
+
+| HKL step | Local-ready? | Note |
+|---|---|---|
+| Lemma 5 (Chang) | with loss | Bohr-relative Chang (Sanders): rank +O(log 1/δ), radius ÷ d². This is (G2). |
+| Lemmas 6, 7 (Jensen, Hoeffding) | yes | |
+| Lemma 8 (Lee) | **yes (Lean upper bound)** | `lee_upper_rel` with reference ν; KL ≤ log(1/α′) by `kl_le_log_of_le`. The maximiser exists by compactness, as in HKL (not formalised). |
+| Lemma 9: Hoeffding → pointwise exp-moment → E‖f_a − f‖₂² < η² | yes | pure averaging |
+| Lemma 9: orbit pigeonhole | **no** | i.i.d. common-shift tuples lose Θ(d) in log-density (numerics) |
+| Lemma 9: Parseval/Chang on √π | **no** | per-shift L² certificate; Jensen gap (§79 angle 3, Lean `affinity_avg_le_conv`) |
+| Thm 2 Step 1 (Lee → ‖φ_A^{∗2} − φ_A∗π‖₁ ≤ 2log(1/α)/λ) | yes | self-adjointness; A₁ ≠ A₂ fine |
+| Thm 2 Step 2 (triangle + ℓ¹ contraction) | **yes (Lean)** | `tv_conv_contract` |
+| Lemma 10 (bilinear Hoeffding) | yes | independent batches |
+| Lemma 11 / Thm 3 (cubic estimator) | **no in ℤ/N** | the cubic term moves by 3t, and 3t = t needs characteristic 2 (HKL get a p-dependence over 𝔽_pⁿ) |
+
+**Angles (14).**
+1. *i.i.d. common-shift pigeonhole (HKL/Croot–Sisask as written).*
+   - log(1/T-density) = d·ψ(Mr²) on Gaussians and ≈ 0.022d on mixtures (M = 50, r = ¼). Linear in d on mixtures too.
+   - This loss enters Chang's rank, so it adds c·d_j per step: the rank grows geometrically unless c ≲ 1/ℒ.
+   - At small x, ψ(x) ≈ x²/4, which forces r ≲ (ℒM²)^{−1/4}: a per-step radius loss polynomial in ℒ. Over J = O(ℒ) steps that is exp(−O(ℒ log ℒ)), **exactly the log log**.
+   - So local HKL as written reproduces Raghavan's loss structure; only the exponents differ.
+2. *Single-offset convolution ratio.* d-free on mixtures (orbit3.out). The convolution form costs nothing for one sample; the d-cost comes from tensorising M samples with a common shift.
+3. *Common-offset sampling (a = c + b, one random offset).* The shift cost becomes the single-sample ratio, which is free. But E h_a = h then needs μ_A = law(c) ∗ φ_b, i.e. A already smooth along law(c). Circular: this is (G1).
+4. *Independent shifts per sample.* Circular (§78): E_t F_{a+t} = τ∗F_a.
+5. *Two-sided (second-difference) pigeonhole a₀ ± t.* The first-order terms cancel, but the curvature term −M|t|²/s² is deterministic. The cost is d·½log(1 + 2Mr²), which is worse.
+6. *Blockwise composition* (TV(τ₁∗τ₂∗π, π) ≤ TV₁ + TV₂). Over d/k blocks each block needs error εk/d, so M ∝ d². Worse.
+7. *Jensen gap (Lean `affinity_avg_le_conv`).* On mixtures, convolution H²/2 is 0.0001–0.003 at spread e⁴, r = ¼, while the averaged per-shift value is 0.008 / 0.08 / 0.33 / 0.61 at d = 10 / 10² / 10³ / 10⁴ (jensen.out). Every certificate that averages per-shift f-divergences is an upper bound by convexity, and its d-cost is exactly this gap.
+8. *"TV ≈ Hellinger after reweighting".* H² ≤ TV ≤ √2·H always, with no d. So this avenue targets an inequality that is already free; the cost is per-shift vs convolution, not TV vs Hellinger. **Correction to the round-20 brief's framing.**
+9. *Bounded ratio / near log-concave after Lee.* π/ν ∈ [e^{−λ}, e^{λ}] with λ = 8ℒ/ε, a ratio of α^{−O(1/ε)}. And h = λφ_A∗g is not concave. The bounded ratio is useful only in Lee's KL step (`kl_le_log_of_le`).
+10. *Bounded likelihood ratio μ_A/ν ≤ 1/α′ on the bulk.* Its true role is KL ≤ log(1/α′) in Step 1. It does not imply smoothness: ν(1 + cos ξx) has ratio 2 and is smooth only if τ̂(ξ) ≈ 1, so spectral input is needed.
+11. *ℓ¹ / atomic-norm Chang.* There is no ℓ¹ Parseval: ‖τ_vπ − π‖₁ is not a function of |π̂|. An atomic version is route (a), which stays open.
+12. *Route (a) through Lee's Riesz products.* ‖(eʰ)^‖_{ℓ¹} ≤ e^{‖ĥ‖_{ℓ¹}} with ‖ĥ‖_{ℓ¹} ≲ λα′^{−1/2}. Hopeless.
+13. *Bulk scales only, tail paid in TV.* Per-sample cost ∝ 1/s_i², so restricting to the bulk lowers the constant but stays linear in d (orbit3 uses a continuous log-uniform law).
+14. *Pre-smoothed Lee class H = {λφ_A∗τ″∗f}.* h becomes τ-smooth in sup with error λ·TV(τ∗τ″, τ″), but Step 1 then approximates τ″∗ν₁₂ only. Circular.
+
+**Corrections.**
+- §79's mixture TV value at d = 10⁴ (0.03) was an artifact of the scale grid (200 points).
+  - With 1000 or 4000 grid points the value is 0.0075 / 0.0072 (scratch/r20/grid.out), i.e. flat in d as at d ≤ 10³.
+  - §79's Hellinger values at d = 10⁴ use the same grid and may also be inflated. The qualitative growth at d ≤ 10³ stands (jensen.out reproduces it).
+- scratch/r20/orbit.out (plain Monte Carlo) is biased by rare aligned shifts. It is superseded by the importance-sampled orbit2/orbit3, which match the Gaussian formula to ≤ 1.5% at d ≥ 100.
+
+**Precise remaining gap.** Local HKL now reduces to one sampling lemma.
+- Needed: a family {h_a} with:
+  - h_{a+t} = τ_t h_a, E h_a = h, and a pointwise exp-moment ≤ 1 + η²;
+  - a good-tuple shift set whose τ-log-density loss is o(d_j/ℒ) at constant relative radius.
+- The two obvious designs both fail: i.i.d. tuples pay Θ(d), and common offsets are circular.
+- Separately, the Hellinger/Chang step must be replaced by a direct certificate for the Hellinger distance of the convolution (the Jensen gap).
+- Then (G2) remains. The bridge was not attempted.
+
+**Read.** HKL arXiv:2612.03344 (Lemmas 5–11, Thms 2–3, the proofs). Raghavan arXiv:2603.27045, intro (the radius-dilation remark). A prior-art search found no local (Bohr-relative) TV almost-periodicity result. No novelty is claimed.
+
+Scratch (uncommitted): scratch/r20/{orbit.py/.out, orbit2.py/.out, orbit3.py/.out, jensen.py/.out, grid.py/.out}.

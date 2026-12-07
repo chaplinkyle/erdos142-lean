@@ -746,6 +746,16 @@ control is `d`-free too. The local structuring step still pays.**
 - **Prior art:** Hosseini–Kelley–Lovett, arXiv:2612.03344, prove TV almost periods in global groups at Croot–Sisask cost.
 - **Open:** (a) an ℓ¹-sparse relative Fourier expansion of μ_{A₁}∘μ_{A₂} against the atoms νχ_j; or (b) a local HKL with TV-native certification. Then (G2).
 
+### 4v. A local Hosseini–Kelley–Lovett (round 20, BJ §80)
+
+- **Lean** (`LocalHKL.lean`, 5 theorems): Lee's exponential-approximation bound relative to a window ν; KL ≤ log R; ℓ¹ contraction; Gibbs; per-shift Hellinger affinity ≤ affinity of the convolution.
+- **Local-ready:** Lemma 8, Thm 2 Steps 1–2, Lemma 10.
+- **Not local-ready:**
+  - the orbit pigeonhole: i.i.d. common-shift tuples lose ≈ 0.022·d on mixtures (single samples lose nothing). Through rank growth this forces a per-step radius loss polynomial in ℒ, i.e. the log log again;
+  - the Hellinger/Chang step (Jensen gap);
+  - the cubic estimator, which needs characteristic 2.
+- **Open:** a translation-covariant sampling lemma with o(d/ℒ) shift-density loss.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
