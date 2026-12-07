@@ -13405,3 +13405,101 @@ round 48 and scaling along the C9 and C13 families).
   p log(1/α) (item 12).
 * The constructions are highly structured (Cantor-type and lifted sets), so their positive margins are weak
   evidence. No improvement on Erdős 142 is claimed.
+
+## §110. Round 50: stress tests do not discriminate (sparse frames and trimming), and (Int′) reduces to a cell-share inequality that the first Fourier coefficient does not control
+
+*Lean.* `KelleyMeka/CellShare.lean` (8 theorems, floor 1456 → 1464): `pos_part_eq_half_abs`, `exists_paid_cell`,
+`mul_rpow_neg_sub`, `paid_of_le_rpow`, `sum_sqrt_le_card`, `sum_sqrt_le_concentrated`, `share_paid`, `trim_paid`.
+Numerics (uncommitted): `scratch/r50/lib.py` (constructions and the full pipeline), `n1.py` (108 stress runs),
+`n2.py` (frame diagnostics), `n3.py` (random controls, frame size), `n4.py` (sets built directly in ℤ/p, lifts,
+selection restricted to frames of effective size ≥ 64), `n5.py` (model thresholds), `summ.py`.
+
+**Headline (progress and correction first).**
+* **The exact ledger has a clean cell-share form.** With F_c the share of the frame's A-mass in cell c and μ_c its
+  share of the window mass, cell c is paid (λ₀ = 1) iff **F_c ≥ μ_c^{1−1/C₀}**; for C₀ = 2, F_c ≥ √μ_c
+  (`share_paid`). A sufficient pigeonhole condition is Σμ_c(δ_c)₊ > Σμ_c^{1−1/C₀} − 1, a Rényi-type threshold
+  (`exists_paid_cell`, `mul_rpow_neg_sub`, `pos_part_eq_half_abs`). For C₀ = 2 the threshold is ≤ √K − 1
+  (`sum_sqrt_le_card`), and ≤ √((K−1)ε) when one cell holds all but ε of the window (`sum_sqrt_le_concentrated`).
+* **Stress tests (108 runs, N up to 235 299).** At λ₀ = 1, C₀ = 2, two best single margins were negative:
+  C9 ∪ random (−0.04; that run has no intermediate deficit, H_int ≈ 0) and C13 ∪ random (−0.06; H < 0). At λ₀ = ½
+  every run is positive (minimum +0.44). Margins do not decrease with thinning (C1 at rates 1, ½, ¼, ⅛: +0.13 to +0.28
+  after 2 rounds) or with N (C9 thinned by ½, n = 6…10: +0.12 to +0.22).
+* **But the tests do not discriminate (erratum X33 qualifies round 49).** Three effects drive the positive margins:
+  1. *Sparse regime.* Every 3AP-free set reachable at these N has |A|·α ≤ 10 except C1 and the lifts. Then trivial
+     3APs dominate and H < 0 for the C13 thinnings, the Behrend sets and C9 thinned by ¼ or more.
+  2. *Degenerate frames.* After absorption the selection often picks a frame of effective size 1–14 (C1 thinned,
+     products, lifts, greedy sets in ℤ/p). Random sets with no structure then also give positive margins
+     (+0.03 to +0.27 in 5 of 6 runs).
+  3. *Trimming.* In the non-degenerate frames (C9: size 5281, C1: 1173, random greedy: 13 069) the best arc cell holds
+     F ≥ 0.95 (mostly ≥ 0.999) of the frame's A-mass in 71–96% of the window: the split cuts off an empty tail of
+     the window (`trim_paid`). For sets embedded in [0, M) ⊂ ℤ/(2M+1) this reflects the embedding or Cantor
+     structure, not the intermediate-frequency mechanism.
+* **Partial annihilation does not by itself make the split cheap.** In a model (wrapped-Gaussian frame with |Ŵ| = w,
+  f-density μ(1 ± κ′cos)), a paid arc needs κ = |F̂ − Ŵ| ≥ 0.21–0.34 (aligned) or 0.25–0.75 (anti-aligned) for
+  w = 0…0.9, and a margin ≥ 0.1 is unreachable for the aligned case once w ≥ 0.5. Observed frame coefficients are
+  0.13–0.36. The splits that pay do so through trimming (higher harmonics), not through the first coefficient.
+* Condition (3) of the brief (uniform positivity) is **not** met in a meaningful sense, so the inequality below is
+  recorded as the precise remaining gap, not as an established reduction. No improvement on Erdős 142 is claimed.
+
+### 110.1 (1) Stress tests
+
+1. *Thinnings (n1).* Best single margins (λ₀ = 1) over 0, 1, 2 absorption rounds:
+   * C9 (n = 10): rate 1 +0.17/+0.19/+0.19; ½ +0.13 to +0.20; ¼ and ⅛ +0.05 to +0.28 (H < 0 there).
+   * C13 (k = 8): +0.28 to +0.34 at every rate (H < 0 except unthinned, where H ≈ 0); one +0.04.
+   * C1 (N = 118 341): rate 1 +0.17/+0.20; ½ +0.15 to +0.28; ¼ +0.02 to +0.24; ⅛ +0.02 to +0.14. The +0.02 runs have
+     H_int ≈ 0 and gain 0.04 bits (a near-whole-window cell, den 0.97).
+2. *Unions and intersections.* C9 ∪ random(α): +0.08, +0.15, **−0.04**; C13 ∪ random(α): +0.03, **−0.06**, +0.07;
+   C1 ∪ random(α/2): +0.11, +0.17. Intersection with a random set is a thinning (C9 ∩ random(¾): +0.13 to +0.17).
+3. *Behrend sphere sets* (d = 4, k = 6, N = 235 299; d = 3, k = 7; d = 5, k = 5 thinned): +0.06 to +0.29, all with
+   H_int < 0 (|A|·α < 1).
+4. *Greedy 3AP-free sets.* Random-order greedy in [0, 40 000): +0.01, −0.00, +0.03, +0.04 (gains 0.07–0.13 bits,
+   H_int 0.05–0.08); ordered greedy with 5 random seeds: +0.01 to +0.10. Greedy directly in ℤ/p (p = 10 007, 30 011,
+   100 003): +0.03 to +0.20 (standard selection, frame size 1–3).
+5. *Products and lifts.* C9(5) × greedy(200): +0.09, +0.19; Behrend(3,4) × C9(4): +0.14 to +0.48; greedy × greedy:
+   +0.13, +0.27; lifts of greedy sets mod 1009 and 4001: +0.03 to +0.15 (frame size 2–14).
+6. *λ₀ = ½.* Every margin is ≥ +0.44. Because λ₀ = ½ grants ½ bit of slack per step, this is not informative.
+
+### 110.2 Why the tests do not discriminate
+
+7. *Sparse regime.* 3AP-free sets at feasible N have α ≈ N^{−0.4…−0.6}, so |A|·α = α²N is 0–10 except for C1 (511) and
+   the lifts (104–314). Then the trivial 3APs (x, x, x) dominate Λ and the deficit is negative.
+8. *Degenerate frames (n3, n4).* The selection value log₂M − j/C₀ favours a single point once log₂(1/α) exceeds
+   j/C₀. Frames of effective size 1–14 then appear, and n_eff (effective number of A-points in the frame) is 1–15.
+   Random sets of density 0.003–0.03 (no structure, H ≈ 0) gave margins +0.12, −0.03, +0.27, +0.09, +0.03, +0.17.
+   Restricting the selection to frames of size ≥ 64 (S64) does not cure it for the ℤ/p greedy sets (n_eff 4–8;
+   arc margins up to +1.4 by isolating a few points).
+9. *Trimming (n2).* Non-degenerate frames: C9 (n_eff 249), C1 (417), random greedy (203). The best arc has
+   F_cell = 1.000 at μ_cell = 0.71 (C9), 0.74 (C1), 0.87 (random greedy). The window has an A-free phase tail.
+   `trim_paid` shows such a cell is always paid. The random greedy set is the only non-degenerate one with a
+   near-zero class margin (−0.003 and +0.038; arc +0.09 to +0.10).
+
+### 110.3 (2) Proof attempt
+
+10. *The exact criterion.* Frame μ (the selected translate of the window), F = μ·f/E_μ f, a split of the γ-phase
+    circle into cells. Cell c is paid at λ₀ ≤ 1 iff F(c) ≥ λ₀^{1/C₀}μ(c)^{1−1/C₀} (`share_paid`, `paid_of_le_rpow`).
+11. *Pigeonhole route.* If no cell is paid, Σμ_c(δ_c)₊ ≤ Σμ_c^{1−1/C₀} − 1 (`exists_paid_cell`, `mul_rpow_neg_sub`).
+    With Σμ_cδ_c = 0 the left side is ½Σ|F(c) − μ(c)| (`pos_part_eq_half_abs`), i.e. half the total-variation
+    distance between the cell laws of F and μ. So a sufficient condition is
+    **TV_K(F, μ) > 2(Σμ_c^{1−1/C₀} − 1)**. It held in only one tested frame (Behrend(3,4) × C9(4)); it is lossy
+    because it averages over cells.
+12. *Fourier link.* κ(γ) = |F̂(γ) − Ŵ(γ)| (the frame-relative coefficient of the balanced function). Arcs of width
+    1/K give TV_K ≥ κ − (π/K)E_μ|b|. Measured: κ/H_int = 0.38–3.7 in the non-degenerate frames, so a frame-relative
+    "deficit ⇒ coefficient" bound with constant about ⅓ is consistent with the data (not proved).
+13. *Does partial annihilation make the split cheap?* For K = 2 the cost is ≤ ½ log₂2 = ½ bit whatever Ŵ is, and the
+    Rényi threshold drops to √ε when one cell holds 1 − ε of the window (`sum_sqrt_le_concentrated`). But the gain
+    side needs F to deviate from μ, and the model of n5 shows that a deviation of size κ in the first harmonic pays
+    only if κ ≥ 0.21–0.75 depending on w and alignment. So partial annihilation lowers the cost but does not supply
+    the gain. The splits that pay in the data use higher harmonics (trimming).
+
+### 110.4 Remaining gap
+
+* **(Cell-share).** For the selected frame μ (with n_eff ≫ 1), if the intermediate band carries deficit ≥ σH, then for
+  some intermediate γ there is an arc J of γ-phase with F(J) ≥ 2^{c}·λ₀^{1/C₀}μ(J)^{1−1/C₀} (paid with gain ≥ c > 0),
+  with c depending only on σ and H.
+* The pieces: the cell-share form and its pigeonhole and concentration bounds are proved (Lean). Missing: a
+  frame-relative "deficit ⇒ arc discrepancy" inequality. The first-coefficient route (κ ≥ cσH, then κ ≥ κ_min(Ŵ))
+  does not close numerically: κ ≈ 0.13–0.36 against κ_min ≈ 0.21–0.75.
+* The stress tests cannot test (Cell-share) at feasible N because frames are sparse or degenerate. A meaningful test
+  needs 3AP-free-like sets with |A|·α ≫ 1 and n_eff ≫ 1 in the selected frame, for example dense non-periodic
+  models (Behrend-type sets in ℤ/N with N ≥ 10⁷, or sets with few 3APs rather than none).
+* No improvement on Erdős 142 is claimed.

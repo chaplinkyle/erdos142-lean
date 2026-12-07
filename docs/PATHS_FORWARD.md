@@ -1198,6 +1198,23 @@ is set by the worst direction. Test it on C1, C9 and C11.
 carried by intermediate frequencies, for arbitrary sets. Test less structured sets (random subsets of Behrend-type
 sets, C11-type thinnings at several densities) to see whether the positive margins survive.
 
+### 4az. (Int′): stress tests and the cell-share form (round 50, BJ §110)
+
+*Status.*
+* *Lean.* `CellShare.lean` (8 theorems): `pos_part_eq_half_abs`, `exists_paid_cell`, `mul_rpow_neg_sub`,
+  `paid_of_le_rpow`, `sum_sqrt_le_card`, `sum_sqrt_le_concentrated`, `share_paid`, `trim_paid`.
+* *Exact criterion.* A cell is paid (λ₀ = 1) iff its share of the frame's A-mass is ≥ μ^{1−1/C₀}
+  (√μ for C₀ = 2). Pigeonhole gives a Rényi-type sufficient condition.
+* *Stress (108 runs, N up to 235 299).* Two negative margins at λ₀ = 1 (C9 ∪ random −0.04, C13 ∪ random −0.06, both
+  without intermediate deficit); none at λ₀ = ½. Margins do not fall with thinning or N.
+* *But not discriminating.* Sparse regime (|A|·α ≤ 10 for most sets), degenerate frames of size 1–14 (random sets
+  then also show +0.03 to +0.27), and trimming of empty window tails (F_cell ≈ 1 in 71–96% of the window).
+* *Partial annihilation* lowers the cost (≤ ½ bit for K = 2) but does not supply gain: a first-harmonic deviation must
+  be κ ≥ 0.21–0.75; observed 0.13–0.36.
+
+*Next.* (Cell-share): prove a frame-relative deficit ⇒ arc-discrepancy inequality, or test it on dense sets with few
+3APs (n_eff ≫ 1) at N ≥ 10⁷.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

@@ -1004,6 +1004,15 @@ does not help: the gains do not add (`joint_energy_ge` says energy gains add onl
 (ℓ³) bounds and Kelley–Meka sifting do not price the band either. What is missing is a proof that a paid split
 exists for every set, not just the structured examples. No improvement is claimed.
 
+*Round 50 (BJ §110).* The ledger has a clean "cell-share" form: a piece of the frame is worth taking iff its
+share of the set's points is at least the square root of its share of the frame (for C₀ = 2), proved in
+`share_paid`. 108 stress runs (thinned, unioned, Behrend, greedy, products, lifts) found two small negative margins,
+both where there was no intermediate deficit. But at the sizes we can compute, the sets are so sparse, or the
+chosen frames so small, that even random sets "pass", and most passes come from trimming an empty tail of the
+window. So the tests do not discriminate. The remaining question is a single inequality, (Cell-share): a deficit
+carried by intermediate frequencies must force some phase arc to hold more than the square root of its share of the
+frame. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1040,6 +1049,7 @@ exists for every set, not just the structured examples. No improvement is claime
 | X30 | BJ §107 (round 47) | Round 47 named (Depth-energy) and far absorbed frequencies as the two irreducible inputs. The round-48 measurements change the emphasis: after absorption most hidden *energy* is in far frequencies, but 29–100% of the hidden *deficit* is carried by intermediate frequencies with little energy. So an energy bound (Depth-energy) would not by itself control the deficit, and absorbing far frequencies alone does not remove it. | BJ §108.3 |
 | X31 | BJ §108 (round 48), PATHS_FORWARD 4ax, LOGLOG round-48 note, `Intermediate.quotient_paid` | Round 48 priced a K-class split at (log₂K + log₂(1/λ₀))/C₀ and reported that no single split paid at C₀ = 2. The paid condition ρ′ ≥ λ₀(α/α′)^{C₀}ρ makes λ₀ slack: the price is (log₂K − log₂(1/λ₀))/C₀. Re-priced, 18 of the 34 round-48 splits are paid at λ₀ = 1 and all 34 at λ₀ = ½; the exact ledger confirms paid single splits on every construction. `quotient_paid` remains true but is not sharp (`quotient_paid_sharp`). The λ₀ terms in §105/§106 are upper bounds in the unpaid branch and remain valid. | BJ §109.1 |
 | X32 | BJ §108.5 (round 48) | Round 48 said the individual split gains "suggest it could pay if they compound" and that a joint split's gains add while the worst direction sets the cost. Measured joint gains are sub-additive (0.17–0.50 of the sum at L = 6), and with λ₀ as slack a joint step uses it once instead of L times (`joint_margin`). The joint split beats the best single split only on C13. | BJ §109.2 |
+| X33 | BJ §109 (round 49), PATHS_FORWARD 4ay, LOGLOG round-49 note | Round 49 reported that single phase splits are paid on every construction with margins stable in N, while calling the evidence weak. Round 50 finds that these margins are driven by sparse frames (|A|·α ≤ 10), degenerate frames of effective size 1–14 (where random sets with no structure also give positive margins) and trimming of A-free window tails (tied to the [0, M) embedding or Cantor structure). They are not evidence for the intermediate-frequency mechanism, and the stability in N reflects self-similarity. | BJ §110.2 |
 
 ---
 
