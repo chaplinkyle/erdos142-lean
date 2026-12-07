@@ -11932,3 +11932,79 @@ limits; 13 order-2m window moment (Lean).
 |t|² ≈ bd". That holds only in the curvature regime δ = b√(d/2) ≥ η. With a regular window (√(bd) ≲ 1, so
 δ ≤ √(b/2)) and η > δ, a thin shell is 3AP-rich. §91's zoom cost "O(d log(√d/η))" is refined to
 (d/2)log(1/η) isotropic plus ½log(1/η) rank-1.
+
+## §93. Round 33: the soft candidate (Sched-soft) in the d → ∞ model; Rudin-type order-2m count in Lean
+
+**Lean.** `Erdos142Lean/KelleyMeka/SoftLayer.lean` (5 theorems, axiom floor 1342 → 1347):
+* `autoc_selfconv_eq`, `autoc_selfconv_ge`: Σ_t (u∘u)(t)(w∘w)(t) = Σ_e (Σ_s u(s)w(s+e))² ≥ (Σu)²(Σw)²/|G|.
+  Against a self-correlation window (theta windows are of this form) the background factor of a zoom gain
+  is never below 1.
+* `perm_count_le`: Σ_f Σ_g [g = f∘σ for some σ] Π_r e(f r) ≤ m!·(Σe)^m for e ≥ 0.
+* `window_moment_le`: if ψ_j + Σ_r χ_{f r} = Σ_r χ_{g r} forces j = j₀ and g a rearrangement of f
+  (dissociativity relative to the window spectrum at order m), then
+  ‖Σ_x W(x)|Σ_i c_i χ_i(x)|^{2m}‖ ≤ |G|·‖a_{j₀}‖·m!·(Σ_i ‖c_i‖²)^m. This is the counting step of a local
+  Chang lemma relative to theta windows, under that hypothesis. Turning it into a dimension bound (and the
+  ρ·dim² question of Sanders' local lemma) is not done.
+* `he2_rate_le`: 1 − e^{−2kb} ≤ 2kb (Mehler rate of the degree-k He₂ footprint).
+
+**Priority 1: the soft candidate, d → ∞ model** (scratch/r33/soft.py, exact in log space). Density
+α(1 + c·h_k), h_k a normalised spread degree-k chaos, k = round(log₂ℒ), p = ℒ. In the wide-window
+Hermite-addition reduction (§86), the footprint of the modulation in μ_A∘μ_A is
+F_mod(U) = 1 + 2c·2^{−k/2}U + c²2^{−k}(U² − 1), U ~ N(0,1) moved by the Mehler kernel at rate kb.
+* *(C1) Not washed out.* log‖F_mod‖_p = 0.060–0.067 (c = 0.25), 0.21–0.23 (c = 0.5), 0.36–0.39 (c = 0.7) at
+  ℒ = 9.2, 36.8, 147.4, 589.5; prediction (p−1)a²/2 with a = 2c·2^{−k/2} gives 0.064–0.072, 0.26–0.29,
+  0.50–0.56. Against a background with log‖F_bg‖_p = log 1.25 the modulation carries 21–23%, 49–51%,
+  62–64% of the KM L^p mass, independent of ℒ. S = (F ≥ λ) is a halfspace-like set in (V, U), so it is
+  U-sensitive: the sifting step keeps the modulation.
+* *(C2) Constant-b one-sided loss is large.* Loss/b at b = 1/1024 on S (sifted mass 0.95): background only
+  0.23, 0.44, 0.88 (ℒ = 9.2, 36.8, 147.4; k = 4, 6, 8); with c = 0.5: 0.85, 2.22, 5.62; with c = 0.7: 1.17,
+  3.03, 7.54. At b = 1/16, ℒ = 147.4, c = 0.7 the loss is 0.94. The excess grows ≈ linearly in k, so the
+  admissible b is ∝ 1/k: AP costs a log k factor per unit gain.
+* *(C3) One layer is harmless.* Zooming onto a point of A at relative scale ρ = 0.3/√k gains
+  E log(local/α) = 0.032, 0.133, 0.225 (≈ c²/2) at cost (d)·log(1/ρ) = 1.90–2.36 per d, so
+  (cost/d)/gain = 8.4–73, growing like log k. Paid once, this is O(d·log log ℒ) total, harmless.
+* *(C4) 3AP compatibility.* The modulation's 3AP factor is ≤ 1 + 3c² (≤ 2.47 at c = 0.7), so 3AP-poorness
+  relative to the window has to come from the background, and can.
+* *(C5) Adversarial cascade.* If a fresh soft layer appears at each scale ratio 1/√k (J ≈ ℒ/(c²/2) layers),
+  the total zoom cost is d·ℒ·(7.17, 8.32, 9.21, 10.56) at c = 0.5 and ℒ = 36.8, 147.4, 589.5, 10⁴; the excess
+  factor tracks log k/c² (ratio 10.56/7.17 = 1.47 = log 14/log 6). Under AP the same cascade costs the same
+  log k via b ∝ 1/k. **This is the log log log shape, conditional on realisability.**
+* *What realisability needs.* If the background's poorness lives on coordinates disjoint from the
+  modulation, a kernel on those coordinates fixes U (`loss_zero_of_fixed`), and if it is a fibre or one
+  frequency, the scheduler's other branches pay (§91). So the candidate needs a *generic* 3AP-poor background
+  that is co-spread with the modulation and admits no zoom, fibre or frequency increment, and the cascade
+  must regenerate at ratio 1/√k rather than at fixed geometric scales θ^j (for fixed θ a deep zoom pays log k
+  once). No such background was constructed. Finite simulation is infeasible in the KM regime (a Behrend set
+  at N ≈ 1.6·10⁶ has ≈ 220 elements; random-deletion sets have ℒ ≈ ½ log N), and by Kelley–Meka "random-looking
+  and 3AP-poor at KM density" is itself excluded at scale, so the candidate must be structured at some scale.
+  **Verdict: not ruled out, not constructed.**
+
+**Priority 2: loss ⇒ narrow peak ⇒ zoom, made precise in the model.**
+1. One-sided loss ε at b on S ⇒ Σ_j k_j·s_j ≳ ε/b, where s_j is the L^p share of the degree-k_j footprint
+   (C2: loss ≈ b·(γ² + k a²)/(γ² + a²) per unit tilt).
+2. Constant share at degree k ⇒ amplitude c² ≈ 2^k·s/(2(p−1)) (C1 inverted). Only k ≈ log₂p carries
+   constant c; lower degrees have small Mehler rate and are handled by AP at constant b.
+3. Amplitude c ⇒ a peak of μ_A∘μ_A of relative height ≈ 1 + c² at width ≈ 1/√k (correlation of h_k at
+   displacement z is ≈ e^{−k|z|²/2}): a narrow autocorrelation peak.
+4. Peak ⇒ zoom: `exists_point_increment` picks p ∈ A with local density ≥ α(1 + c²/2 + …); by
+   `autoc_selfconv_ge` the background factor is ≥ 1. Cost (d/2)log k + O(d).
+Hence the zoom pays up to a factor log k per unit gain, and that factor recurs only if the structure
+regenerates (C5). Steps 1–3 are model computations, not theorems for general A.
+
+**Angles (≥ 10).** 1 footprint formula; 2 L^p share at p = ℒ (C1); 3 sifting wash-out (halfspace geometry
+of S); 4 constant-b loss on S (C2); 5 single-layer zoom (C3); 6 3AP factor (C4); 7 adversarial cascade (C5);
+8 fixed-ratio vs 1/√k cascades (deep zoom); 9 separable vs co-spread backgrounds (`loss_zero_of_fixed`);
+10 finite ℤ/N and (ℤ/p)^n feasibility; 11 self-correlation windows never lose (Lean); 12 Rudin-type order-2m
+count (Lean); 13 Mehler He₂ rate (Lean).
+
+**Correction (X15).** §92 Priority 2 said soft structure gives "gain ≈ δ per step" and that a soft modulation
+might be washed out by sifting. In the model the modulation is visible at first order through the
+conditional-mean term 2c·2^{−k/2}U, carries a constant L^p share, and a zoom gains ≈ c²/2 (constant) per layer
+at cost (d/2)log k + O(d). The log log log shape arises only from regeneration, not from a single layer.
+
+**Remaining gap.**
+> **(Sched-soft′)** There is no 3AP-poor A, relative to (W, W_b), whose background is co-spread with a soft
+> degree-k modulation (k ≈ log₂ℒ, c constant), has no zoom/fibre/frequency increment at constant ratio,
+> and regenerates the modulation at scale ratio 1/√k at every step.
+If (Sched-soft′) holds, the scheduler runs at constant ratio and (with §89) the log log would go; if it fails,
+log log log is the expected answer for this route. Neither is proved. No improvement is claimed.

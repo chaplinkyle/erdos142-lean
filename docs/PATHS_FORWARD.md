@@ -918,6 +918,22 @@ prove (Sched), or find a 3AP-poor set with no outside-window spectrum that carri
 *Next.* Construct (or exclude) a generic 3AP-poor background with no zoom, fibre or frequency increment;
 prove "one-sided loss ⇒ narrow peak" quantitatively; add the counting step of the order-2m local Chang.
 
+### 4ai. The soft candidate in the d → ∞ model; Rudin-type order-2m count (round 33, BJ §93)
+
+*Status.*
+* *Lean.* `SoftLayer.lean` (5 theorems): self-correlation windows never lose (`autoc_selfconv_ge`); the
+  permutation count and the Rudin-type moment bound under relative dissociativity (`window_moment_le`); the
+  He₂ Mehler rate.
+* *Soft modulation α(1 + c·h_k), k ≈ log₂ℒ.* Not washed out by sifting (constant L^p share 21–64%); constant-b
+  one-sided loss grows ∝ k (loss/b up to 7.54 vs 0.88 background); one layer is zoomed at cost
+  (d/2)log k + O(d) for gain ≈ c²/2; a cascade regenerating at ratio 1/√k costs d·ℒ·log k/c², i.e. the
+  log log log shape.
+* *Open:* (Sched-soft′): whether a generic co-spread 3AP-poor background exists that supports such a cascade.
+  Not constructed; separable backgrounds are excluded by `loss_zero_of_fixed` and §91.
+
+*Next.* Either show regeneration forces a fibre/frequency increment (rules out the cascade), or build a
+structured co-spread background; turn `window_moment_le` into a dimension bound relative to Θ.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
