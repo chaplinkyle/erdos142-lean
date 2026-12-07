@@ -1391,3 +1391,9 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.avgCtrl_prod_le
 #print axioms Erdos142Lean.KelleyMeka.re_sum_ge_of_avgCtrl
 #print axioms Erdos142Lean.KelleyMeka.avg_form_lemma52
+
+-- Erdos142Lean.KelleyMeka.AlmostPeriodBarrier
+#print axioms Erdos142Lean.KelleyMeka.sum_sub_mul_eq_sum_sub_mul_sub
+#print axioms Erdos142Lean.KelleyMeka.chapman_robbins
+#print axioms Erdos142Lean.KelleyMeka.chiSq_ge_of_drift
+#print axioms Erdos142Lean.KelleyMeka.drift_le_tv
