@@ -1408,3 +1408,9 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.sum_filter_le_half_sum_abs
 #print axioms Erdos142Lean.KelleyMeka.sum_filter_pos_eq_half_sum_abs
 #print axioms Erdos142Lean.KelleyMeka.abs_conv_pairing_sub_le_tv
+-- Erdos142Lean.KelleyMeka.WindowFrame
+#print axioms Erdos142Lean.KelleyMeka.isParseval_delta
+#print axioms Erdos142Lean.KelleyMeka.parseval_transport
+#print axioms Erdos142Lean.KelleyMeka.sum_abs_le_sqrt_mass_mul
+#print axioms Erdos142Lean.KelleyMeka.sum_abs_sq_sub_sq_le
+#print axioms Erdos142Lean.KelleyMeka.tv_modulated_le
