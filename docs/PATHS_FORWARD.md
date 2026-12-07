@@ -824,6 +824,25 @@ budget and the Bohr box-to-window transfer are in Lean (`DegreeBudget.lean`, 10 
 * (G0-in″).
 * The regular-Bohr slab placement.
 
+### 4ad. Partial Mehler kernels and the factor-splitting obstruction (round 28, BJ §88)
+
+*Status.*
+* *(G0-in″), Lean.* `PartialWindow.lean`: the partial kernel mehlerJ(σ∗κo, κn) is exactly invariant for
+  σ∗κo∗κn. Old × new product kernels are stationary, and the loss is exactly 0 on unmoved coordinates.
+  The width ledger takes a constant lam.
+* *Numerics.* The loss splits additively between old and new structure. Freezing old directions is harmless
+  for the loss but gives no gain from old structure; those steps need b_old ≲ δ/log ℒ, which is inside the
+  c/log ℒ budget.
+* *Obstruction.* Each step consumes its Mehler factor. Splitting a rank-d box at ratio s costs
+  TV = 1 − (1 − s/4)^d, which brings back log log. In ℤ/N no pure new-direction factor exists. Theta
+  windows split exactly up to wrap-around (measured TV ≤ 7·10⁻⁶).
+* *(D).* Borell/Ehrhard rearrangement goes the wrong way: the 1-D model minimises energy. Not proved.
+* *Prior art.* Kıral (Zenodo 10.5281/zenodo.24643029, 2026-11-29) claimed the log log removal via a rank
+  reduction. It was retracted 2026-12-02.
+
+*Next.* The theta ledger (F3) for the carry-over; (D) via a two-step Hamilton gradient estimate on the
+moved F; (Jmp); (Asym); the Bohr-slab placement.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
@@ -840,6 +859,11 @@ budget and the Bohr box-to-window transfer are in Lean (`DegreeBudget.lean`, 10 
   exposition 2302.07211.
 * Newer: arXiv:2611.40206 (lower bounds, Nov 2026) and arXiv:2611.14464 (arbitrary groups). Both
   cite Raghavan as the current best. Neither removes the `log log`.
+* **Added 2026-12-07 (correction).** B. C. Kıral, "Removing a Logarithmic Loss in a Bound for Roth's
+  Theorem", Zenodo 10.5281/zenodo.24643029 (2026-11-29). It claims `r₃(N) ≤ CN exp(−c(log N)^{1/6})` by
+  lowering the total rank to `O(L⁵/log L)`. The record was removed on 2026-12-02 with reason "retracted";
+  the reason is not public and the argument is unchecked. It is not on arXiv. So the `log log` is
+  still not known to be removed, but this attempt must be cited (BJ §88).
 
 ## 7. Honest overall assessment
 

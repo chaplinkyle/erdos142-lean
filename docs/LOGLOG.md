@@ -818,6 +818,14 @@ step. The step needs (D), (Jmp), (Asym), (G0-in″) and the Bohr slab placement 
 particular, the box-to-window transfer with a full-rank narrow factor costs λ ≈ u^{−8} and would bring back
 log log. No improvement is claimed.
 
+*Round 28 (BJ §88).* Partial Mehler kernels (`PartialWindow.lean`) make the carry-over cost nothing
+in old widths, and freezing old directions is harmless for the loss. The real obstruction is
+factor splitting. Every step consumes its Mehler factor, and a rank-d box splits at ratio s only with
+TV loss 1 − (1 − s/4)^d, which is Bourgain regularity and brings back log log. Theta windows avoid this
+up to wrap-around (F3, open). (D) is still open, and rearrangement cannot prove it because it goes the
+wrong way. Prior art: Kıral's Zenodo preprint (2026-11-29) claimed the log log removal via rank
+reduction and was retracted on 2026-12-02. No improvement is claimed.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
@@ -844,6 +852,8 @@ reference): gap 1, the common or constrained Kelley–Meka step at Kelley–Meka
 | X6 | BJ §6 "if that lemma holds" | Must be read with the per-round codimension cap `≲ L⁴`. Without it the `𝔽_pⁿ` target is trivial (R6). | Scope correction in BJ §7 |
 | X7 | BJ §14 angle 3 | The midpoint law `ν_{ρ/√2}` lives on a shell disjoint from the ambient bulk, so the `√2` dichotomy needs a radially aware count | Caveat in BJ §16.3 |
 | X8 | this file, §2 and §5–§6 | Theorem counts (`352`, `355`, `358`) are historical. `scripts/AxiomCheck.lean` now lists every public theorem of `Erdos142Lean/CapSet` (604 `#print axioms` lines in total). | Updated 2026-12-01 |
+| X9 | PATHS_FORWARD §6 literature check (2026-12-03) | Missed Kıral's Zenodo preprint (2026-11-29) claiming the `log log` removal; it was retracted 2026-12-02 | Added (PATHS_FORWARD §6, BJ §88) |
+| X10 | BJ §87 / PATHS_FORWARD 4ac, (G0-in″) | "Narrow only the new frequencies" cannot be realised exactly in ℤ/N, since there is no pure new-direction factor. The real cost is splitting the consumed Mehler factor (box TV 1 − (1 − s/4)^d) | Corrected in BJ §88 |
 
 ---
 

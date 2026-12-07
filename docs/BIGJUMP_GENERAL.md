@@ -11409,3 +11409,114 @@ claimed:** the r₃ statement here is conditional on an unproved step, exactly a
 
 Scratch (uncommitted): scratch/r27/{mix.py, mix2.py, mix_a.out, mix_b.out, mix_b2.out, mix_c.out,
 build.log, axioms.out, audit.log}.
+
+## §88. Round 28: partial Mehler kernels, the factor-splitting obstruction, and (D)
+
+**Progress.**
+
+**Prior art first (correction to the 2026-12-03 literature check).** A preprint by B. C. Kıral, *Removing a
+Logarithmic Loss in a Bound for Roth's Theorem* (Zenodo, DOI 10.5281/zenodo.24643029, published
+2026-11-29), claims r₃(N) ≤ CN·exp(−c(log N)^{1/6}), i.e. exactly the goal of this repository. Its mechanism
+is different from ours: it keeps Raghavan's radius bound and lowers the **total rank** from O(L⁵) to
+O(L⁵/log L), by splitting the last step of Raghavan's Prop. 4.2 according to the L²-mass of μ_{A′} on the
+large spectrum of the almost-period set (local Chang at a lower threshold vs. a large direct increment).
+The Zenodo record was **removed on 2026-12-02 08:37 CST with removal reason "retracted"** (the API
+returns 410 with that tombstone). We have not seen the reason, and we have not checked the argument.
+Searches of arXiv found no version there. Status for this repo: the goal is not known to be achieved; a
+retracted attempt exists and should be cited in any write-up. The rank lever it used is lever (R) of §1.3
+(rank), not the radius lever this BJ track has pursued since §80.
+
+**(G0-in″) in Lean.** `PartialWindow.lean` (10 theorems, all axiom-clean):
+* `partialJ σ κo κn := mehlerJ (σ∗κo) κn` keeps the centre and the κo-component and resamples only κn.
+  `partialJ_symm`, `partialJ_marginal`, `partialJ_stationary`: the window σ∗κo∗κn is exactly invariant.
+  `partialJ_moved`: the moved measure is rows of κn at centres weighted by (σ∗κo)(X)·Σ_z F(z)κn(z−X).
+* `prodK_stationary`, `idK_stationary`: on a product X × Y (old × new), the tensor of stationary kernels
+  is stationary for the product weight; the identity kernel on the old factor gives a kernel that
+  never moves old coordinates.
+* `loss_zero_of_fixed`: if the kernel never changes a coordinate p and the test function depends only
+  on p, the pairing loss is exactly 0.
+* `pair_split_pointwise_eta`, `onesided_split_eta`: the §87 split with margin 1 replaced by any η.
+* `ring_paid`: a ring increment of gain ε/(Cdη) at width ratio η is paid with C₀ = 2 once
+  η ≤ ε²/(lam·C²·d²).
+
+**Width-ledger check.** With the partial kernel, the output is σ′∗κn with σ′ ≤ (max F)·(σ∗κo). Old widths
+of the output are the old widths of κn, so if κn is narrow only in new directions the old-width ratio of
+the step is 1, and the new directions take the δmin channel of `WidthStepAt`. This fits `WidthLedger` and
+`WidthLogKMStep` with a constant lam. **But** it only moves new coordinates, so (next item) it cannot by
+itself produce an increment from old-direction structure.
+
+**Is old-direction structure harmless or fatal?** Exact two-block union model (A = {T_{k_old} ≥ c₁} ∪
+{T_{k_new} ≥ c₂}, α split old-share : 1 − old-share), loss/b at b = 1/1024 (`scratch/r28/num_a.out`):
+
+| ℒ | k_old, k_new | old-share | full kernel | partial (new only) | old only |
+|---|---|---|---|---|---|
+| 9.2 | 4, 8 | 0.1 | 1.48 | 1.29 | 0.19 |
+| 9.2 | 4, 8 | 0.9 | 1.94 | 0.009 | 1.93 |
+| 13.8 | 4, 12 | 0.5 | 1.27 | 0.026 | 1.25 |
+| 13.8 | 2, 6 | 0.5 | 1.31 | 0.78 | 0.53 |
+
+The loss splits almost additively: the partial kernel's loss is the new-direction share. So freezing old
+directions is **harmless for the loss** (`loss_zero_of_fixed` makes this exact for pure old structure).
+It is **fatal for the gain** if the sifted structure lives in old directions: rows are unchanged there, so
+no localisation, so no increment. Those steps need an old-narrowing kernel with b_old ≲ δ/log ℒ (§86),
+i.e. an old-width ratio ≈ √b_old ≍ (log ℒ)^{−1/2}. That is inside the c/(1 + log ℒ) budget of
+`WidthLogKMStep`. So the width bookkeeping is fine either way. The obstruction is elsewhere:
+
+**The factor-splitting obstruction (new, precise).** Every step consumes the Mehler factor (the output is
+σ′∗κ, rows of κ at reweighted centres), so the next step must split κ ≈ κ_a ∗ κ_b with κ_b narrower by s.
+* In ℤ/N there are **no pure new-direction factors**: the annihilator of Γ is trivial for prime N, so
+  every factor moves old phases too, and "narrow only new frequencies" cannot be realised exactly. In
+  𝔽_pⁿ it can (annihilator subspaces), which is why the finite-field ledger has no such loss.
+* **Boxes cannot be split at a constant ratio in high rank.** In the continuum, TV(μ_B ∗ μ_{B_s}, μ_B)
+  = 1 − (1 − s/4)^d exactly for a rank-d box (the trapezoid leaks s/4 per coordinate). On ℤ/N
+  (`num_b.out`): d = 2, 3, 4 at s = 1/2 give 0.234, 0.329, 0.409 vs the formula's 0.234, 0.330, 0.414. With
+  d ≈ u⁴ this forces s ≲ 1/d: the Bourgain-regularity loss, i.e. log log again. The ring dichotomy
+  (`exists_row_of_dens` + `ring_paid`) only helps when the ring mass is ≪ ε, i.e. again s ≲ ε/d.
+* **Theta (Gaussian-Bohr) windows split exactly up to wrap-around.** w_ρ(x) = Π_γ θ_ρ(γ·x) has
+  w_ρ ∗ w_s = w_{√(ρ²+s²)} up to aliasing terms. On ℤ/N the measured TV is ≤ 7·10⁻⁶ in all 12 cases (d ≤ 4,
+  with and without the short relations γ₁ = 2γ₀ and γ₂ = γ₀ + γ₁), against 0.06–0.41 for boxes. It is
+  limited by the theta-series truncation. Short relations just lower the effective rank; the real error
+  is wrap-around, i.e. GAP properness at the larger scale.
+
+Theta windows were considered before (§51–52, table row F3, and §70 for `WeightedPaidTranslateAt`). The
+new point is only that the **carry-over** step is free for theta windows and costs 1 − (1 − s/4)^d for
+boxes. Whether a theta ledger closes end to end (F3: a theta-Bohr `km_group_bound_of_paid_supply`, plus
+almost-periodicity costs in theta windows, §52/e52) is still open.
+
+**Priority 2, (D).** Not proved. Angles:
+1. *Borell / Ehrhard rearrangement:* **wrong direction.** For fixed law of ĝ, Gaussian rearrangement
+   *minimises* noise sensitivity (halfspaces are the most stable; Gaussian Pólya–Szegő). So the 1-D
+   model is the *best* case for given marginals, not the worst, and the numerics cannot become a proof
+   this way. Measured (`num_c.out`): E_actual/E_rearranged = 1.9, 3.9, 7.9, 12 at k = 2, 4, 8, 12 (ℒ = 9.2).
+   The constraint that would help (F is an autocorrelation, F ≤ 1/α) is not rearrangement-invariant.
+2. *Level-k on the clipped function:* the clipped function has mean of order 1, not α, so the level-k
+   inequality is vacuous.
+3. *η-margin split (Lean, `onesided_split_eta`):* with η < τ₀ the band excludes g ≈ 0. Numerics
+   (`num_d2.out`): RHS/avg is 110×, 107×, 23× at η = 1 and 6.6×, 15×, 5.3× at the best η ∈ [0.05, 0.25].
+   Small η moves the mass into the jump term. Better constants, no proof.
+4. *OU integration by parts / coarea:* E_b(ĝ) ≈ b∫_band |∇g|²; bounding it needs the Gaussian perimeter
+   of the level sets, which has no a priori bound.
+5. *Reverse hypercontractivity:* it lower-bounds stability, which is the wrong direction for an upper
+   bound on energy.
+6. *Hamilton / Li–Yau gradient estimate* |∇ log P_t u|² ≤ (2/t)log(‖u‖∞/P_t u): this would give exactly
+   |∇g|² ≲ log(1/α), but F is a conditional expectation of 1_A(x)1_A(y) onto x − y, not P_t of anything. It
+   does not smooth in z. It applies to the *moved* F (after one Mehler step), which suggests a two-step
+   argument. Not carried out.
+7. *Lift to A:* loss = α⁻²⟨1_A⊗1_A − T1_A⊗T1_A, 1_S∘(x − y)⟩. This reduces to A's own noise sensitivity,
+   which can be ≍ α. No.
+8. *Positive-definiteness of F* (Bochner) controls ‖F‖∞ but not the degree.
+
+**Priority 3.** *(Asym)* by Cauchy–Schwarz needs 1̂_S ≥ 0, which fails for general S, so it remains open.
+(Jmp) and the Bohr-slab placement were not attempted.
+
+**Remaining gap (precise).**
+(i) A window class closed under factor splitting at constant ratio in ℤ/N: theta-Bohr windows, with
+the F3 port of the ledger and almost-periodicity to theta windows. Boxes provably cannot do it (TV
+1 − (1 − s/4)^d).
+(ii) (D): the Dirichlet energy of clipped g is ≤ C·b·(1 + log ℒ), and this cannot come from
+rearrangement.
+(iii) (Jmp), (Asym), the Bohr-slab placement.
+(iv) Read, or obtain the retraction reason for, Kıral's rank-lever argument, since it targets the same
+bound by a different lever.
+
+No improvement is claimed.
