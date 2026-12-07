@@ -10984,3 +10984,94 @@ Scratch (uncommitted): scratch/r22/{aniso.py/.out, cubic.py/.out}.
 and Otto–Villani for transport-entropy (standard statements only). No novelty is claimed.
 
 Scratch (uncommitted): scratch/r23/{osc.py, osc.out, osc_q05_partial.out, radial.py, radial.out}.
+
+## 84. Round 24: convolution windows and the one-sided target (2026-12-07)
+
+**Progress first.**
+- **Lean** (`ConvWindow.lean`, 9 theorems, axiom-clean, floor 1255 → 1264). For weights σ, κ on any finite abelian
+  group, W = σ∗κ (`convW`) and the shared-component kernel J(z, z') = Σ_X σ(X)κ(z − X)κ(z' − X) (`mehlerJ`):
+  - `mehlerJ_symm`, `mehlerJ_marginal`, `mehlerJ_stationary` (with `sum_sub_right_eq`): J is symmetric with both
+    marginals W. **W is exactly invariant** — no regularity, no TV-smoothness, no scale mixture.
+  - `moved_measure_eq`: the moved measure of f = F·W is Σ_X w_F(X)κ(· − X), rows of κ at moved centres X with
+    weights w_F(X) = σ(X)Σ_z F(z)κ(z − X). With κ = μ_P this is exactly the output shape of `KernelPaidTranslateAt`.
+  - `moved_mass_eq`, `moved_loss_eq`: the pairing loss is Σ_{z,z'} F(z)J(z, z')(φ(z) − φ(z')).
+  - `conv_window_mass_eq`: density on σ∗κ is the σ-average of row densities.
+  - `exists_slab_increment`: the 1-D radial increment (an L¹(ρ) deviation 2ηα of a profile with mean α gives a slab
+    with D_i ≥ (1 + η)α).
+- **(G0) answer.** Smooth windows are not needed: any convolution window σ∗κ is exactly invariant under the
+  shared-component kernel. In the Gaussian model this kernel is Ornstein–Uhlenbeck with correlation ρ = 1 − b
+  (b = variance share of κ). It preserves the radial variable to O(1/√d), so the round-23 radial obstruction
+  disappears at scales ≫ 1/√d (numerics below).
+
+**API check.**
+- `KernelPaidTranslateAt` (one Bohr set P, weighted moved centres) is exactly the moved-measure shape
+  (`moved_measure_eq` with κ = μ_P), and is equivalent to `PaidTranslateAt` in Lean.
+- `WeightedPaidTranslateAt` covers mixtures of dilates of boxes; §70 already records that Gaussian weights are not
+  of that form. Also equivalent to `PaidTranslateAt`.
+- Both are **output-side**. The input of every paid step is A inside a box `bohrW Γ ρ`. Density on σ∗μ_P ⇒ density
+  on one row is free (`conv_window_mass_eq` + `exists_of_weighted_sum_le`). The converse, box density ⇒ density on a
+  convolution window σ∗μ_P with P narrower, costs |B + P|/|B|, i.e. Bourgain regularity (width ≈ 1/d).
+- `KmStepSupplyPaid` already carries regular radii (`IsRegularRadius Γ ρ (ρ/(2J))`) and lets a step lose radius
+  (gain)^{C₀}·lam: large increments pay for their own radius loss. A radial slab step fits this clause.
+- **Verdict:** a convolution window slots in on the output side today; on the input side it needs either a
+  weighted-input ledger (windows carried as σ∗κ between steps) or regularity. Not built this round.
+
+**Numerics** (scratch/r24/mehler.out, radial24.out; 300 samples; d = 10², 10³, 10⁴; K = 2, 10, 40; one-sided loss
+at the KM threshold log 1.05; additive blur z + N(0, bI) versus Mehler with resampled share b).
+- *Gaussian window, −He₄, b = ¼:* additive 0.34 / 0.45 / 0.73 (K = 2) and 0.45 / 0.39 / 0.70 (K = 40), drifting in d;
+  Mehler 0.56 / 0.50 / 0.47 (K = 2) and 0.95 / 0.96 / 0.98 (K = 40), flat in d but large.
+- *Gaussian window, b = 1/16, Mehler:* 0.12–0.17 (He₄±, K = 2, 10), ≤ 0.013 (K = 40), flat in d.
+- *Mixture window, b = 1/16:* additive ≤ 0.053, Mehler ≤ 0.153 in every row.
+- *Radial slabs* (a = 0.98, period 0.4, d = 10⁴, b = ¼): additive 0.34, Mehler 0.013. Period 0.1, b = 1/16:
+  additive 0.24, Mehler 0.00. At d ≤ 10³ the radial variable is not resolved and both are noise.
+- *Dilution law.* Under Mehler the mean change of g is large and negative: He₄+, K = 40, b = ¼: −50 (g goes from
+  40 to ≈ −10); b = 1/16: −17. A degree-k Hermite component is multiplied by ρ^k (OU eigenvalue), and the
+  moved measure drifts toward the **window's** typical log-ratio (≈ −K), not toward 0.
+
+**Angles (13).**
+1. *Convolution windows + shared-component kernel* (Lean): exact invariance. (G0) solved in this form.
+2. *API check:* above. Output side fits; input side needs a weighted ledger or regularity.
+3. *Additive vs Mehler:* Mehler removes the d-drift; additive is gentler on fibre structure.
+4. *Radial reduction:* Mehler preserves the radial variable, so 1-D radial increments are unnecessary at scales
+   ≫ 1/√d; `exists_slab_increment` is the fallback for slower radial structure.
+5. *Proportional dilution:* **false as stated**. Dilution is degree-dependent (ρ^k) and aims at the window value.
+   The one-sided loss is small iff ρ^k stays well above ≈ ½ (heuristic), i.e. b ≲ (log 2)/k.
+6. *Log-concavity / Prékopa–Leindler:* g_A is not concave for sets. No.
+7. *Ratio-of-mixtures monotonicity (Karlin TP2):* the heat kernel preserves monotone likelihood ratios in 1-D only:
+   a radial statement, nothing in the fibre.
+8. *Harnack (Wang's dimension-free Harnack for OU):* compares P_βF at z, z' with factor exp(c|z − z'|²/β); points of
+   one row are at |z − z'|² ≈ βd, so the factor is e^{cd}. Fails.
+9. *One-sided Chernoff / Donsker–Varadhan with the KL budget:* Q(E) ≤ (KL(Q‖W) + log 2)/log(1/W(E)) with
+   W(S^c) = Θ(1). Useless.
+10. *Row coverage* (Lean `moved_measure_eq`): the loss is Σ_X w_f(X)·κ-fraction of row X outside S. So
+    (G1-one-sided) ⟺ one-sided relative almost-periodicity of μ_A∘μ_A along κ-rows: the KM statement itself with the
+    window cost removed. Exact restatement.
+11. *Density increment on the drop set:* rows carrying f-mass outside S mean μ_{A₁}∘μ_{A₂} is non-uniform inside
+    rows; that is spectral structure of A_i relative to the rows, i.e. a local Chang step, where Bloom–Sisask's dℒ loss
+    lives. Open.
+12. *Degree budget* (heuristic, Gaussian model): with X ± Y independent, the relative density of μ_A∘μ_A is, to first
+    order in F_A − 1, an OU smoothing at ρ = 1/√2, so degree-k parts are damped by 2^{−k/2}. But χ²(μ_A‖ν) ≤ 1/α
+    = e^{ℒ}, so degrees up to ≈ ℒ/log 2 can survive: no O(1) degree bound from this alone.
+13. *New directions:* the Mehler factorisation is exact only for components known before the step; new frequencies
+    Λ found during the step are not a convolution factor of the current window. Needs equidistribution of Λ-phases
+    on κ (a Fourier-decay condition on κ̂ along small combinations of Λ, free of d). Open.
+
+**Corrections.**
+- §83 said the relative form escapes the §81 barrier "only on smooth semigroup-mixture windows (G0)". Sharper:
+  the single-window failure was caused by the additive blur's variance growth. Any convolution window with the
+  shared-component kernel is exactly invariant; scale mixtures are not needed.
+- §83's suggested route "proportional dilution" is false as stated: dilution is degree-dependent and moves g toward
+  the window's typical value (≈ −K), so constant radius needs bounded effective degree.
+
+**Precise remaining gap.**
+- **(G1-deg):** on f-typical points, g_A has bounded effective Hermite/spectral degree relative to the row kernel,
+  or else a density increment (with radius loss paid by its gain, as `KmStepSupplyPaid` allows). Equivalently,
+  angle 10's one-sided relative almost-periodicity along rows.
+- **(G0-in):** a weighted-input ledger carrying σ∗κ windows between steps, plus equidistribution of new phases.
+- Then (G2) and the bridge to `localFreqPaidTranslateAt_of_deficitCentres`; neither attempted.
+
+**Read.** F.-Y. Wang's dimension-free Harnack inequality (1997, standard statement); Karlin's total positivity;
+Bloom–Sisask arXiv:2309.02353 (local Chang, regular Bohr sets); HKL arXiv:2612.03344. No novelty is claimed: the
+shared-component kernel is the standard Gaussian/Mehler coupling.
+
+Scratch (uncommitted): scratch/r24/{mehler.py, mehler.out, radial24.out}.

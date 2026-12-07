@@ -777,6 +777,13 @@ control is `d`-free too. The local structuring step still pays.**
 - **Positive numerics:** one-sided loss at the KM threshold ≤ 0.073 at r = ¼, d-flat, on mixture windows.
 - **Open:** (G0) in ℤ/N and (G1-one-sided), e.g. via proportional dilution; then (G2).
 
+### 4z. Convolution windows and the one-sided target (round 24, BJ §84)
+
+- **Lean** (`ConvWindow.lean`, 9 theorems): convolution windows σ∗κ are exactly invariant under the shared-component (Mehler) kernel; its moved measure is the `KernelPaidTranslateAt` shape; slab increment.
+- **(G0):** solved in convolution form on the output side; the input side needs a weighted-input ledger or regularity.
+- **Negative:** proportional dilution is false as stated (degree-dependent, aimed at the window value).
+- **Open:** (G1-deg), bounded effective degree of g_A or an increment; new-phase equidistribution; then (G2).
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
