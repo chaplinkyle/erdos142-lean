@@ -731,6 +731,10 @@ control is `d`-free too. The local structuring step still pays.**
 
 *Status: reduced, not solved.* Per-shift almost periods pay Fisher information (Chapman–Robbins, Lean), which forces per-coordinate scale ε/√d. Convolution almost periods (what Raghavan Thm 4.9 outputs and the increment uses) pay only second differences (Lean), and on axial mixtures this saturates in d (χ² ≈ 0.03–0.06 up to d = 10⁴). Croot–Sisask pays d through its per-shift pigeonhole, not through its statement. Correction to §4r: the Gaussian-window average Chang has old width ∝ 1/√k, which also breaks lam₀. **Open:** (G1) a convolution-form almost-period lemma proved by ensemble certification; (G2) entropy-to-Bohr conversion with O(1) old-width loss.
 
+### 4t. (G1) as total-variation smoothing of the difference measure (round 18, BJ §78)
+
+*Status: reformulated, open.* By Lean (`abs_conv_pairing_sub_le_tv`, sharp uniformly in S), pointwise convolution almost periodicity of μ_{A₁}∗μ_{A₂}∗1_S is exactly TV(τ∗ν, ν) ≤ ε for ν = μ_{A₁}∘μ_{A₂}. Croot–Sisask sampling with averaged functionals is circular (E_t F_{a+t} = τ∗F_a). The Fourier, L²(W), Rudelson and increment-fallback routes all pay the counting Bessel constant K ≥ 2^{d/2}. Fourier sampling (Croot–Laba–Sisask Thm 1.2) shows radius loss can be traded for rank. **Next:** a Chang-type entropy bound for a tight wave-packet frame (frame bound 1 in every d), centred at moved centres.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

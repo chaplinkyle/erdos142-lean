@@ -770,6 +770,8 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 
 *Status (round 17, BJ §77).* Removing the log log needs old-direction radius loss O(1) per step: Raghavan's (c/2dℒ)^{O(log σ)} gives ρ_J = e^{−O(ℒ log ℒ)}. Two lemmas would suffice per centre: (G1) convolution-form almost periods without per-shift pigeonholing (per-shift forms are barred by Chapman–Robbins; convolution forms are d-free on axial mixtures), and (G2) entropy-to-Bohr conversion with O(1) old-width loss (currently 1/√k on Gaussian windows, a correction to the round-16 note).
 
+*Status (round 18, BJ §78).* (G1) is equivalent (Lean, uniform in S) to TV-smoothing of μ_{A₁}∘μ_{A₂} by a structured τ. Every known route pays either the counting Bessel constant K ≥ 2^{d/2} or a per-shift cost. The missing ingredient behind both (G1) and (G2) is a spectral system adapted to the window with a frame constant free of d, plus a Chang bound for it.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

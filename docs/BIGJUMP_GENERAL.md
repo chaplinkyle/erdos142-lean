@@ -10595,3 +10595,56 @@ Scratch (uncommitted): scratch/r16/{sanders.pdf, sanders.txt, numerics.py, numer
 - **(G2) Entropy-to-Bohr conversion with O(1) old-width loss.** The best known is (η/2dk) (flat); on Gaussian windows it is 1/√k.
 
 Both are needed. Neither is known to be false. Scratch (uncommitted): scratch/r17/{ap.py, ap.out, conv.py, conv.out, rag.txt, san11.txt, ss.txt}.
+
+## 78. Round 18: (G1), convolution-form almost periods without single-shift pigeonholing (Dec 7, 2026)
+
+**Target.** (G1) from §77. Given A₁, A₂ of density α^{O(ℒ)} in an axial-mixture window, find τ with bulk old width ≥ lam₀·w and poly(ℒ) new frequencies, such that ‖τ∗f − f‖ ≤ ε for f = μ_{A₁}∗μ_{A₂}∗1_S.
+
+**Outcome: (G1) is not proved.** It is reformulated exactly (Lean), and the routes asked for are each pinned to one of two costs:
+- the counting-measure Parseval/Bessel constant K ≥ 2^{d/2}, or
+- a circularity.
+
+**Lean (`PairingTV.lean`, 4 theorems, floor 1221 → 1225).**
+- `sum_conv_pairing`: the convolution/pairing exchange.
+- `sum_filter_le_half_sum_abs`: if Σg = 0, every partial sum of g is at most ½Σ|g|.
+- `sum_filter_pos_eq_half_sum_abs`: equality holds on {g > 0}.
+- `abs_conv_pairing_sub_le_tv`: for f(x) = Σₐ ν(a)1_S(a+x) and Στ = 1, |τ∗f(0) − f(0)| ≤ ½Σ|ν∗τ − ν|.
+
+By the equality case, this bound is sharp uniformly in S. **So (G1) in the uniform-in-S pointwise form is exactly: the difference measure ν = μ_{A₁}∘μ_{A₂} is τ-smooth in total variation.** This is the form the 𝔽_qⁿ Kelley–Meka step is stated in, e.g. |⟨μ_V∗μ_{A₁}∗μ_{A₂}, 1_S⟩ − ⟨μ_{A₁}∗μ_{A₂}, 1_S⟩| ≤ ε (Wigderson's exposition of almost periodicity). The window part of ν is TV-smooth with no dependence on d on axial mixtures (§§76–77).
+
+**Angles (12).**
+1. *Croot–Sisask sampling with the averaged second-difference functional: circular.*
+   - With F_a(x) = m⁻¹Σg(x−aᵢ), we have F_{a+t}(x) = F_a(x−t), so E_{t∼τ}F_{a+t} = τ∗F_a. That is just the estimator for τ∗f.
+   - Its variance is controlled with no dependence on d, but certifying τ∗f ≈ f needs an outside smoothness input.
+   - Croot–Sisask gets that input only from shifted samples landing back in A, which is a per-shift event (§77).
+2. *Heat semigroup / Dirichlet form.*
+   - ‖P_s f − f‖₁ ≤ (s/2)‖Δf‖₁.
+   - The window part costs ‖ΔW‖₁ = √(2d)/w² for a Gaussian (141 at d = 10⁴), but only O(1/spread) for a smooth scale mixture (by parts in v).
+   - In ℤ/N, however, an old-direction heat kernel is convolution with a Bohr measure carrying arbitrary new phases, so it cannot be applied to f's new structure separately.
+   - In the GAP model there is no fibre to separate, and Bohr → GAP costs d^{−d}.
+3. *Poincaré / log-Sobolev on the mixture.* These control first-order (Fisher) quantities, i.e. per-shift costs, not the second-order cancellation. The mixture's Poincaré constant is set by its largest scale, which is free of d but irrelevant here; log-Sobolev fails for a wide log-scale law.
+4. *Fourier side: τ̂ ≈ 1 on Spec in L²-average, with Chang on new directions only.*
+   - The L² average is counting Parseval, and TV ≤ η√K with K the counting doubling.
+   - Rényi-2 effective sizes give K = 2^{d/2} for a Gaussian, and ≥ 2^{d/2}/spread for a mixture, because the smallest scale dominates (the wrong-shell effect of §76; scratch/r18/routes.out).
+   - The resulting Chang dimension is K ε⁻² ℒ.
+5. *Measure-relative L²(W).*
+   - Characters are not orthogonal there: ⟨γ, γ′⟩_W = Ŵ(γ − γ′).
+   - The Bessel constant is ‖Ŵ‖_{ℓ¹} ≍ 1/(max relative density), which is e^{Θ(d)}, the same K.
+6. *Matrix / Rudelson concentration.* The operator-norm error of the empirical convolution operator is a sup of empirical Fourier errors over the d-dimensional frequency blob. Chaining gives √(d/m), so m ≳ d.
+7. *Density-increment fallback.* Large averaged second differences force Laplacian mass of ν, hence a correlation at level ≥ ε/√K outside {τ̂ ≈ 1}. Chang at that level costs K ε⁻² ℒ.
+8. *Fourier sampling (Croot–Laba–Sisask, arXiv:1103.6000, Thm 1.2).*
+   - The statement gives a Bohr set of rank Cp/ε² and radius cε, with **no d** (per-shift, error ε‖f̂‖_{ℓ¹}).
+   - For f = μ_{A₁}∗μ_{A₂}∗1_S, ‖f̂‖_{ℓ¹} ≤ (|S|/|A₂|)^{1/2} ≍ α′^{−1/2}, so the rank is α^{−O(ℒ)}.
+   - Lesson: radius loss is not intrinsic to almost periodicity. It can be traded for rank. This is relevant to (G2).
+9. *Bounded VC-dimension (Sisask, Discrete Analysis 2018).* This gives Bohr-uniform continuity of 1_A∗1_{−A} with radius cεη^{1/2}/m in the whole group. It needs bounded VC-dimension, which general A₁, A₂ lack.
+10. *Reducing (G1) to (G2), or back.* (G2) plus a d-free Bessel inequality would give (G1). (G1) in TV form does not give (G2). The common core is a measure-relative Bessel/Parseval bound with a d-free constant.
+11. *Tight wave-packet frames (proposal, not checked).* Tensor products of tight 1-D Gabor frames are tight, so their frame bound is 1 in any d. Their elements are modulated windows at moved centres, which matches `KernelPaidTranslateAt`. A "Chang lemma for a tight wave-packet frame" is the most promising next angle. Untested; no claim.
+12. *Bridge.* Not attempted, because (G1) is open.
+
+**Precise remaining gap.**
+- (G1) ⟺ (Lean, uniform in S) TV(τ∗μ_{A₁}∘μ_{A₂}, μ_{A₁}∘μ_{A₂}) ≤ ε, for structured τ (bulk old width ≥ lam₀·w, poly(ℒ) new frequencies).
+- Every Fourier route pays the counting Bessel constant K ≥ 2^{d/2}.
+- Every sampling route either pays the per-shift cost or is circular.
+- The needed new ingredient: a spectral decomposition adapted to the window whose Bessel/frame constant is free of d (candidate: tight wave-packet frames), plus a Chang-type entropy bound for it.
+
+**Statements read.** Croot–Laba–Sisask arXiv:1103.6000 (Thms 1.2, 6.1, 6.2); Sisask arXiv:1003.2978 (Props 1.1, 1.3); Sisask, *Convolutions of sets with bounded VC-dimension* (abstract and main statement); Wigderson's almost-periodicity exposition (Thm 1.2, the pairing form). Scratch (uncommitted): scratch/r18/{routes.py, routes.out}.
