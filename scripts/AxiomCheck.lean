@@ -1512,3 +1512,18 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.ring_paid
 #print axioms Erdos142Lean.KelleyMeka.pair_split_pointwise_eta
 #print axioms Erdos142Lean.KelleyMeka.onesided_split_eta
+
+-- Erdos142Lean.KelleyMeka.ThetaWindow
+#print axioms Erdos142Lean.KelleyMeka.char_conv
+#print axioms Erdos142Lean.KelleyMeka.theta_conv
+#print axioms Erdos142Lean.KelleyMeka.theta_split_exact
+#print axioms Erdos142Lean.KelleyMeka.theta_split_err
+#print axioms Erdos142Lean.KelleyMeka.posChar_mul
+#print axioms Erdos142Lean.KelleyMeka.posChar_one
+#print axioms Erdos142Lean.KelleyMeka.posChar_pow
+#print axioms Erdos142Lean.KelleyMeka.posChar_sum_nonneg
+#print axioms Erdos142Lean.KelleyMeka.posChar_moment_nonneg
+#print axioms Erdos142Lean.KelleyMeka.thetaW_posChar
+#print axioms Erdos142Lean.KelleyMeka.dens_sub_le_l1
+#print axioms Erdos142Lean.KelleyMeka.ledger_iterate_err
+#print axioms Erdos142Lean.KelleyMeka.harnack_holder

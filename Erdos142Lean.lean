@@ -97,6 +97,7 @@ import Erdos142Lean.KelleyMeka.DegreeBudget
 import Erdos142Lean.KelleyMeka.LogLogLogPaid
 import Erdos142Lean.KelleyMeka.SlabSplit
 import Erdos142Lean.KelleyMeka.PartialWindow
+import Erdos142Lean.KelleyMeka.ThetaWindow
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
