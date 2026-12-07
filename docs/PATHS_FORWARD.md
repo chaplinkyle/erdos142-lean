@@ -881,6 +881,25 @@ replacement that tolerates constant b.
 *Next.* An argument that controls the iteration's trajectory, so that the 3AP-poor factor is used
 first, or a proof that the R branch is always paid.
 
+### 4ag. Iteration-path control: an adaptive scheduler (round 31, BJ §91)
+
+*Status.*
+* *Lean.* `Scheduler.lean` (6 theorems):
+  * fibre pigeonhole and product fibres;
+  * a paid-ledger sum;
+  * window Parseval under relative dissociativity (the order-2 core of a local Chang lemma relative to Θ);
+  * coset-mass preservation by kernels supported on a subgroup (the frozen directions of the anisotropic split).
+* *Transplant defeated.* Restricting to a fibre G_s × {r} raises the density by 1/β at cost log q ≍ √ℒ, and
+  the remaining A_s is 3AP-rich. This corrects round 30 (X13).
+* *Other families.* Linear hiding is resolved by one new frequency (Fourier coefficient 0.8–0.9 of |A|).
+  Nonlinear hiding is not 3AP-poor (Λ/α³ ≈ 1). Many factors, strong or weak, are paid together. The curved
+  "virtual product" (a Gaussian shell) is the open candidate.
+* *Open:* (Sched). Either spectrum outside the window carries the KM L^p mass, or almost periodicity runs
+  at constant b. Unproved, so no log log removal and no improvement is claimed.
+
+*Next.* Decide the shell candidate: centre a theta window on the shell while keeping the T_k density. Then
+prove (Sched), or find a 3AP-poor set with no outside-window spectrum that carries the toy structure.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

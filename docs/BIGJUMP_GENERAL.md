@@ -11719,3 +11719,111 @@ by this route, and no improvement is claimed.
 **Correction.** §86 presented the toy as the worst case without checking its 3AP count. The literal toy sets
 are 3AP-rich at the relevant scales. The conclusion b ≍ δ/log ℒ stands only through the transplant
 (erratum X12 in LOGLOG).
+
+## §91. Round 31: iteration-path control (an adaptive scheduler) and the log log log pieces
+
+**Progress.** Round 30's product transplant A_s × R is **defeated** by scheduling the R factor first, and
+that step pays. This corrects §90 (erratum X13). Every structured 3AP-poor family tried this round is
+resolved by a paid scheduler step, after which the remaining toy factor is 3AP-rich and the iteration
+stops. No scheduler-defeating counterexample was found, and no proof that the scheduler always pays
+was found either.
+
+**Lean.** `Scheduler.lean` has 6 theorems, all axiom-clean (floor 1331 → 1337).
+* `fibre_exists`: some fibre G × {y} carries at least the average mass (the pigeonhole for coset steps).
+* `fibre_prod`: for u₁ ⊗ u₂ with u₂(y) = 1 the fibre is u₁ and the total is Σu₁·Σu₂. So for A_s × R the
+  fibre step multiplies the density by exactly 1/β.
+* `ledger_paid_total`: if every step costs ≤ K × its gain and the gains sum to ≤ L, the total cost is ≤ K·L.
+* `window_parseval_expand`, `window_parseval`: the second moment of Σ cᵢχᵢ against a window Σ a_mψ_m is
+  |G|·Σ over the triples with ψ_m + χᵢ = χⱼ. Under dissociativity relative to the window spectrum it is exactly
+  |G|·a_{m₀}·Σ|cᵢ|². This is the second-moment core of a local Chang lemma relative to Θ.
+* `coset_mass_conv`: a kernel supported on ker π preserves the mass of every fibre of π. This is the exact
+  "frozen coarse directions" statement of the fine/coarse split, in group form.
+
+**P1(a). The transplant, scheduled R-first.** In ℤ/N ≅ ℤ/N_s × ℤ/q the fibre G_s × {r} is a coset of a
+subgroup of index q (a rank-1 Bohr set at radius < 1/q). Restricting to it, for r ∈ R, raises the density
+from α_sβ to α_s (`fibre_prod`; `fibre_exists` for general weights). The step costs log q in log-volume
+and gains log(1/β) in ℒ. With Behrend parameters (`scratch/r30/crt.out`):
+
+| ℒ_s | log q | log 1/β | cost/gain |
+|---|---|---|---|
+| 9.2 | 36.9 | 14.3 | 2.58 |
+| 36.8 | 55.5 | 17.5 | 3.16 |
+| 147.4 | 91.0 | 22.5 | 4.05 |
+| 589.5 | 157.2 | 29.5 | 5.32 |
+
+Asymptotically cost/gain ≍ log(1/β) ≍ ℒ^{1/4}, and the total is log q ≍ √ℒ. That is less than the
+log-volume cost of a single standard KM step (≳ ℒ). The resulting set A_s on the full window G_s has
+Λ/α³ = e^{surplus} ≫ 1 (§90), so the iteration ends by counting. **The toy loss is never incurred.** The
+§90 remark "q-coset increment unpaid (gain exp(c√log q) at radius 1/q)" was wrong: the step is a subgroup
+restriction, and the ledger pays it (X13).
+
+**P1(b). The new-frequency route.** A linear hiding A_s ∩ φ⁻¹(R), for a character φ : G → ℤ/q, has the
+same 3AP count as the product. Its spectrum is concentrated on ⟨φ⟩. Numerics in (ℤ/p)², with R a greedy
+Salem–Spencer set in [0, p/3) (`scratch/r31/hide.out`): Λ/α³ = 0.82, 0.39, 0.59 (p = 211, 401, 601), and the
+largest nontrivial Fourier coefficient is 0.91, 0.79, 0.90 of |A|. So the scheduler finds φ as a single new
+frequency, and the δmin channel of the theta ledger (§89) admits it at width 1/q. **Nonlinear hiding loses
+the poorness:** R∘(x₁² + x₂²) gives Λ/α³ = 1.003, 1.009, 1.045, and R∘(x₁³ + x₂) gives 0.999, 0.999, 0.999,
+with spectra ≤ 0.12. Nonlinear compositions do not transport 3AP-freeness.
+
+**P1(c). The adaptive scheduler (formulation).** At each step, with current window W and set A:
+1. if A has many 3APs relative to W, stop;
+2. otherwise, if some factor or character family Φ not resolved by W carries the L^p mass of μ_A∘μ_A
+   (the large spectrum of A outside Spec(W), above threshold η), take the fibre / new-frequency step on Φ
+   at radius ≍ η / |Φ|;
+3. otherwise take the KM almost-periodicity step (where the toy loss can arise).
+
+`ledger_paid_total` reduces "the scheduler pays" to a per-step ratio bound cost ≤ K·gain with
+K ≤ ℒ^{O(1)}. Steps of type 2 satisfy it, with K ≍ log(1/ρ) ≲ log ℒ + log q / log(1/β). The toy loss can
+only arise in branch 3, that is, on sets whose 3AP deficit is **not** carried by spectrum outside the window.
+
+**P1(d). Attempts to defeat every scheduler.**
+1. *Many incommensurable factors.* A_s ∩ ⋂_{j≤m} φ_j⁻¹(R_j). These are resolved together by one rank-m
+   step at radius ≍ 1/max q_j, with the same cost/gain ratio as (a). Weak factors (density 1/2, deficit
+   ε_j ≈ ℒ^{−1/2}, m ≈ ℒ) are resolved together at constant radius on the m characters, with a gain
+   Π(1 + cε_j) = e^{Θ(√ℒ)} for an O(m) = O(ℒ) rank cost. Paid.
+2. *Nonlinear hiding.* It is not 3AP-poor (numerics above).
+3. *A "virtual product" with a curved factor:* A = {T_k ≥ c} ∩ {(|x|² − d)/√(2d) ∈ [s, s+η]} in the
+   Gaussian model. Chaoses of different orders are asymptotically independent (the Peccati–Tudor theorem),
+   so in the d → ∞ limit A behaves like a product, with no group factor to resolve. The shell is 3AP-poor at
+   Mehler-scale steps because the midpoint loses |t|² ≈ bd. A translation-invariant step cannot act on the
+   shell without acting on T_k. This is the **candidate scheduler-defeating structure**. Against it: a
+   theta window of radius ρ centred on the shell turns it into a slab, a single frequency (the centre
+   direction), once ρ² ≲ η√d. That costs O(d log(√d/η)) in log-volume, which the d·ℒ budget of the 1/6
+   exponent allows when d ≤ ℒ^{O(1)}. The slab ∩ cone set is 3AP-rich (slabs are convex). So the shell is
+   also resolved, heuristically. I have not checked that the theta window can be centred on the shell with
+   the T_k factor's density preserved, so this is **open, not a proof either way**.
+4. *Entangling the poorness with the T_k chaos itself*, for example {T_k ∈ R′}: the values of T_k along a
+   3AP are not an AP, so this is again not 3AP-poor.
+
+**Verdict on P1.** Within every family tried, the toy loss arises only after the scheduler has removed the
+3AP deficit, and there the set is 3AP-rich and the iteration stops. The open statement is:
+
+> **(Sched)** If A is 3AP-poor relative to a theta window W, then either the large spectrum of A outside
+> Spec(W) carries a constant fraction of the KM L^p mass, so a branch-2 step pays, or the almost-periodicity
+> step can be run at constant b on A's sifted sets.
+
+(Sched) together with §89 would remove the log log. It is not proved. A generic 3AP-poor set (for example a
+random subset of a Behrend-type set crossed with a toy set) need not have a clean factor, and no argument
+excludes the toy structure in branch 3. So log log removal is **not** established, and no improvement is
+claimed.
+
+**P2. The log log log pieces.**
+* *Local Chang relative to Θ.* Sanders' local Chang lemma (Sanders, *Ann. Math.* 2011, Lemmas 4.6 and 6.3,
+  and Sanders' Lemma 5.3, as restated in Shkredov et al., *Electron. J. Combin.* 32(3) (2025) P3.18,
+  Lemma 17) holds for regular Bohr sets with a loss ρ·dim²(B). For theta windows the Rudin-type moment bound
+  holds whenever the frequencies are dissociated relative to Spec(W) at the relevant order.
+  `window_parseval` is the order-2 case. The order-2m case is the same expansion with 2m-fold sums and is
+  not in Lean. Whether the ρ·dim² loss disappears (exact theta splitting in place of regularity) is open.
+  This is an adaptation of known methods, not a new result.
+* *Lattice anisotropic split.* `coset_mass_conv` is the exact group-level statement: kernels on the fine
+  sublattice (ker π) preserve the sheet masses. The quantitative part (discrete-Gaussian smoothing on
+  L_f) is still only the §89 numerics.
+* *(D), (Jmp), (Asym).* No progress this round. If (Sched) held, (D) would only be needed in branch 3.
+
+**Angles (≥ 10).** 1 fibre step on the transplant; 2 ledger ratio for Behrend parameters; 3 linear hiding
+and its new-frequency step; 4 nonlinear hiding (quadratic, cubic); 5 many strong factors; 6 many weak
+factors; 7 the virtual-product shell; 8 shell localisation to a slab; 9 entangled poorness {T_k ∈ R′};
+10 local Chang via window Parseval; 11 coset-mass preservation for the anisotropic split.
+
+**Corrections.** X13: §90's "q-coset increment is unpaid" and "the obstruction survives in 3AP-poor sets
+through the transplant" are withdrawn. The transplant is defeated by the R-first scheduler.

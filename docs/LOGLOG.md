@@ -853,6 +853,13 @@ b ≍ δ/log ℒ (surplus ≈ e^{4ℒ2^{−k/2}}; P₁₂₃/α ≈ 0.5–0.8 at
 with the same Mehler loss and ℒ·(1 + o(1)). So 3AP-poorness alone does not revive constant b, and the
 log log log shape stands. No improvement is claimed.
 
+*Round 31 (BJ §91).* Scheduling the R factor first defeats round 30's transplant. The fibre step costs
+log q ≍ √ℒ for a gain of log(1/β), and what remains is 3AP-rich, so the toy loss is never incurred (X13).
+Every structured 3AP-poor family tried is resolved by a paid fibre or new-frequency step. The open
+statement is (Sched): a 3AP-poor set either has KM L^p mass on spectrum outside the window, or admits
+constant-b almost periodicity. With §89 that would remove the log log, but it is unproved. The curved
+Gaussian-shell "virtual product" is the remaining candidate counterexample. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -869,6 +876,7 @@ log log log shape stands. No improvement is claimed.
 | X10 | BJ §87 / PATHS_FORWARD 4ac, (G0-in″) | "Narrow only the new frequencies" cannot be realised exactly in ℤ/N, since there is no pure new-direction factor. The real cost is splitting the consumed Mehler factor (box TV 1 − (1 − s/4)^d) | Corrected in BJ §88 |
 | X11 | BJ §88 (round 28) | Called the theta split's error "wrap-around, i.e. GAP properness". More precisely it is the smoothing parameter of the phase lattice: directions with spacing ≳ θs break the isotropic split, and the fine-sublattice split repairs this (BJ §89) | Refined in BJ §89 |
 | X12 | BJ §86 (round 26) | Presented the degree-k toy as the worst case without checking its 3AP count. The literal toy sets are 3AP-rich at Mehler-scale steps and are not 3AP-free. The b ≍ δ/log ℒ conclusion survives only through the product transplant A_s × R (BJ §90) | Corrected in BJ §90 |
+| X13 | BJ §90 (round 30) | Called the q-coset increment for A_s × R "unpaid" and said the toy obstruction "survives in 3AP-poor sets through the transplant". The fibre G_s × {r} is a subgroup coset: restricting to it costs log q ≍ √ℒ, gains log(1/β), and leaves a 3AP-rich set. So the transplant is defeated by scheduling R first | Corrected in BJ §91 |
 
 ---
 
