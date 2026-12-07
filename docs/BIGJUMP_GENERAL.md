@@ -12777,3 +12777,101 @@ search did not find it stated in this form, and no novelty is claimed.
   given Banaszczyk / Micciancio–Regev, but the bookkeeping that it holds at every step (through frequency steps)
   is not written out.
 * No improvement on Erdős 142 is claimed.
+
+## §103. Round 43: (Absorb-1) reduced to fine-scale concentration; C₀ ≈ 2 explained as a test-set dimension; (F3-base′) bookkeeping and its interlock with (Absorb-1)
+
+*Lean.* `KelleyMeka/AbsorbGvN.lean` (7 theorems, floor 1410): `ap3form_add_sub`, `abs_sum_mul3_le`,
+`spec_level`, `sum_sq_le_sup_mul_sum`, `absorbed_gap`, `alias_update`, `prod_one_add_le_exp`. Numerics:
+`scratch/r43/n1.py` (C₀ against test-set dimension; exact check of the alias-update identity), `n1a.py`
+(generalised-von-Neumann check in the absorbed frame). All uncommitted.
+
+**Headline.** (Absorb-1) does **not** close. The contrapositive/GvN route reduces it to a single quantitative
+statement about fine-scale concentration, and that statement still carries the moment-vs-rank trade-off. The
+round-42 "C₀ ≈ 2" observation is a property of the test sets (corrected in LOGLOG X25), not of Chang's lemma.
+
+### 103.1 The contrapositive via a generalised von Neumann telescope
+
+1. *Telescope (exact).* For the 3AP form `Λ(g₁,g₂,g₃) = Σ_x Σ_d g₁(x)g₂(x+d)g₃(x+2d)`,
+   `Λ(f+h) − Λ(f) = Λ(h,f+h,f+h) + Λ(f,h,f+h) + Λ(f,f,h)` (`ap3form_add_sub`). Take f the coarse (t*-frame)
+   average and h = 1_A − f the residual. Each of the three terms has exactly one h.
+2. *Fourier bound.* Each term is ≤ ‖ĥ‖_{∞,band}·Σ|ĝ||ĝ′| (`abs_sum_mul3_le`), and by Cauchy–Schwarz /
+   Parseval Σ|ĝ|² ≤ sup|g|·Σ|g| (`sum_sq_le_sup_mul_sum`). The relevant L² mass is ≤ α²·M_fine, where M_fine is
+   the relative sup density at the fine scale.
+3. *Spectral level.* A hidden deficit H (a shortfall of Hα³ in the normalised count) therefore forces a band
+   coefficient `|ĥ(r)| ≥ Hα/(3·M_fine)` (`spec_level`).
+4. *Absorbed frequencies cannot carry it.* If γ was absorbed at t*, so that 1 − Ŵ_{t*}(γ) ≤ η, then for every finer
+   u ≤ t* the window difference is ≤ η (`absorbed_gap`: 0 ≤ x ≤ 1 and 1 − xᵛ ≤ η imply xᵘ − xᵛ ≤ η). Unabsorbed
+   frequencies are below the Chang threshold δ. Hence **H ≤ 3·M_fine·max(δ, η)**.
+5. *Numerical check (n1a).* The bound holds in all constructions with large slack. In C1, max|ĥ|/α = 0.852
+   against the required 0.0115; in C9, 0.491 against 0.0013–0.0051. In the absorbed frame the argmax frequency has
+   Ŵ ≈ 1 whenever it is captured, as item 4 predicts.
+
+### 103.2 Why this does not close (Absorb-1)
+
+6. *Where depth enters.* Depth J′ enters only through M_fine. L1 selection controls M_fine ≤ M*·2^{κJ′}, where κ
+   is the selection exponent. Then a Chang threshold δ ≍ H/(3M*·2^{κJ′}) makes the Chang rank
+   ≍ δ⁻²·log(1/α) exponential in κJ′. The contrapositive turns "deep deficit" into "large rank", and large rank
+   is exactly the cost the ledger cannot absorb.
+7. *The κ interpolation.* With κ = D/(2C₀), selection coincides with the paid-zoom criterion (M^{C₀}·vol), so deep
+   deficits become paid. But then the Croot–Sisask step needs b ≲ s/κ ~ s/D, which is the Bohr ε/rank regularity
+   loss again. With κ = O(1), CS is free, but deficits can be deep. (Absorb-1) asks for an intermediate regime that
+   none of the tools reached provide.
+8. *Precise residual statement.* (Absorb-1) would follow from **(M-fine)**: in the absorbed frame, the relative
+   density at depth J′ satisfies M_fine ≤ C·M*, with no 2^{κJ′} loss, unless a paid increment exists. This is
+   "no concentration without increment" at fine scales. It is not proved.
+
+### 103.3 What the numerical C₀ is
+
+9. *Dimension formula.* C₀_eff ≈ 1/(1−θ), where θ = log|S|/log m is the "dimension" of the test set S at the zoom
+   ratio m. This is the cost of localising to a point of a θ-dimensional set; it is not Chang's exponent.
+   Prediction against observation: C1 2.27 / 2.43; C4 2.24 / 2.22; C7 2.07 / 2.03; C9 2.44 / 2.42; C8 3.03 / 2.36
+   (C8's deficit is only partly absorbed).
+10. *Consequences.* Behrend-type sets (θ → 1) make the total-volume C₀ unbounded. The ledger is per direction, and
+    there the exponent is ≈ C₀_total/D′ ≈ 0.25 in the tests. So the round-42 "paid with C₀ ≈ 2" was measured in
+    the wrong currency and on low-dimensional examples. See X25.
+
+### 103.4 Comparison with Kelley–Meka and Bloom–Sisask
+
+11. Kelley–Meka's spectral positivity and Bloom–Sisask's "unbalancing" (exposition arXiv 2302.07211 v3) turn a 3AP
+    deficit into an Lᵖ density increment on a *single* Bohr set, with p ~ log(1/α), and then use sifting/dependent
+    random choice. Bloom–Sisask spectral boosting (arXiv 2007.03528) boosts large-spectrum mass relative to a Bohr
+    set. Neither is phrased relative to a multi-scale frame, and neither gives (M-fine): their increments are paid
+    at Lᵖ with p ~ log(1/α), which is the kind of moment the log log factor comes from. In a short search, not a
+    broad one, I did not find an existing lemma that implies (Absorb-1) once windows are exact semigroups.
+
+### 103.5 (F3-base′) bookkeeping
+
+12. *Alias update (exact).* If a frequency γ′ is added with weight profile ρ′, the new base alias satisfies
+    (1+e′) = (1+e)(1+A) with A = Σ_{k≠0} ρ′(k)·ν̂_old(kγ′) (`alias_update`). Checked exactly in n1
+    (1.403555 = 1.403555; 9.405741 = 9.405741).
+13. *Product bound.* Across steps, 1+e_final = (1+e₀)Π(1+A_j) ≤ (1+e₀)exp(ΣA_j) (`prod_one_add_le_exp`). So the
+    base alias stays ≤ 1/u_max as long as ΣA_j ≤ log(1+1/u_max) − log(1+e₀), for example ΣA_j ≤ 1/(2u_max) when
+    e₀ ≤ 1/(4u_max).
+14. *Interlock.* An absorbed γ′ that was only moderately annihilated at t* has
+    ν̂_b(γ′) = Ŵ_{t*}(γ′)^{b/t*} ≈ 1 at the base scale, so A_j is large. Absorbed frequencies split into:
+    (a) far at base scale (q(γ′)·b ≥ log(4D·u_max)): A_j is tiny, they are added as new directions, and
+    bookkeeping holds;
+    (b) intermediate (b ≲ 1/q ≲ t*): they live inside the old frame at depth ≤ log₂(t*/b), which are exactly
+    the scale-gap cases.
+    So (F3-base′) holds automatically only if t*/b = O(1). Otherwise it reduces to the same depth question as
+    (Absorb-1).
+
+### 103.6 Conditional chain (all assumptions listed)
+
+The chain is *not* assembled, because (Absorb-1) did not close. Its status:
+* L1 selection with power windows: exact (rounds 41–42).
+* Averaged annihilation: exact (`coset_ge`, round 40).
+* Chang / L3 averaged annihilation: standard, with the round-40 pairing.
+* (F3-base′): holds for far absorbed frequencies (item 14a); open for intermediate ones (14b).
+* **(Absorb-1)**: open; reduced to (M-fine) (item 8).
+* Low-moment Croot–Sisask given J′ = O(1): conditional on (Absorb-1).
+* Ledger telescoping: Lean (earlier rounds).
+* Final counting: standard.
+
+### 103.7 Remaining gap
+
+* **(M-fine)**: fine-scale concentration in the absorbed frame without the 2^{κJ′} selection loss, or a
+  selection exponent κ strictly between O(1) and D/(2C₀) that keeps both Croot–Sisask and the zoom paid.
+* **Intermediate frequencies**: show t*/b = O(1) after absorption, or price frequencies with b ≲ 1/q ≲ t*.
+* Both are the same depth question seen from two sides.
+* No improvement on Erdős 142 is claimed.

@@ -1082,6 +1082,20 @@ after absorption forces a paid increment.
 *Next.* Prove "deep residual ⇒ concentration in the absorbed frame" (spectral-boosting style), and write out the
 smoothing state condition through frequency steps.
 
+### 4as. (Absorb-1) via a generalised von Neumann telescope; (F3-base′) bookkeeping (round 43, BJ §103)
+
+*Status.*
+* *Lean.* `AbsorbGvN.lean` (7 theorems): `ap3form_add_sub`, `abs_sum_mul3_le`, `spec_level`,
+  `sum_sq_le_sup_mul_sum`, `absorbed_gap`, `alias_update`, `prod_one_add_le_exp`.
+* *(Absorb-1).* The contrapositive gives H ≤ 3·M_fine·max(δ, η). Depth enters only through M_fine ≤ M*·2^{κJ′},
+  so the Chang rank is exponential in κJ′. Not closed. It reduces to (M-fine).
+* *C₀.* C₀_eff ≈ 1/(1−θ) (test-set dimension), not Chang; per direction ≈ 0.25. Corrects round 42 (X25).
+* *(F3-base′).* Exact update (1+e′) = (1+e)(1+A) and a product bound. Far frequencies are fine. Intermediate
+  absorbed frequencies (b ≲ 1/q ≲ t*) break it, and they are the scale-gap cases.
+
+*Next.* (M-fine): no fine concentration without increment in the absorbed frame. Alternatively, an intermediate
+selection exponent κ, or a proof that t*/b = O(1) after absorption.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
