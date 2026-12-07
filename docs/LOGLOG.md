@@ -1029,6 +1029,14 @@ the thin slabs cut away are depleted to under half their fair share (`paid_of_de
 torus-shell family, steadily in N, but not uniformly on the annealed sets. The remaining step is to prove such
 depleted slabs exist. No improvement is claimed.
 
+*Round 53 (BJ §113).* With better tuning (arcs fitted continuously, several frequency choices, six random seeds per
+size), thin strips that are noticeably emptier than average do exist on every test family, and they beat random
+controls. But cutting them away pays only when the strips are thin (20–30% of the frame). Even then, on one family the
+payoff shrinks as the problem size grows, and it is never positive on average once the strips reach half the frame.
+Round 52's "flip-flopping with size" turned out to be instance-to-instance variation (X35). A proved inequality
+(`union_balanced`) shows that strips which each look fair one at a time can only be jointly emptier if the set's
+points pile up where strips cross. So one-direction information is not enough. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1067,6 +1075,7 @@ depleted slabs exist. No improvement is claimed.
 | X32 | BJ §108.5 (round 48) | Round 48 said the individual split gains "suggest it could pay if they compound" and that a joint split's gains add while the worst direction sets the cost. Measured joint gains are sub-additive (0.17–0.50 of the sum at L = 6), and with λ₀ as slack a joint step uses it once instead of L times (`joint_margin`). The joint split beats the best single split only on C13. | BJ §109.2 |
 | X33 | BJ §109 (round 49), PATHS_FORWARD 4ay, LOGLOG round-49 note | Round 49 reported that single phase splits are paid on every construction with margins stable in N, while calling the evidence weak. Round 50 finds that these margins are driven by sparse frames (|A|·α ≤ 10), degenerate frames of effective size 1–14 (where random sets with no structure also give positive margins) and trimming of A-free window tails (tied to the [0, M) embedding or Cantor structure). They are not evidence for the intermediate-frequency mechanism, and the stability in N reflects self-similarity. | BJ §110.2 |
 | X34 | BJ §110 (round 50), PATHS_FORWARD 4az, LOGLOG round-50 note | Round 50 stated the remaining gap as one inequality, (Cell-share), relating the intermediate deficit to the A-share of one phase arc, and proposed dense 3AP-poor sets as the test. On such sets (round 51) the selected phase laws carry no 3AP deficit (Def_γ ≤ +0.02), and all paid arcs are trimming arcs (μ ≥ 0.62). So on these examples a phase-law divergence argument cannot yield the single-line form (a numerical and model-based obstruction, not a theorem), and positive arc margins on dense sets are not evidence for the intermediate mechanism. The gap is restated in joint (multi-frequency) form. | BJ §111 |
+| X35 | BJ §112 (round 52), PATHS_FORWARD 4bb, LOGLOG round-52 note | Round 52 reported that annealed box margins change sign with N and that box margins depend on the bin count (+0.09 with 6 bins against −0.04 with 4). With optimised arcs the bin dependence is ≤ 0.03, and with 6 seeds the sign changes are instance and frame-scale variance (selected frame sizes S = 134–87 005 at fixed N), not an N trend. The corrected picture is not better for the target: means at t ≥ 0.5 are negative on every family, and the α = 0.2 annealed family declines significantly in N. | BJ §113 |
 
 ---
 

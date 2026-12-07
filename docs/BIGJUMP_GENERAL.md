@@ -13715,3 +13715,133 @@ above delivers it. No improvement over Raghavan's exponent-1/6 bound is claimed.
 *Prior art.* Energy increments, Sedrakyan/Cauchy–Schwarz, Weierstrass' product inequality, Chang's lemma (M.-C.
 Chang, Duke Math. J. 2002), dependent random choice and sifting (Kelley–Meka 2023), and almost-periodicity
 (Croot–Sisask 2010; Bloom–Sisask 2023) are standard. No novelty is claimed.
+
+## §113. Round 53: optimised depletion margins are positive only for thin slabs (t ≥ 0.2–0.3) and not uniformly in N; the annealed instability is instance and frame-scale variance; slab marginals alone cannot certify depletion
+
+*Lean.* `KelleyMeka/DepletedSlab.lean` (6 theorems, floor 1477 → 1483): `depleted_gain`, `bonferroni_count`,
+`bonferroni_weighted`, `union_balanced`, `prod_rpow_ge`, `steps_le`.
+
+Numerics (uncommitted):
+* `scratch/r53/lib4.py`: arcs optimised by coordinate ascent on 64 sub-bins per coordinate, with one restart per
+  coordinate; three frequency choices (top-κ, top unabsorbed energy, greedy forward selection from a 12-frequency
+  κ-pool); three random controls per instance, each read through the same frame and frequencies (max taken); the
+  greedy control re-selects its own frequencies.
+* `n1.py`: 5 families × N = 10⁵, 3·10⁵, 10⁶ × 6 seeds.
+* `n2.py`: annealing rounds and swap fraction, absorption step k, sub-bin count.
+* `summ.py`: means with 95% t-intervals.
+
+Margins are in bits at C₀ = 2, λ₀ = 1, for boxes whose slab union has frame mass t ≥ η₀ (box mass ≤ 1 − η₀), and d ≤ 4.
+
+**Headline (progress and correction first).**
+* **(1) Optimised margins are not uniformly positive.** Greedy selection, mean ± 95% CI over 6 seeds, with the number
+  of positive seeds out of 6:
+
+  | family | N | t ≥ 0.2 | t ≥ 0.3 | t ≥ 0.5 |
+  |---|---|---|---|---|
+  | anneal α = 0.05 | 10⁵ | +0.126 ± 0.124 (6) | +0.114 ± 0.134 (6) | −0.013 ± 0.175 (2) |
+  | | 3·10⁵ | +0.074 ± 0.112 (5) | +0.045 ± 0.129 (4) | −0.104 ± 0.171 (1) |
+  | | 10⁶ | +0.112 ± 0.118 (6) | +0.088 ± 0.140 (4) | −0.053 ± 0.191 (2) |
+  | anneal α = 0.1 | 10⁵ | +0.130 ± 0.121 (5) | +0.109 ± 0.151 (4) | −0.008 ± 0.217 (4) |
+  | | 3·10⁵ | +0.108 ± 0.128 (6) | +0.079 ± 0.148 (4) | −0.068 ± 0.213 (1) |
+  | | 10⁶ | +0.077 ± 0.146 (3) | +0.033 ± 0.171 (3) | −0.115 ± 0.238 (1) |
+  | anneal α = 0.2 | 10⁵ | +0.144 ± 0.068 (6) | +0.108 ± 0.107 (5) | −0.090 ± 0.141 (2) |
+  | | 3·10⁵ | +0.097 ± 0.080 (6) | +0.065 ± 0.094 (5) | −0.113 ± 0.107 (1) |
+  | | 10⁶ | +0.014 ± 0.055 (3) | −0.020 ± 0.076 (1) | −0.175 ± 0.093 (0) |
+  | shell k = 4, α = 0.05 | 10⁵ | +0.069 ± 0.128 (4) | +0.044 ± 0.146 (3) | −0.152 ± 0.153 (0) |
+  | | 3·10⁵ | +0.127 ± 0.117 (5) | +0.107 ± 0.133 (5) | −0.090 ± 0.132 (0) |
+  | | 10⁶ | +0.071 ± 0.166 (4) | +0.033 ± 0.204 (4) | −0.171 ± 0.211 (0) |
+  | shell k = 4, α = 0.1 | 10⁵ | +0.105 ± 0.061 (5) | +0.066 ± 0.064 (5) | −0.139 ± 0.059 (0) |
+  | | 3·10⁵ | +0.128 ± 0.001 (6) | +0.084 ± 0.001 (6) | −0.128 ± 0.003 (0) |
+  | | 10⁶ | +0.128 ± 0.001 (6) | +0.085 ± 0.001 (6) | −0.128 ± 0.003 (0) |
+
+  * *Slab mass.* At t ≥ 0.5 the mean is negative in every family and at every N. At t ≥ 0.2 it is positive
+    everywhere, but the intervals reach 0 for the annealed sets.
+  * *Decline with N.* The α = 0.2 annealed family declines significantly in N (+0.144 ± 0.068 at 10⁵ against
+    +0.014 ± 0.055 at 10⁶). The α = 0.1 family declines within error. So the data do not support a margin bounded
+    below independently of N, except on the shells.
+  * *Shells.* The shell family is constant in N (k = 4, α = 0.1: +0.128 at 3·10⁵ and 10⁶, seed spread ≤ 0.001;
+    different seeds are close to dilations of one another).
+  * *Controls.* Excess over the controls is positive in mean in every cell with n_eff ≥ 500 (+0.06 to +0.37). The
+    joint depletion is real structure, just too weak to pay at t ≥ 0.5.
+* **Diagnosis of the annealed instability.** Round 52 saw sign changes with N on one seed.
+  1. *Bin count is not the cause.* With optimised arcs, 16, 32, 64 and 128 sub-bins change margins by ≤ 0.03
+     (N = 3·10⁵ and 10⁶, seed 5). The round-52 sensitivity (+0.09 with 6 bins against −0.04 with 4) was a
+     fixed-grid artefact. One coordinate-ascent local optimum was seen: top unabsorbed energy, 10⁶, 64 sub-bins,
+     t ≥ 0.5 gave −0.113 against +0.27 to +0.29 at the other bin counts.
+  2. *Frequency choice moves margins by up to about 0.1 but does not flip signs.* Greedy and top-energy choices
+     beat top-κ (10⁶, seed 5: +0.265 / +0.360 / +0.334 for top-κ / top-energy / greedy).
+  3. *Annealing has frozen by round 100.* Rounds 100, 150 and 200 give identical sets and margins. The swap
+     fraction changes the instance (0.5%, 1%, 5% give frame sizes S = 4657, 21 717, 21 717 and margins +0.03,
+     −0.00, −0.04 at t ≥ 0.2).
+  4. *Instance and frame-scale variance dominates.* At fixed N the selected frame size spans S = 134–87 005
+     across seeds. Small frames (S ≤ 1088, n_eff ≤ 200) give positive margins, but the controls are larger still
+     (up to +1.68), so those are noise. The absorption step k also changes S by a factor of 3–20. So the round-52
+     "sign change with N" reflects which instance and frame were selected. It does not show an N trend.
+* **(2) Proof routes.**
+  1. *Contrapositive "balanced slabs ⇒ small band deficit".* It cannot hold for small σH using slab marginals
+     alone. The round-51 circle model has F ≥ 0.586μ pointwise, so every slab holds more than half its mass, and its
+     phase-circle deficit still reaches 0.19 at |Ŵ| = 0.9 (BJ §111). This is a model statement about the circle
+     deficit, not about A.
+  2. *Union bound / inclusion–exclusion.* Proved: if every slab holds at least b times its mass, the union holds
+     at least b·μ(U) − P_F, where P_F is the pairwise F-overlap (`union_balanced`, via the pointwise and weighted
+     second Bonferroni inequalities `bonferroni_count` and `bonferroni_weighted`). So depleting a union whose 1-d
+     slabs are balanced requires A's points to cluster in slab intersections (P_F ≥ (b − ½ + c)·μ(U)). One-dimensional
+     marginals cannot certify joint depletion; second-order joint correlations are needed.
+  3. *Hypercontractivity / Bonami on the low-degree part.* Such bounds control upper tails from L² energy. Rounds
+     48 and 52 showed that the band's energy share (4–21%) is far below its deficit share (29–100%) and that χ² is
+     at most 0.48. No route found.
+  4. *KM sifting reversed (lower tail).* A small 3AP count makes 1_A ∗ 1_A depleted on 2·A. KM convert this by
+     Hölder into an upper tail of 1_A ∗ 1_{−A}, i.e. the reversed route collapses back to the upper tail, and it
+     concerns the convolution, not A's mass on slabs. No new route.
+  5. *Bloom–Sisask bookkeeping on thin slabs.* A depleted-slab box is a Bohr set of large radius (arcs near full).
+     Almost-periodicity supplies small-radius Bohr sets. Further, a large-radius box is not approximately closed
+     under addition, so the regularity used in the next step is not available as stated. Open; not formalised.
+  6. *Non-uniform C₀.* Proved: if every step's exponent satisfies C_j ≤ C, then
+     ∏(α_j/α_{j+1})^{C_j} ≥ (α₀/α_n)^C (`prod_rpow_ge`). If each step multiplies the density by g > 1, there are at
+     most log(1/α)/log g steps (`steps_le`). So paying strips at a varying but bounded C₀ costs no more than the
+     uniform worst case. A C₀ that grows along the iteration enters the exponent directly.
+  7. *Size of the gain.* Proved: slabs of mass t holding at most (½ − c)t give a box margin of at least
+     ½log₂(1 + 2ct) bits (`depleted_gain`). The margin is bounded below iff c·t is. The shell box (+0.128 at t ≈ 0.32)
+     corresponds to c ≈ 0.30.
+* **Consistency check (logical, not a claim).** By `prod_rpow_ge` and `steps_le`, suppose every step of an
+  iteration were a paid strip step at fixed C₀, λ₀ = 1 and gain g ≥ 1 + κ. Then the final frame would have relative
+  size ≥ α^{C₀}: polynomial bookkeeping. So (joint depletion) can only be one step type among others (Roth / KM
+  steps for deficit outside the band). This is not an obstruction to the target as stated.
+
+**Erratum X35 (qualifies BJ §112).**
+* Round 52 reported that annealed box margins change sign with N, and that box margins depend on the bin count.
+  With 6 seeds and optimised arcs, the bin dependence disappears (≤ 0.03), and the sign changes are instance and
+  frame-scale variance (S = 134–87 005 at fixed N).
+* But the corrected picture is not better for the target. Means at t ≥ 0.5 are negative everywhere, and the α = 0.2
+  family declines significantly in N.
+
+**Angles (status).**
+
+| # | angle | outcome |
+|---|---|---|
+| 1 | continuous arc optimisation | bin effect ≤ 0.03 |
+| 2 | frequency choice | ≤ 0.1, no sign flips |
+| 3 | annealing rounds | frozen by round 100 |
+| 4 | swap fraction | changes the instance |
+| 5 | absorption step k | changes S by 3–20× |
+| 6 | seeds and CIs | annealed CIs reach 0; α = 0.2 declines in N |
+| 7 | random controls | excess +0.06 to +0.37 |
+| 8 | contrapositive with marginals | fails in the circle model |
+| 9 | Bonferroni | Lean; needs pairwise clustering |
+| 10 | Bonami | no route |
+| 11 | lower-tail sifting | collapses to the upper tail |
+| 12 | Bloom–Sisask on thin slabs | large radius, regularity missing |
+| 13 | non-uniform C₀ | Lean; bounded is fine |
+| 14 | gain size | Lean; ½log₂(1 + 2ct) |
+
+**Precise remaining gap (joint depletion, refined).** For a non-degenerate frame with band deficit ≥ σH, find
+d = O(1) band frequencies and arcs whose slab union has frame mass t ≥ η₀ and holds at most (½ − c)t of the points,
+with c·t ≥ κ(σ, H) > 0 independently of N. By `union_balanced`, when the individual slabs are balanced this needs
+pairwise F-clustering in slab intersections of order (b − ½ + c)·t. The numerics give such boxes only at
+t ≈ 0.2–0.3, with means that decline in N on one annealed family and are negative at t ≥ 0.5 on every family. A
+proof would also need a regularity substitute for large-radius boxes in the next step. No improvement over Raghavan's
+exponent-1/6 bound is claimed.
+
+*Prior art.* The Bonferroni inequalities, Weierstrass' product inequality, Bonami–Beckner hypercontractivity,
+Kelley–Meka sifting (2023), Croot–Sisask and Bloom–Sisask almost-periodicity, and Bourgain's regular Bohr sets are
+standard. No novelty is claimed.

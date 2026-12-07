@@ -1248,6 +1248,23 @@ keeps KM almost-periodicity in the intermediate band.
 *Next (joint depletion).* Prove that band deficit forces O(1) slabs of total mass t ∈ [η₀, η] holding at most
 (½ − c)t of the points, or find a family where this fails uniformly in N.
 
+### 4bc. (joint depletion): optimised slabs, seeds, and the marginal obstruction (round 53, BJ §113)
+
+*Status.*
+* *Lean.* `DepletedSlab.lean` (6 theorems): `depleted_gain`, `bonferroni_count`, `bonferroni_weighted`,
+  `union_balanced`, `prod_rpow_ge`, `steps_le`.
+* *Numerics.* 5 families × 3 N × 6 seeds, optimised arcs, three frequency choices, controls.
+  * Positive in mean at t ≥ 0.2 (+0.01 to +0.14), but annealed CIs reach 0. Negative at t ≥ 0.5 everywhere.
+  * The α = 0.2 annealed family declines in N (+0.144 → +0.014). Shells are constant.
+* *Diagnosis (X35).* Bin count ≤ 0.03; frequency choice ≤ 0.1; annealing frozen by round 100. Instance and
+  frame-scale variance (S = 134–87 005) explains round 52's sign changes.
+* *Routes.* One-dimensional slab balance does not certify joint depletion: pairwise clustering is needed
+  (`union_balanced`). Lower-tail sifting collapses to the upper tail. Thin-slab boxes are large-radius Bohr sets that
+  lack regularity. A bounded non-uniform C₀ is harmless (`prod_rpow_ge`, `steps_le`).
+
+*Next.* A pairwise-clustering lemma from the band deficit, and a regularity substitute for large-radius boxes; or
+families where c·t → 0 with N, which would refute the uniform gap.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
