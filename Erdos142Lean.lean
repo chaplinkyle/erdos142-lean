@@ -109,6 +109,7 @@ import Erdos142Lean.KelleyMeka.ScaleSelect
 import Erdos142Lean.KelleyMeka.FrameStep
 import Erdos142Lean.KelleyMeka.LatticeAlias
 import Erdos142Lean.KelleyMeka.CosetPair
+import Erdos142Lean.KelleyMeka.SemiAlias
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep

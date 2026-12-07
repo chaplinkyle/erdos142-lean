@@ -1617,3 +1617,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.coset_ratio_ge
 #print axioms Erdos142Lean.KelleyMeka.sum_log_le
 #print axioms Erdos142Lean.KelleyMeka.mul_log_div_le
+
+-- Erdos142Lean.KelleyMeka.SemiAlias
+#print axioms Erdos142Lean.KelleyMeka.quad_split
+#print axioms Erdos142Lean.KelleyMeka.gauss_split
+#print axioms Erdos142Lean.KelleyMeka.sum_mul_le_mul_sum
+#print axioms Erdos142Lean.KelleyMeka.semi_ratio
+#print axioms Erdos142Lean.KelleyMeka.poisson_annihilate
+#print axioms Erdos142Lean.KelleyMeka.card_large_mul_le
