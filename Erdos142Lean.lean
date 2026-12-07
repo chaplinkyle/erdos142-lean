@@ -112,6 +112,7 @@ import Erdos142Lean.KelleyMeka.CosetPair
 import Erdos142Lean.KelleyMeka.SemiAlias
 import Erdos142Lean.KelleyMeka.PowerWindow
 import Erdos142Lean.KelleyMeka.AbsorbGvN
+import Erdos142Lean.KelleyMeka.EnergyZoom
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep

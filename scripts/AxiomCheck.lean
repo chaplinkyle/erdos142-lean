@@ -1642,3 +1642,12 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.absorbed_gap
 #print axioms Erdos142Lean.KelleyMeka.alias_update
 #print axioms Erdos142Lean.KelleyMeka.prod_one_add_le_exp
+
+-- Erdos142Lean.KelleyMeka.EnergyZoom
+#print axioms Erdos142Lean.KelleyMeka.EnergyZoom.exists_ge_energy_ratio
+#print axioms Erdos142Lean.KelleyMeka.EnergyZoom.energy_mono
+#print axioms Erdos142Lean.KelleyMeka.EnergyZoom.abs_sum_mul3_le_cs
+#print axioms Erdos142Lean.KelleyMeka.EnergyZoom.paid_of_energy
+#print axioms Erdos142Lean.KelleyMeka.EnergyZoom.unpaid_rank_le
+#print axioms Erdos142Lean.KelleyMeka.EnergyZoom.aniso_alias_ge
+#print axioms Erdos142Lean.KelleyMeka.EnergyZoom.geom_growth
