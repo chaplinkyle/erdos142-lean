@@ -1721,3 +1721,5 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.JointCell.paid_needs_of_le
 #print axioms Erdos142Lean.KelleyMeka.JointCell.nontrim_paid_needs
 #print axioms Erdos142Lean.KelleyMeka.JointCell.rank_log_cost
+#print axioms Erdos142Lean.KelleyMeka.JointCell.box_mass_ge
+#print axioms Erdos142Lean.KelleyMeka.JointCell.paid_of_depleted_compl

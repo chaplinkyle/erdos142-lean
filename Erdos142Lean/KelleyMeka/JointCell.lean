@@ -19,7 +19,12 @@ the cell is paid iff `F ≥ √μ`.
 * `paid_needs_of_le`: a paid cell of mass at most `b` has `r² b ≥ 1`;
 * `nontrim_paid_needs`: a paid non-trimming cell (`μ ≤ 1 - η`) has `r² (1 - η) ≥ 1`;
 * `rank_log_cost`: a paid cell of mass at most `ρ^d` has `d log (1/ρ) ≤ 2 log r`: the rank cost is
-  additive in `d` in log terms, but the ratio it demands is `ρ^{-d/2}`, exponential in `d`.
+  additive in `d` in log terms, but the ratio it demands is `ρ^{-d/2}`, exponential in `d`;
+* `box_mass_ge`: (Weierstrass) in a product model a box with per-coordinate slab masses `η_i` has
+  mass `≥ 1 - Σ η_i` (in general the union bound gives the same), so the rank enters a box's cost
+  only through `Σ η_i`;
+* `paid_of_depleted_compl`: a box is paid once its complement (mass `t`) holds at most `t/2` of the
+  points (the converse direction is `CellDivergence.lower_of_unpaid_compl`).
 -/
 
 namespace Erdos142Lean.KelleyMeka.JointCell
@@ -76,5 +81,28 @@ theorem rank_log_cost {μ r ρ : ℝ} (d : ℕ) (hμ : 0 < μ) (hr : 0 ≤ r) (h
   rw [one_div, Real.log_inv]
   push_cast at hl
   linarith
+
+theorem box_mass_ge {ι : Type*} (s : Finset ι) (η : ι → ℝ)
+    (h0 : ∀ i ∈ s, 0 ≤ η i) (h1 : ∀ i ∈ s, η i ≤ 1) :
+    1 - ∑ i ∈ s, η i ≤ ∏ i ∈ s, (1 - η i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [sum_insert ha, prod_insert ha]
+    have ih' := ih (fun i hi => h0 i (mem_insert_of_mem hi))
+      (fun i hi => h1 i (mem_insert_of_mem hi))
+    have ha0 := h0 a (mem_insert_self a s)
+    have ha1 := h1 a (mem_insert_self a s)
+    have hs : 0 ≤ ∑ i ∈ s, η i := sum_nonneg fun i hi => h0 i (mem_insert_of_mem hi)
+    have hm := mul_le_mul_of_nonneg_left ih' (by linarith : (0 : ℝ) ≤ 1 - η a)
+    nlinarith [mul_nonneg ha0 hs]
+
+theorem paid_of_depleted_compl {t Fs : ℝ} (ht1 : t ≤ 1) (hF0 : 0 ≤ Fs)
+    (h : Fs ≤ t / 2) : Real.sqrt (1 - t) ≤ 1 - Fs := by
+  rw [Real.sqrt_le_iff]
+  constructor
+  · linarith
+  · nlinarith
 
 end Erdos142Lean.KelleyMeka.JointCell
