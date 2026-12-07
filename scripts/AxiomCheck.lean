@@ -1723,3 +1723,9 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.JointCell.rank_log_cost
 #print axioms Erdos142Lean.KelleyMeka.JointCell.box_mass_ge
 #print axioms Erdos142Lean.KelleyMeka.JointCell.paid_of_depleted_compl
+#print axioms Erdos142Lean.KelleyMeka.DepletedSlab.depleted_gain
+#print axioms Erdos142Lean.KelleyMeka.DepletedSlab.bonferroni_count
+#print axioms Erdos142Lean.KelleyMeka.DepletedSlab.bonferroni_weighted
+#print axioms Erdos142Lean.KelleyMeka.DepletedSlab.union_balanced
+#print axioms Erdos142Lean.KelleyMeka.DepletedSlab.prod_rpow_ge
+#print axioms Erdos142Lean.KelleyMeka.DepletedSlab.steps_le
