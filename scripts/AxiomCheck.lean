@@ -1686,3 +1686,17 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.Intermediate.exp_neg_comb
 #print axioms Erdos142Lean.KelleyMeka.Intermediate.comb_var_scale
 #print axioms Erdos142Lean.KelleyMeka.Intermediate.energy_split
+
+-- Erdos142Lean.KelleyMeka.JointSplit
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.norm_add_sq_of_orth
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.norm_sq_sum_orth
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.norm_sq_le_of_orth
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.joint_energy_ge
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.joint_margin
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.cube_le_max_mul_sq
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.exists_large_of_cubic
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.amgm_cubic
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.moment_mono
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.sift_paid_needs
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.quotient_paid_sharp
+#print axioms Erdos142Lean.KelleyMeka.JointSplit.roth_below_frame
