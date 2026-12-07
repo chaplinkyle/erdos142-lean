@@ -1130,6 +1130,21 @@ depth–rank exchange lemma, and a Behrend-type test at scale (structured, not b
 *Next.* A potential Φ(frame, t*) (log-energy at a fixed reference scale plus rank) that each Chang round
 decreases or pays for. Prove KM sifting relative to a band and price it in the ledger.
 
+### 4av. Compounding shallow steps; the selection value V as a potential (round 46, BJ §106)
+
+*Status.*
+* *Lean.* `CompoundSteps.lean` (7 theorems): `energy_ratio_ge`, `one_add_sum_le_prod`, `sq_sum_le_card_mul'`,
+  `log_one_add_ge_half`, `paid_block`, `unpaid_block_depth`, `potential_rounds`.
+* *(1).* Energy gains per octave are quadratic, so compounding gives ≳ H²/(9E²J′). Linear gains need one new
+  direction per octave. A block is paid iff cC₀H_block/E ≳ k·ln2 + ln(1/λ₀), so a spread deficit needs
+  C₀ ≍ J′E/H (numerics: 53–224). Sub-steps restart, with no inheritance. This is the log-loss accounting; drop
+  it unless J′ = O(1).
+* *(2).* Fixed-reference energy/KL saturates (fails). The selection value V = max_j(log₂M_j − j/C₀) is
+  nondecreasing in all 5 tests and rises ≥ 0.33 bits per round while J′ > 1 in 4 of 5 (C12: 0.013 at J′ = 2).
+  This is (Absorb-1) in potential form.
+
+*Next.* (V-step): prove ΔV ≥ c for a Chang round with J′ > 1, and that V is monotone under absorption.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

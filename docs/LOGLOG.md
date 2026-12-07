@@ -972,6 +972,15 @@ not above, so (Depth-energy) remains open. Entropy (Pinsker) charging points the
 constructions show the depth–rank exchange is linear where it works, but not monotone. No improvement is
 claimed.
 
+*Round 46 (BJ §106).* Treating a spread deficit as many one-octave steps does not help at a fixed exponent C₀.
+Each octave's energy gain is only quadratic in its deficit share (`energy_ratio_ge`). Linear gains need a new
+direction per octave, and a block of k octaves pays only if c·C₀·(block deficit)/E ≥ k·ln2 + ln(1/λ₀)
+(`paid_block`). So C₀ must grow like J′E/H (53–224 in tests), which is the structure of a log-loss. Round 45's
+suggested potential (energy at a fixed reference scale) saturates. The selection value V = max_j(log₂M_j − j/C₀)
+was monotone in every test and rose ≥ 0.33 bits per round while J′ > 1 in 4 of 5. With `potential_rounds`, a
+uniform rise would bound the rounds by log₂(1/α)/c. That is (Absorb-1) restated, not proved. No improvement is
+claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1003,6 +1012,7 @@ claimed.
 | X25 | BJ §102 (round 42) | (i) "Absorption rounds are paid with C₀ ≈ 2" is specific to the test sets: C₀_eff ≈ 1/(1−θ) with θ the set's dimension at the zoom ratio, unbounded for Behrend-type sets. It was also measured in total volume; per direction it is ≈ 0.25. It is not evidence for (Absorb-1). (ii) (F3-base′) is not automatic: absorbed frequencies only moderately annihilated at t* have ν̂_b ≈ 1 and inflate the base alias. It holds only for far frequencies, or if t*/b = O(1). | BJ §103.3, §103.5 |
 | X26 | BJ §103 (round 43) | (i) The generalised von Neumann bound needs only the fine energy E_fine = M2_fine. Passing to the sup M_fine and then to M*·2^{κJ′} was unnecessary, and (M-fine) should be stated for E_fine. (ii) "κ = D/(2C₀) makes selection equal to the paid-zoom criterion" holds for total-volume accounting. Under the per-direction ledger the paid threshold for a J′-octave zoom is (2^{J′}/λ₀)^{1/C₀}, independent of D, so the effective κ is 1/C₀. | BJ §104.1, §104.2 |
 | X27 | BJ §104 (round 44) | (i) The "depth–rank exchange" read off C9 (about two octaves per frequency, linear) is not monotone: in C12 and C13 one absorbed frequency increased the measured depth (0→4, 8→10), because absorption moves t*. A monotone per-frequency statement is false as stated. (ii) "Choosing C₀ large pays everything except near-full-dimensional residuals" stands, but a large C₀ does not make unpaid deficits shallow: by `depth_lower` they are pushed to depth ≳ H√C₀/(3M*). | BJ §105.1, §105.4 |
+| X28 | BJ §105 (round 45) | The suggested potential "log-energy (or KL) at a fixed reference scale plus rank" does not work: at the deficit scale it saturates at log₂(1/α) after 1–3 absorption rounds, while J′ keeps falling with ΔΦ = 0. The selection value V (which already includes t*) is the candidate that behaved monotonically. | BJ §106.4 |
 
 ---
 

@@ -13058,3 +13058,85 @@ absorbing a frequency can increase the measured depth.
 * (b) KM sifting relative to a band would make depth dependence polynomial. It needs a proof, and it would still
   lose factors that change the exponent.
 * No improvement on Erdős 142 is claimed.
+
+## §106. Round 46: compounding shallow steps is the Roth/KM iteration and needs C₀ ≍ J′E/H; the selection value V is a monotone bounded potential in every test
+
+*Lean.* `KelleyMeka/CompoundSteps.lean` (7 theorems, floor 1431): `energy_ratio_ge`, `one_add_sum_le_prod`,
+`sq_sum_le_card_mul'`, `log_one_add_ge_half`, `paid_block`, `unpaid_block_depth`, `potential_rounds`. Numerics:
+`scratch/r46/n1.py` (per-octave gains, cheapest paid block, fixed-reference potentials) and `n2.py` (candidate
+potentials across greedy absorption rounds). Uncommitted.
+
+**Headline.** (1) does **not** work at constant C₀. Per-octave gains from the energy route are quadratic in H_j,
+and the linear gains (1+cH_j/E) need a Fourier/Roth step per octave. A block of k octaves is paid only if
+c·C₀·H_block/E ≥ k·ln2 + ln(1/λ₀), so a deficit spread over J′ octaves needs C₀ ≍ J′E/H. The numerics need
+C₀ = 53–224. This is the structure of a log-loss: the number of shallow steps times the cost per step. (2) The
+suggested reference-scale potentials saturate and fail. However, the **selection value**
+V = max_j (log₂M_j − j/C₀) was nondecreasing in all five constructions, and it rose by ≥ 0.33 bits per round
+while J′ > 1 in four of them. That reformulates (Absorb-1) as "ΔV ≥ c whenever J′ > 1"; it does not prove it.
+Since (1) fails, the conditional chain is not rerun (item 13).
+
+### 106.1 (1)(i) Does one octave's deficit pay at constant depth?
+
+1. *Energy route: quadratic gain.* From H_j ≤ 3√(B_jE_{j+1}) and B_j ≤ E_{j+1} − E_j (round 45),
+   E_{j+1}/E_j ≥ 1 + H_j²/(9E_{j+1}E_j) (`energy_ratio_ge`). Compounding gives
+   Π ≥ 1 + Σ H_j²/(9E²) (`one_add_sum_le_prod`), and for a spread deficit Σ H_j² ≥ H²/J′ (`sq_sum_le_card_mul'`).
+   So the compounded log-gain is ≳ H²/(9E²J′), not cH. Numerically the floors sum to 10⁻⁴ in log, against an
+   actual log-energy growth of 2.7–3.7. The bound holds but is very weak.
+2. *Fourier route: linear gain.* The band coefficient |ĥ_j(r)| ≥ H_jα/(3E_{j+1}) (checked in every octave in
+   n1) gives a Roth-type increment 1 + cH_j/E on a Bohr set with one more direction. So linear compounding,
+   Π(1 + cH_j/E) ≈ e^{cH/E}, is available, at the price of **one new direction per octave** (rank +J′ per round).
+
+### 106.2 (1)(ii) Ledger cost
+
+3. *Paid-block condition.* A block of k consecutive octaves with deficit H_block gains log(1+cH_block/E) ≥
+   cH_block/(2E) (`log_one_add_ge_half`) at radius cost 2^{−k} per direction. It is paid iff
+   c·C₀·H_block/E ≳ k·ln2 + ln(1/λ₀) (`paid_block`).
+4. *Unpaid ⇒ deep.* If no block is paid, then J′ > (cC₀H/E − ln(1/λ₀))/ln2 (`unpaid_block_depth`). This is again
+   a lower bound on depth, consistent with round 45.
+5. *Numbers (c = ½, λ₀ = ½).* The cheapest paid block needs C₀ = 107 (C1), 53 (C9) and 224 (C11), each at a
+   2-octave block. C12 and C13 have no hidden deficit below t* (H ≤ 0), so (1) is vacuous there.
+6. *Comparison with the log-loss accounting.* Shallow steps each gain ε ≈ cH_j/E and cost a constant in every
+   direction, so the ledger needs C₀ ≳ ln(2/λ₀)/ε ≍ J′E/H, and the budget C₀·d·ℒ inflates by J′E/H. If J′ is the
+   O(log ℒ) octaves of a Bohr radius shrink by poly(ε/d) per step, this inflation is a log ℒ factor. That is the
+   *shape* of a log log loss in the final bound. I have not checked this against Raghavan's proof, so it is a
+   heuristic consistency, not an identification.
+
+### 106.3 (1)(iii) Interaction
+
+7. The H_j are averages over translates. A sub-step zooms to a single translate (the argmax), and the remaining
+   octaves' deficits there are not controlled; there is no inheritance lemma. Standard increment arguments
+   restart with a fresh von Neumann step at the new frame. So "compounding" is literally J′ separate Roth/KM-type
+   iterations, and it carries their accounting (item 6).
+
+### 106.4 (2) Potentials across absorption rounds (greedy one frequency per round, C₀ = 2)
+
+8. *Fixed-reference energy/KL (round 45's suggestion) fails.* At the reference scale (the round-0 deficit scale),
+   log₂E_ref saturates at log₂(1/α) after 1–3 rounds. After that ΔΦ = 0 while J′ keeps falling (C1 rounds 2–4,
+   C9 rounds 3–4, C13 rounds 2–6). KL at the reference scale behaves the same way. (X28)
+9. *Unpaid energy gap.* log₂(E_fine/E*) is non-monotone in C1, C11, C12 and C13. It is monotone in C9 only.
+10. *Selection value V (sup form) and V_E (energy form).* Both were **nondecreasing in all five constructions**
+    (C1, C9, C11, C12, C13). Minimum ΔV over rounds with J′ > 1: 0.33 (C1), 0.59 (C9), 0.64 (C11), 0.90 (C13).
+    C12 is the exception at 0.013, in a round with J′ = 2 (a borderline O(1) depth). V ≤ log₂(1/α) always.
+11. *What V gives.* If ΔV ≥ c whenever J′ > 1, then `potential_rounds` bounds the number of such rounds by
+    log₂(1/α)/c. That is O(ℒ) Chang rounds over the **whole** argument, with no per-step depth loss. But a rise
+    in V is exactly a paid density gain at the selected scale (V is the paid criterion), so "ΔV ≥ c or J′ = O(1)"
+    **is** (Absorb-1) in potential form. The numerics support it; nothing proves it. Monotonicity of V is not
+    proved either: adding a frequency narrows each window, but the sup over translates need not rise in general.
+12. *Rank accounting.* V does not charge the new directions' volume. Round 43's framing (new directions are paid
+    by Chang) would cover them, but whether O(ℒ) absorbed frequencies fit the exponent-1/6 ledger has not been
+    checked.
+
+### 106.5 (3) Conditional chain
+
+13. Not rerun, because (1) did not work. The status is unchanged from §103.6, with (Absorb-1) now restated as
+    (V-step): every Chang round with J′ > 1 raises V by ≥ c, accounting for t* moving (V already includes the
+    choice of t*).
+
+### 106.6 Remaining gap
+
+* **(V-step)**: prove that a Chang round with J′ > 1 raises the selection value V by an absolute constant, plus
+  monotonicity of V under absorption. This is equivalent to (Absorb-1) and avoids the t*-moving problem. It held
+  in four of five constructions (≥ 0.33 bits) and was borderline in C12 (J′ = 2).
+* Spread deficits handled by shallow steps cost a factor J′E/H in C₀. That route reproduces log-loss accounting
+  and should be dropped unless J′ = O(1).
+* No improvement on Erdős 142 is claimed.
