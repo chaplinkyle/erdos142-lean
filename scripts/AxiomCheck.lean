@@ -1467,3 +1467,15 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.phase_equidist
 #print axioms Erdos142Lean.KelleyMeka.ledger_iterate
 #print axioms Erdos142Lean.KelleyMeka.ledger_gain_le_one
+
+-- Erdos142Lean.KelleyMeka.DegreeBudget
+#print axioms Erdos142Lean.KelleyMeka.height_le_of_mgf
+#print axioms Erdos142Lean.KelleyMeka.threshold_height_le
+#print axioms Erdos142Lean.KelleyMeka.spread_var_coeff
+#print axioms Erdos142Lean.KelleyMeka.spread_cov_coeff
+#print axioms Erdos142Lean.KelleyMeka.mehler_rate_le
+#print axioms Erdos142Lean.KelleyMeka.degree_budget
+#print axioms Erdos142Lean.KelleyMeka.convW_eq_of_interior
+#print axioms Erdos142Lean.KelleyMeka.convW_eq_zero_of_exterior
+#print axioms Erdos142Lean.KelleyMeka.dens_close_of_agree
+#print axioms Erdos142Lean.KelleyMeka.bohr_conv_dens_close
