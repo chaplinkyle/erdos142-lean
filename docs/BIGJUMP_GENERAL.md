@@ -13478,12 +13478,12 @@ selection restricted to frames of effective size ≥ 64), `n5.py` (model thresho
 10. *The exact criterion.* Frame μ (the selected translate of the window), F = μ·f/E_μ f, a split of the γ-phase
     circle into cells. Cell c is paid at λ₀ ≤ 1 iff F(c) ≥ λ₀^{1/C₀}μ(c)^{1−1/C₀} (`share_paid`, `paid_of_le_rpow`).
 11. *Pigeonhole route.* If no cell is paid, Σμ_c(δ_c)₊ ≤ Σμ_c^{1−1/C₀} − 1 (`exists_paid_cell`, `mul_rpow_neg_sub`).
-    With Σμ_cδ_c = 0 the left side is ½Σ|F(c) − μ(c)| (`pos_part_eq_half_abs`), i.e. half the total-variation
-    distance between the cell laws of F and μ. So a sufficient condition is
-    **TV_K(F, μ) > 2(Σμ_c^{1−1/C₀} − 1)**. It held in only one tested frame (Behrend(3,4) × C9(4)); it is lossy
+    With Σμ_cδ_c = 0 the left side is ½Σ|F(c) − μ(c)| (`pos_part_eq_half_abs`), i.e. the total-variation
+    distance TV_K between the cell laws of F and μ. So a sufficient condition is
+    **TV_K(F, μ) > Σμ_c^{1−1/C₀} − 1**. It held in only one tested frame (Behrend(3,4) × C9(4)); it is lossy
     because it averages over cells.
 12. *Fourier link.* κ(γ) = |F̂(γ) − Ŵ(γ)| (the frame-relative coefficient of the balanced function). Arcs of width
-    1/K give TV_K ≥ κ − (π/K)E_μ|b|. Measured: κ/H_int = 0.38–3.7 in the non-degenerate frames, so a frame-relative
+    1/K give 2·TV_K ≥ κ − (π/K)E_μ|b|. Measured: κ/H_int = 0.38–3.7 in the non-degenerate frames, so a frame-relative
     "deficit ⇒ coefficient" bound with constant about ⅓ is consistent with the data (not proved).
 13. *Does partial annihilation make the split cheap?* For K = 2 the cost is ≤ ½ log₂2 = ½ bit whatever Ŵ is, and the
     Rényi threshold drops to √ε when one cell holds 1 − ε of the window (`sum_sqrt_le_concentrated`). But the gain
