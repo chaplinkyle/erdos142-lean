@@ -1049,6 +1049,23 @@ short relations.
 *Next.* Bound the CS moment by a new-frame invariant; prove the approximate semigroup on ℤ/N or replace the shift
 identity by a one-sided version.
 
+### 4aq. The ℤ/N semigroup up to the harmonic alias; Poisson windows; absorption depth (round 41, BJ §101)
+
+*Status.*
+* *Lean.* `SemiAlias.lean` (6 theorems): `quad_split`, `gauss_split`, `sum_mul_le_mul_sum`, `semi_ratio`,
+  `poisson_annihilate`, `card_large_mul_le`.
+* *(F3-semi).* `ν_s∗ν_b/ν_{s+b} ∈ [(1−e_σ)/(1+e_σ)², 1+e_σ]` with `e_σ` the unshifted alias at
+  `σ = sb/(s+b)`; N1 108/108. L1 needs the lower side. That side is false unconditionally (1D ratio
+  `≈ 2e^{−1/(4v)}`).
+* *Fix.* Compound-Poisson windows are an exact semigroup with model-strength annihilation. Volume is within a
+  constant only with a smoothed base and K ≥ 10, which leaves (F3-base).
+* *(Scale-gap′).* Absorbing ≤ 4 frequencies in ≤ 2 rounds brought J′ to ≤ 1 in every construction (N2). The
+  energy potential counts only `e^{O(ℒ)}` conversions.
+* *Open:* (F3-base) with the volume comparison; (Absorb-O(1)).
+
+*Next.* Prove the Poisson-window volume comparison. Look for a spectral-boosting-type lemma: a deep residual
+after absorption forces a paid increment.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

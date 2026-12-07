@@ -929,6 +929,14 @@ Croot–Sisask moment by an invariant measured after the frequency step. Jensen 
 `mul_log_div_le`) then makes the total O(ℒ) per direction *if* the residual depths are charged to consumed scale.
 No improvement is claimed.
 
+*Round 41 (BJ §101).* On ℤ/N, the theta semigroup holds pointwise up to the unshifted alias at the harmonic
+scale sb/(s+b) (Lean: `semi_ratio`). Maximal-scale selection needs the lower side, which fails without
+smoothing. Compound-Poisson windows built from one base window are an exact semigroup and annihilate as well as
+the Gaussian model (Lean: `poisson_annihilate`). That moves the aliasing condition to a single base scale. In
+every tested construction, absorbing at most four frequencies in two rounds brought the deficit depth back to
+O(1). Bounding the number of such rounds without density increments is open: energy alone gives only
+`e^{O(ℒ)}`. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -955,6 +963,7 @@ No improvement is claimed.
 | X20 | BJ §97 (round 37) | (L1-frame) block-additive loss is avoided in the model by a single combined form plus a mixture-valued Chang window; the ℤ/N N4 median ratio 0.21 used non-Fourier-exact windows exp(−‖x‖²/s) — with periodised theta windows the ratio is 0.997–1.000; (Int-Θ) in ℤ/N is aliasing (Poisson), not a correlation inequality | Corrected in BJ §98 |
 | X21 | BJ §98 (round 38) | (Int-Θ) needs only the unshifted alias for averaged annihilation (`coset_lower`); the shifted sum matters only for two-sided statements. (c_CS) is not independent: constant given L1, F3 and low moments, so it folds into (Scale-gap) | Corrected in BJ §99 |
 | X22 | BJ §98–§99 (rounds 38–39) | (i) Averaged annihilation in ℤ/N was said to need the unshifted alias / F3-lattice smoothing; in fact E_ν[γ₀] ≥ ρ(c) exactly (`coset_ge`), so F3 matters only for two-sided (semigroup) statements. (ii) "(Scale-gap) is the log log" / "C₀ ≍ log J" overstated: p ≍ κJ is an upper bound from κ-regularity; the periodic-lift construction has J ≍ whole range yet is caught by one frequency. Corrected target: (Scale-gap′) + (F3-semi) | Corrected in BJ §100 |
+| X23 | BJ §100 (round 40) | (i) "(F3-semi) is two-sided": L1 needs only the lower pointwise bound ν_s∗ν_b ≥ c·ν_{s+b}, which is false without smoothing (1D ratio ≈ 2e^{−1/(4v)}); the two-sided bound holds up to the alias at σ = sb/(s+b). (ii) "a frequency step catches the lift at constant cost": one round of 3 frequencies left J′ ≈ 4–4.5 octaves; a second (residual) round was needed, so the cost is O(1) rounds, unproved in general | Corrected in BJ §101 |
 
 ---
 

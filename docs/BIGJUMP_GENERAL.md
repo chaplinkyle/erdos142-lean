@@ -12631,3 +12631,75 @@ search did not find it stated in this form, and no novelty is claimed.
 * **(F3-semi)**: approximate semigroup `ν_s ∗ ν_b ≈ ν_{s+b}` on ℤ/N for the L1 shift identity, with short
   relations reduced as in 100.2.
 * (Int-Θ) for averaged annihilation is **closed** (100.1). No improvement on Erdős 142 is claimed.
+
+## §101. Round 41: the ℤ/N semigroup up to the harmonic alias; compound-Poisson windows; absorption depth
+
+*Lean.* `KelleyMeka/SemiAlias.lean` (6 theorems, floor 1397): `quad_split`, `gauss_split`, `sum_mul_le_mul_sum`,
+`semi_ratio`, `poisson_annihilate`, `card_large_mul_le`. Numerics: `scratch/r41/n1.py`, `scratch/r41/n2.py`
+(uncommitted).
+
+### 101.1 (F3-semi)
+
+1. *Poisson formula for `ν_s ∗ ν_b`.* Complete the square (Lean: `quad_split`, `gauss_split`):
+   `ρ_s(k+m)ρ_b(k) = ρ_{s+b}(k+λm)ρ_σ(m)`, with `λ = s/(s+b)` and `σ = sb/(s+b)`. Summing over `m ∈ L` and
+   Poisson in `k` gives
+   `ν_s∗ν_b(t) = Σ_n g_{s+b}(x+n)·P_σ(−λ(x+n)) / (N ρ_s(L) ρ_b(L))`, where `P_σ(z) = Σ_{m∈L} ρ_σ(m)e(m·z)`
+   is the theta function of `L` at the *harmonic* scale σ. Compare `ν_{s+b}(t) = Σ_n g_{s+b}(x+n)/(N ρ_{s+b}(L))`.
+2. *Two-sided pointwise bound.* `|P_σ − 1| ≤ e_σ := ρ_σ(L∖0)`, and `1 ≤ ρ_{s+b}(L) ≤ ρ_s(L)ρ_b(L)`
+   (`sum_mul_le_mul_sum`). Then `semi_ratio` gives `(1−e_σ)/(1+e_σ)² ≤ ν_s∗ν_b / ν_{s+b} ≤ 1+e_σ`. N1: 108/108
+   configurations (N ∈ {1009, 10007}, D ≤ 3, s, b from 2·10⁻⁶ to 0.02, planted relations) are inside the
+   bounds. Only the *unshifted* alias, at the finer scale σ ≥ min(s,b)/2, enters.
+3. *Which direction L1 needs.* In `max_scale_marginal`, the step `r·D(u+1) ≤ D(u)` uses only the mixture
+   recursion `μ_u = (1−r)ν_u + rμ_{u+1}` (no semigroup). The semigroup enters where `D(u+j)` is read as the
+   density on `μ_u ∗ ν_{jb}`. Selection controls actual windows `μ_{u+j}`, so the transfer needs the **lower**
+   bound `ν_s ∗ ν_b ≥ c·ν_{s+b}` pointwise (on the support that matters).
+4. *The unconditional lower bound is false.* 1D, `g = 1`, `v = sN²` small: the ratio at `t = 1` is
+   `≈ 2e^{−1/(4v)}` (N1: 0.887, 0.186, 0.0137 at v = 0.3, 0.1, 0.05). In aliased ℤ/N rows the minimum ratio drops
+   to 1.4·10⁻⁶. The ±y pairing controls Fourier coefficients (positive definiteness), not physical pointwise
+   ratios, so it cannot give this.
+5. *Upper side.* Always ≤ 1 + e_σ (proved), and empirically ≤ 1.6 even for e_σ ≫ 1. It is not needed.
+6. *Compound-Poisson windows (exact semigroup).* `P_s := exp((s/s₀)(ν_{s₀} − δ₀))`. These are positive measures and
+   `P_s ∗ P_b = P_{s+b}` exactly on ℤ/N. By `coset_ratio_ge` and `poisson_annihilate`,
+   `P̂_s(γ) ≥ exp(−2π² s|c|²)` for any representative `c`, the torus-model value. N1b: min(P̂ − model) ≥ −6·10⁻¹⁴.
+7. *Their price is volume and needs a smoothed base.* Volume `1/(N‖·‖₂²)` ratio Poisson/theta at the same s:
+   * base unaliased and `K = s/s₀ ≥ 10`: 0.82–0.998;
+   * base aliased (e = 1.4): 0.02–0.08, worsening with K;
+   * `K = 2` (atom `e^{−K}` at 0): 0.02–0.11.
+   So F3 moves from every pair `(s,b)` to **one base scale**: (F3-base).
+8. *What Poisson windows lose.* Exact Gaussian integrals (Mehler, `window_moment_le`) are torus-model tools. In
+   ℤ/N they were already approximations, so the loss is that the volume comparison is now numerical, not proved.
+
+### 101.2 (Scale-gap′)
+
+9. *Definition.* `J′ = log₂(t*′/t′_def)` (in variance units), computed in the combined frame (the interval plus
+   absorbed frequencies, one isotropic phase scale). Here `t′_def` is the largest scale with Def ≥ Def_raw/2.
+10. *N2 constructions (N ≈ 3·10⁴–8·10⁴):*
+    * Old frame: J = 13.5–15, i.e. the whole range, for every lift (C1 pure lift, C2 lift + noise, C3 undilated
+      digit set in a lift, C4 two-level lift with coprime periods 487·163).
+    * After one round absorbing the top 3 global frequencies: J′ = 4.0–4.5 (κ = 0.25, 0.4) for C1–C3, and
+      0.5–1.0 for C4.
+    * After one residual round (one more frequency, chosen by |Â|·(1 − ν̂_{t*})): J′ ≤ 0 for C1–C3. C6 (digit set
+      directly in ℤ/N, rank 0) needs both rounds and ends at J′ ≤ −1.
+    * C5 (random) has no deficit.
+    * **No construction kept a deep residual after two rounds and ≤ 4 frequencies.**
+11. *The energy potential does not count rounds.* Parseval gives `Σ|Â|²/|A|² = 1/α`, and
+    `card_large_mul_le` then gives `#{θ-large} ≤ 1/(αθ)`. A deep residual guarantees only Roth-level energy
+    `θ ≍ ε²α²`, so conversions ≤ `O(1/(ε²α³)) = e^{O(ℒ)}`, not poly(ℒ). Chang bounds the dimension per round
+    (`ℒ/δ²`), not the number of rounds.
+12. *Paid branch visible.* In C4 after absorption, mid scales show Def < 0 (a 3AP surplus, i.e. concentration).
+    That is the density-increment branch.
+13. *Literature (short search, publicly accessible sources only).* The Bloom–Sisask exposition of Kelley–Meka
+    (arXiv 2302.07211 v3, 2025) runs sifting, almost periodicity and regular Bohr sets, and does not track scale
+    depth. Bloom–Sisask's spectral boosting (arXiv 2007.03528) turns additive structure in the spectrum into a
+    stronger increment, in an L² setting. It is the closest analogue to "deep residual ⇒ stronger increment".
+    No lemma of the (Absorb-O(1)) form was found. The search was not broad.
+
+### 101.3 Remaining gap (precise)
+
+* **(F3-base)**: the base window `ν_{s₀}` of the Poisson family has unshifted alias ≤ ε (or is replaced by its
+  rank-reduced form), maintained across frequency steps. Plus a proof of the constant-factor volume comparison
+  `vol(P_s) ≥ c·vol(ν_s)` for `K = s/s₀ ≥ K₀` (numerical only so far).
+* **(Absorb-O(1))**: after a Chang absorption of `Spec_δ` relative to the frame at `t*`, either a paid density
+  increment exists, or after O(1) rounds the residual depth is `J′ = O(1)`. Equivalently, the number of *unpaid*
+  absorption rounds per KM step is O(1). Energy alone gives only `e^{O(ℒ)}`.
+* No improvement on Erdős 142 is claimed.
