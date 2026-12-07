@@ -13632,13 +13632,14 @@ at C₀ = 2, λ₀ = 1: log₂F − ½log₂μ.
   | set | d = 1 | d = 2 | d = 3 | d = 4 |
   |---|---|---|---|---|
   | shells (only 2 band frequencies carry κ) | 0.14–0.17 | 0.29–0.34 | saturates | — |
-  | annealed | 0.00 | 0.08–0.37 | 0.08–0.90 | 0.17–0.90 |
+  | annealed | 0.00 | 0.00–0.37 | 0.08–0.90 | 0.17–0.90 |
 
   The random controls give 0.000 throughout. So one frequency captures nothing on the annealed sets (consistent
   with round 51's Def_γ ≤ 0), while 3–4 frequencies jointly capture up to 90% (anneal60, α = 0.2, N = 10⁵).
 * **Energy grows with d, ratios stay bounded.** χ²(F‖μ) over the joint cells is 0.03–0.48 (random 0.00–0.18; the
   random value grows with d through overfitting at small n_eff). The largest cell ratio is r_max ≤ 1.98 on
-  structured sets, and the L⁸(μ) norm of r is ≤ 1.50.
+  structured sets, except anneal100 at α = 0.05 for d ≥ 3–4, where small n_eff gives up to 3.81 (comparable to the
+  controls). The L⁸(μ) norm of r is ≤ 1.50.
 * **Single joint cells never pay.** Best cell margins are −0.63 to −2.59 bits and fall roughly linearly in d.
   This is forced: a paid cell of mass ≤ ρ^d needs d·log(1/ρ) ≤ 2 log r (`rank_log_cost`, from `paid_iff_ratio`).
   The rank cost is additive in d in bits, but the energy increment only supplies a cell with r ≥ 1 + χ²

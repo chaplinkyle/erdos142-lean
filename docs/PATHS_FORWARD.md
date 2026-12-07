@@ -1237,9 +1237,9 @@ keeps KM almost-periodicity in the intermediate band.
 *Status.*
 * *Lean.* `JointCell.lean` (8 theorems): `exists_ratio_ge_energy`, `energy_refine`, `paid_iff_ratio`,
   `paid_needs_of_le`, `nontrim_paid_needs`, `rank_log_cost`, `box_mass_ge`, `paid_of_depleted_compl`.
-* *Captured deficit.* The joint law of 3–4 band frequencies captures 8–90% of Def(A) on annealed sets (0% with one
+* *Captured deficit.* The joint law of 3–4 band frequencies captures up to 90% of Def(A) on annealed sets (17–90% at d = 4) (0% with one
   frequency; random 0%).
-* *Cells never pay.* A rank-d cell needs ratio ρ^{−d/2}. Observed ratios are ≤ 2, and margins run from −0.6 to −2.6.
+* *Cells never pay.* A rank-d cell needs ratio ρ^{−d/2}. Observed ratios are ≤ 2 outside small-n_eff noise, and margins run from −0.6 to −2.6.
 * *Boxes and unions.* Non-trimming boxes pay on the shells (η = 0.2: +0.09 to +0.17, stable in N). On the annealed
   sets the sign changes with N. Nothing pays at η = 0.5 on every instance. Margins are resolution-sensitive.
 * *Routes.* DRC/sifting, the energy increment and L^p/almost-periodicity do not pay at fixed C₀. A box's rank cost is
