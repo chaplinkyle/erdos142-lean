@@ -1500,3 +1500,15 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.abs_exp_sub_exp_le
 #print axioms Erdos142Lean.KelleyMeka.pair_split_pointwise
 #print axioms Erdos142Lean.KelleyMeka.onesided_split
+
+-- Erdos142Lean.KelleyMeka.PartialWindow
+#print axioms Erdos142Lean.KelleyMeka.partialJ_symm
+#print axioms Erdos142Lean.KelleyMeka.partialJ_marginal
+#print axioms Erdos142Lean.KelleyMeka.partialJ_stationary
+#print axioms Erdos142Lean.KelleyMeka.partialJ_moved
+#print axioms Erdos142Lean.KelleyMeka.prodK_stationary
+#print axioms Erdos142Lean.KelleyMeka.idK_stationary
+#print axioms Erdos142Lean.KelleyMeka.loss_zero_of_fixed
+#print axioms Erdos142Lean.KelleyMeka.ring_paid
+#print axioms Erdos142Lean.KelleyMeka.pair_split_pointwise_eta
+#print axioms Erdos142Lean.KelleyMeka.onesided_split_eta
