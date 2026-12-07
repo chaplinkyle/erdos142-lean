@@ -1435,3 +1435,13 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.indicator_crossing
 #print axioms Erdos142Lean.KelleyMeka.card_band_le_one
 #print axioms Erdos142Lean.KelleyMeka.threshold_crossing_le
+
+-- Erdos142Lean.KelleyMeka.RelativeOscillation
+#print axioms Erdos142Lean.KelleyMeka.indicator_drop
+#print axioms Erdos142Lean.KelleyMeka.exists_threshold_le
+#print axioms Erdos142Lean.KelleyMeka.clip_level_iff
+#print axioms Erdos142Lean.KelleyMeka.clip_sub_le
+#print axioms Erdos142Lean.KelleyMeka.threshold_drop_le
+#print axioms Erdos142Lean.KelleyMeka.level_mass_antitone
+#print axioms Erdos142Lean.KelleyMeka.conv_le_of_le
+#print axioms Erdos142Lean.KelleyMeka.kl_conv_le_log
