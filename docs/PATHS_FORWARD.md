@@ -1265,6 +1265,25 @@ keeps KM almost-periodicity in the intermediate band.
 *Next.* A pairwise-clustering lemma from the band deficit, and a regularity substitute for large-radius boxes; or
 families where c·t → 0 with N, which would refute the uniform gap.
 
+### 4bd. Hybrid accounting and one-dimensional depletion (round 54, BJ §114)
+
+*Status.*
+* *Lean.* `HybridLedger.lean` (8 theorems): `hybrid_total`, `hybrid_fraction`, `hybrid_budget`,
+  `paid_with_overhead`, `strip_gain_ge`, `exists_small_increment`, `soft_paid_of_sandwich`,
+  `union_depleted_of_slabs`.
+* *Accounting.* Costly KM steps (extra B = c·log(1 + log u)) are harmless iff there are O(K / log log u) of them. A
+  constant fraction f adds f·c·log(1 + log u) per step. A strip step of margin m has 2m bits of slack for overhead and
+  gain ≥ 2^m. Small c·t is fine only with overhead proportional to the gain.
+* *Mechanism (X36).* The depletion is one-dimensional: single slabs hold 0.16–0.49 of their share (controls
+  0.40–0.97). Intersections are not enriched, there is no corner structure, and additive closure is inconsistent
+  across families.
+* *Regularity.* Smoothing costs ≤ 0.03 bits at κ = 1/64. The regular-radius pigeonhole works for boxes, with a
+  measured constant of 1–2.8.
+
+*Next.* Prove multi-direction one-dimensional depletion from band deficit, uniformly in N, on all but
+O(K / log log u) steps; wire `hybrid_total` into the KM step-supply theorem; and do the next step's Fourier analysis
+relative to a smoothed-box frame.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

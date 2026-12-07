@@ -13845,3 +13845,127 @@ exponent-1/6 bound is claimed.
 *Prior art.* The Bonferroni inequalities, Weierstrass' product inequality, Bonami–Beckner hypercontractivity,
 Kelley–Meka sifting (2023), Croot–Sisask and Bloom–Sisask almost-periodicity, and Bourgain's regular Bohr sets are
 standard. No novelty is claimed.
+
+## §114. Round 54: hybrid accounting tolerates O(K / log log u) costly KM steps; the depletion is one-dimensional, not clustered; smoothed boxes and regular radii cost little
+
+*Lean.* `KelleyMeka/HybridLedger.lean` (8 theorems, floor 1483 → 1491): `hybrid_total`, `hybrid_fraction`,
+`hybrid_budget`, `paid_with_overhead`, `strip_gain_ge`, `exists_small_increment`, `soft_paid_of_sandwich`,
+`union_depleted_of_slabs`.
+
+Numerics (uncommitted):
+* `scratch/r54/lib5.py`: on top of the round-53 greedy-optimised boxes at t ≥ 0.2, it computes
+  * single-slab, pairwise and triple overlaps;
+  * the frame deviation at γ_i ± γ_j;
+  * the F-share of the top 10% of joint cells;
+  * soft boxes (triangle-smoothed arcs);
+  * d log μ / d log(radius).
+* `n1.py`: annealed α = 0.1 and 0.2 at N = 10⁵, 3·10⁵, 10⁶; shells k = 4, α = 0.05 and 0.1 at N = 10⁵ and 3·10⁵;
+  6 seeds each. Each control is a random set of the same density, read through the same frame, with its own greedy
+  frequencies and optimised box.
+* `summ.py`: means with 95% t-intervals.
+
+**(1) Hybrid accounting (Lean, exact).** Step j shrinks the frame by e^{−s_j} and multiplies the density by
+e^{ℓ_j}, with Σℓ_j ≤ U = log(1/α).
+* *The ledger.* Paid strip steps and cheap steps satisfy s_j ≤ a + C₀ℓ_j, where a = log(1/λ₀). A costly KM step pays
+  an extra B; in the polylog regime of `km_card_lt_exp_of_paid_supply_polylog`, B = c·log(1 + log u), the source of
+  the log log.
+* *Total.* With J the set of costly steps among K, Σs_j ≤ K·a + C₀U + |J|·B (`hybrid_total`). A fraction f of costly
+  steps gives Σs_j ≤ K(a + fB) + C₀U (`hybrid_fraction`).
+* *Tolerance.* If |J|·B ≤ κK, then Σs_j ≤ K(a + κ) + C₀U (`hybrid_budget`). So the run stays log-log-free exactly when
+  the number of costly KM steps is **O(K / log log u)**. In the per-step cost that `km_card_lt_exp_of_paid_supply`
+  multiplies into the exponent, a fraction f of KM steps adds f·c·log(1 + log u). A constant fraction keeps a log log
+  (scaled by f); f = (log log u)^{−θ} leaves (log log u)^{1−θ}.
+* *Not yet plugged in.* `hybrid_total` has not been wired into `km_card_lt_exp_of_paid_supply`. That needs a
+  step-supply structure with labelled step types.
+* *Strip steps.* A strip step of margin m bits stays paid after any extra frame shrink by a factor ω ≥ 2^{−2m}
+  (`paid_with_overhead`), so it carries a slack of 2m bits for overheads. It multiplies the density by at least 2^m
+  (`strip_gain_ge`), so there are at most log₂(1/α)/m strip steps (`steps_le`, round 53).
+* *Small margins.* If a strip step's overhead is at most θ times its log-gain, the overhead folds into C₀ → C₀ + θ, and
+  even margins m ~ 1/polylog stay log-log-free. If the overhead is a constant a > 0 per step instead, the u/m strip
+  steps cost a·u/m. For c·t ~ 1/polylog that is worse than log log. **So small c·t is acceptable only with an overhead
+  proportional to the gain.**
+* *Do the observed margins suffice?* The observed m = 0.07–0.13 bits at t ≈ 0.2 give a slack of 0.14–0.26 bits per
+  step. The measured overheads fit inside it, per step: smoothing at κ = 1/64 costs 0.002–0.023 bits, and choosing a
+  regular radius within a factor 1 + δ costs about (d log μ / d log ρ)·δ/ln 2 ≈ (1.0–2.8)·δ/ln 2 bits, which is within
+  the slack for δ ≲ 0.03. **But only if such strips exist on all but O(K / log log u) steps, uniformly in N,** and
+  round 53 showed they do not on one annealed family.
+
+**(2) Intersection clustering: not the mechanism (numerical).** Mean ± 95% CI over 6 seeds; controls in brackets.
+Union ratio is F(U)/t; slab ratio is ΣF(S_i)/Σμ(S_i); pair share is P_μ/t; pair ratio is F/μ on pairwise
+intersections.
+
+| set | margin | union ratio | slab ratio | pair share | pair ratio |
+|---|---|---|---|---|---|
+| anneal α = 0.1: 10⁵ / 3·10⁵ / 10⁶ | +0.130 / +0.108 / +0.077 | 0.35 / 0.35 / 0.39 [0.39 / 0.66 / 0.87] | 0.34 / 0.34 / 0.34 [0.40 / 0.66 / 0.88] | 0.38 / 0.72 / 0.46 | 0.29 / 0.34 / 0.02 |
+| anneal α = 0.2: 10⁵ / 3·10⁵ / 10⁶ | +0.144 / +0.097 / +0.014 | 0.19 / 0.26 / 0.51 [0.65 / 0.86 / 0.96] | 0.17 / 0.25 / 0.49 [0.65 / 0.85 / 0.96] | 0.58 / 0.33 / 0.45 | 0.11 / 0.28 / 0.39 |
+| shell α = 0.05: 10⁵ / 3·10⁵ | +0.069 / +0.127 | 0.38 / 0.24 [0.69 / 0.92] | 0.38 / 0.23 [0.68 / 0.93] | 0.07 / 0.07 | 0.78 / 0.76 |
+| shell α = 0.1: 10⁵ / 3·10⁵ | +0.105 / +0.128 | 0.24 / 0.17 [0.83 / 0.97] | 0.24 / 0.16 [0.83 / 0.97] | 0.14 / 0.07 | 0.65 / — |
+
+* **The depletion is one-dimensional.** The union ratio equals the aggregate single-slab ratio to within 0.03 in
+  every family: the slabs are individually depleted (0.16–0.49 of their fair share, against 0.40–0.97 for the
+  controls). Pairwise intersections are not enriched: on the annealed sets they are even more depleted (0.02–0.39);
+  on the shells they carry only 7–14% of the union's mass. The clustering requirement of `union_balanced`
+  (round 53) is inactive on every tested set. With overlaps, `union_depleted_of_slabs` gives
+  F(U) ≤ q·(μ(U) + P_μ).
+* **No corner structure.** The top 10% of joint 8-bin cells by ratio hold 0.07–0.20 of F, against 0.11–0.36 for the
+  controls (inflated there by selection noise). Points are not concentrated on Bohr sub-boxes.
+* **Additive closure does not predict the depletion.** Measured as the frame deviation at γ_i ± γ_j over the median
+  band deviation, it is elevated on the annealed sets (1.7–4.2, against 1.0–1.3 for the controls) and depressed on
+  the shells (0.37–0.61, against 0.96–1.95), while both families deplete. A Chang/Bohr-rank argument via closure is
+  not supported.
+
+**(3) Regularity substitute (numerical plus Lean).**
+* *Smoothed boxes.* Smoothing each arc with a triangle of half-width κ costs 0.002–0.023 bits at κ = 1/64 and
+  0.02–0.14 bits at κ = 1/16. The smoothed box is paid whenever an inner box is paid and the outer box is no
+  larger than its mass (`soft_paid_of_sandwich`).
+* *Regular radii.* Bourgain's pigeonhole works for any monotone mass profile, including large-radius boxes on O(1)
+  frequencies (`exists_small_increment`). The measured d log μ / d log ρ is 1.0–2.8 (d ≤ 4), consistent with an O(d)
+  regularity constant.
+* *Sums of arcs.* Arcs add without wrap-around while the radii sum to less than ½, so B_ρ + B_{ρ′} ⊂ B_{ρ+ρ′} holds
+  for large-radius boxes too.
+* *Still open.* A full next step relative to a smoothed-box frame (Fourier analysis on the product window) has not
+  been carried out.
+
+**Erratum X36 (qualifies BJ §113).**
+* *Clustering.* Round 53 put the emphasis of the remaining gap on pairwise clustering in slab intersections
+  (`union_balanced`). The lemma is correct, but on every tested set the slabs are individually depleted, and
+  intersections are not enriched. Clustering is not the mechanism, and the gap is restated below with
+  one-dimensional depletion.
+* *Regularity.* Round 53 also said that large-radius boxes lack the regularity needed for the next step. That was
+  too pessimistic: the regular-radius pigeonhole and arc addition hold for them, and smoothing costs ≤ 0.03 bits at
+  κ = 1/64. What remains open is the next step's Fourier analysis relative to such a frame.
+
+**Angles (status).**
+
+| # | angle | outcome |
+|---|---|---|
+| 1 | hybrid total (Lean) | costly steps tolerated up to O(K / log log u) |
+| 2 | fraction form (Lean) | exponent gains f·c·log(1 + log u) |
+| 3 | strip slack (Lean) | 2m bits of overhead allowed per step |
+| 4 | strip count (Lean) | ≤ log₂(1/α)/m |
+| 5 | small c·t | log-log-free only with overhead ∝ gain |
+| 6 | observed margins | suffice per step, but not uniform in N |
+| 7 | single slabs against unions | depletion is 1-d |
+| 8 | pair and triple overlaps | not enriched |
+| 9 | corner structure | absent |
+| 10 | additive closure | inconsistent across families |
+| 11 | smoothed boxes | ≤ 0.03 bits at κ = 1/64 (Lean sandwich) |
+| 12 | regular radii | pigeonhole (Lean); measured constant 1–2.8 |
+| 13 | arc sums | hold for large radii |
+| 14 | union with overlaps (Lean) | F(U) ≤ q(μ(U) + P_μ) |
+
+**Precise remaining gap (multi-direction one-dimensional depletion).** Along the iteration, on all but
+O(K / log log u) of the K steps, the frame is non-degenerate with band deficit ≥ σH. On each such step we need
+d = O(1) band frequencies γ_i, and complement slabs S_i of arcs, with the following properties:
+* the slabs hold at most q times their mass in aggregate;
+* q·(1 + P_μ/t) ≤ ½ − c, so the union holds at most (½ − c)t;
+* the total slab mass is t ≥ η₀;
+* c·t ≥ κ(σ, H) > 0 independently of N, or the per-step overhead is proportional to the gain.
+
+`depleted_gain` then gives a margin of ½log₂(1 + 2ct), and `hybrid_budget` gives a log-log-free total. A full step
+also needs the Fourier analysis relative to a smoothed-box frame. The numerics show one-dimensional depletion on all
+families, with margins that are positive at t ≥ 0.2 but decline in N on one annealed family (round 53). No
+improvement over Raghavan's exponent-1/6 bound is claimed.
+
+*Prior art.* Amortised density-increment accounting, Bourgain's regular Bohr sets (1999), the Bonferroni
+inequalities, Chang's lemma and the Kelley–Meka and Bloom–Sisask frameworks are standard. No novelty is claimed.
