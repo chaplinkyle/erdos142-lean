@@ -1397,3 +1397,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.chapman_robbins
 #print axioms Erdos142Lean.KelleyMeka.chiSq_ge_of_drift
 #print axioms Erdos142Lean.KelleyMeka.drift_le_tv
+
+-- Erdos142Lean.KelleyMeka.ConvolutionAP
+#print axioms Erdos142Lean.KelleyMeka.sum_symm_sub_eq_second_diff
+#print axioms Erdos142Lean.KelleyMeka.abs_conv_sub_le_avg
+#print axioms Erdos142Lean.KelleyMeka.weight_ge_third_of_avg_ge_half
