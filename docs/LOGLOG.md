@@ -892,6 +892,13 @@ splits into two statements:
 The second half now rests on a rigorous, dimension-free PD error bound (`pd_error_le`) and symmetric
 functional sifting (`drc_moment`). No improvement is claimed.
 
+*Round 36 (BJ §96).* (Energy) is no longer part of the gap. The sifting identity (Lean) makes the averaged
+sifted energy a tilted moment of g∘g. For smoothed functions the flat lemma (Lean) turns any 3AP deficit
+into a density increment directly. What remains is (Fine-Θ): deficits that live below the smoothing scale.
+Through Croot–Sisask these meet three rank-dependent lines (regularity, iteration, local Chang). Theta
+exactness handles only part of the iteration line. An exponential scale mixture of theta windows gives
+a dimension-free one-sided regularity *dichotomy*, not yet a paid step. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -913,6 +920,7 @@ functional sifting (`drc_moment`). No improvement is claimed.
 | X15 | BJ §92 (round 32) | Said soft structure gives "gain ≈ δ per step" and might be washed out by sifting. In the d → ∞ model it is visible at first order (conditional-mean term 2c·2^{−k/2}U), keeps a constant L^p share, and a zoom gains ≈ c²/2 per layer at cost (d/2)log k + O(d); log log log needs regeneration | Corrected in BJ §93 |
 | X16 | BJ §93 (round 33) | Said the regenerating cascade gives the log log log shape "conditional on realisability" and that constant-b loss ∝ k forces b ∝ 1/k. Both hold only for a scheduler that sifts the unsmoothed μ_A∘μ_A at p ≍ ℒ. In the d → ∞ model the cascade is 3AP-invisible and smoothing before sifting removes it | Corrected in BJ §94 |
 | X17 | BJ §94 (round 34) | (Smooth-sift)(i) used the current window W_t as the smoothing kernel. That is false (at rank 0, 1_A ∗ W_t ≡ α; Behrend sets keep no deficit at any tested scale), and N3 ignored re-roughening of sifted products (factor 1 + m_eff). Corrected target: (CS-Θ, L¹) + (Energy) | Corrected in BJ §95 |
+| X18 | BJ §95 (round 35) and earlier CS remarks | (Energy) was listed as half of the gap; for smoothed functions it is moot (flat lemma `ap3_flat`; smoothed sifting is a dichotomy). "CS shrinks old directions by ε/rank" is refined into three lines L1 (regularity; Bloom–Sisask ρ ≈ cδα/(dk)), L2 (k-fold iteration), L3 (local Chang); the scale-mixture fix for L1 gives a dichotomy, not a paid step | Corrected in BJ §96 |
 
 ---
 

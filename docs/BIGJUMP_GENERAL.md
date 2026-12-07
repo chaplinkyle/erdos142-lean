@@ -12179,3 +12179,92 @@ form is false (at rank 0, smoothing gives Λ = α³), and Behrend tests confirm 
 smoothing at window scale. §94's N3 also ignored the re-roughening of sifted products (factor 1 + m_eff;
 bounded in the model at constant KM excess, ≍ p in the worst case). The corrected target is
 (CS-Θ, L¹) + (Energy).
+
+
+## §96. Round 36: (Energy) via the sifting identity, the flat lemma, and where Croot–Sisask needs ε/rank
+
+**Progress (Lean, `SiftEnergy.lean`, 6 theorems, axiom-clean).**
+* `sift_pointwise`, `sift_avg`: Σ_{s∈G^p} (g_s ∘ g_s)(x) = |G|·(g ∘ g)(x)^p with g_s = Π_i g(· + s_i), and so
+  Σ_s ⟨g_s ∘ g_s, h⟩ = |G|·⟨(g ∘ g)^p, h⟩ for every weight h.
+* `l1_of_onesided`, `ap3_flat` (flat lemma): if 0 ≤ g ≤ (1+η)a with mean a, then Σ|g − a| ≤ 2ηa|G| and
+  |Σ_x Σ_t g(x)g(x+t)g(x+2t) − |G|²a³| ≤ 6η(1+η)²a³|G|².
+* `pow_sub_pow_le'`: x^p − y^p ≤ p·x^{p−1}(x − y) for 0 ≤ y ≤ x.
+* `mix_shift_ge`: for antitone π and α ≥ 0, Σ_{u<n} α(u+1)π(u) ≥ Σ_{u≤n} α(u)π(u) − α(0)π(0). This is
+  the discrete one-sided shift inequality for scale mixtures of theta windows.
+
+**Target A, (Energy).**
+1. *Sifting identity ⇒ the α/α′ weighting.* Weight the sifting choice s by P(s) ∝ ‖g_s‖₁². Then
+   `sift_avg` gives E_P⟨G_s, h⟩ = E[F^p h]/E[F^p], where G_s is the normalised self-correlation of g_s and
+   F = g∘g normalised. In particular E_P[E_s(t/2)] = E_{W_t}[F^p]/E[F^p]. The averaged sifted energy is a
+   tilted p-th moment of F on the window. This replaces the raw-density threshold α/α′ of §95 (5): the
+   comparison is now made against the sifting measure itself, not against α. Checked numerically (N2,
+   brute force over G^p, relative error ≤ 1e−14).
+2. *Smoothed sifting is a dichotomy.* For g = 1_A ∗ W_t, F_g is positive definite, so
+   F_g ≤ F_g(0) ≤ ‖g‖_∞/a =: 1+η. With Hölder lifting ‖F_g‖_p ≥ 1+ε this gives
+   E_P[E_s(t/2)] ≤ ((1+η)/(1+ε))^p. Either η ≥ ε, which is a density increment ≥ 1+ε of A on a translate
+   of W_t (paid), or E_P ≤ 1. The AP error from smoothing at b is ≤ (b/t)·p·((1+ε/2)/(1+ε))^{p−1} ≤
+   (b/t)·O(1/ε) (`pd_error_le`, `pow_sub_pow_le'`; N4: max over p is 2.4, 4.6, 8.3 at ε = 0.5, 0.2, 0.1).
+   N3 (clustered set in ℤ/4001) respects the bound at every p tested. The bound itself grows with p
+   (2.6 → 69), because that set has an increment at scale t, so the paid branch applies.
+3. *The flat lemma makes (2) unnecessary.* By `ap3_flat`, a 3AP deficit ε of the smoothed g already forces
+   ‖g‖_∞ ≥ (1 + cε)a with c ≍ 1/6, a direct increment, with no sifting. So for smoothed functions,
+   (Energy) and §95 Part 2 are moot. Everything reduces to **Part 1**: does a deficit of 1_A that
+   disappears under smoothing at constant scale (a fine-scale deficit) force a paid step? (N5: in 200
+   random tests the ratio to the bound was ≤ 0.002, so the constant 6 is far from tight.)
+   Caveat: `ap3_flat` is stated in the whole group with uniform marginals. Inside a window the three
+   marginals are μ_W, μ_W ∗ μ_{W_b}, μ_W ∗ μ_{W_{4b}}, and Gaussian 3AP measures never have equal
+   marginals. Using the lemma relative to a window needs marginal comparability (line L1 below).
+4. *Raw sifting (heuristic only).* Fine clusters make the raw sifted energy large (N3: 7.5 → 28). Pricing
+   their zoom at ≤ (p/d)·gain per direction suggests this is paid once d ≥ p. That is not proved.
+
+**Target B, (CS-Θ, L¹): the lines that need ε/rank.**
+* *(L1) Regularity / marginal comparability.* Bohr sets need ρ ≲ 1/d for ‖μ_B ∗ μ_{B_ρ} − μ_B‖₁ to be
+  small (Bloom–Sisask, "Breaking the logarithmic barrier in Roth's theorem", Definition 4.2 and Lemma 4.5:
+  ≪ ρd). Their almost-periodicity theorem (Theorem 5) takes B′ = B_ρ with ρ ≈ cδα/(dk). There the α comes
+  from absolute total variation. For theta windows the total variation is ≍ b√d (Gaussian), so exactness
+  (θ_s ∗ θ_b = θ_{s+b}) does not by itself remove the rank dependence.
+  *Scale-mixture attempt.* Take μ_π = ∫θ_s π(s)ds with π(s) = e^{−(s−s₀)/δ}/δ on [s₀,∞). Then
+  μ_π ∗ θ_b = μ_{π(·−b)} exactly, and (`mix_shift_ge`, continuous analogue) the marginal density is
+  ≥ (1 − (b/δ)(1+η))·D, where D is the density on μ_π and 1+η = max_{s∈[s₀,s₀+b]} α(s)/D. This gives a
+  dichotomy: either η ≤ η₀ (one-sided regularity with constant loss, independent of d), or a pure window θ_s
+  has density ≥ (1+η₀)D.
+  *Numerics (N1, Gaussian model, radial sets, d = 10…10⁴).* η grows with d (≈ 0.4–1.2 at d = 10,
+  8–21 at d = 1000, 55–122 at d = 10⁴). The mixture's marginal ratio is about the pure-theta ratio, and
+  both decay like a power of d. So in these tests the increment branch always fires, and the mixture
+  does not improve the marginal itself. The increment also lands on a pure window θ_s, while the
+  density being tracked is the mixture density D. Restarting the mixture at s need not keep D′ ≥ D. So
+  the dichotomy is **not** yet an iteration-ready paid step. No novelty is claimed. Two web searches found
+  no prior use of exponential scale mixtures of Gaussian Bohr windows, and that is not a broad search.
+* *(L2) k-fold iteration of the almost-period kernel.* k ≍ p ≍ ℒ. Theta exactness gives θ_b^{∗k} = θ_{kb},
+  so the radius shrink is 1/√k, still log ℒ (round 26). In the L¹ (low-moment) version, k = O(log 1/ε) is
+  constant.
+* *(L3) Local Chang/Bogolyubov conversion* (Sanders' ρ·dim² loss). `window_moment_le` gives only the
+  counting step. This line is open.
+* *Radial (Li–Yau) analysis.* ∂_s log α(s) ≥ −d/(2s). A first-order radial bias can be removed by moment
+  matching: a dilation with O(1) log-volume cost, and the Jensen gain is ≥ dγ²/4. A second-order radial
+  variance deviation κ ~ 1/d still gives a constant marginal drop at constant b with no paid zoom. This is
+  the case the scale mixture was meant to handle, and N1 shows it handles it only through the unresolved
+  increment branch.
+
+**Remaining gap (precise).**
+> **(Fine-Θ)** Inside a theta window W (density α on W), if 1_A has 3AP deficit ε relative to W but 1_A ∗ W_b
+> (b a constant fraction of W's scale) has none, then there is a paid step: a window with poly(ℒ) new
+> frequencies, old directions shrunk by a constant, and density ≥ (1 + cε)α relative to its own
+> marginal.
+Via low-moment Croot–Sisask this needs (L3) without ρ·dim² loss, (L2) only when moments are high, and (L1)
+an iteration-ready form of window-relative marginal comparability (the scale-mixture dichotomy plus density
+monotonicity under restart). (Energy) is no longer part of the gap. No improvement is claimed.
+
+**Angles (≥ 10).** 1 sifting identity (Lean, N2); 2 tilted-measure form of E_P (resolves α/α′); 3 smoothed
+functional sifting dichotomy; 4 error factor p·((1+ε/2)/(1+ε))^{p−1} (N4); 5 flat lemma (Lean, N5);
+6 raw sifting zoom pricing (heuristic); 7 L1 via Bloom–Sisask Lemma 4.5 / Theorem 5; 8 Gaussian TV ≍ b√d;
+9 exponential scale-mixture windows (Lean discrete lemma, N1); 10 L2 via θ_b^{∗k} = θ_{kb}; 11 L3 and
+window_moment_le; 12 radial Li–Yau first and second order; 13 window-relative marginal mismatch of 3AP
+measures.
+
+**Correction (X18).** §95 listed (Energy) as half of the remaining gap. For the smoothed function it is
+moot: `ap3_flat` turns a smoothed deficit into an L^∞ increment directly, and smoothed sifting is a
+dichotomy (item 2). §95 (6) and earlier rounds' "standard CS shrinks old directions by ε/rank" is refined:
+the ε/rank comes from three lines (L1 regularity, with ρ ≈ cδα/(dk) in Bloom–Sisask Theorem 5; L2 k-fold
+iteration; L3 local Chang conversion), and theta exactness alone fixes only part of L2. The
+scale-mixture fix for L1 sketched while working this round is a dichotomy, not a paid step (N1).

@@ -967,6 +967,23 @@ frequency step. Check the functional form of KM sifting for g = 1_A ∗ W_t.
 *Next.* Low-moment Croot–Sisask relative to theta windows with a constant old-direction shrink; a bound on
 the energy of sifted sets for sets without a paid step.
 
+### 4al. (Energy) moot, Part 1 isolated, and the three ε/rank lines of Croot–Sisask (round 36, BJ §96)
+
+*Status.*
+* *Lean.* `SiftEnergy.lean` (6 theorems): the sifting identity (`sift_pointwise`, `sift_avg`); the flat
+  lemma (`l1_of_onesided`, `ap3_flat`); `pow_sub_pow_le'`; the discrete scale-mixture shift inequality
+  (`mix_shift_ge`).
+* *(Energy).* The averaged sifted energy is a tilted p-th moment, E_{W_t}[F^p]/E[F^p]. For smoothed g it is
+  ≤ ((1+η)/(1+ε))^p, so it is bounded or there is a paid increment. By the flat lemma, smoothed deficits give
+  increments directly, so (Energy) is moot.
+* *(CS-Θ, L¹).* The ε/rank enters at L1 (regularity; Bloom–Sisask ρ ≈ cδα/(dk)), L2 (k-fold iteration) and
+  L3 (local Chang). The scale-mixture windows give only a dichotomy (N1: the increment branch fires and η
+  grows with d).
+* *Open:* (Fine-Θ), a fine-scale deficit inside a theta window forces a paid step.
+
+*Next.* An iteration-ready version of the scale-mixture dichotomy (density monotone under restart); L3
+without ρ·dim²; Behrend-type fine-deficit tests relative to a window.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
