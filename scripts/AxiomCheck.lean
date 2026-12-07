@@ -1527,3 +1527,13 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.dens_sub_le_l1
 #print axioms Erdos142Lean.KelleyMeka.ledger_iterate_err
 #print axioms Erdos142Lean.KelleyMeka.harnack_holder
+
+-- Erdos142Lean.KelleyMeka.ThreeAP
+#print axioms Erdos142Lean.KelleyMeka.pair_sum_le_pointwise
+#print axioms Erdos142Lean.KelleyMeka.pair_sum_le
+#print axioms Erdos142Lean.KelleyMeka.ap3_of_free
+#print axioms Erdos142Lean.KelleyMeka.ap3_prod
+#print axioms Erdos142Lean.KelleyMeka.autoc_prod
+#print axioms Erdos142Lean.KelleyMeka.ap3_transplant
+#print axioms Erdos142Lean.KelleyMeka.three_point_expand
+#print axioms Erdos142Lean.KelleyMeka.pd_quadratic_nonneg
