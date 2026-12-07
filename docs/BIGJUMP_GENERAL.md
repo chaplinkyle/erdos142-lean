@@ -12008,3 +12008,79 @@ at cost (d/2)log k + O(d). The log log log shape arises only from regeneration, 
 > and regenerates the modulation at scale ratio 1/√k at every step.
 If (Sched-soft′) holds, the scheduler runs at constant ratio and (with §89) the log log would go; if it fails,
 log log log is the expected answer for this route. Neither is proved. No improvement is claimed.
+
+## §94. Round 34: the regenerating cascade (Sched-soft′), smoothing before sifting, and the KL budget
+
+**Lean.** `Erdos142Lean/KelleyMeka/SmoothSift.lean` (7 theorems, floor 1347 → 1354):
+* `ap3w_avg`: Σ_{a,b,c} π(a)π(b)π(c)·Λ_w(f_a, f_b, f_c) = Λ_w(f̄, f̄, f̄), with f̄ = Σ_a π(a) f_a. If the layer values
+  at the three points of a progression are independent, the 3AP count only sees the layer-averaged density.
+* `smooth_transfer`, `conv_mass`: Σ_x u(x)(K⋆f)(x) = Σ_z (u⋆K)(z) f(z), and u⋆K has mass (Σu)(ΣK). An increment
+  of the smoothed function on the window u is an increment of f on the window u⋆K (a theta window when u
+  and K are, `theta_conv` §89), with no regularity loss.
+* `multiplier_le`: (1 − e^{−bq})e^{−2tq} ≤ b/(2t) for b ≥ 0, t > 0 and all q.
+* `kl_uniform_eq`: KL(μ_A ‖ μ_G) = log(|G|/|A|) = ℒ. `kl_prod_eq`: KL is additive over independent layers.
+  `layer_count_le`: J layers each using ≥ g of a budget L number at most L/g.
+
+**Numerics** (scratch/r34/cascade.py; Gaussian quadrature, log1p for products).
+* *(N1) KL per bounded soft layer* (h clipped at 0.95/c): 0.0324, 0.1282, 0.2083 at c = 0.25, 0.5, 0.7, so
+  J ≤ ℒ/KL (287 to 7.8·10⁶ for ℒ = 36.8 to 10⁶ at c = 0.5). The best-point zoom gain is log(1 + c‖h‖_∞) = 0.668,
+  capped by log 2 for any layer with 0 ≤ 1 + ch.
+* *(N2) The cascade is 3AP-invisible.* Degree-m chaos values at the three AP points have correlations
+  2^{−m/2}, 2^{−m/2}, 0. Layer j has relative degree k^j, so its 3AP factor is 1 + 2c²2^{−k^j/2} ≥ 1. Summed over
+  all J layers, log(Λ/α³) = 0.085, 0.043, 0.022, 0.0055, 0.0005 (c = 0.5; ℒ = 36.8, 147.4, 589.5, 10⁴, 10⁶). The
+  same layers' L^p footprint at p = ℒ is 0.56–0.61. The ratio of 3AP share to L^p share is
+  0.15, 0.076, 0.038, 0.009, 0.001 → 0. The cascade's L^p mass is not driven by any 3AP deficit.
+* *(N3) Smoothing before sifting.* Replacing 1_A by g = 1_A ∗ W_t (window kernel, constant t) scales the
+  degree-m footprint by e^{−2mt}. The AP loss/b proxy k·share drops from 2.0–10.0 (raw, k = 4–20, c = 0.5) to
+  1.21–0.82 at t = 1/16, 0.74–0.07 at t = 1/8, 0.27–0.0003 at t = 1/4. It is always ≤ share/(2et) uniformly in k
+  (`multiplier_le` with q = degree).
+* *(N4) Deep zoom (b).* Zooming to layer j's scale collects j layers. (cost/d)/gain falls from 14.8 (j = 1) to
+  5.55 (j = 64) at k = 4, and to 8.26 and 10.44 at k = 8 and 14 (c = 0.5): the asymptote (½log k)/KL, the same
+  log k per layer.
+* *(N5) Degree dichotomy (a).* A deficit ε carried at degree m needs relative L² mass M ≥ ε2^{m/2}/2. A zoom
+  then gains ≳ min(M/2, log M) at cost (d/2)log m + O(d): (cost/d)/gain = 6.2, 3.8, 1.4, 0.62, 0.30, 0.16
+  (ε = 0.5; m = 2–64) and 30.9 → 0.17 (ε = 0.1). Bounded in m, so deficit-carrying structure pays at a ratio
+  O_ε(d).
+
+**Answers to (a)–(d).**
+* *(a) Amortisation.* For a scheduler that sifts the raw μ_A∘μ_A, no: 3AP-poorness does not force a larger
+  layer gain (the layer is 3AP-neutral, N2), and a bounded layer gains at most log 2 per zoom (N1). Cost/gain
+  stays ≥ (½log k)/log 2. Deficit-carrying structure does pay (N5), but the cascade carries no deficit.
+* *(b) Deep zoom.* Same ratio (N4). For coherent, self-similar layers renormalisation gives nothing extra,
+  because the layer count is fixed by KL.
+* *(c) Regeneration.* Not excluded by the KL budget (exact, Lean: J ≤ ℒ/KL₁), by F ≤ 1/α, or by 3AP counts.
+  The cascade only adds 3APs. Volume cost cannot be paid in KL. A cascade at ratio 1/√k is self-consistent
+  in the model.
+* *(d) Explicit cascade.* α_bg(V)·Π_j(1 + c·h_{(j)}), with layer j at scale k^{−j/2}. It beats a
+  raw-sifting scheduler (cost d·ℒ·log k/c², §93 C5). In the model it does **not** beat a scheduler that
+  sifts g = 1_A ∗ W_t: the deficit is the background's (N2, `ap3w_avg`), g keeps the background and
+  suppresses every layer's footprint by e^{−2kt}, constant-b AP has loss O(b/t) (N3), and increments transfer
+  back to A (`smooth_transfer`).
+
+**Model verdict.** In the d → ∞ model the regenerating soft cascade is not an obstruction. The log log log
+shape of §93 belonged to the raw-sifting scheduler, not to the sets.
+
+**Correction (X16).** §93 said the cascade gives the log log log shape "conditional on realisability" and
+read constant-b loss ∝ k as forcing b ∝ 1/k. Both statements hold only for a scheduler that sifts the
+unsmoothed μ_A∘μ_A at p ≍ ℒ. Sifting at p ≍ ℒ amplifies a pair correlation of size 2^{−k/2} that the 3AP
+count never sees. With smoothing first, the cascade costs nothing extra in the model.
+
+**What does not transfer to ℤ/N (the remaining gap).**
+> **(Smooth-sift)** Let A ⊆ ℤ/N be 3AP-poor relative to (W, W_b), with no paid zoom, fibre or frequency step.
+> Then for some constant t, (i) g = 1_A ∗ W_t is still 3AP-poor, Λ(g) ≤ (1 − ε/4)α³; and (ii) on the sifted
+> sets of g, almost periodicity holds at constant b with one-sided loss ≤ ε/8.
+* (i) is the substantive half. In the model it is the degree dichotomy N5, so deficit at high degree pays a
+  zoom. In ℤ/N, a fine-scale 3AP-poor background (Behrend-type) can lose its deficit under smoothing at a
+  constant scale. An analogue of N5 for off-window spectrum ("fine-scale deficit ⇒ paid step") is
+  needed and not proved. It is close to the original difficulty that Kelley–Meka's sifting addresses.
+* (ii) holds frequency by frequency (`multiplier_le`, dimension-free). The passage to the one-sided L^p
+  statement on a sifted indicator 1_S, which is not positive definite, is not proved. Sifting for bounded
+  functions g rather than sets is standard in spirit, but its exact form was not checked here.
+If (Smooth-sift) holds, (Sched) holds with constant ratio, and with §89 the log log would go. If (i) fails,
+the obstruction is a fine-scale deficit, not soft structure. No improvement is claimed.
+
+**Angles (≥ 10).** 1 KL per layer and layer cap; 2 best-point vs average zoom gain; 3 amortisation under raw
+sifting; 4 deep zoom j layers; 5 coherent / self-similar layers; 6 3AP factor of the explicit cascade;
+7 deficit share vs L^p share; 8 fibre averaging identity (Lean); 9 smoothing before sifting, footprint
+suppression; 10 window-convolution transfer (Lean); 11 frequency multiplier bound (Lean); 12 degree
+dichotomy for deficit-carrying structure; 13 what fails to transfer to ℤ/N (fine-scale deficits, PD vs 1_S).

@@ -934,6 +934,22 @@ prove "one-sided loss ⇒ narrow peak" quantitatively; add the counting step of 
 *Next.* Either show regeneration forces a fibre/frequency increment (rules out the cascade), or build a
 structured co-spread background; turn `window_moment_le` into a dimension bound relative to Θ.
 
+### 4aj. The regenerating cascade; smoothing before sifting; (Smooth-sift) (round 34, BJ §94)
+
+*Status.*
+* *Lean.* `SmoothSift.lean` (7 theorems): fibre averaging of 3AP counts (`ap3w_avg`); window-convolution
+  transfer of increments (`smooth_transfer`, `conv_mass`); the frequency multiplier bound
+  (`multiplier_le`); KL of a uniform set, KL additivity, and the layer cap.
+* *Cascade.* Self-consistent in the d → ∞ model (KL, F ≤ 1/α, 3AP counts allow it), and it beats a raw-sifting
+  scheduler (log log log). But it is 3AP-invisible (3AP share / L^p share 0.15 → 0.001), and a scheduler that
+  sifts 1_A ∗ W_t at constant t suppresses its footprint by e^{−2kt}, with dimension-free AP loss O(b/t). So in
+  the model it is not an obstruction (X16).
+* *Open:* (Smooth-sift) in ℤ/N, i.e. deficit survival under constant-scale smoothing (or a paid step for
+  fine-scale deficits), and the PD-to-1_S passage for (ii).
+
+*Next.* A ℤ/N analogue of the degree dichotomy: fine-scale (off-window) 3AP deficit ⇒ paid zoom, fibre or
+frequency step. Check the functional form of KM sifting for g = 1_A ∗ W_t.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
