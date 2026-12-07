@@ -1445,3 +1445,14 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.level_mass_antitone
 #print axioms Erdos142Lean.KelleyMeka.conv_le_of_le
 #print axioms Erdos142Lean.KelleyMeka.kl_conv_le_log
+
+-- Erdos142Lean.KelleyMeka.ConvWindow
+#print axioms Erdos142Lean.KelleyMeka.mehlerJ_symm
+#print axioms Erdos142Lean.KelleyMeka.sum_sub_right_eq
+#print axioms Erdos142Lean.KelleyMeka.mehlerJ_marginal
+#print axioms Erdos142Lean.KelleyMeka.mehlerJ_stationary
+#print axioms Erdos142Lean.KelleyMeka.moved_measure_eq
+#print axioms Erdos142Lean.KelleyMeka.moved_mass_eq
+#print axioms Erdos142Lean.KelleyMeka.moved_loss_eq
+#print axioms Erdos142Lean.KelleyMeka.conv_window_mass_eq
+#print axioms Erdos142Lean.KelleyMeka.exists_slab_increment
