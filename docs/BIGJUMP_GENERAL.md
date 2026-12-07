@@ -11020,7 +11020,7 @@ Scratch (uncommitted): scratch/r23/{osc.py, osc.out, osc_q05_partial.out, radial
 at the KM threshold log 1.05; additive blur z + N(0, bI) versus Mehler with resampled share b).
 - *Gaussian window, −He₄, b = ¼:* additive 0.34 / 0.45 / 0.73 (K = 2) and 0.45 / 0.39 / 0.70 (K = 40), drifting in d;
   Mehler 0.56 / 0.50 / 0.47 (K = 2) and 0.95 / 0.96 / 0.98 (K = 40), flat in d but large.
-- *Gaussian window, b = 1/16, Mehler:* 0.12–0.17 (He₄±, K = 2, 10), ≤ 0.013 (K = 40), flat in d.
+- *Gaussian window, b = 1/16, Mehler:* 0.06–0.17 (He₄±, K = 2, 10), ≤ 0.013 (K = 40), flat in d.
 - *Mixture window, b = 1/16:* additive ≤ 0.053, Mehler ≤ 0.153 in every row.
 - *Radial slabs* (a = 0.98, period 0.4, d = 10⁴, b = ¼): additive 0.34, Mehler 0.013. Period 0.1, b = 1/16:
   additive 0.24, Mehler 0.00. At d ≤ 10³ the radial variable is not resolved and both are noise.
