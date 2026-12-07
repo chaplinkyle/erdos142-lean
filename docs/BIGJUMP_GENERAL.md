@@ -13607,3 +13607,110 @@ Raghavan's exponent-1/6 bound is claimed.
 *Prior art.* The divergence facts used here (Rényi D_∞, Hellinger, KL against entropy, Bernoulli's inequality,
 trilinear monotonicity) are standard. Density increments on Bohr sets and almost-periodicity are the Kelley–Meka and
 Bloom–Sisask framework. No novelty is claimed.
+
+## §112. Round 52: the joint phase law captures the deficit, but paid non-trimming joint sets are small, resolution-sensitive and not uniform in N; single cells never pay because the rank cost is exponential in the ratio
+
+*Lean.* `KelleyMeka/JointCell.lean` (8 theorems, floor 1469 → 1477): `exists_ratio_ge_energy`,
+`energy_refine`, `paid_iff_ratio`, `paid_needs_of_le`, `nontrim_paid_needs`, `rank_log_cost`, `box_mass_ge`,
+`paid_of_depleted_compl`. Numerics (uncommitted): `scratch/r52/lib3.py` (non-degenerate frames, top-d band
+frequencies, joint cells, products of arcs, conditional expectations), `n1.py` (d ≤ 4, 6 bins per coordinate,
+N = 10⁵, 3·10⁵, 10⁶), `n2.py` (d ≤ 6, 4 bins per coordinate, η sweep, level-set unions, L^p norms). Every run has a
+frame-matched random control: a random set of the same density, read through the same frame μ and the same
+frequencies.
+
+**Setting.** Frames are chosen by the round-51 non-degenerate selection (S·(Mα)² ≥ 16), at absorption step k = 2.
+The band frequencies γ₁, γ₂, … are ranked by the frame deviation κ_r = |F̂(r) − μ̂(r)| among the frequencies with
+0.1 < Ŵ < 0.9, deduplicated up to sign. Joint cells are products of B phase bins. A *box* is a product of arcs,
+i.e. a translate of a rank-d Bohr set. A *union* is a level set {r ≥ t} of the cell ratio r = F/μ, the
+sifting/DRC analogue. These are not Bohr sets. A set is non-trimming at level η if μ ≤ 1 − η. Margins are in bits
+at C₀ = 2, λ₀ = 1: log₂F − ½log₂μ.
+
+**Headline (progress first).**
+* **The joint law captures the deficit (positive, numerical).** Write A_d for the conditional expectation of A on
+  the joint cells of γ₁…γ_d (8 bins each, global). The fraction Def(A_d)/Def(A) is:
+
+  | set | d = 1 | d = 2 | d = 3 | d = 4 |
+  |---|---|---|---|---|
+  | shells (only 2 band frequencies carry κ) | 0.14–0.17 | 0.29–0.34 | saturates | — |
+  | annealed | 0.00 | 0.08–0.37 | 0.08–0.90 | 0.17–0.90 |
+
+  The random controls give 0.000 throughout. So one frequency captures nothing on the annealed sets (consistent
+  with round 51's Def_γ ≤ 0), while 3–4 frequencies jointly capture up to 90% (anneal60, α = 0.2, N = 10⁵).
+* **Energy grows with d, ratios stay bounded.** χ²(F‖μ) over the joint cells is 0.03–0.48 (random 0.00–0.18; the
+  random value grows with d through overfitting at small n_eff). The largest cell ratio is r_max ≤ 1.98 on
+  structured sets, and the L⁸(μ) norm of r is ≤ 1.50.
+* **Single joint cells never pay.** Best cell margins are −0.63 to −2.59 bits and fall roughly linearly in d.
+  This is forced: a paid cell of mass ≤ ρ^d needs d·log(1/ρ) ≤ 2 log r (`rank_log_cost`, from `paid_iff_ratio`).
+  The rank cost is additive in d in bits, but the energy increment only supplies a cell with r ≥ 1 + χ²
+  (`exists_ratio_ge_energy`), a gain that does not grow with d. Refinement can only raise χ²
+  (`energy_refine`), and that is not enough.
+* **Non-trimming boxes and unions sometimes pay, and beat the controls.** Best margins over d:
+
+  | set, N | box η = 0.2 (B = 6) | union η = 0.3 (B = 4) | union η = 0.5 (B = 4) | random (union η = 0.3) |
+  |---|---|---|---|---|
+  | shell k = 4, α = 0.05: 10⁵ / 3·10⁵ / 10⁶ | +0.166 / +0.156 / +0.153 | +0.023 / −0.001 / — | −0.023 / −0.063 / — | about −0.2 |
+  | shell k = 4, α = 0.1: 10⁵ / 3·10⁵ / 10⁶ | +0.091 / +0.092 / +0.094 | — / — / −0.038 | — / — / −0.137 | −0.28 |
+  | anneal100, α = 0.1: 10⁵ / 3·10⁵ / 10⁶ | +0.085 / −0.031 / +0.209 | +0.135 / −0.063 / +0.214 | +0.046 / −0.25 / +0.135 | −0.11 to −0.19 |
+  | anneal100, α = 0.05: 10⁵ / 3·10⁵ / 10⁶ | −0.004 / −0.028 / +0.032 | +0.062 / −0.043 / — | −0.041 / −0.246 / — | −0.05 to +0.02 |
+  | anneal60, α = 0.2: 10⁵ / 3·10⁵ / 10⁶ | +0.084 / −0.077 / +0.058 | +0.056 / −0.048 / — | −0.24 / −0.22 / — | −0.12 to −0.19 |
+
+* **Paid boxes deplete their complement.** A box is paid as soon as its complement (mass t, the union of slabs)
+  holds at most t/2 of the points (`paid_of_depleted_compl`). Conversely an unpaid box forces the complement to
+  hold more than t/2 (`lower_of_unpaid_compl`). The shell boxes have μ = 0.68, F = 0.92–0.93, so the slabs hold
+  0.07–0.08 of the points on 0.32 of the mass, a depletion ratio of about 0.23.
+* **N-dependence.** On the shells (a fixed torus structure, self-similar in N) the box margin at η = 0.2 is stable,
+  falling slightly from +0.166 to +0.153 over a tenfold increase in N. On the annealed sets the sign changes with N
+  (positive at 10⁵ and 10⁶, negative at 3·10⁵). Each N is a different annealed instance, with frames of different
+  size (S = 1017–72 388). No margin is positive at η = 0.5 on every set. **So the data do not show a margin bounded
+  below independently of N for non-trimming sets.** They show one at η = 0.2 on one self-similar family only.
+* **Dependence on d.** Box and union margins are non-decreasing in d by construction (coarser families are
+  included). Gains saturate at d = 2–4; the controls catch up at d = 5–6 and small n_eff (anneal100, α = 0.05,
+  N = 3·10⁵: control +0.059 against structured −0.002 at η = 0.2).
+* **Resolution caveat.** Box margins depend on the bin count. Shell k = 4, α = 0.1 at η = 0.2 gives +0.09 with
+  6 bins but −0.04 with 4 bins. Margins are lower bounds over a finite family, not optima.
+
+**Proof routes (2).**
+1. *Spectral boosting / dependent random choice restricted to the band (KM sifting).* It yields a set where
+   r ≥ 1 + ε with μ-mass ≥ α^{O(p)}. Paid needs r ≥ μ^{−1/2} (`paid_iff_ratio`), i.e. μ ≥ (1 + ε)^{−2}: the sifted set
+   would have to be almost everything. Not paid at fixed C₀ (as in round 49). The numerical analogue (level-set
+   unions) pays only at μ ≥ 0.5–0.9.
+2. *Chang-type dimension bound.* The band spectrum at level δ has dimension O(δ^{−2} log(1/α)) (Chang 2002). This
+   bounds d but, by itself, puts log(1/α) into the rank. Not formalised (a full Chang lemma is outside the current
+   library).
+3. *Hilbert-space energy increment over joint partitions.* Proved: refinement raises the energy (`energy_refine`),
+   and some cell has ratio ≥ 1 + χ² (`exists_ratio_ge_energy`). But the cells of a rank-d partition need ratio
+   ρ^{−d/2} (`rank_log_cost`). The energy increment does not pay on cells.
+4. *χ²/L^p increment on rank-d Bohr cells with Bloom–Sisask bookkeeping.* Measured L^p norms of r (p = 2, 4, 8) are
+   1.01–1.50, so the L^p increment is real but bounded. Almost-periodicity gives a Bohr set of rank
+   O(ε^{−2}p log(1/α))-type, and its cost in this ledger is additive: d·log(1/ρ)/C₀ bits. That is paid only if
+   ρ → 1 with d, i.e. in the box/slab regime.
+5. *Additivity of the rank cost.* In bits the cost of a box is −½log₂μ(box). With slabs of mass η_i,
+   μ(box) ≥ 1 − Ση_i (union bound; `box_mass_ge` in the product model). So the rank enters only through Ση_i,
+   additively. A cell of a uniform rank-d grid costs (d/2)log₂B bits instead. Additivity holds for boxes and fails
+   for cells, which is why only boxes can avoid an extra log log.
+6. *Depletion form.* A box is paid iff, up to second order, its slab union is depleted to at most half its mass
+   (`paid_of_depleted_compl`, `lower_of_unpaid_compl`). This is a clean restatement of the joint target.
+
+**Ten angles (status).** 1 joint captured deficit (positive, numerical); 2 energy χ² against d (grows, bounded);
+3 single joint cells (never pay; Lean: `rank_log_cost`); 4 boxes (pay on shells at η = 0.2, stable in N; mixed on
+annealed sets); 5 level-set unions (larger margins, not Bohr sets, overfit at large d); 6 η sweep (no set pays at
+η = 0.5 on all instances); 7 N-scaling (not uniform); 8 random controls (negative except at d ≥ 5 with small
+n_eff); 9 DRC/sifting (not paid at fixed C₀); 10 Chang (bounds d, not formalised); 11 energy increment (Lean:
+`exists_ratio_ge_energy`, `energy_refine`); 12 Bloom–Sisask L^p bookkeeping (cost additive in d, paid only in the
+slab regime); 13 depletion form (Lean: `paid_of_depleted_compl`, `box_mass_ge`).
+
+**Corrections.** None to earlier statements. For the record, round 51's Def_γ (the frame-relative circle deficit
+of one phase law) and this round's Def(A_1)/Def(A) (the global deficit of the one-frequency conditional
+expectation) are different quantities. The shells give Def(A_1)/Def(A) = 0.14–0.17 against Def_γ ≤ +0.02, and
+this is not a contradiction.
+
+**Precise remaining gap (joint depletion).** For a non-degenerate frame (S·dens² ≫ 1) whose deficit lies in the
+intermediate band (H_int ≥ σH), there should exist d = O_σ(1) band frequencies γ_i and arcs I_i with the following
+properties. The slabs S_i = {x : γ_i x ∉ I_i} have total frame mass t = μ(∪S_i) ∈ [η₀, η], and hold A-share at
+most (½ − c)·t. Then the box ∩{γ_i x ∈ I_i} is paid, with margin bounded below by a function of (σ, H, η₀, c) only.
+The numerics support this on the shell family at t ≈ 0.32 and not uniformly on the annealed sets. No proof route
+above delivers it. No improvement over Raghavan's exponent-1/6 bound is claimed.
+
+*Prior art.* Energy increments, Sedrakyan/Cauchy–Schwarz, Weierstrass' product inequality, Chang's lemma (M.-C.
+Chang, Duke Math. J. 2002), dependent random choice and sifting (Kelley–Meka 2023), and almost-periodicity
+(Croot–Sisask 2010; Bloom–Sisask 2023) are standard. No novelty is claimed.

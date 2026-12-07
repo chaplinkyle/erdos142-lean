@@ -1021,6 +1021,14 @@ frequency has no 3AP deficit at all. The deficit lives in the joint pattern of s
 that do pay only trim a nearly empty edge. So the single-frequency version of the round-50 inequality fails on every example we tested (this is evidence, not a proof).
 The remaining step is a several-frequency (Bohr-set) version. No improvement is claimed.
 
+*Round 52 (BJ §112).* Looking at several frequencies together does reveal the missing 3APs: on the annealed test sets,
+3–4 frequencies jointly account for up to 90% of the deficit, while one frequency accounts for none. But turning that
+into a paid step is hard. Small joint cells can never pay, because the price of zooming into a cell grows with the
+number of frequencies while the extra density stays below a factor of 2 (`rank_log_cost`). Large "boxes" can pay when
+the thin slabs cut away are depleted to under half their fair share (`paid_of_depleted_compl`). That happens on the
+torus-shell family, steadily in N, but not uniformly on the annealed sets. The remaining step is to prove such
+depleted slabs exist. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
