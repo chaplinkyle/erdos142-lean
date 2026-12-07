@@ -826,6 +826,13 @@ up to wrap-around (F3, open). (D) is still open, and rearrangement cannot prove 
 wrong way. Prior art: Kıral's Zenodo preprint (2026-11-29) claimed the log log removal via rank
 reduction and was retracted on 2026-12-02. No improvement is claimed.
 
+*Round 29 (BJ §89).* The theta-window ledger (`ThetaWindow.lean`) removes every per-step regularity
+loss except the one in the Mehler almost-periodicity step. That step still needs b ≍ δ/log ℒ, so even
+granting (D), a local Chang lemma relative to Θ and the lattice anisotropic split, the shape is
+log log log, not log-log-free. Two-step Hamilton bounds the Dirichlet energy only by C·b·ℒ. The Kıral
+record is retracted, and its indexed text discloses an AI-generated proof not verified by the named author.
+No improvement is claimed.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
@@ -854,6 +861,7 @@ reference): gap 1, the common or constrained Kelley–Meka step at Kelley–Meka
 | X8 | this file, §2 and §5–§6 | Theorem counts (`352`, `355`, `358`) are historical. `scripts/AxiomCheck.lean` now lists every public theorem of `Erdos142Lean/CapSet` (604 `#print axioms` lines in total). | Updated 2026-12-01 |
 | X9 | PATHS_FORWARD §6 literature check (2026-12-03) | Missed Kıral's Zenodo preprint (2026-11-29) claiming the `log log` removal; it was retracted 2026-12-02 | Added (PATHS_FORWARD §6, BJ §88) |
 | X10 | BJ §87 / PATHS_FORWARD 4ac, (G0-in″) | "Narrow only the new frequencies" cannot be realised exactly in ℤ/N, since there is no pure new-direction factor. The real cost is splitting the consumed Mehler factor (box TV 1 − (1 − s/4)^d) | Corrected in BJ §88 |
+| X11 | BJ §88 (round 28) | Called the theta split's error "wrap-around, i.e. GAP properness". More precisely it is the smoothing parameter of the phase lattice: directions with spacing ≳ θs break the isotropic split, and the fine-sublattice split repairs this (BJ §89) | Refined in BJ §89 |
 
 ---
 

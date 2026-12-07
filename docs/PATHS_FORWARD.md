@@ -843,6 +843,27 @@ budget and the Bohr box-to-window transfer are in Lean (`DegreeBudget.lean`, 10 
 *Next.* The theta ledger (F3) for the carry-over; (D) via a two-step Hamilton gradient estimate on the
 moved F; (Jmp); (Asym); the Bohr-slab placement.
 
+### 4ae. The theta-window ledger and two-step Hamilton (round 29, BJ §89)
+
+*Status.*
+* *Lean.* `ThetaWindow.lean` (13 theorems):
+  * theta splitting, exact without collisions and with an explicit wrap-around bound otherwise;
+  * spectral positivity relative to any positive-definite window;
+  * an error-tolerant ledger;
+  * a discrete Harnack inequality.
+* *Verdicts.* Sifting, Hölder lifting (constant-ratio midpoint dichotomy), spectral positivity and
+  increment transfer all run at constant ratio in theta windows. Wrap-around stays negligible over O(ℒ)
+  steps via the fine-sublattice split. Coarse directions cost O(d log ℒ) once in total. G2 costs δmin on
+  new frequencies and the (D) budget on old ones; a local Chang lemma relative to Θ is still needed.
+  The Mehler step still forces θ ≍ (log ℒ)^{−1/2}, so the conditional outcome is log log log.
+* *(D) via two-step Hamilton.* Gives C·b·ℒ only, and is circular because the preliminary step's loss is
+  the original problem.
+* *Kıral record.* Retracted; the indexed text says it is AI-generated and was not verified by the named
+  author. No public reason for the retraction found.
+
+*Next.* A local Chang lemma relative to Θ; the lattice form of the anisotropic split; any almost-periodicity
+replacement that tolerates constant b.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
@@ -864,6 +885,9 @@ moved F; (Jmp); (Asym); the Bohr-slab placement.
   lowering the total rank to `O(L⁵/log L)`. The record was removed on 2026-12-02 with reason "retracted";
   the reason is not public and the argument is unchecked. It is not on arXiv. So the `log log` is
   still not known to be removed, but this attempt must be cited (BJ §88).
+  Round 29 check (BJ §89): only a 410 Wayback snapshot survives. The indexed record text has a "Note on the
+  use of AI tools": the proof was AI-generated and AI-checked, and the named author did not verify it. No
+  public reason for the retraction and no public discussion were found.
 
 ## 7. Honest overall assessment
 
