@@ -1700,3 +1700,13 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.JointSplit.sift_paid_needs
 #print axioms Erdos142Lean.KelleyMeka.JointSplit.quotient_paid_sharp
 #print axioms Erdos142Lean.KelleyMeka.JointSplit.roth_below_frame
+
+-- Erdos142Lean.KelleyMeka.CellShare
+#print axioms Erdos142Lean.KelleyMeka.CellShare.pos_part_eq_half_abs
+#print axioms Erdos142Lean.KelleyMeka.CellShare.exists_paid_cell
+#print axioms Erdos142Lean.KelleyMeka.CellShare.mul_rpow_neg_sub
+#print axioms Erdos142Lean.KelleyMeka.CellShare.paid_of_le_rpow
+#print axioms Erdos142Lean.KelleyMeka.CellShare.sum_sqrt_le_card
+#print axioms Erdos142Lean.KelleyMeka.CellShare.sum_sqrt_le_concentrated
+#print axioms Erdos142Lean.KelleyMeka.CellShare.share_paid
+#print axioms Erdos142Lean.KelleyMeka.CellShare.trim_paid
