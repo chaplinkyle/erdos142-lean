@@ -13775,7 +13775,7 @@ Margins are in bits at C₀ = 2, λ₀ = 1, for boxes whose slab union has frame
      −0.00, −0.04 at t ≥ 0.2).
   4. *Instance and frame-scale variance dominates.* At fixed N the selected frame size spans S = 134–87 005
      across seeds. Small frames (S ≤ 1088, n_eff ≤ 200) give positive margins, but the controls are larger still
-     (up to +1.68), so those are noise. The absorption step k also changes S by a factor of 3–20. So the round-52
+     (up to +1.68), so those are noise. The absorption step k also changes S by a factor of 3–23. So the round-52
      "sign change with N" reflects which instance and frame were selected. It does not show an N trend.
 * **(2) Proof routes.**
   1. *Contrapositive "balanced slabs ⇒ small band deficit".* It cannot hold for small σH using slab marginals
@@ -13823,7 +13823,7 @@ Margins are in bits at C₀ = 2, λ₀ = 1, for boxes whose slab union has frame
 | 2 | frequency choice | ≤ 0.1, no sign flips |
 | 3 | annealing rounds | frozen by round 100 |
 | 4 | swap fraction | changes the instance |
-| 5 | absorption step k | changes S by 3–20× |
+| 5 | absorption step k | changes S by 3–23× |
 | 6 | seeds and CIs | annealed CIs reach 0; α = 0.2 declines in N |
 | 7 | random controls | excess +0.06 to +0.37 |
 | 8 | contrapositive with marginals | fails in the circle model |
