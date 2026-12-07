@@ -803,6 +803,13 @@ inputs cost nothing over boxes. The log log factor would go if the Mehler parame
 ℒ ≤ 4.6. A heuristic degree budget (threshold height ≤ √(2ℒ)) gives b ~ 1/log ℒ, i.e. log log log in place of
 log log. Neither is proved.
 
+*Round 26 (BJ §86).* In the exact d → ∞ toy model the tolerable Mehler parameter is b ≍ δ/log ℒ, so the
+Mehler route cannot remove log log completely. Feeding lam ≍ (log ℒ)^{−O(1)} into the B formula would
+replace log log N with log log log N. That is conditional on (G1-deg″) for general A, a paid lemma for
+linear components, and a `LogLogFreePaidStep` variant with ℒ-dependent lam. It is not claimed, and no such
+3AP bound was found in a prior-art search. The level-k inequality alone yields b ~ 1/ℒ at best, which
+reproduces Raghavan's log log.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

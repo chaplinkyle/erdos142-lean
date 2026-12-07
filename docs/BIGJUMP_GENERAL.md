@@ -11158,3 +11158,122 @@ Oleszkiewicz (Ann. Math. 2010, invariance); Bloom–Sisask arXiv:2309.02353. No 
 lemmas are standard convolution/Fourier facts, and the degree heuristic is a toy-model computation.
 
 Scratch (uncommitted): scratch/r25/{degree.py, degree.out, build.log, audit.log}.
+
+
+## §86. Round 26: the degree budget, wide-ℒ numerics, and the box-to-window transfer
+
+**Progress.** (1) The threshold-height budget is now a theorem, and so are the algebraic parts of the
+degree budget. `DegreeBudget.lean` (10 theorems, floor 1273 → 1283) proves:
+* `height_le_of_mgf` and `threshold_height_le`: if KL(w‖P) ≤ K and g is s-sub-Gaussian under P, then
+  E_w g ≤ √(2Ks). For w = μ_A this gives λ ≤ √(2ℒ).
+* `spread_var_coeff` and `spread_cov_coeff`: the Hermite-addition coefficients give conditional variance
+  1 − 2^{−k} and conditional covariance −(−1)^k 2^{−k}.
+* `mehler_rate_le`: 1 − (1−b)^k ≤ kb.
+* `degree_budget`: 8ℒ ≤ η²2^k ⟹ 2√(2ℒ) ≤ η·2^{k/2}.
+* `convW_eq_of_interior`, `convW_eq_zero_of_exterior`, `dens_close_of_agree` and `bohr_conv_dens_close`:
+  a density on a Bohr box transfers to μ_{B(Γ,ρ)}∗κ, with κ a probability measure on B(Γ,δ), at additive
+  cost (|B_{ρ+δ}| − |B_{ρ−δ}|)/|B_ρ|.
+
+(2) **The toy model is solved exactly.** Spread degree-k structure reduces exactly, in the d → ∞ limit,
+to a one-dimensional problem. The wide-ℒ numerics there show the tolerable Mehler parameter scales like
+**b(δ, ℒ) ≍ δ / log ℒ**, not like a constant. So in this model the Mehler route cannot remove log log
+completely. Its best possible outcome is a log log log shape, and that is not proved (see the gap below).
+
+**Exact reduction** (scratch/r26/exact.py, exact_log.py). Take A = {T_k ≥ c} with
+T_k(x) = Σ_j He_k(x_j)/√(d·k!), and the Gaussian convolution window, z = √2·w with w ∼ N(0, I_d).
+By Hermite addition, He_k((a ± w)/√2) = 2^{−k/2} Σ_m C(k,m) He_m(a) He_{k−m}(±w). So as d → ∞, given w,
+the pair (T(x), T(y)) is Gaussian with:
+* means (2^{−k/2}U, (−1)^k 2^{−k/2}U), where U = U_k(w) ∼ N(0,1);
+* variance 1 − 2^{−k} (`spread_var_coeff`);
+* covariance −(−1)^k 2^{−k} (`spread_cov_coeff`).
+
+So F_AA depends on z only through U. The Mehler kernel moves U to ρ^k U + √(1 − ρ^{2k}) ξ, at rate
+≤ kb (`mehler_rate_le`). Everything is one-dimensional, so it can be computed in log space down to
+α = e^{−295}. The normalisation is Z = 1.0000 throughout, which checks the reduction; the round-25
+finite-d values (k = 2, α = 0.1) are reproduced.
+
+**Numerics.** The table gives the worst one-sided loss over even k ≤ 24, at threshold log 1.05.
+
+| ℒ | 9.2 | 18.4 | 36.8 | 73.7 | 147 | 295 |
+|---|---|---|---|---|---|---|
+| worst k | 4–6 | 6 | 6 | 8 | 8 | 10 |
+| loss at b = 1/1024 | .0021 | .0027 | .0030 | .0036 | .0039 | .0045 |
+| loss at b = 1/64 | .034 | .044 | .050 | .058 | .066 | .073 |
+| loss / b (b = 1/1024) | 2.2 | 2.8 | 3.1 | 3.7 | 4.0 | 4.6 |
+
+* **Scaling.** Loss/b ≈ 0.48·log₂ℒ + 0.6, linear in b for small b. So b(0.05, ℒ) runs from about 1/43
+  at ℒ = 9 to about 1/93 at ℒ = 295.
+* **Universality in kb.** k = 10 at ℒ = 295 and k = 8 at ℒ = 74 have nearly equal tilt (mean g 1.14 and
+  1.11). Their losses at b = 1/256 are 0.0182 and 0.0145, a ratio of 1.26 against kb's ratio of 1.25.
+* **Worst degree.** It moves up by 2 for every factor of 4 in ℒ, i.e. k* ≈ log₂ℒ + O(1), matching the
+  budget.
+* **Large tilt is safe.** For k = 2 the loss tends to 0 as ℒ grows (mass sits far above the threshold).
+  Odd k cancel at first order: loss ≤ 0.055 even at b = 1/4, flat in ℒ.
+* **The linear case k = 1.** The loss grows like λ (0.032 → 0.135 at b = 1/64 as ℒ goes 2.3 → 18.4).
+
+**Angles (≥ 10).**
+1. *Level-k inequality.* For density α, W^{=k} ≤ (2eℒ/k)^k α² for k ≤ 2ℒ. This bounds the effective
+   degree only by O(ℒ), and that is tight, because halfspaces attain it. Halfspaces are a single new
+   character, i.e. k = 1 in the toy model, but in Hermite degree they are spread over all levels up to ℒ.
+   Even b ~ 1/ℒ does not follow: turning weights into a loss through Cauchy–Schwarz meets the amplitude
+   χ² ≤ e^ℒ. If b ~ 1/ℒ were available it would give B ≍ log ℒ ≍ log log N, Raghavan's shape. So Hermite
+   degree is the wrong measure; degree should be counted after removing O(1) linear (character)
+   directions.
+2. *Hypercontractivity on the lower tail* (Bonami/Nelson). It gives the same level-k bounds. On the
+   one-sided crossing event it adds nothing beyond angle 3.
+3. *KL change of measure on the crossing event.* loss ≤ (KL + log 2)/log(1/P_ν(crossing)), so it needs
+   crossing probability e^{−ℒ/δ}, i.e. b exponentially small. This fails badly, but it is the rigorous
+   fallback.
+4. *Threshold-height budget.* λ ≤ √(2ℒ), rigorous (Lean).
+5. *Exact one-dimensional reduction* for spread degree-k structure, with Lean coefficient identities.
+6. *Degree budget.* The coupling is ≤ η once 2^k ≥ 8ℒ/η² (Lean). Above that k the tilt is too small to
+   matter (the base mass of S tends to 0). Below it the loss is ≈ kb·ψ(θ_k) with k ≤ log₂(8ℒ/η²).
+7. *Universality in kb* (numerics, above). This is why the worst case is k ≈ log₂ℒ.
+8. *Wide-ℒ scan.* b(δ, ℒ) ≍ δ/log ℒ over a factor of 32 in ℒ. Constant b is **false** in the toy model.
+9. *Odd degree.* Cancels at first order; small loss.
+10. *Linear components (k = 1).* These are a single new character. Projecting KL(μ_A‖ν) onto the
+    direction gives mean shift m and a slab with gain ≥ e^{m²/2} at width ~1/m. That is paid in
+    `KmStepSupplyPaid` when e^{−C₀m²/2} ≤ 1/m, i.e. m ≥ m₀(C₀); for m < m₀ the loss is O(b). Heuristic,
+    not formalised.
+11. *Large tilt.* Contraction from θ to ρ^kθ stays above the threshold, so no loss (k = 2 numerics).
+12. *(G0-in) analytic input* (Priority 3). `bohr_conv_dens_close` turns box output into window output
+    σ′∗κ′, with σ′ = μ_{B_ρ} and κ′ a probability measure on B_δ, at additive cost
+    (|B_{ρ+δ}| − |B_{ρ−δ}|)/|B_ρ|. A multiplicative transfer needs this to be ≤ εα, i.e.
+    δ/ρ ≲ εα/rank. That is the same narrow-scale cost as the B′ = B_{cδα/dk} of Kelley–Meka and
+    Bloom–Sisask, but whether it fits the ledger's lam budget has not been checked.
+
+**End-to-end, conditional.** Suppose (G1-deg″) below holds with b ≍ δ/(1 + log ℒ), and
+`LogLogFreePaidStep` is generalised to an ℒ-dependent lam(ℒ) = (1+ℒ)^{−c}. That needs a new variant: the
+current one takes a constant lam₀. Then B = 5·10⁶⁰(1 + log(1/lam) + C₀) becomes ≍ log log ℒ_max
+≍ log log log N, giving r₃(N) ≤ N·exp(−c (log N)^{1/6} (log log log N)^{−1/6}). That would be a
+log log log shape. **It is not claimed.** It rests on an unproved general (G1-deg″), on the linear-component
+paid lemma, and on the ledger variant.
+
+Prior-art search (Dec 7):
+* Raghavan v3 (abstract says log log^{−1}, Theorem 1.4 says log log^{−1/6}).
+* Kelley–Meka, Bloom–Sisask, Bloom's survey page.
+* Krause–Mousavi–Tao–Teräväinen 2608.19525, Teräväinen–Wang 2603.09281. These have log log log bounds,
+  but for other problems (polynomial or prime configurations, k ≥ 4 in the primes).
+* Keevash–Lifshitz–Long–Minzer (sharp hypercontractivity for global functions).
+No 3AP bound of log log log shape was found, and none is claimed here.
+
+**Corrections.**
+* §85 said the numerics "show constant b suffices at tested ℒ". Superseded: over ℒ ∈ [9, 295], loss/b grows
+  like log ℒ, so constant b fails in the toy model.
+* §85 said the α = 0.01 decay in k was "not confirmed". That was a finite-d effect. In the d = ∞ limit,
+  mean g ∝ 2^{−k}λ² exactly up to small corrections (7.92, 1.96, 0.49, 0.12 at ℒ = 9.2, k = 2, 4, 6, 8).
+* §85's degree heuristic b ~ 1/log ℒ is now confirmed in the exact toy model. It is still not a theorem for
+  general A.
+
+**Precise remaining gap.**
+* **(G1-deg″).** For general A (any mixture of spread structures across degrees, not a single chaos), with
+  F ≤ 1/α: show loss ≤ C·b·(1 + log ℒ) + δ/2 after removing linear components by paid slab increments.
+  This needs (a) the linear-component paid lemma in Bohr form, and (b) a rigorous version of
+  "loss ≲ sup_k kb·ψ(θ_k)" valid beyond the one-chaos model.
+* **(G0-in′).** The multiplicative box-to-window transfer at δ/ρ ≍ εα/rank inside the ledger's lam budget.
+* **(G-chain).** A `LogLogFreePaidStep` variant with lam depending on ℒ.
+* **Full removal of log log via the Mehler route.** Ruled out in the toy model; would need a different
+  mechanism for spread degree-log ℒ structure (no Bohr increment is available for it).
+
+Scratch (uncommitted): scratch/r26/{exact.py, exact.out, exact_log.py, exact_log.out, build.log,
+audit.log, rag.html}.

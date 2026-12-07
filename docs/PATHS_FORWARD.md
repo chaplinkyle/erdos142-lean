@@ -793,6 +793,18 @@ Energy dichotomy is false (random sets); level-set increments are not Bohr. *Nex
 for spread even-degree structure, or show the degree budget λ ≤ √(2ℒ) ⟹ effective degree O(log ℒ) rigorously
 (gives log log log, not full removal).
 
+### 4ab. Degree budget and the toy-model scaling b ≍ δ/log ℒ (round 26, BJ §86)
+
+*Status.* Threshold height λ ≤ √(2ℒ), the Hermite-addition coefficients, the Mehler rate ≤ kb, the degree
+budget and the Bohr box-to-window transfer are in Lean (`DegreeBudget.lean`, 10 theorems).
+* *Toy model.* An exact d → ∞ reduction makes spread degree-k structure one-dimensional. Over
+  ℒ ∈ [9, 295] the tolerable b scales as δ/(0.48 log₂ℒ + 0.6): constant b fails, and the worst degree is
+  k ≈ log₂ℒ.
+* *Level-k.* Gives only effective degree O(ℒ) (halfspaces are extremal), i.e. at best Raghavan's shape.
+* *Next.* (G1-deg″) for general A; a paid slab-increment lemma for linear components; a ledger variant
+  with lam(ℒ); the multiplicative transfer at δ/ρ ≍ εα/rank.
+* *Conditional on all of these:* a log log log shape. Not claimed.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
