@@ -1609,3 +1609,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.alias_scale
 #print axioms Erdos142Lean.KelleyMeka.flat_octave
 #print axioms Erdos142Lean.KelleyMeka.octave_pigeonhole
+
+-- Erdos142Lean.KelleyMeka.CosetPair
+#print axioms Erdos142Lean.KelleyMeka.exp_add_exp_neg_ge
+#print axioms Erdos142Lean.KelleyMeka.gauss_pair_ge
+#print axioms Erdos142Lean.KelleyMeka.coset_ge
+#print axioms Erdos142Lean.KelleyMeka.coset_ratio_ge
+#print axioms Erdos142Lean.KelleyMeka.sum_log_le
+#print axioms Erdos142Lean.KelleyMeka.mul_log_div_le
