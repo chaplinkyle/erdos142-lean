@@ -1177,6 +1177,27 @@ irreducible inputs.
 *Next.* A joint anisotropic refinement over all intermediate frequencies at once, so the gains add while the cost
 is set by the worst direction. Test it on C1, C9 and C11.
 
+### 4ay. Joint split, cubic and sifting routes for intermediate frequencies; λ₀ sign erratum (round 49, BJ §109)
+
+*Status.*
+* *Lean.* `JointSplit.lean` (12 theorems): `norm_add_sq_of_orth`, `norm_sq_sum_orth`, `norm_sq_le_of_orth`,
+  `joint_energy_ge`, `joint_margin`, `cube_le_max_mul_sq`, `exists_large_of_cubic`, `amgm_cubic`, `moment_mono`,
+  `sift_paid_needs`, `quotient_paid_sharp`, `roth_below_frame`.
+* *Erratum X31.* λ₀ is slack: paid iff C₀·gain ≥ log₂K − log₂(1/λ₀). Round 48 added it. Re-priced, 18 of round
+  48's 34 single splits are paid at λ₀ = 1 and all 34 at λ₀ = ½.
+* *Exact ledger (λ₀ = 1, C₀ = 2).* Best single phase split is paid on every construction (+0.17 to +0.30), stable
+  in N along the C9 and C13 families. Joint product splits: −0.01 to +0.45, better than single only on C13.
+* *(1)* Joint sup gains are sub-additive (0.17–0.50 of the sum at L = 6). Energy increments add only when the
+  pieces are orthogonal (`joint_energy_ge`): measured ratio 0.60–1.95. With λ₀ < 1 a joint step also uses the
+  slack once instead of L times (`joint_margin`).
+* *(2)* Cubic bound 1.3–4.2× tighter than ℓ²ℓ²ℓ^∞ but vacuous; forced coefficient 10⁻⁹–3·10⁻⁴. Global Roth is
+  below the selected frame (−1.2 to −5.3 bits).
+* *(3)* KM sifting of the band needs C₀ ≈ 56–3000: cost p log(1/α) regardless of band energy.
+
+*Next.* (Int′): prove a uniform lower bound on the best in-frame single phase-split gain in terms of the deficit
+carried by intermediate frequencies, for arbitrary sets. Test less structured sets (random subsets of Behrend-type
+sets, C11-type thinnings at several densities) to see whether the positive margins survive.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

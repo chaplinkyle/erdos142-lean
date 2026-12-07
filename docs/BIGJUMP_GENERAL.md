@@ -13299,3 +13299,109 @@ t*, torsion orders, phase-class splits) and `n2.py` (deficit carried by intermed
   (`paid_each_of_max`). That is the next thing to test. The individual gains (up to 1.24 bits) suggest it could
   pay if they compound.
 * No improvement on Erdős 142 is claimed.
+
+## §109. Round 49: the ledger sign of λ₀ was wrong in round 48; with it fixed, single phase splits are paid on every construction, joint gains are sub-additive, and the cubic and sifting routes do not price the intermediate band
+
+*Lean.* `KelleyMeka/JointSplit.lean` (12 theorems, floor 1444 → 1456): `norm_add_sq_of_orth`, `norm_sq_sum_orth`,
+`norm_sq_le_of_orth`, `joint_energy_ge`, `joint_margin`, `cube_le_max_mul_sq`, `exists_large_of_cubic`,
+`amgm_cubic`, `moment_mono`, `sift_paid_needs`, `quotient_paid_sharp`, `roth_below_frame`. Numerics (uncommitted):
+`scratch/r49/n1.py` (joint product splits and joint Bohr windows, exact ledger), `n2.py` (cubic bounds, Roth on the
+strongest intermediate frequency, KM sifting of the band), `n3.py` (energy additivity), `n4.py` (re-pricing of
+round 48 and scaling along the C9 and C13 families).
+
+**Headline (correction first).**
+* **Erratum X31.** The paid condition is ρ′ ≥ λ₀(α/α′)^{C₀}ρ, i.e. a split of relative frame size x with gain g is
+  paid iff C₀·log₂g ≥ log₂(1/x) − log₂(1/λ₀) (§16, "Exact requirement"). Round 48 priced a K-class split at
+  (log₂K **+** log₂(1/λ₀))/C₀. The correct price is (log₂K **−** log₂(1/λ₀))/C₀. At λ₀ = ½, C₀ = 2 every round-48
+  cost was overstated by 1 bit. Round 48's `quotient_paid` is still true, but it proves the stronger q/λ ≤ (1+δ)^C;
+  the sharp form q·λ ≤ (1+δ)^C is `quotient_paid_sharp`. The λ₀ terms in §105/§106 bound the gain *in the unpaid
+  branch* from above, where the + sign gives a weaker but still valid bound.
+* **Re-priced (n4a).** Of the 34 single splits in round 48's table, 18 are paid at λ₀ = 1 (no slack) and 34 at
+  λ₀ = ½. Round 48 reported none. Its "best margins −0.12 and −0.26" become +0.38 and +0.24 at λ₀ = 1.
+* Because the round-48 gains used a tiny cell threshold (den > 10⁻³), round 49 re-measures with the **exact ledger**:
+  for every class and translate, margin = log₂(dens/M*) − log₂(1/den)/C₀, with den the window mass of the class at
+  that translate and λ₀ = 1 (the strictest choice; any constant λ₀ < 1 adds log₂(1/λ₀)/C₀ of slack). All figures
+  below are in this form.
+* **Single splits are paid on every tested construction** (best single margin at λ₀ = 1, C₀ = 2): C1 +0.20,
+  C9 +0.17 (rank 1) and +0.19 (after 2 rounds), C11 +0.25, C13 +0.28 to +0.30. Along the C9 family (n = 6…10,
+  N up to 118 099) the best single margin is +0.17 at every size; along C13 (k = 5…8, N up to 131 073) it is
+  +0.27 to +0.29. **This is a property of these structured constructions, not a proof for arbitrary sets.**
+* **Joint gains do not add.** The joint-split gain saturates at 0.6–1.9 bits while the sum of single gains grows
+  to 1.7–5.0 bits (ratio 0.17–0.50 at L = 6). The joint margin beats the best single margin only on C13.
+* **(2) The cubic route** gives a bound 1.3–4.2 times smaller than the ℓ²·ℓ²·ℓ^∞ bound but still vacuous
+  (1.35–83 against carried deficits 0.12–0.43), so the coefficient it forces is 10⁻⁹–3·10⁻⁴. A global Roth step on
+  the strongest intermediate frequency has gain below the selected frame (−1.2 to −5.3 bits).
+* **(3) KM sifting of the band** needs C₀ ≈ 56–3000 at p = 2, 4, 8: its cost α^{O(p)} is set by α, not by the
+  band energy, and small band energy makes the increment smaller.
+* No improvement on Erdős 142 is claimed.
+
+### 109.1 Ledger sign (erratum X31)
+
+1. *Sign.* ρ′/ρ = x ≥ λ₀(α/α′)^{C₀} ⇔ g^{C₀} ≥ λ₀/x ⇔ C₀ log₂ g ≥ log₂(1/x) − log₂(1/λ₀). A constant λ₀ < 1 is
+   slack, not cost. Formal: `quotient_paid_sharp` (if log(qλ) ≤ Cδ/2 and 0 ≤ δ ≤ 1 then qλ ≤ (1+δ)^C) and
+   `sift_paid_needs` (a paid sifting step forces C log(1+e) ≥ m log(1/α) − log(1/λ)).
+2. *Consequence for joint splits.* With slack c = log₂(1/λ₀), `joint_margin` gives
+   joint margin = Σ single margins − (L−1)c/C₀ when gains add. A joint step uses the per-step slack once, L separate
+   steps use it L times. So, even when gains add, a joint split is no better than L separate steps once λ₀ < 1.
+   Round 48 expected the opposite (it treated λ₀ as a cost that a joint step would share).
+3. *Asymptotic reading.* λ₀ only enters the final bound additively (B = 1 + log(1/λ₀) + C₀,
+   `km_card_lt_exp_of_paid_supply`). So a split into O(1) effective classes whose gain stays ≥ c > 0 uniformly is
+   paid for some constant λ₀. The real question is a *uniform* lower bound on the gain, not the constant.
+
+### 109.2 (1) Joint anisotropic split
+
+4. *Product of phase classes (n1).* Top L ∈ {1,2,3,4,6} intermediate frequencies (one per ± pair), K ∈ {2,4} classes
+   each, K^L ≤ 256 classes. Best joint margins (λ₀ = 1, C₀ = 2): C1 −0.01; C9 +0.17 (that is the L = 1 split;
+   L = 2 gives +0.01) and +0.02 after 2 rounds; C11 +0.21 (L = 2, K = 4); C13 +0.45 (L = 4, K = 2) and +0.41 after
+   2 rounds. Against the best single margins (+0.20, +0.17/+0.19, +0.25, +0.30/+0.28) the joint split is better
+   only on C13.
+5. *Sub-additivity of the sup gain.* Joint gain against the sum of the L single gains at L = 6: C1 0.63/1.72,
+   C9 0.68/1.91, C11 0.84/5.00, C13 1.92/3.82 and 1.63/4.26. The gain is a maximum over cells and translates; one
+   cell cannot sit on the favourable phase of every direction at once. The best cell has den 0.13–0.42, so the
+   effective index 1/den is 2.4–7.7, far below K^L. **The price is set by the actual cell, not by K_total.**
+6. *Energy additivity (n3).* Increment of the smoothed conditional energy, joint against the sum of singles:
+   K = 2: 0.79–1.12 (C1, C9, C11) and 1.33–1.95 (C13); K = 4: 0.60–0.87. So the proposed inequality
+   "joint energy increment ≥ Σ single increments" holds for C13 and for L = 2 with K = 2, and fails otherwise.
+   It does hold when the single increments are mutually orthogonal and orthogonal to the base
+   (`joint_energy_ge`, via `norm_sq_sum_orth` and `norm_sq_le_of_orth`); smoothed phase classes of related
+   frequencies (e.g. r and 2r, or neighbours) are not orthogonal, which is where it fails.
+7. *Joint Bohr window.* Adding the L directions to the window at radius s ∈ {1/16, 1/64, 1/256}: best margins
+   −0.09 (C1, C9), 0.00 (C9 rank 1, C11), +0.06 and +0.05 (C13). Never better than the product split.
+
+### 109.3 (2) Cubic quantities
+
+8. *Cubic bound.* With ĥ the intermediate part (ĝ(1 − Ŵ) on I) and ĝ the normalised transform, Hölder gives
+   |carried| ≤ 3‖ĥ‖₃‖ĝ‖₃² (each term has one ĥ factor; `amgm_cubic` gives the cube form a²b ≤ (2a³ + b³)/3).
+   Values: 1.35–83 against carried 0.12–0.43 (ratio 0.00–0.10). The same expression in ℓ²·ℓ²·ℓ^∞ form is 5.5–158,
+   so the cubic bound is 1.3–4.2× tighter but still vacuous: for these sets ‖ĝ‖₃ is large because of many
+   coefficients near 0.47 (C9) or 0.69 (C13).
+9. *ℓ³ ≤ ℓ^∞ℓ² (`cube_le_max_mul_sq`, `exists_large_of_cubic`).* Holds with slack 0.29–0.90. The coefficient it forces
+   from the carried deficit is 10⁻⁹ to 3·10⁻⁴, while the actual max |ĥ| on I is 0.05–0.48. The chain loses the
+   ‖ĝ‖₃² factor twice.
+10. *Roth on the strongest intermediate frequency.* Normalised coefficient η = 0.47–0.69 gives the textbook increment
+    α(1 + η/4), 0.16–0.23 bits over α. But the frame selected at t* already has density M*α with M* = 2.5–46, so
+    the gain over the frame is −1.2 to −5.3 bits (`roth_below_frame`). A Roth step must run *inside* the selected
+    frame, where it is the single phase split of item 4, not a separate route.
+
+### 109.4 (3) KM physical-space sifting of the band
+
+11. *Band autocorrelation (n2).* c = h ∘ h for the intermediate band has ‖c‖_∞ = B_int (0.16–12.9), ‖c‖_p = 0.01–4.9
+    for p = 2, 4, 8, much smaller than for the full balanced function (1.6–70). Spectral positivity E c³ ≥ 0 holds
+    (c has coefficients |ĥ|²). `moment_mono` is the power-mean step ‖c‖₂^{2k} ≤ ‖c‖_{2k}^{2k}.
+12. *Price.* Modelling the sifted frame at relative density α^{2p} with increment 1 + ‖c‖_p/2, the C₀ needed
+    (`sift_paid_needs`, λ₀ = 1) is 56–3000 across constructions and p. Sifting at constant p is never paid at
+    C₀ = 2: its cost is p·log(1/α), independent of the band, and a small band makes the increment smaller.
+    So the small energy of the band hurts this route.
+
+### 109.5 Remaining gap
+
+* **(Int′)**: after the sign fix, intermediate frequencies are *not* an obstruction on any tested construction: a
+  single phase split is paid with margin +0.17 to +0.30 at λ₀ = 1, stable in N along two families. What is missing is
+  a **proof** that, for an arbitrary set whose intermediate band carries deficit H_int, some split into O(1)
+  effective classes inside the selected frame has gain ≥ (log₂(1/den) − log₂(1/λ₀))/C₀, uniformly in N and along
+  the iteration.
+* The routes tried do not give it: energy increments roughly add but the sup gain does not (items 5–6); the cubic
+  bound forces only tiny coefficients (items 8–9); Roth outside the frame is below M* (item 10); KM sifting costs
+  p log(1/α) (item 12).
+* The constructions are highly structured (Cantor-type and lifted sets), so their positive margins are weak
+  evidence. No improvement on Erdős 142 is claimed.

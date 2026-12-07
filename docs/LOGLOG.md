@@ -996,6 +996,14 @@ quotient when it has torsion) costs about log K/C₀ under the per-direction led
 `paid_each_of_max`). That is cheaper than a Roth step when Kδ < 1, but no single split paid in the tests. The open
 question is whether one joint split over all of them pays. No improvement is claimed.
 
+*Round 49 (BJ §109).* Correction first: round 48 counted the constant λ₀ as a cost when it is slack (a split is
+paid iff C₀·gain ≥ log₂K − log₂(1/λ₀)), so its "no split pays" verdict was wrong. Re-measured with the exact
+ledger and no slack at all, splitting the frame by the phase of one intermediate frequency is paid on every test
+construction, with a margin that does not shrink as N grows. Splitting by many intermediate frequencies at once
+does not help: the gains do not add (`joint_energy_ge` says energy gains add only for orthogonal pieces). Cubic
+(ℓ³) bounds and Kelley–Meka sifting do not price the band either. What is missing is a proof that a paid split
+exists for every set, not just the structured examples. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1030,6 +1038,8 @@ question is whether one joint split over all of them pays. No improvement is cla
 | X28 | BJ §105 (round 45) | The suggested potential "log-energy (or KL) at a fixed reference scale plus rank" does not work: at the deficit scale it saturates at log₂(1/α) after 1–3 absorption rounds, while J′ keeps falling with ΔΦ = 0. The selection value V (which already includes t*) is the candidate that behaved monotonically. | BJ §106.4 |
 | X29 | BJ §106 (round 46) | (i) "V was nondecreasing in all five constructions" holds for greedy absorption only. With random added frequencies V fell twice (C12 −0.134, C13 −0.043), so V is monotone only up to one octave (−1/C₀), and then only for frequencies that equidistribute on the old frame. (ii) The C12 "0.013 rise at J′ = 2" is an artefact: C12 has a 3AP surplus (raw deficit −3.887) and nothing hidden in that round (energy gap 0.028 bits). It is not a near-counterexample. | BJ §107.1, §107.3 |
 | X30 | BJ §107 (round 47) | Round 47 named (Depth-energy) and far absorbed frequencies as the two irreducible inputs. The round-48 measurements change the emphasis: after absorption most hidden *energy* is in far frequencies, but 29–100% of the hidden *deficit* is carried by intermediate frequencies with little energy. So an energy bound (Depth-energy) would not by itself control the deficit, and absorbing far frequencies alone does not remove it. | BJ §108.3 |
+| X31 | BJ §108 (round 48), PATHS_FORWARD 4ax, LOGLOG round-48 note, `Intermediate.quotient_paid` | Round 48 priced a K-class split at (log₂K + log₂(1/λ₀))/C₀ and reported that no single split paid at C₀ = 2. The paid condition ρ′ ≥ λ₀(α/α′)^{C₀}ρ makes λ₀ slack: the price is (log₂K − log₂(1/λ₀))/C₀. Re-priced, 18 of the 34 round-48 splits are paid at λ₀ = 1 and all 34 at λ₀ = ½; the exact ledger confirms paid single splits on every construction. `quotient_paid` remains true but is not sharp (`quotient_paid_sharp`). The λ₀ terms in §105/§106 are upper bounds in the unpaid branch and remain valid. | BJ §109.1 |
+| X32 | BJ §108.5 (round 48) | Round 48 said the individual split gains "suggest it could pay if they compound" and that a joint split's gains add while the worst direction sets the cost. Measured joint gains are sub-additive (0.17–0.50 of the sum at L = 6), and with λ₀ as slack a joint step uses it once instead of L times (`joint_margin`). The joint split beats the best single split only on C13. | BJ §109.2 |
 
 ---
 
