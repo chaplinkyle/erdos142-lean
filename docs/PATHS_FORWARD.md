@@ -984,6 +984,23 @@ the energy of sifted sets for sets without a paid step.
 *Next.* An iteration-ready version of the scale-mixture dichotomy (density monotone under restart); L3
 without ρ·dim²; Behrend-type fine-deficit tests relative to a window.
 
+### 4am. (Fine-Θ): maximal-scale selection and the source of d² (round 37, BJ §97)
+
+*Status.*
+* *Lean.* `ScaleSelect.lean` (6 theorems): the restart identity; the iterated step bound; maximal-scale
+  marginal comparability (`max_scale_marginal`); potential counting; total variation of mixture shifts;
+  averaged semigroup annihilation (`semigroup_annihilate`).
+* *L1.* Re-mixing the increment branch fails in general (exact restart identity). One-shot maximal-scale
+  selection gives dimension-free marginal comparability in a single frame. N1: min log marginal ratio ≥ −0.082
+  up to d = 10⁴, where the pure window reaches −13.9. Product mixtures lose K-fold across frame blocks.
+* *L3.* Sanders' d² (Proposition 4.2) is two regularity uses (Lemmas 4.4 and 4.8). The theta semigroup makes
+  averaged annihilation dimension-free, but this needs intersections to behave (model: Brascamp–Lieb; ℤ/N
+  evidence at d ≤ 3).
+* *Open:* (L1-frame), (Int-Θ), (L2-high), F3.
+
+*Next.* Combined-frame re-mixing after a frequency step; an (Int-Θ) proof or counterexample in ℤ/N at
+moderate rank.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

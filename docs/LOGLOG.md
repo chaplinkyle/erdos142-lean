@@ -899,6 +899,14 @@ Through Croot–Sisask these meet three rank-dependent lines (regularity, iterat
 exactness handles only part of the iteration line. An exponential scale mixture of theta windows gives
 a dimension-free one-sided regularity *dichotomy*, not yet a paid step. No improvement is claimed.
 
+*Round 37 (BJ §97).* In a single frame, the first rank-dependent line (regularity) closes in the Gaussian
+model. The fix is to choose the mixture's starting scale by maximising density times a mild scale bonus
+(Lean: `max_scale_marginal`), which makes the marginal comparison dimension-free and the zoom paid. The
+audit of Sanders' local Chang shows that its d² is two more uses of the same regularity. One becomes
+dimension-free in averaged form via the theta semigroup (Lean: `semigroup_annihilate`). The other is the
+same marginal comparison. What remains for ℤ/N is (L1-frame), (Int-Θ), (L2-high) and F3. No improvement
+is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -921,6 +929,7 @@ a dimension-free one-sided regularity *dichotomy*, not yet a paid step. No impro
 | X16 | BJ §93 (round 33) | Said the regenerating cascade gives the log log log shape "conditional on realisability" and that constant-b loss ∝ k forces b ∝ 1/k. Both hold only for a scheduler that sifts the unsmoothed μ_A∘μ_A at p ≍ ℒ. In the d → ∞ model the cascade is 3AP-invisible and smoothing before sifting removes it | Corrected in BJ §94 |
 | X17 | BJ §94 (round 34) | (Smooth-sift)(i) used the current window W_t as the smoothing kernel. That is false (at rank 0, 1_A ∗ W_t ≡ α; Behrend sets keep no deficit at any tested scale), and N3 ignored re-roughening of sifted products (factor 1 + m_eff). Corrected target: (CS-Θ, L¹) + (Energy) | Corrected in BJ §95 |
 | X18 | BJ §95 (round 35) and earlier CS remarks | (Energy) was listed as half of the gap; for smoothed functions it is moot (flat lemma `ap3_flat`; smoothed sifting is a dichotomy). "CS shrinks old directions by ε/rank" is refined into three lines L1 (regularity; Bloom–Sisask ρ ≈ cδα/(dk)), L2 (k-fold iteration), L3 (local Chang); the scale-mixture fix for L1 gives a dichotomy, not a paid step | Corrected in BJ §96 |
+| X19 | BJ §96 (round 36) | The mixture marginal "decays like a power of d" only for a fixed start; with maximal-scale selection it is dimension-free in a single frame (`max_scale_marginal`, N1). The L3 loss is two regularity uses (Sanders Lemmas 4.4 and 4.8), not an independent obstruction; what remains is (L1-frame) and (Int-Θ) | Corrected in BJ §97 |
 
 ---
 

@@ -12268,3 +12268,107 @@ dichotomy (item 2). §95 (6) and earlier rounds' "standard CS shrinks old direct
 the ε/rank comes from three lines (L1 regularity, with ρ ≈ cδα/(dk) in Bloom–Sisask Theorem 5; L2 k-fold
 iteration; L3 local Chang conversion), and theta exactness alone fixes only part of L2. The
 scale-mixture fix for L1 sketched while working this round is a dichotomy, not a paid step (N1).
+
+
+## §97. Round 37: (Fine-Θ) — maximal-scale selection for L1, and where Sanders' d² comes from (L3)
+
+**Progress (Lean, `ScaleSelect.lean`, 6 theorems, axiom-clean).**
+* `geom_restart`: the exact restart identity r·Σ_{u<n} α(u+1)rᵘ = Σ_{u≤n} α(u)rᵘ − α(0).
+* `iter_step_ge`: r·D(u+1) ≤ D(u) for all u implies rʲ·D(u+j) ≤ D(u).
+* `max_scale_marginal`: if m maximises D·w on [0,n], then for j ≤ k ≤ m,
+  r^{k−j}·(w(m−k)/w(m))·D(m−k) ≤ D(m−k+j).
+* `potential_count`: a gain of (1+η) per step with x₀ ≥ 0 and xₙ ≤ 1 gives (1+η)ⁿx₀ ≤ 1.
+* `shift_tv_antitone`: Σ_{u<n} |π(u+1) − π(u)| = π(0) − π(n) for antitone π.
+* `semigroup_annihilate`: e^{−sq} ≥ κ implies 1 − e^{−s′q} ≤ (s′/s)·log(1/κ).
+
+**(1) L1: iteratable form.**
+1. *Re-mixing the increment branch (idea 1): no in general.* By `geom_restart`, D(u+1) = (D(u) − (1−r)α(u))/r.
+   Restarting the mixture one step later lowers its density exactly when the pure window at u is denser
+   than the mixture, which is the increment branch. For a density decreasing in scale (ball-like sets),
+   every later restart lowers D. So no bound of the form "density drops by at most (1 − b/δ)" holds.
+2. *Large η (idea 2).* The increment branch gains a factor 1+η and `potential_count` bounds the number of
+   such steps by log(1/α)/log(1+η₀). But each step lands on a pure window, which must be re-mixed (item 1).
+   So a restart count alone does not iterate.
+3. *Other weights (idea 3).* No mixture has a b√d term. Because μ_π ∗ θ_b = μ_{π(·−b)} exactly, the shift's
+   total variation is ‖τ_bπ − π‖₁, which is 2(1−r) ≤ 2b/δ for the exponential weight (`shift_tv_antitone`)
+   and ≤ 2b·max π for any unimodal weight. Round 36's framing ("a weight with no b√d term") was off: the
+   one-sided loss always sits in the boundary layer where π increases. That layer is [s₀, s₀+b) for the
+   exponential weight and [s₀, mode] for Gamma(k), where the boundary mass is O((b/δ)^k) but the layer is
+   wider. Changing the weight does not remove it.
+4. *What works in a single frame: one-shot maximal-scale selection.* Let the ambient window be an
+   exponential mixture starting at scale u_amb. Pick u* maximising Φ(u) = log D(u) + κ·log s_u over
+   u ≤ u_amb, and start the working mixture at u₀ = u* − k.
+   * By `max_scale_marginal`, every shifted marginal D(u₀+j), j ≤ k, is ≥ r^{k−j}(s_{u₀}/s_{u*})^κ·D(u₀). This
+     is dimension-free.
+   * Since w = s^κ is increasing, D(u*) ≥ D(u_amb), so D(u₀) ≥ r^k·D(u_amb): density is not lost.
+   * The zoom from u_amb to u₀ gains density ≥ r^k(s_amb/s_*)^κ against a per-direction shrink
+     (s₀/s_amb)^{1/2}. In the model this is a paid step with C₀ = 1/(2κ), provided s_* ≥ 2kb.
+   * N1 (Gaussian radial model, δ = 0.5, b = 0.01, k = 4, κ = 1, d = 10…10⁴; ball, thin shell, radial bias,
+     outer shell): min_j log marginal ratio ∈ [−0.082, +0.020], always above the proved bound (−0.12 to
+     −0.17). The pure window at the ambient scale reaches −13.9 at d = 10⁴. Two d = 10⁴ shell cases underflowed
+     (NaN) and are not evidence.
+5. *Caveats.* (a) The ambient must itself be a single-parameter mixture, so the iteration has to carry mixtures,
+   not pure windows. (b) After a frequency step the frame changes. With product (multi-block) mixtures the
+   loss adds over the K blocks (N2: K·4·log r), which brings back a rank-type dependence on the number of
+   frame blocks. Avoiding it needs each step to re-mix in a single parameter over the combined frame, and
+   needs the KM increment to land on such a mixture. (c) Aliasing (F3) in ℤ/N.
+
+**(2) L3: where Sanders' d² enters.** The source is Sanders, "Additive structures in sumsets" (arXiv math/0605520),
+Proposition 4.2 (local Chang): |Λ| ≪ ε^{−2}·log L and δ′ ≫ δηε²/(d²·log L), with L = ‖f‖₂²/‖f‖₁². It is
+assembled from two lemmas:
+* Lemma 4.4 (local dissociativity count) passes to a regular β′ at radius δ′ ≫ δ/(dk). The d is
+  regularity, used so that β ∗ β′ ≈ β.
+* Lemmas 4.3 and 4.8 annihilate ⟨Λ⟩ + {γ : |β̂(γ)| ≥ η′} pointwise on B(Γ∪Λ, δ′) with
+  δ′ ≫ min{η/|Λ|, η′ηδ/d}. The η/|Λ| is the ℓ¹ triangle inequality on the new characters and touches only
+  new directions. The η′ηδ/d is regularity again (Lemma 3.3: ‖(y+β) − β‖ ≪ dδ′/δ).
+
+So d² is two uses of translation regularity (L1-type), one per lemma. The theta replacements:
+* *Lemma 4.8's d.* Pointwise annihilation of a frame-near γ₀ is replaced by averaged annihilation, which is
+  exact for theta windows and dimension-free (`semigroup_annihilate`). For L² arguments the averaged form is
+  enough, since ‖f − f∗ν‖₂² = Σ|f̂|²|1 − ν̂|², and E_ν|1 − γ₀| ≤ (2(1 − Re ν̂(γ₀)))^{1/2} costs only a square
+  root. N3: the averaged deficit is 0.104 or 0.011 at s′/s = 0.1 or 0.01 for every d, while the pointwise sup
+  over the typical set saturates (→ 2) as d grows.
+  The catch is that ν is the *intersection* θ^Γ_{s′}·θ^Λ_σ, not θ^Γ_{s′}. In the Gaussian model, adding
+  frames only lowers the variance (Loewner/Brascamp–Lieb ordering of covariances; N3 max ratio 0.9998
+  over 200 random frames). In ℤ/N this is a separate claim, (Int-Θ). N4 (ℤ/20011, d ≤ 3, wrapped-Gaussian
+  windows): 47 of 47 trials had intersection deficit ≤ frame deficit (median ratio 0.21). That is evidence
+  only, at tiny rank.
+* *Lemma 4.4's d.* This is the marginal comparability of L1, handled by maximal-scale selection in a single
+  frame. The counting step itself is `window_moment_le`.
+* *Bloom–Sisask spectral boosting* ("Breaking the logarithmic barrier", arXiv 2007.03528) improves the
+  *strength* of the increment ([δ, d] quality) using additive structure of the spectrum. It runs on the same
+  Bohr machinery and does not address the radius loss. I did not read Schoen–Sisask this round, so no comparison
+  is made.
+
+**(3) Conditional assembly (model).** The pieces are: smoothed sifting and the flat lemma (§96);
+low-moment Croot–Sisask relative to mixtures (L2 in its L¹ form, k = O(log 1/ε)); L1 by maximal-scale
+selection; and L3 by averaged semigroup annihilation plus Loewner. In the single-frame Gaussian model,
+each KM step would then add poly(ℒ) frequencies, shrink old directions by a constant and gain density
+(1+cε). That is the shape of `LogLogFreePaidStep`. This is a model-level assembly, not a proof.
+
+**Remaining gap (precise), for ℤ/N.**
+> **(L1-frame)** Carry a single-parameter scale mixture across frequency steps. Re-mix over the combined
+> frame Γ ∪ Λ so that the increment found by the KM step lands on a combined-frame mixture, with no loss
+> that adds over frame blocks.
+> **(Int-Θ)** Averaged annihilation under intersections in ℤ/N: if θ̂^Γ_{s}(γ₀) ≥ κ, then
+> 1 − Re ν̂(γ₀) ≤ C·(s′/s)·log(1/κ) for ν ∝ θ^Γ_{s′}·θ^Λ_σ. The model analogue is Brascamp–Lieb.
+> **(L2-high)** Confirm that no step needs high-moment Croot–Sisask (k ≍ ℒ). §96's smoothed lifting needs
+> only p = O(log(1/ε)/ε), but Part 1 still starts from the raw 1_A.
+> **(F3)** Aliasing of theta windows in ℤ/N.
+No improvement is claimed.
+
+**Angles (≥ 10).** 1 exact restart identity (Lean); 2 re-mixing the increment branch (fails in general);
+3 large-η increment counting (Lean `potential_count`, does not iterate alone); 4 TV of mixture shifts,
+dimension-free (Lean); 5 Gamma/polynomial weights (boundary layer moves, not removed); 6 maximal-scale
+selection (Lean, N1); 7 paid-zoom accounting C₀ = 1/(2κ); 8 multi-block frames (N2, K-fold loss);
+9 Sanders Proposition 4.2 / Lemmas 4.3, 4.4, 4.8 line audit; 10 averaged vs pointwise annihilation
+(Lean, N3); 11 intersections in the model (Loewner/Brascamp–Lieb); 12 intersections in ℤ/N (N4);
+13 Bloom–Sisask spectral boosting comparison; 14 conditional assembly.
+
+**Correction (X19).** §96 said the mixture's marginal ratio "decays like a power of d" and that the
+scale-mixture dichotomy is not iteration-ready. The first statement holds only for a mixture with a fixed
+start. With the start chosen by maximal-scale selection, the marginal comparison is dimension-free in a
+single frame (`max_scale_marginal`, N1). The obstruction moves to frame changes (L1-frame). §96 also
+attributed the L3 loss to "local Chang without ρ·dim²". The audit of Sanders' Proposition 4.2 shows that
+d² is two uses of regularity (Lemmas 4.4 and 4.8), so L3 is L1-type except for the intersection step
+(Int-Θ).
