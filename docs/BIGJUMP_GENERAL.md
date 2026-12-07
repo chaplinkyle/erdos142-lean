@@ -13219,3 +13219,83 @@ random absorption, rank-charged V, C12 diagnostics), uncommitted.
 * **Far absorbed frequencies** (F3-base′ / equidistribution), for V-monotonicity up to one octave. Intermediate
   frequencies are exactly where both fail.
 * No improvement on Erdős 142 is claimed.
+
+## §108. Round 48: intermediate frequencies hold little energy but much of the hidden deficit; anisotropy and quotients price them at log K, which the tests do not pay
+
+*Lean.* `KelleyMeka/Intermediate.lean` (6 theorems, floor 1444): `paid_each_of_max`, `quotient_paid`,
+`log_q_lt_log_inv`, `exp_neg_comb`, `comb_var_scale`, `energy_split`. Numerics: `scratch/r48/n1.py` (classes at
+t*, torsion orders, phase-class splits) and `n2.py` (deficit carried by intermediate frequencies), uncommitted.
+
+**Headline.** The crux does **not** close, but it is now measured.
+* After 1–3 absorption rounds, intermediate frequencies (0.1 < Ŵ_{t*} < 0.9) hold only 4–21% of the unpaid energy,
+  yet they carry 29–100% of the hidden deficit (C1, C9, C11).
+* So (c), "small energy ⇒ small deficit", fails. The band bound 3√(B_int·E) is vacuous (6–40 against deficits
+  ≤ 0.9), because E is the raw energy, up to 1/α.
+* (a) and (b) coincide. Under the per-direction ledger, absorbing an intermediate frequency by splitting the window
+  into K phase classes (K = q for torsion) costs (log₂K + log₂(1/λ₀))/C₀, which is cheaper than the Roth cost
+  log(1/δ) when Kδ < 1. But no single split was paid in the tests: gains 0–1.24 bits against costs 1.0–2.08.
+
+### 108.1 (a) Anisotropic selection
+
+1. *Product windows.* In the torus model, W_{(u_i)} = ∗_i ν_{b_i e_i}^{∗u_i} (one 1D window per direction) is an exact
+   semigroup in each u_i separately, with Ŵ = Π_i ν̂_{b_i e_i}^{u_i}. On ℤ/N the cross-alias terms are the
+   round-43 quantity A per direction, so (F3-base′) applies per direction.
+2. *Annihilating a combination.* For γ ≈ Σ m_kγ_k the Gaussian annihilation factorises,
+   e^{−2π²Σm_k²s_k} = Π_k e^{−2π²m_k²s_k} (`exp_neg_comb`). Shrinking the scales on supp(m) by t shrinks the phase
+   variance by t (`comb_var_scale`). So an intermediate γ (Σm_k²s_k ≍ 1) becomes annihilated after shrinking only the
+   directions in supp(m) by a factor ≍ ‖m‖⁻², or becomes far after enlarging them.
+3. *Ledger.* Under the per-direction ledger an anisotropic zoom is paid in every direction once the gain pays the
+   most-shrunk one (`paid_each_of_max`). The cost is log(shrink)/C₀, independent of |supp m|. **Joint anisotropic
+   selection keeps the per-direction ledger**, with a cost set by the single worst direction.
+4. *But it costs depth in supp(m).* A shrink by ‖m‖⁻² is about 2·log₂‖m‖ octaves in those directions: the same depth
+   question, now localised to the support.
+
+### 108.2 (b) Quotients
+
+5. *Torsion type.* If qγ is annihilated at t* (n1 tests Ŵ_{t*}(qγ) ≥ 0.9 for q ≤ 16), then γ·x clusters near the q
+   residues j/q on the window, and splitting into the q phase classes is a coset refinement of index q. The cost is
+   log₂q in log-volume, i.e. one direction shrunk by q.
+6. *Gain and price.* The class densities are uneven, with L¹ variation ≳ |ĥ(γ)|/α (round 47:
+   `abs_coeff_le_l1`, `exists_ge_half_l1`), so the best class gains 1 + δ. That is paid once C₀δ/2 ≥ log(q/λ₀)
+   (`quotient_paid`). This is cheaper than a new direction at radius δ exactly when qδ < 1
+   (`log_q_lt_log_inv`). **For torsion-type frequencies the quotient beats the Roth step.**
+7. *How common is torsion?* Rare in the tests. Among the top 6 intermediate frequencies of each case, only C11
+   after 2 rounds had q = 9 (two frequencies); all others are spread type (no q ≤ 16).
+8. *Spread type.* For q = 1 with phase variance ≍ 1, the cheapest split is into K arcs, costing log₂K/C₀ with
+   K ≍ 1/δ to make e(γx) nearly constant. That is the Roth price again.
+9. *Event count.* Each quotient multiplies the lattice index by q. The number of events with q ≥ 2 is at most
+   log₂ of the total index, which is bounded by the log-volume budget, not by the rank. That bound is not O(1).
+
+### 108.3 (c) Energy of intermediate frequencies
+
+10. *Energy share (n1, at t* after 2 greedy rounds).* Unpaid energy Σ|1̂_A|²(1 − Ŵ²), split as annihilated /
+    intermediate / far: C1 0.02/0.17/0.82; C9 0.00/0.04/0.96; C11 0.01/0.21/0.79; C13 0.00/0.06/0.94
+    (`energy_split`). Before any absorption the share is 0–6%. **Most hidden energy is in far frequencies.**
+11. *Deficit share (n2).* H_tot against the deficit with the intermediate part of h removed:
+    * C1 after 2 rounds: 0.882 of which 0.350 intermediate (40%); after 3: 49%.
+    * C9 after 1, 2, 3 rounds: 29%, 30%, 32%.
+    * C11 after 1, 2, 3 rounds: 84%, 53%, about 100%.
+    * C13 has no hidden deficit (H ≈ 0), so it is excluded.
+    * After one round, removing the intermediate part can *raise* the deficit (C1 −0.43, C9 −0.42), because the
+      form is cubic and the parts interact.
+12. *(c) is false as stated.* The alias increment does not depend on A. In n1 its correlation with the energy share
+    over intermediate frequencies is −0.19 … +0.16. The band bound 3√(B_int·E) gives 6.6–40.9, against the actual
+    0.12–0.35: vacuous. **Intermediate frequencies are deficit-dense: little energy, much deficit.**
+
+### 108.4 (d) Tests of the splits
+
+13. *Phase-class splits on the top intermediate frequencies (n1, C₀ = 2, λ₀ = ½).* Best-translate gains:
+    C1 0.02–0.67 bits (K = 2, cost 1.0); C9 0.00–0.88 (cost 1.0); C11 1.05–1.10 (K = 4 or 9, cost 1.5–2.08);
+    C13 0.33–1.24 (cost 1.0–1.5). **None paid.** The best margins were −0.12 (C9, K = 2) and −0.26 (C13, K = 4).
+    With C₀ ≥ 3 several would pay (the cost scales as 1/C₀), but a larger C₀ inflates the budget.
+
+### 108.5 Remaining gap
+
+* **(Int)**: the intermediate frequencies at t* carry a large share of the hidden deficit with little energy.
+  Absorbing them one by one (anisotropic or quotient) costs log K per frequency at fixed C₀, which is not paid in
+  the tests.
+* A route would need a *joint* split over all intermediate frequencies, i.e. a single anisotropic refinement of
+  supp(m) for the whole intermediate set, whose gain adds up while its cost is set by the worst direction
+  (`paid_each_of_max`). That is the next thing to test. The individual gains (up to 1.24 bits) suggest it could
+  pay if they compound.
+* No improvement on Erdős 142 is claimed.

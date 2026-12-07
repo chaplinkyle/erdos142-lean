@@ -989,6 +989,13 @@ monotone. The Roth step gains density by 1 + cH/E_fine on some translate (`exist
 direction pays only if C₀δ ≥ log(1/δ) (`roth_needs_C0`). So the rise is uniform only if the fine energy is O(1),
 which is the open condition again. C12 has a 3AP surplus and is not a counterexample. No improvement is claimed.
 
+*Round 48 (BJ §108).* Frequencies that the current frame only partly controls ("intermediate") hold little of
+the hidden energy (4–21%) but a large share of the hidden 3AP deficit (29–100% in C1, C9 and C11), so energy
+bounds cannot control them. Absorbing one such frequency by splitting the window into K phase classes (a coset
+quotient when it has torsion) costs about log K/C₀ under the per-direction ledger (`quotient_paid`,
+`paid_each_of_max`). That is cheaper than a Roth step when Kδ < 1, but no single split paid in the tests. The open
+question is whether one joint split over all of them pays. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1022,6 +1029,7 @@ which is the open condition again. C12 has a 3AP surplus and is not a counterexa
 | X27 | BJ §104 (round 44) | (i) The "depth–rank exchange" read off C9 (about two octaves per frequency, linear) is not monotone: in C12 and C13 one absorbed frequency increased the measured depth (0→4, 8→10), because absorption moves t*. A monotone per-frequency statement is false as stated. (ii) "Choosing C₀ large pays everything except near-full-dimensional residuals" stands, but a large C₀ does not make unpaid deficits shallow: by `depth_lower` they are pushed to depth ≳ H√C₀/(3M*). | BJ §105.1, §105.4 |
 | X28 | BJ §105 (round 45) | The suggested potential "log-energy (or KL) at a fixed reference scale plus rank" does not work: at the deficit scale it saturates at log₂(1/α) after 1–3 absorption rounds, while J′ keeps falling with ΔΦ = 0. The selection value V (which already includes t*) is the candidate that behaved monotonically. | BJ §106.4 |
 | X29 | BJ §106 (round 46) | (i) "V was nondecreasing in all five constructions" holds for greedy absorption only. With random added frequencies V fell twice (C12 −0.134, C13 −0.043), so V is monotone only up to one octave (−1/C₀), and then only for frequencies that equidistribute on the old frame. (ii) The C12 "0.013 rise at J′ = 2" is an artefact: C12 has a 3AP surplus (raw deficit −3.887) and nothing hidden in that round (energy gap 0.028 bits). It is not a near-counterexample. | BJ §107.1, §107.3 |
+| X30 | BJ §107 (round 47) | Round 47 named (Depth-energy) and far absorbed frequencies as the two irreducible inputs. The round-48 measurements change the emphasis: after absorption most hidden *energy* is in far frequencies, but 29–100% of the hidden *deficit* is carried by intermediate frequencies with little energy. So an energy bound (Depth-energy) would not by itself control the deficit, and absorbing far frequencies alone does not remove it. | BJ §108.3 |
 
 ---
 

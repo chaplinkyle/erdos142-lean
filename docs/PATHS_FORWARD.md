@@ -1161,6 +1161,22 @@ decreases or pays for. Prove KM sifting relative to a band and price it in the l
 *Next.* (Depth-energy): E_fine = O(1) after absorption; and the far-frequency condition. These are the two
 irreducible inputs.
 
+### 4ax. Intermediate frequencies: deficit-dense, priced at log K (round 48, BJ §108)
+
+*Status.*
+* *Lean.* `Intermediate.lean` (6 theorems): `paid_each_of_max`, `quotient_paid`, `log_q_lt_log_inv`,
+  `exp_neg_comb`, `comb_var_scale`, `energy_split`.
+* *Measured.* After absorption, intermediate frequencies hold 4–21% of the unpaid energy but carry 29–100% of the
+  hidden deficit (C1, C9, C11). Far frequencies hold most of the energy.
+* *(a)=(b).* An anisotropic or quotient split into K phase classes costs (log₂K + log₂(1/λ₀))/C₀ under the
+  per-direction ledger (worst direction only). This is cheaper than Roth when Kδ < 1. Torsion type is rare
+  (only q = 9 in C11).
+* *(c)* is false: the alias increment is A-independent (correlation about 0), and the band bound is vacuous.
+* *(d).* Single splits gain 0–1.24 bits against costs 1.0–2.08: none paid at C₀ = 2.
+
+*Next.* A joint anisotropic refinement over all intermediate frequencies at once, so the gains add while the cost
+is set by the worst direction. Test it on C1, C9 and C11.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
