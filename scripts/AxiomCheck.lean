@@ -1402,3 +1402,9 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.sum_symm_sub_eq_second_diff
 #print axioms Erdos142Lean.KelleyMeka.abs_conv_sub_le_avg
 #print axioms Erdos142Lean.KelleyMeka.weight_ge_third_of_avg_ge_half
+
+-- Erdos142Lean.KelleyMeka.PairingTV
+#print axioms Erdos142Lean.KelleyMeka.sum_conv_pairing
+#print axioms Erdos142Lean.KelleyMeka.sum_filter_le_half_sum_abs
+#print axioms Erdos142Lean.KelleyMeka.sum_filter_pos_eq_half_sum_abs
+#print axioms Erdos142Lean.KelleyMeka.abs_conv_pairing_sub_le_tv

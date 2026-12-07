@@ -85,6 +85,7 @@ import Erdos142Lean.KelleyMeka.LocalDeficit
 import Erdos142Lean.KelleyMeka.AverageControl
 import Erdos142Lean.KelleyMeka.AlmostPeriodBarrier
 import Erdos142Lean.KelleyMeka.ConvolutionAP
+import Erdos142Lean.KelleyMeka.PairingTV
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
