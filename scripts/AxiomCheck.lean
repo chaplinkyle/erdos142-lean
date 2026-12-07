@@ -1427,3 +1427,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.le_exp_mul_of_tilt
 #print axioms Erdos142Lean.KelleyMeka.per_shift_forces_window_affinity
 #print axioms Erdos142Lean.KelleyMeka.tv_mixture_le
+
+-- Erdos142Lean.KelleyMeka.ConvCertificate
+#print axioms Erdos142Lean.KelleyMeka.donsker_varadhan
+#print axioms Erdos142Lean.KelleyMeka.kl_tilt_le_of_opt
+#print axioms Erdos142Lean.KelleyMeka.tv_product_split
+#print axioms Erdos142Lean.KelleyMeka.indicator_crossing
+#print axioms Erdos142Lean.KelleyMeka.card_band_le_one
+#print axioms Erdos142Lean.KelleyMeka.threshold_crossing_le
