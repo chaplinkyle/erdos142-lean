@@ -1729,3 +1729,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.DepletedSlab.union_balanced
 #print axioms Erdos142Lean.KelleyMeka.DepletedSlab.prod_rpow_ge
 #print axioms Erdos142Lean.KelleyMeka.DepletedSlab.steps_le
+#print axioms Erdos142Lean.KelleyMeka.HybridLedger.hybrid_total
+#print axioms Erdos142Lean.KelleyMeka.HybridLedger.hybrid_fraction
+#print axioms Erdos142Lean.KelleyMeka.HybridLedger.hybrid_budget
+#print axioms Erdos142Lean.KelleyMeka.HybridLedger.paid_with_overhead
+#print axioms Erdos142Lean.KelleyMeka.HybridLedger.strip_gain_ge
+#print axioms Erdos142Lean.KelleyMeka.HybridLedger.exists_small_increment
+#print axioms Erdos142Lean.KelleyMeka.HybridLedger.soft_paid_of_sandwich
+#print axioms Erdos142Lean.KelleyMeka.HybridLedger.union_depleted_of_slabs
