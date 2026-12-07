@@ -1114,6 +1114,22 @@ selection exponent κ, or a proof that t*/b = O(1) after absorption.
 *Next.* (Depth-energy): slow-growth residuals cannot hide deficits more than O(C₀) octaves deep. Try a
 depth–rank exchange lemma, and a Behrend-type test at scale (structured, not brute-force FFT).
 
+### 4au. Octave bands, depth lower bound, and a non-monotone depth–rank exchange (round 45, BJ §105)
+
+*Status.*
+* *Lean.* `BandEnergy.lean` (7 theorems): `sq_sub_le_sq_sub_sq`, `band_energy_le`, `band_need`,
+  `band_telescope`, `two_rpow_sub_one_le`, `band_sum_le`, `depth_lower`.
+* *(a).* H_j ≤ 3√(B_jE_{j+1}) with B_j ≤ E_{j+1} − E_j (holds in all tests, tight to 0.92 in C1). Summed:
+  H² ≤ 9J′E_fine(E_fine − E*), a *lower* bound on depth. Slow growth forces deep or spread deficits.
+* *(b).* Band sifting via `drc_moment` would make depth dependence polynomial (heuristic). The (1+ε) increments
+  are not paid at C₀.
+* *(c).* Pinsker charging is weaker (slack 10²–10⁴) and also bounds depth from below.
+* *(d).* The exchange is linear where it works (1.2–16 octaves/frequency in C1, C9, C10, C11, C13) but not
+  monotone (C12, C13): absorption can raise the measured depth by moving t*.
+
+*Next.* A potential Φ(frame, t*) (log-energy at a fixed reference scale plus rank) that each Chang round
+decreases or pays for. Prove KM sifting relative to a band and price it in the ledger.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

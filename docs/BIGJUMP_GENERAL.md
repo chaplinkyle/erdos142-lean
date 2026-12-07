@@ -12971,3 +12971,90 @@ anything, so they reduce to the same depth question.
   octaves of depth unless the residual's growth rate is ≥ 1/C₀. This is not proved and not tested at scale.
 * Intermediate frequencies reduce to the same statement at depth J_γ.
 * No improvement on Erdős 142 is claimed.
+
+## §105. Round 45: octave bands bound deficits by band energy; slow growth forces deep (not shallow) deficits; the depth–rank exchange is not monotone
+
+*Lean.* `KelleyMeka/BandEnergy.lean` (7 theorems, floor 1424): `sq_sub_le_sq_sub_sq`, `band_energy_le`,
+`band_need`, `band_telescope`, `two_rpow_sub_one_le`, `band_sum_le`, `depth_lower`. Numerics:
+`scratch/r45/n1.py` (per-band checks and greedy one-frequency absorption on C1, C9 and four new constructions),
+uncommitted. Also fixed: the stray `|` in the LOGLOG X24 row (now `log\|B\|`).
+
+**Headline.** (Depth-energy) does **not** close. The octave-band route gives a clean per-band bound, H_j ≤
+3√(B_j·E_{j+1}), where the band energy B_j is at most the energy increment. Summed over octaves, it bounds depth
+from **below**: a deficit in a slowly growing residual must be spread over many octaves. That is the opposite of
+what (Depth-energy) needs. Entropy/Pinsker charging gives the same direction and is weaker. The depth–rank
+exchange holds at 1.2–16 octaves per frequency in four of six constructions, but it is **not monotone**:
+absorbing a frequency can increase the measured depth.
+
+### 105.1 (a) Octave telescope and per-band bounds
+
+1. *Telescope.* Def(t_fine) − Def(t*) = Σ_j H_j over the J′ octaves (`ap3w_telescope` per octave), and
+   `octave_pigeonhole` gives an octave j* with H_{j*} ≥ H/J′.
+2. *Per-band bound by band energy.* In the three-term split for octave j, put the band function h_j = f_{j+1} − f_j
+   in ℓ² and the other factors in ℓ²/ℓ^∞ on the Fourier side, using ‖ĝ‖_∞ ≤ ‖g‖₁ = 1 for relative densities
+   and N odd so that r ↦ 2r is a bijection. This gives **H_j ≤ 3√(B_j·E_{j+1})** with B_j = E[h_j²]. So a band
+   carrying deficit H_j has B_j ≥ H_j²/(9E_{j+1}) (`band_need`).
+3. *Band energy ≤ energy increment.* For semigroup windows Ŵ_j = Ŵ_{j+1}·Ŵ_v with 0 ≤ Ŵ_v ≤ 1 (theta/power
+   windows have nonnegative coefficients), B_j = Σ|1̂_A|²(Ŵ_{j+1} − Ŵ_j)² ≤ E_{j+1} − E_j
+   (`sq_sub_le_sq_sub_sq`, `band_energy_le`). Increments telescope (`band_telescope`). If the growth over an
+   octave is g_j ≤ 1 bit, then B_j ≤ g_j·E_j (`two_rpow_sub_one_le`).
+4. *Depth lower bound.* Combining, H ≤ 3Σ√(B_jE_{j+1}) ≤ 3√(E_fine − E*)·√(J′E_fine) (`band_sum_le`), so
+   **H² ≤ 9·J′·E_fine·(E_fine − E*)** (`depth_lower`). In the unpaid branch with J′ ≲ C₀ and E* ≈ M*,
+   E_fine − E* = O(M*(J′ + log₂(1/λ₀))/C₀), which gives roughly J′ ≳ H·√C₀/(3M*). **Slow growth forces the deficit
+   deep or spread.** In particular, a large C₀ does not make unpaid deficits shallow; it pushes them deeper.
+   This qualifies round 44 §104.2 item 7 (X27).
+5. *Numerics (n1).* H_j ≤ 3√(B_jE_{j+1}) held in every octave of every construction. The worst ratios were
+   0.92 (C1, nearly tight), 0.15 (C9), 0.19 (C12, C13) and 0.02 (C10, C11). The largest single band carries 73%
+   of the hidden deficit in C1 (concentrated: pigeonhole loses little) but only 17% in C9 (spread: pigeonhole
+   loses about J′).
+6. *Rank via bands.* At the pigeonholed octave, |ĥ_{j*}(r)| ≥ Hα/(3J′E_{j*+1}), at a frequency inside that
+   octave's band. Absorbing a band removes ≥ H/J′ of the deficit at Chang rank ≍ 9J′²E²ℒ/H². Over ≈ J′ bands the
+   cost is polynomial in J′ in the threshold, but E_{j+1} ≤ M*·(2^{j+1}/λ₀)^{1/C₀} keeps the exponential.
+   Bands alone do not remove it.
+
+### 105.2 (b) Kelley–Meka sifting relative to a band
+
+7. `drc_moment` gives N·Σ_x (h∗h̃)(x)^p = Σ_s (Σ_y Π_i h(y+s_i))² ≥ 0 for every real h, so even moments of the
+   band autocorrelation are positive, which is the input KM need. Heuristically, run with deficit ε = H_{j*} ≥
+   H/J′ and p ~ ℒ/ε. KM sifting then gives a (1+cε) density increment on a Bohr set whose rank grows by
+   poly(J′ℒ/H). That would turn the exponential depth dependence into a **polynomial** one. But a (1+ε) increment
+   is not paid at C₀ (the radius loss is polynomial, not (1+ε)^{−C₀}), so the iteration count ~ ℒJ′/H multiplies
+   the rank. This is the standard KM log-loss, now with a factor J′. Not proved relative to a band, and not
+   depth-free.
+
+### 105.3 (c) Entropy / KL
+
+8. *Pinsker charging.* With relative densities, ‖f_{j+1} − f_j‖₁ ≤ √(2·KL_j) (Pinsker, valid for any two
+   probability densities), and a physical-space bound gives H_j ≤ 3M²·√(2KL_j). Numerics: the slack is
+   10²–10⁴ (max ratio 6·10⁻⁴ to 2·10⁻², because of the M²). Summed over octaves with total KL ≤ J′/C₀ bits, this
+   gives H ≤ 3M²·J′·√(2 ln2/C₀), again a *lower* bound on depth.
+9. *The entropy budget does not bound depth.* Σ KL_j ≤ J′/C₀ ≤ ℒ caps the *product* depth × growth, not depth.
+   A residual with growth → 0 can be arbitrarily deep within budget. The chain rule is exact only for nested
+   σ-algebras; for convolution windows it is a data-processing heuristic, not formalised.
+
+### 105.4 (d) Depth–rank exchange on more constructions (greedy one-frequency absorption, C₀ = 2)
+
+10. J′ after 0, 1, …, 6 absorbed frequencies:
+    * C1 lift: 16, 6, 4, 2, 1, 0, 0 (3.2 octaves/frequency);
+    * C9 digits: 10, 6, 5, 3, 0, 0, 0 (2.5);
+    * C10 2D-digit lift (CRT 61·67): 11, 0, 1, 1, 1, 1, 0 (one frequency; deficit below t* is only 0.002);
+    * C11 random half of C1: 16, 0, 2, 1, 0, 0, 0 (one frequency; thinning does not hurt);
+    * C12 base-5 digit lift: 0, 1, 4, 1, 2, 2, 2. **Absorption increased depth.** The coarse-scale deficit
+      exceeds the raw one here (H = −3.9), so the half-deficit depth measure is ill-posed;
+    * C13 base-4 digits (θ = ½, growth exactly 1/C₀): 8, 10, 8, 6, 4, 3, 1 (1.17/frequency, with a first step
+      that *increased* depth).
+11. *Reading.* Where it works, the exchange is linear: 1.2–16 octaves per frequency. It is not monotone, because
+    absorbing frequencies moves t*, and a coarser t* can expose a deeper measured deficit. The slowest case (C13)
+    sits exactly at the paid threshold 1 − θ = 1/C₀. A monotone "each Chang frequency removes ≥ c octaves"
+    lemma is **false as stated** in C12/C13. Any true version must allow t* to move, e.g. measure depth from a
+    fixed reference scale or use a potential that includes t*.
+
+### 105.5 Remaining gap
+
+* **(Depth-energy)** stands. The band route shows that deficits in slowly growing residuals are deep or spread
+  (H² ≤ 9J′E_fine(E_fine − E*)), so the gap is now sharply about **upper**-bounding depth for near-full-dimensional
+  residuals. A candidate replacement is a **potential version of the exchange**: a quantity Φ(frame, t*), for example
+  log-energy at a fixed reference scale plus rank, that every Chang round either decreases by Ω(1) or pays for.
+* (b) KM sifting relative to a band would make depth dependence polynomial. It needs a proof, and it would still
+  lose factors that change the exponent.
+* No improvement on Erdős 142 is claimed.

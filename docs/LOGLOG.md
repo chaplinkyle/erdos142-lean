@@ -964,6 +964,14 @@ near-full-dimensional residuals with deep deficits. Intermediate frequencies can
 directions that still annihilate anything (`aniso_alias_ge`), so they reduce to the same depth question. No
 improvement is claimed.
 
+*Round 45 (BJ §105).* Splitting the depth into octaves, the deficit in each octave is at most
+3√(band energy × energy), and the band energy is at most that octave's energy increase (Lean: `band_energy_le`,
+`band_need`). Summed over octaves, this gives H² ≤ 9·J′·E_fine·(E_fine − E*) (`depth_lower`): residuals whose
+energy grows slowly can only hide a deficit by spreading it over many octaves. That bounds depth from below,
+not above, so (Depth-energy) remains open. Entropy (Pinsker) charging points the same way and is weaker. More
+constructions show the depth–rank exchange is linear where it works, but not monotone. No improvement is
+claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -991,9 +999,10 @@ improvement is claimed.
 | X21 | BJ §98 (round 38) | (Int-Θ) needs only the unshifted alias for averaged annihilation (`coset_lower`); the shifted sum matters only for two-sided statements. (c_CS) is not independent: constant given L1, F3 and low moments, so it folds into (Scale-gap) | Corrected in BJ §99 |
 | X22 | BJ §98–§99 (rounds 38–39) | (i) Averaged annihilation in ℤ/N was said to need the unshifted alias / F3-lattice smoothing; in fact E_ν[γ₀] ≥ ρ(c) exactly (`coset_ge`), so F3 matters only for two-sided (semigroup) statements. (ii) "(Scale-gap) is the log log" / "C₀ ≍ log J" overstated: p ≍ κJ is an upper bound from κ-regularity; the periodic-lift construction has J ≍ whole range yet is caught by one frequency. Corrected target: (Scale-gap′) + (F3-semi) | Corrected in BJ §100 |
 | X23 | BJ §100 (round 40) | (i) "(F3-semi) is two-sided": L1 needs only the lower pointwise bound ν_s∗ν_b ≥ c·ν_{s+b}, which is false without smoothing (1D ratio ≈ 2e^{−1/(4v)}); the two-sided bound holds up to the alias at σ = sb/(s+b). (ii) "a frequency step catches the lift at constant cost": one round of 3 frequencies left J′ ≈ 4–4.5 octaves; a second (residual) round was needed, so the cost is O(1) rounds, unproved in general | Corrected in BJ §101 |
-| X24 | BJ §101 (round 41) | (i) Compound-Poisson windows were proposed as the fix; they carry an atom e^{−K} (any continuous semigroup on a finite group does) and their volume needs K ≳ max(d², log|B|). Convolution powers ν_b^{∗u} are the right family (exact, no atom, ε_b ≤ 1/u suffices). (ii) Tracking the hidden deficit H as the round potential was wrong: H is not monotone (ratios to 1.81); the stopping rule is J′ = O(1) | Corrected in BJ §102 |
+| X24 | BJ §101 (round 41) | (i) Compound-Poisson windows were proposed as the fix; they carry an atom e^{−K} (any continuous semigroup on a finite group does) and their volume needs K ≳ max(d², log\|B\|). Convolution powers ν_b^{∗u} are the right family (exact, no atom, ε_b ≤ 1/u suffices). (ii) Tracking the hidden deficit H as the round potential was wrong: H is not monotone (ratios to 1.81); the stopping rule is J′ = O(1) | Corrected in BJ §102 |
 | X25 | BJ §102 (round 42) | (i) "Absorption rounds are paid with C₀ ≈ 2" is specific to the test sets: C₀_eff ≈ 1/(1−θ) with θ the set's dimension at the zoom ratio, unbounded for Behrend-type sets. It was also measured in total volume; per direction it is ≈ 0.25. It is not evidence for (Absorb-1). (ii) (F3-base′) is not automatic: absorbed frequencies only moderately annihilated at t* have ν̂_b ≈ 1 and inflate the base alias. It holds only for far frequencies, or if t*/b = O(1). | BJ §103.3, §103.5 |
 | X26 | BJ §103 (round 43) | (i) The generalised von Neumann bound needs only the fine energy E_fine = M2_fine. Passing to the sup M_fine and then to M*·2^{κJ′} was unnecessary, and (M-fine) should be stated for E_fine. (ii) "κ = D/(2C₀) makes selection equal to the paid-zoom criterion" holds for total-volume accounting. Under the per-direction ledger the paid threshold for a J′-octave zoom is (2^{J′}/λ₀)^{1/C₀}, independent of D, so the effective κ is 1/C₀. | BJ §104.1, §104.2 |
+| X27 | BJ §104 (round 44) | (i) The "depth–rank exchange" read off C9 (about two octaves per frequency, linear) is not monotone: in C12 and C13 one absorbed frequency increased the measured depth (0→4, 8→10), because absorption moves t*. A monotone per-frequency statement is false as stated. (ii) "Choosing C₀ large pays everything except near-full-dimensional residuals" stands, but a large C₀ does not make unpaid deficits shallow: by `depth_lower` they are pushed to depth ≳ H√C₀/(3M*). | BJ §105.1, §105.4 |
 
 ---
 
