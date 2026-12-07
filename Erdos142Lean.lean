@@ -92,6 +92,7 @@ import Erdos142Lean.KelleyMeka.SamplingBarrier
 import Erdos142Lean.KelleyMeka.ConvCertificate
 import Erdos142Lean.KelleyMeka.RelativeOscillation
 import Erdos142Lean.KelleyMeka.ConvWindow
+import Erdos142Lean.KelleyMeka.WeightedLedger
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep

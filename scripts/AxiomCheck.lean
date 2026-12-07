@@ -1456,3 +1456,14 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.moved_loss_eq
 #print axioms Erdos142Lean.KelleyMeka.conv_window_mass_eq
 #print axioms Erdos142Lean.KelleyMeka.exists_slab_increment
+
+-- Erdos142Lean.KelleyMeka.WeightedLedger
+#print axioms Erdos142Lean.KelleyMeka.convW_nonneg
+#print axioms Erdos142Lean.KelleyMeka.convW_sum
+#print axioms Erdos142Lean.KelleyMeka.convW_assoc
+#print axioms Erdos142Lean.KelleyMeka.convW_point
+#print axioms Erdos142Lean.KelleyMeka.dens_le_one
+#print axioms Erdos142Lean.KelleyMeka.exists_row_of_dens
+#print axioms Erdos142Lean.KelleyMeka.phase_equidist
+#print axioms Erdos142Lean.KelleyMeka.ledger_iterate
+#print axioms Erdos142Lean.KelleyMeka.ledger_gain_le_one
