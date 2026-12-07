@@ -1576,3 +1576,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.multiplier_le'
 #print axioms Erdos142Lean.KelleyMeka.pd_error_le
 #print axioms Erdos142Lean.KelleyMeka.energy_le_sup
+
+-- Erdos142Lean.KelleyMeka.SiftEnergy
+#print axioms Erdos142Lean.KelleyMeka.sift_pointwise
+#print axioms Erdos142Lean.KelleyMeka.sift_avg
+#print axioms Erdos142Lean.KelleyMeka.l1_of_onesided
+#print axioms Erdos142Lean.KelleyMeka.ap3_flat
+#print axioms Erdos142Lean.KelleyMeka.pow_sub_pow_le'
+#print axioms Erdos142Lean.KelleyMeka.mix_shift_ge

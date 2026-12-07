@@ -104,6 +104,7 @@ import Erdos142Lean.KelleyMeka.ZoomStep
 import Erdos142Lean.KelleyMeka.SoftLayer
 import Erdos142Lean.KelleyMeka.SmoothSift
 import Erdos142Lean.KelleyMeka.FineDeficit
+import Erdos142Lean.KelleyMeka.SiftEnergy
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
