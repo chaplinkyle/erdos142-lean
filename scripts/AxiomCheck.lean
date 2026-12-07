@@ -1545,3 +1545,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.window_parseval_expand
 #print axioms Erdos142Lean.KelleyMeka.window_parseval
 #print axioms Erdos142Lean.KelleyMeka.coset_mass_conv
+
+-- Erdos142Lean.KelleyMeka.ZoomStep
+#print axioms Erdos142Lean.KelleyMeka.exists_point_increment
+#print axioms Erdos142Lean.KelleyMeka.deficit_in_trilinear
+#print axioms Erdos142Lean.KelleyMeka.deficit_trilinear_nonpos
+#print axioms Erdos142Lean.KelleyMeka.char_pow_expand
+#print axioms Erdos142Lean.KelleyMeka.window_moment_expand

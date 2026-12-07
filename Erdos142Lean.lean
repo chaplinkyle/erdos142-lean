@@ -100,6 +100,7 @@ import Erdos142Lean.KelleyMeka.PartialWindow
 import Erdos142Lean.KelleyMeka.ThetaWindow
 import Erdos142Lean.KelleyMeka.ThreeAP
 import Erdos142Lean.KelleyMeka.Scheduler
+import Erdos142Lean.KelleyMeka.ZoomStep
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
