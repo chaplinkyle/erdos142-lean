@@ -1633,3 +1633,12 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.one_sub_exp_neg_ge
 #print axioms Erdos142Lean.KelleyMeka.poisson_core_le
 #print axioms Erdos142Lean.KelleyMeka.decay_iter
+
+-- Erdos142Lean.KelleyMeka.AbsorbGvN
+#print axioms Erdos142Lean.KelleyMeka.ap3form_add_sub
+#print axioms Erdos142Lean.KelleyMeka.abs_sum_mul3_le
+#print axioms Erdos142Lean.KelleyMeka.spec_level
+#print axioms Erdos142Lean.KelleyMeka.sum_sq_le_sup_mul_sum
+#print axioms Erdos142Lean.KelleyMeka.absorbed_gap
+#print axioms Erdos142Lean.KelleyMeka.alias_update
+#print axioms Erdos142Lean.KelleyMeka.prod_one_add_le_exp
