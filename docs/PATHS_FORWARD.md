@@ -1096,6 +1096,24 @@ smoothing state condition through frequency steps.
 *Next.* (M-fine): no fine concentration without increment in the absorbed frame. Alternatively, an intermediate
 selection exponent κ, or a proof that t*/b = O(1) after absorption.
 
+### 4at. Energy/zoom dichotomy for (M-fine); intermediate frequencies reduce to depth (round 44, BJ §104)
+
+*Status.*
+* *Lean.* `EnergyZoom.lean` (7 theorems): `exists_ge_energy_ratio`, `energy_mono`, `abs_sum_mul3_le_cs`,
+  `paid_of_energy`, `unpaid_rank_le`, `aniso_alias_ge`, `geom_growth`.
+* *(M-fine).* Only the energy E_fine is needed (H ≤ 3E_fine·max(δ, η)). Energy is realised as a zoom, so either
+  the zoom is paid or the rank inflation is ≤ 4^{J′/C₀}λ₀^{−2/C₀}. κ = 1/C₀ is now forced, but the factor is still
+  exponential in J′.
+* *What is paid.* Energy growth ≥ 1/C₀ bits/octave is paid; any fixed dimension θ < 1 is paid with C₀ > 1/(1−θ).
+  The unpaid regime is near-full-dimensional residuals.
+* *(a) L^p, (c) profiles, anisotropic κ_j:* no gain (§104.1, §104.3, item 6).
+* *(d).* An alias-free new direction annihilates nothing (A ≥ ρ′(1)ν̂_old(γ′)), so (d) reduces to depth J_γ.
+* *Numerics.* In absorbed frames the rank factors are 1–21 against bounds 2–128. In C9, depth falls about two
+  octaves per absorbed frequency (a linear exchange). The Behrend toys are too small to test the regime.
+
+*Next.* (Depth-energy): slow-growth residuals cannot hide deficits more than O(C₀) octaves deep. Try a
+depth–rank exchange lemma, and a Behrend-type test at scale (structured, not brute-force FFT).
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

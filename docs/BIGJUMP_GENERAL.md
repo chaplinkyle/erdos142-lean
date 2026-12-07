@@ -12875,3 +12875,99 @@ The chain is *not* assembled, because (Absorb-1) did not close. Its status:
 * **Intermediate frequencies**: show t*/b = O(1) after absorption, or price frequencies with b ≲ 1/q ≲ t*.
 * Both are the same depth question seen from two sides.
 * No improvement on Erdős 142 is claimed.
+
+## §104. Round 44: (M-fine) becomes an energy/zoom dichotomy; the unpaid regime is near-full-dimensional residuals; intermediate frequencies reduce to depth
+
+*Lean.* `KelleyMeka/EnergyZoom.lean` (7 theorems, floor 1417): `exists_ge_energy_ratio`, `energy_mono`,
+`abs_sum_mul3_le_cs`, `paid_of_energy`, `unpaid_rank_le`, `aniso_alias_ge`, `geom_growth`. Numerics:
+`scratch/r44/n1.py` (energy profiles in the frame [1], C1/C4/C7/C9 and Behrend-type toys), `n2.py` (absorbed
+frames), `n3.py` (an intermediate frequency as its own direction). All uncommitted.
+
+**Headline.** (M-fine) does **not** close, but it sharpens. (i) The three-term split needs only the fine
+*energy* E_fine, never the sup. (ii) Energy always converts into a zoom, so either the zoom is paid or
+E_fine ≤ M*·(2^{J′}/λ₀)^{1/C₀}. The rank inflation is then ≤ 4^{J′/C₀}·λ₀^{−2/C₀}, still exponential in J′ but with
+κ = 1/C₀ fixed by the ledger rather than by a selection rule. (iii) A fixed C₀ pays every residual whose energy
+grows at ≥ 1/C₀ bits per octave. The unpaid regime is exactly *slow energy growth*, that is, near-full-dimensional
+residuals. (iv) Intermediate frequencies cannot be made alias-free new directions while still annihilating
+anything, so they reduce to the same depth question.
+
+### 104.1 (a) Energy instead of sup
+
+1. *Only energy enters.* Each of the three terms of `ap3form_add_sub` is ≤ ‖ĥ‖_∞·√(Σ|ĝ|²)·√(Σ|ĝ′|²)
+   (`abs_sum_mul3_le_cs`). By Parseval this is ‖ĥ‖_∞·α²·E_fine, where E_fine = E[(1_A∗W_fine)²]/α²
+   (energies at coarser scales are smaller, `energy_mono`). So **H ≤ 3·E_fine·max(δ, η)**. Round 43 passed
+   from E_fine to the sup unnecessarily (X26).
+2. *The energy ceiling is Roth's.* The unconditional ceiling E_fine ≤ 1/α gives the threshold Hα²/3 and a Chang
+   rank ≍ ℒ/(H²α²). That is Roth/Bourgain-level, not poly(ℒ). The L^p potential does not help directly either:
+   if Hölder plus Hausdorff–Young is used to interpolate the Fourier-side sum, the threshold becomes
+   (H/3)^{1/θ}α^{1+1/θ} for θ ∈ (0,1], and the best value is θ = 1, the L² case. In this family, a density-only
+   L^p bound adds nothing. Kelley–Meka gain from L^p in *physical* space (sifting), which is a different mechanism.
+
+### 104.2 (b) The energy/zoom dichotomy
+
+3. *Energy is a zoom.* For f ≥ 0, max f ≥ Σf²/Σf (`exists_ge_energy_ratio`). So some fine-window translate has
+   relative density ≥ E_fine: the zoom branch is always realised by an actual translate.
+4. *Paid threshold.* Under the per-direction ledger, a zoom of J′ octaves in every frame direction is paid once
+   the gain reaches (2^{J′}/λ₀)^{1/C₀} (`paid_of_energy`). This threshold does not depend on the frame dimension
+   D. Round 43's κ = D/(2C₀) belongs to total-volume accounting (X26).
+5. *Unpaid branch.* Otherwise E_fine/M* < (2^{J′}/λ₀)^{1/C₀}, and the Chang rank (3E_fine/H)²·ℒ is at most
+   9M*²·4^{J′/C₀}·λ₀^{−2/C₀}·ℒ/H² (`unpaid_rank_le`). This makes the selection rule irrelevant: the effective κ
+   is 1/C₀. It does **not** remove the exponential in J′.
+6. *Anisotropic selection (κ_j per direction).* Under the per-direction ledger, the paid threshold for a zoom
+   in any subset of directions is the same (2^{J}/λ₀)^{1/C₀}. Anisotropy changes nothing here; it helps only
+   under total-volume accounting.
+7. *Choice of C₀.* C₀ is a free constant, and the ledger budget scales by C₀. A residual whose energy grows at
+   rate g bits per octave is paid at every depth once g ≥ 1/C₀ (up to λ₀). For a θ-dimensional self-similar
+   residual, g = 1 − θ. In n1/n2, C9 grows at 0.38/octave (1 − θ = 0.37). So **any fixed θ < 1 is paid with
+   C₀ > 1/(1−θ)**, matching the round-43 formula C₀_eff = 1/(1−θ). The unpaid regime is g < 1/C₀, i.e.
+   near-full-dimensional residuals (θ → 1, Behrend-like).
+
+### 104.3 (c) Multi-scale selection
+
+8. *Per-octave profiles are worse.* If every single octave is unpaid, the growth per octave is
+   ≤ c = (2/λ₀)^{1/C₀}, which gives E_J ≤ c^J·E₀ (`geom_growth`). Here λ₀ is paid J times, against once for the
+   one-shot zoom. Weighted profiles (Σ w_j log E_j) do not give summable losses either, because the rank at depth
+   J needs E_J itself. No gain from (c).
+
+### 104.4 (d) Intermediate frequencies as their own directions
+
+9. *Alias lower bound.* All terms of the alias increment are nonnegative (theta windows; `coset_ge`). So
+   A ≥ ρ′(1)·ν̂_old(γ′) (`aniso_alias_ge`), and ν̂_old(γ′) ≈ 1 for an intermediate frequency. Keeping
+   A ≤ 1/u_max forces ρ′(1) = e^{−2π²s′} ≤ 1/u_max, i.e. the new direction's phase variance is
+   s′ ≥ log(u_max)/(2π²). At that width the new direction annihilates nothing beyond what the old frame
+   already does.
+10. *n3 (N = 100003, q = 2, 7, 31; s′ = 10⁻³ … 0.4).* A ≥ ρ′(1)ν̂_old(γ′) in every case, with A ≈ 2ρ′(1)
+    (±1 terms). A ≤ 10⁻³ needs s′ ≈ 0.4. The combined base's coefficient at γ′ equals the old one to six digits.
+    **So (d) collapses to (b):** an intermediate frequency is captured only by the old frame at its own depth
+    J_γ ≈ log₂(q·t*), which is an energy/zoom dichotomy at depth J_γ.
+
+### 104.5 Numerics on the constructions
+
+11. *Frame [1] (no absorption, n1).* The deficit depth is J′ = 15–16 for C1/C4/C7 and 10 for C9. The actual
+    rank factor (E_fine/E*)² is 131, 5768, 5215 and 193, against the worst-case 4^{J′/C₀}/λ₀^{2/C₀} (C₀ = 2,
+    λ₀ = ½) of 65536–131072 and 2048. So depth without absorption is real, but energy grows well below the
+    worst case.
+12. *Absorbed frames (n2).* C1 with the round-43 frame: J′ = 2, rank factor 3.3 (bound 8). C9 with the top
+    k = 1, 2, 3, 4, 6 digit frequencies: J′ = 6, 4, 2, 0, 0, rank factor 21.4, 7.6, 2.8, 1, 1. Each absorbed digit
+    frequency removes about two octaves of depth. **In this example depth is traded linearly for rank**, not
+    exponentially, while the growth rate stays at 0.38–0.46 < ½ (unpaid at C₀ = 2, paid at C₀ ≥ 3).
+13. *Behrend-type toys (n = 3–6 digits, N ≤ 10⁵).* Too small to be high-dimensional: ≤ 1000 points, the
+    selection picks the point scale, and J′ = 0. The test is **inconclusive** for the regime where 4^{J′/C₀}
+    would bite. A meaningful test needs N far beyond brute-force FFT sizes.
+
+### 104.6 Kelley–Meka comparison
+
+14. The unpaid regime (slow energy growth over many octaves, near-full-dimensional) is the regime Kelley–Meka
+    handle with physical-space L^p sifting at p ~ ℒ. That is where the log factors enter their argument. A short
+    search found no lemma giving "slow energy growth below t* ⇒ J′ = O(C₀)" relative to a multi-scale frame. The
+    search was not broad.
+
+### 104.7 Remaining gap
+
+* **(Depth-energy)**: after a Chang round in the absorbed frame, either some zoom is paid, or
+  log₂(E_fine/M*) = O(1), i.e. J′·g = O(1) with g the energy growth rate below t*. Equivalently, for a large
+  constant C₀, near-full-dimensional residuals cannot hide a deficit more than O(C₀) octaves deep.
+* A candidate route suggested only by C9: a **depth–rank exchange**, where each Chang frequency removes ≥ c
+  octaves of depth unless the residual's growth rate is ≥ 1/C₀. This is not proved and not tested at scale.
+* Intermediate frequencies reduce to the same statement at depth J_γ.
+* No improvement on Erdős 142 is claimed.

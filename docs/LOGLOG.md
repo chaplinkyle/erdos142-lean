@@ -954,6 +954,16 @@ general exponent (X25). The base-alias bookkeeping is exact ((1+e′) = (1+e)(1+
 `prod_one_add_le_exp`). It is fine for far frequencies but fails for intermediate ones, the same depth question.
 No improvement is claimed.
 
+*Round 44 (BJ §104).* The hidden-deficit bound needs only the fine-scale energy, not the sup
+(H ≤ 3·E_fine·max(δ, η); `abs_sum_mul3_le_cs`). Energy always shows up as a density gain on some translate
+(`exists_ge_energy_ratio`). So either zooming to the fine scale is paid, or the energy is at most
+M*·(2^{J′}/λ₀)^{1/C₀} and the Chang rank grows by at most 4^{J′/C₀}·λ₀^{−2/C₀} (`paid_of_energy`,
+`unpaid_rank_le`). That factor is still exponential in the depth J′. A fixed C₀ pays every residual whose energy
+grows at ≥ 1/C₀ bits per octave, which includes any fixed fractal dimension below 1. What remains is
+near-full-dimensional residuals with deep deficits. Intermediate frequencies cannot be added as alias-free
+directions that still annihilate anything (`aniso_alias_ge`), so they reduce to the same depth question. No
+improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -983,6 +993,7 @@ No improvement is claimed.
 | X23 | BJ §100 (round 40) | (i) "(F3-semi) is two-sided": L1 needs only the lower pointwise bound ν_s∗ν_b ≥ c·ν_{s+b}, which is false without smoothing (1D ratio ≈ 2e^{−1/(4v)}); the two-sided bound holds up to the alias at σ = sb/(s+b). (ii) "a frequency step catches the lift at constant cost": one round of 3 frequencies left J′ ≈ 4–4.5 octaves; a second (residual) round was needed, so the cost is O(1) rounds, unproved in general | Corrected in BJ §101 |
 | X24 | BJ §101 (round 41) | (i) Compound-Poisson windows were proposed as the fix; they carry an atom e^{−K} (any continuous semigroup on a finite group does) and their volume needs K ≳ max(d², log|B|). Convolution powers ν_b^{∗u} are the right family (exact, no atom, ε_b ≤ 1/u suffices). (ii) Tracking the hidden deficit H as the round potential was wrong: H is not monotone (ratios to 1.81); the stopping rule is J′ = O(1) | Corrected in BJ §102 |
 | X25 | BJ §102 (round 42) | (i) "Absorption rounds are paid with C₀ ≈ 2" is specific to the test sets: C₀_eff ≈ 1/(1−θ) with θ the set's dimension at the zoom ratio, unbounded for Behrend-type sets. It was also measured in total volume; per direction it is ≈ 0.25. It is not evidence for (Absorb-1). (ii) (F3-base′) is not automatic: absorbed frequencies only moderately annihilated at t* have ν̂_b ≈ 1 and inflate the base alias. It holds only for far frequencies, or if t*/b = O(1). | BJ §103.3, §103.5 |
+| X26 | BJ §103 (round 43) | (i) The generalised von Neumann bound needs only the fine energy E_fine = M2_fine. Passing to the sup M_fine and then to M*·2^{κJ′} was unnecessary, and (M-fine) should be stated for E_fine. (ii) "κ = D/(2C₀) makes selection equal to the paid-zoom criterion" holds for total-volume accounting. Under the per-direction ledger the paid threshold for a J′-octave zoom is (2^{J′}/λ₀)^{1/C₀}, independent of D, so the effective κ is 1/C₀. | BJ §104.1, §104.2 |
 
 ---
 
