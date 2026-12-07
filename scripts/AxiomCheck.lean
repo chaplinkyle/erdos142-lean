@@ -1592,3 +1592,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.potential_count
 #print axioms Erdos142Lean.KelleyMeka.shift_tv_antitone
 #print axioms Erdos142Lean.KelleyMeka.semigroup_annihilate
+
+-- Erdos142Lean.KelleyMeka.FrameStep
+#print axioms Erdos142Lean.KelleyMeka.net_gain
+#print axioms Erdos142Lean.KelleyMeka.step_telescope
+#print axioms Erdos142Lean.KelleyMeka.mix_annihilate
+#print axioms Erdos142Lean.KelleyMeka.gauss_frac_pow
+#print axioms Erdos142Lean.KelleyMeka.alias_ratio
+#print axioms Erdos142Lean.KelleyMeka.select_regular
