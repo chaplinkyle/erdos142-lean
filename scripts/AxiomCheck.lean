@@ -1715,3 +1715,9 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.CellDivergence.kl_le_entropy
 #print axioms Erdos142Lean.KelleyMeka.CellDivergence.le_sqrt_of_perturb
 #print axioms Erdos142Lean.KelleyMeka.CellDivergence.trilinear_ge
+#print axioms Erdos142Lean.KelleyMeka.JointCell.exists_ratio_ge_energy
+#print axioms Erdos142Lean.KelleyMeka.JointCell.energy_refine
+#print axioms Erdos142Lean.KelleyMeka.JointCell.paid_iff_ratio
+#print axioms Erdos142Lean.KelleyMeka.JointCell.paid_needs_of_le
+#print axioms Erdos142Lean.KelleyMeka.JointCell.nontrim_paid_needs
+#print axioms Erdos142Lean.KelleyMeka.JointCell.rank_log_cost
