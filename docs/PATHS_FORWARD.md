@@ -1016,6 +1016,22 @@ moderate rank.
 *Next.* Smoothing parameter of combined annihilator lattices (or a quotient step for short relations); a
 scale-gap lemma for fine deficits after selection.
 
+### 4ao. (F3-lattice) dichotomy; (Scale-gap) is the log log; the c_CS audit (round 39, BJ §99)
+
+*Status.*
+* *Lean.* `LatticeAlias.lean` (7 theorems): `coset_lower`, `sq_norm_le_shift`, `gauss_shift_le`,
+  `gauss_shift_sum_le`, `alias_scale`, `flat_octave`, `octave_pigeonhole`.
+* *(F3-lattice).* Annihilation needs only the unshifted alias, which is measurable as the window mass excess.
+  Banaszczyk / Micciancio–Regev give: either smoothing at the √D threshold or a short relation. √D is a state
+  condition, not a per-step cost. Pricing short relations (F3-short) is open.
+* *(Scale-gap).* Deficits sit ≳ Def/κ octaves below t*. Maximality is not contradicted, and the C₀–moment
+  trade-off gives C₀ ≍ log J.
+* *(c_CS).* Constant, given L1, F3 and low moments.
+* *Open:* (Scale-gap), (F3-short).
+
+*Next.* A structural reason for J = O(1) (or a construction with J ≍ ℒ in the model); a quotient step for
+short relations.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

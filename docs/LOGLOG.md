@@ -914,6 +914,13 @@ then telescopes with one selection loss per step (Lean: `net_gain`, `step_telesc
 intersection equals the frame value plus aliasing (Lean: `alias_ratio`). What remains is (F3-lattice), a
 scale-gap lemma for fine deficits, and the Croot–Sisask constant. No improvement is claimed.
 
+*Round 39 (BJ §99).* In this framework, the remaining log log is now a single question: how many octaves below
+the selected scale a fine 3AP deficit can live. If it is O(1), every cost is constant. If it is ≍ ℒ, the
+paid-step exponent must grow like log ℒ (N2). Aliasing in ℤ/N splits cleanly: averaged annihilation needs only
+the measurable mass excess of the window (Lean: `coset_lower`), and Banaszczyk / Micciancio–Regev give
+smoothing at a √D threshold that costs one constant per direction, not one per step. Short relations among
+frequencies are still to be priced. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -938,6 +945,7 @@ scale-gap lemma for fine deficits, and the Croot–Sisask constant. No improveme
 | X18 | BJ §95 (round 35) and earlier CS remarks | (Energy) was listed as half of the gap; for smoothed functions it is moot (flat lemma `ap3_flat`; smoothed sifting is a dichotomy). "CS shrinks old directions by ε/rank" is refined into three lines L1 (regularity; Bloom–Sisask ρ ≈ cδα/(dk)), L2 (k-fold iteration), L3 (local Chang); the scale-mixture fix for L1 gives a dichotomy, not a paid step | Corrected in BJ §96 |
 | X19 | BJ §96 (round 36) | The mixture marginal "decays like a power of d" only for a fixed start; with maximal-scale selection it is dimension-free in a single frame (`max_scale_marginal`, N1). The L3 loss is two regularity uses (Sanders Lemmas 4.4 and 4.8), not an independent obstruction; what remains is (L1-frame) and (Int-Θ) | Corrected in BJ §97 |
 | X20 | BJ §97 (round 37) | (L1-frame) block-additive loss is avoided in the model by a single combined form plus a mixture-valued Chang window; the ℤ/N N4 median ratio 0.21 used non-Fourier-exact windows exp(−‖x‖²/s) — with periodised theta windows the ratio is 0.997–1.000; (Int-Θ) in ℤ/N is aliasing (Poisson), not a correlation inequality | Corrected in BJ §98 |
+| X21 | BJ §98 (round 38) | (Int-Θ) needs only the unshifted alias for averaged annihilation (`coset_lower`); the shifted sum matters only for two-sided statements. (c_CS) is not independent: constant given L1, F3 and low moments, so it folds into (Scale-gap) | Corrected in BJ §99 |
 
 ---
 

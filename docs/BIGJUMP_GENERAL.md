@@ -12460,3 +12460,94 @@ analogue of (Int-Θ) as Brascamp–Lieb and reported a ℤ/N median deficit rati
 were exp(−‖x‖²/s), which is not Fourier-exact. With periodised (Fourier-exact) theta windows the ratio is
 0.997–1.000, as the Poisson formula predicts. (Int-Θ) in ℤ/N is an aliasing statement, not a correlation
 inequality.
+
+
+## §99. Round 39: (F3-lattice) dichotomy, the scale gap is the log log, and the c_CS audit
+
+**Progress (Lean, `LatticeAlias.lean`, 7 theorems, axiom-clean).**
+* `coset_lower`: 1 − (m+e₁)/(1+e₂) ≤ (1−m) + e₂ for m ≤ 1 and e₁, e₂ ≥ 0.
+* `sq_norm_le_shift`, `gauss_shift_le`, `gauss_shift_sum_le`: ‖y‖² ≤ 2‖y+c‖² + 2‖c‖², so
+  e^{−π‖y+c‖²} ≤ e^{π‖c‖²}e^{−π‖y‖²/2}, termwise and summed.
+* `alias_scale`: R ≤ ‖y‖ on S and a ≥ 1 imply Σ_S e^{−πa‖y‖²} ≤ e^{−π(a−1)R²}Σ_S e^{−π‖y‖²}.
+* `flat_octave`: Def ≤ 6η(1+η)², 0 ≤ η and 1+η ≤ X imply Def ≤ 6(X−1)X².
+* `octave_pigeonhole`: Σ_{i<J} a_i ≥ ε with J > 0 gives some a_i ≥ ε/J.
+
+**(1) (F3-lattice).**
+1. *Only the unshifted alias matters for annihilation.* The coset sum contains its ξ = 0 term, so
+   E_ν[γ₀] = ρ(c+L)/ρ(L) ≥ ρ(c)/ρ(L). By `coset_lower`, 1 − E_ν[γ₀] ≤ (1 − ρ(c)) + e₂ with
+   e₂ = ρ(L∖0). The shifted sum only affects the upper side, which averaged annihilation never uses. N1:
+   the lower bound held in 36 of 36 trials.
+2. *The alias can be measured.* By Poisson summation, e₂ = Z/Z_pred − 1, the window's mass over the Gaussian
+   prediction NΠ√(2πs_j). Since ρ(L) ≥ 1, aliasing never makes a window smaller than predicted. The
+   ledger, which prices window volume, never loses to aliasing. Only the additive annihilation error e₂
+   does.
+3. *Dichotomy.* Normalise L′ = A·L with A = diag(√(2πs_j)). Banaszczyk's Lemma 1.5, as stated in
+   Micciancio–Regev ("Worst-case to average-case reductions based on Gaussian measures", Lemmas 2.10 and
+   3.2), gives the following. Either λ₁(L′) ≥ √D, in which case e₂ < C^D/(1−C^D) with C = √(2πe)e^{−π} < 1/4.
+   Or there is a short relation m ∈ L, Σm_jγ_j ≡ 0 (mod N), with Σ 2πs_j m_j² < D. For fixed ε, use c_ε√D
+   in place of √D, with c_ε constant. The shifted tail is bounded the same way (their (6):
+   ρ((Λ+v)∖c√nB) < 2C^n ρ(Λ)), and `gauss_shift_sum_le` gives an elementary half-scale version.
+4. *Does √D cost per step? No.* The smoothing threshold is a state condition: per-direction window radius
+   ≳ C × the lattice scale, which for random-like lattices means window volume ≳ C^D. It does not
+   accumulate across steps. Under the single combined form it is one constant per direction, absorbed
+   once. It does not bring back the log log.
+5. *Pricing short relations: not done.* A short relation means the embedding of ℤ/N into the torus lies near a
+   codimension-1 subtorus. The window is then larger than predicted (free for the ledger), but e₂ is not
+   small. Scaling up (`alias_scale`) helps only if λ₁ is bounded below. A quotient or sub-progression step
+   that removes the relation at constant cost is the open piece, **(F3-short)**.
+6. *N1 (ℤ/1000003, D = 5–7, random frames and planted relations g_D = g₁+g₂ and g_D = 2g₁).* The dichotomy
+   (alias ≤ 0.05, or a relation with |m_j| ≤ 3 and weighted norm² < D) held in 34 of 36 trials. Both misses
+   are random frames at s = 0.004, with about 2.5 window points. Their relations have coefficients
+   outside the search box |m_j| ≤ 3 (norm² < D allows |m| ≲ 16 there). That is a limit of the search,
+   not a counterexample.
+
+**(2) (Scale-gap).**
+1. *Lower octave bound.* By the flat lemma and `select_regular`, a deficit Def at scale t gives
+   Def ≤ 6((t*/t)^κ − 1)(t*/t)^{2κ} (`flat_octave`). So log(t*/t) ≳ Def/(6κ): deficits cannot sit within
+   ≪ Def/κ octaves of t*. This matches X17.
+2. *Maximality is not contradicted (idea 2 fails).* A fine deficit gives, via the flat lemma, only
+   M(t) ≥ 1 + c·Def. Maximality allows M(t) up to M(t*)(t*/t)^κ. Once log(t*/t) ≥ c/κ there is no
+   contradiction and no paid flat-lemma increment.
+3. *Octave telescope.* `octave_pigeonhole` and `ap3w_telescope` give an octave i with a band-pass
+   correlation ≥ ε/(3J). The band energies sum to O(1/α), which allows J up to about 1/(εα) (as in round 35).
+   No contradiction.
+4. *The trade-off (N2).* With selection exponent κ the zoom is paid with C₀ = 1/(2κ). A deficit J octaves
+   below t* needs Croot–Sisask moment p ≍ κJ, whose theta-exact radius cost is ½·log p per direction.
+   Paying it needs ½·log(κJ) ≤ C₀·log(1+cε) + log(1/λ₀). Optimising κ, the minimal C₀ is 0.5, 1.0, 4.9,
+   12.3, 21.5 and 42.0 at J = 1, 10, 10², 10³, 10⁴, 10⁶ (cε = 0.1, λ₀ = 1/2): it grows like log J. So if
+   J = O(1) everything is constant, and if J ≍ ℒ then C₀ ≍ log ℒ, which is the log log again. In this
+   framework, **(Scale-gap) is the log log**.
+5. *N3 (Behrend multi-octave profile in ℤ/N): inconclusive.* The Behrend sets that fit at N ≤ 2¹⁷ have
+   8–84 points, and smoothed counts are dominated by digit clustering. Even the finest-scale deficit
+   against random same-support baselines came out negative. Not reported as evidence.
+
+**(3) The c_CS audit.** Averaged Croot–Sisask needs a constant old-direction shrink in exactly three
+places. None is dimension-dependent once L1 and F3 hold.
+* (i) Sampling. The Croot–Sisask lemma holds for any probability measure and uses k = O(p/ε²) samples.
+  The almost periods must lie in a sub-window b, so that shifted marginals stay comparable. With
+  selection that costs r^k, so kb/δ ≤ cε.
+* (ii) Annihilation of the frame-near part. `mix_annihilate` with `semigroup_annihilate` needs
+  E_π[t]/s ≲ η²/log(1/κ), i.e. δ ≲ η²s.
+* (iii) Aliasing. `coset_lower` adds e₂ ≤ η²/2.
+So c_CS ≍ min(εδ/(ks), η²/log(1/κ)), which is constant when k = O(log 1/ε) (the L¹ version).
+`mix_annihilate` already gives (ii). The audit is conditional on low moments, i.e. on (Scale-gap).
+
+**Remaining gap (precise).**
+> **(Scale-gap)** After maximal-scale selection, a fine 3AP deficit lives within J = O(1) octaves of t*, or
+> a paid step exists. Otherwise the accounting costs C₀ ≍ log J (N2): the log log in its sharpest form here.
+> **(F3-short)** A constant-cost quotient or sub-progression step for short relations among the frame
+> frequencies (the window-volume side is free).
+No improvement is claimed.
+
+**Angles (≥ 10).** 1 coset lower bound (Lean); 2 unshifted alias suffices; 3 window mass as an alias
+meter; 4 Banaszczyk / Micciancio–Regev dichotomy; 5 shifted tail (MR (6), Lean half-scale); 6 scaling up
+(Lean `alias_scale`); 7 √D as a state condition; 8 aliasing enlarges windows; 9 planted-relation numerics;
+10 lower octave bound (Lean); 11 maximality contradiction attempt (fails); 12 octave pigeonhole and
+telescope (Lean); 13 C₀–moment trade-off (N2); 14 Behrend multi-octave numerics (inconclusive);
+15 c_CS audit.
+
+**Correction (X21).** §98 said (Int-Θ) needs both the shifted and the unshifted alias sums ≤ ε. For averaged
+annihilation, which only needs a lower bound on Re ν̂(γ₀), the unshifted sum alone suffices
+(`coset_lower`). The shifted sum matters only for two-sided statements such as approximate convolution
+exactness. §98 also listed (c_CS) as an independent assumption. The audit shows it is constant given L1, F3
+and low moments, so it folds into (Scale-gap).
