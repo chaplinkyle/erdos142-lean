@@ -10782,3 +10782,56 @@ Scratch (uncommitted): scratch/r19/{cert.py, cert.out, hell.py, hell.out, br.pdf
 **Read.** HKL arXiv:2612.03344 (Lemmas 5–11, Thms 2–3, the proofs). Raghavan arXiv:2603.27045, intro (the radius-dilation remark). A prior-art search found no local (Bohr-relative) TV almost-periodicity result. No novelty is claimed.
 
 Scratch (uncommitted): scratch/r20/{orbit.py/.out, orbit2.py/.out, orbit3.py/.out, jensen.py/.out, grid.py/.out}.
+
+## §81. Round 21: the local-HKL sampling lemma, and a per-shift barrier (Dec 7, 2026)
+
+**Progress first.**
+- New Lean file `Erdos142Lean/KelleyMeka/SamplingBarrier.lean` with 6 theorems, all axiom-clean (floor 1235 → 1241):
+  - `sum_sub_shift_eq`: shift invariance of sums.
+  - `sum_sq_sqrt_shift_eq`: ‖τ_t√π − √π‖₂² = 2 − 2·BC(π, τ_tπ).
+  - `affinity_le_of_le`: π ≤ Rν ⇒ BC(π, τ_tπ) ≤ R·BC(ν, τ_tν).
+  - `le_exp_mul_of_tilt`: a Lee tilt π = νeʰ/Z with 0 ≤ h ≤ λ has π ≤ e^λν.
+  - `per_shift_forces_window_affinity`: if ‖τ_t√π − √π‖₂ ≤ η, then 1 − η²/2 ≤ R·BC(ν, τ_tν).
+  - `tv_mixture_le`: TV of mixtures ≤ TV of the mixing weights (data processing).
+- **Per-shift barrier.** HKL Lemma 9 certifies each good shift t by ‖τ_t√π − √π‖₂ ≤ 2√2η. Its π is a Lee tilt of the window, so π ≤ e^λν. The Lean chain then forces BC(ν, τ_tν) ≥ e^{−λ}/2 for every certified shift, **whatever the tuple law**.
+  - For a Gaussian window this means |t|² ≤ 8(λ + log 2). At constant relative radius r, the certified set has log τ-density ≈ −(d/2)[log(dr²/8λ′) − 1 + 8λ′/(dr²)] once d > 8λ′/r².
+  - At r = ¼: λ = 100 gives 0 at d ≤ 10⁴, −5.9·10⁴ at d = 10⁵ and −1.7·10⁶ at d = 10⁶ (scratch/r21/barrier.out).
+  - **So the round-20 target, a sampler losing o(d/ℒ) at constant radius, cannot be met by any sampler whose output is per-shift once d ≫ λ/r².** The obstruction is the per-shift form of the output, not the design of the sampler.
+  - This is consistent with Bloom–Sisask's remark (arXiv:2309.02353) that the integer case has an extra Bohr-size loss of about dℒ(α), "responsible for losing two logs". No novelty is claimed.
+- **Mixture certificate (`tv_mixture_le`).** If ν = Σ_u ρ(u)K_u with τ∗K_u = K_{u+r²} (the Gaussian semigroup), then TV(τ∗ν, ν) ≤ TV(ρ(· − r²), ρ). That is a one-dimensional quantity, so it is free of d. This proves the d-free TV smoothness of scale mixtures seen numerically in rounds 17–20.
+
+**Angles (13).** Numerics are exact closed forms over mixing grids (no Monte Carlo over shifts): scratch/r21/designs.out and equicorr.out.
+1. *Per-shift barrier* (Lean + barrier.out): above. It is inactive iff d ≲ 8λ′/r² = O(ℒ/(εr²)).
+2. *Common latent scale* (correlated tuples; one shared scale, i.i.d. directions).
+   - Loss at M = 50, r = ¼: 0.39 / 3.4 / 42 / 610 at d = 10 / 10² / 10³ / 10⁴. The i.i.d. Gaussian figure is d·ψ(Mr²) = 3.3 / 33 / 330 / 3297.
+   - Better by a factor of 5–8, but still linear in d.
+   - Its estimator also concentrates around φ_{A_s}∗g (one shell) rather than φ_A∗g, so the exp-moment fails.
+3. *Equicorrelated, antithetic, negatively dependent or determinantal tuples.*
+   - With correlation c, the cost per coordinate is ψ(Mr²/(1 + (M−1)c)): 1.25 at c = −0.018, 0.33 at c = 0 and 0.0032 at c = 0.5. Negative dependence and repulsion **raise** the cost.
+   - Positive c lowers it, but the exp-moment needs λ²(1/M + c) ≲ η², i.e. Mc ≲ 1. That caps the diagonal variance at about 2, leaving a cost ≥ d·ψ(Mr²/2).
+4. *Radius r/√M plus a k-fold convolution.*
+   - Common scale at radius r/√M costs 0.002 / 0.006 / 0.013 / 0.18, which is nearly free.
+   - But reaching radius r needs k ≈ M summands, and per-shift errors add by the triangle inequality. The second-order cancellation a symmetric τ would give is exactly what per-shift certificates cannot see (§80 angle 7).
+   - η → η/k forces M → Mk², with no fixed point.
+5. *Independent shifts per sample coupled through one shared measure (optimal transport).* The exact covariance h_{a+t} = τ_t h_a is lost. With only law-level covariance, the output is an estimator of τ∗h, which is circular (§78).
+6. *Gaussian interpolation (Slepian / smart path)* between the common-shift and independent-shift estimators. Both endpoints already satisfy Hoeffding, and covariance holds only at the common endpoint, so the shift cost is untouched.
+7. *Lee tilt of the sampling law.* Paying the shift in KL relative to the window gives E log LR = −M·KL(ν‖τ_tν), which is M d r²/2 on Gaussians: the same quantity. Importance weights also break the exp-moment unless they are bounded.
+8. *Multiscale / renormalisation.* The barrier holds scale by scale (|t| ≤ s√(8λ′) at bulk scale s), and telescoping adds errors linearly.
+9. *Decoupling (de la Peña).* Decoupled copies with independent shifts are not translates, so covariance is lost (as in angle 5).
+10. *Common offset with a mixed diagonal variance.* The loss is −0.01 to −0.003 at every d, i.e. free: the anisotropic variance that τ adds along the diagonal is absorbed by the diagonal mixture. But concentration needs A smooth along the offset law, which is circular (§80 angle 3).
+11. *The mixture certificate* (`tv_mixture_le`): proved and d-free for the window. Consequence: TV-(G1) for a Gaussian-semigroup family ⟺ μ_{A₁}∘μ_{A₂} is TV-close to κ∗W with W a semigroup scale mixture. The ⇐ direction is `tv_mixture_le` plus `tv_conv_contract`; ⇒ takes κ = ν₁₂ and averages. This is an exact reformulation, not a proof.
+12. *Convolution-Hellinger certificate directly.* By joint convexity, H²(κ∗τ∗W, κ∗W) ≤ H²(τ∗W, W), which is ≤ the mixing-law term, so the Jensen gap closes exactly on κ∗W. Lee's π = ν·eʰ/Z is a product, not a convolution of that kind. Open.
+13. *Rank-threshold reading.* For d ≲ λ/r², the i.i.d. sampler's loss d·ψ(Mr²) ≤ (λ/r²)·½log(Mr²) is additive O(ℒ log ℒ/ε) in rank, so local HKL is fine there. Raghavan's iteration reaches d = O(ℒ⁵) ≫ λ. **A per-shift route without log log would need total rank O(ℒ/ε)**, an 𝔽_qⁿ-type (PFR-strength) rank control in ℤ/N.
+
+**Corrections.**
+- §80 said the d-cost sits in the orbit pigeonhole "only because the M samples share one shift". That is right for the i.i.d. sampler at every d. But once d ≫ λ/r², even an ideal sampler fails, because Lemma 9's output is per-shift (angle 1).
+- The round-21 target, as stated ("good shifts lose only o(d/ℒ) at constant radius"), is therefore unattainable for per-shift certificates in that range.
+
+**Precise remaining gap.**
+- The local sampling lemma must output a **convolution** certificate directly. Needed: a structured τ′ (bulk old width ≥ lam₀·w, poly(ℒ) new frequencies) with H(τ′∗π, π) ≤ η, for π the Lee tilt νeʰ/Z, or for any π with ‖μ_{A₁}∗(φ_{A₂} − π)‖₁ small.
+- A sufficient form: π is TV-close to κ∗W (W a semigroup scale mixture). `tv_mixture_le` then finishes.
+- Then (G2). The bridge was not attempted.
+
+**Read.** Bloom–Sisask arXiv:2309.02353 (Lemma 8 and its remark on the dℒ loss); Croot–Laba–Sisask arXiv:1103.6000 Thm 1.2 (re-checked); HKL arXiv:2612.03344 Lemma 9 (re-read for the certificate form).
+
+Scratch (uncommitted): scratch/r21/{designs.py/.out, barrier.py/.out, equicorr.out}.

@@ -782,6 +782,10 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 - Keeping the rank growth at (1 + 1/ℒ) forces r ≲ (ℒM²)^{−1/4}, a per-step radius loss polynomial in ℒ.
 - Over J = O(ℒ) steps that is exp(−O(ℒ log ℒ)).
 
+*Round 21 (BJ §81).* Per-shift barrier (Lean). Per-shift certificates confine the shifts to relative radius √(8λ′/d).
+- With d up to O(ℒ⁵) and λ = O(ℒ/ε), that is a per-step radius loss polynomial in ℒ, i.e. the log log.
+- Avoiding it needs either total rank O(ℒ/ε) or a convolution-form certificate.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

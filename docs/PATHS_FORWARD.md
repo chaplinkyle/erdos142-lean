@@ -756,6 +756,13 @@ control is `d`-free too. The local structuring step still pays.**
   - the cubic estimator, which needs characteristic 2.
 - **Open:** a translation-covariant sampling lemma with o(d/ℒ) shift-density loss.
 
+### 4w. The local-HKL sampling lemma and the per-shift barrier (round 21, BJ §81)
+
+- **Lean** (`SamplingBarrier.lean`, 6 theorems): any shift certified as in HKL Lemma 9 has BC(ν, τ_tν) ≥ (1 − η²/2)e^{−λ}. On a Gaussian window that means |t|² ≤ 8(λ + log 2), whatever the sampler.
+- **Also in Lean:** `tv_mixture_le`, the d-free convolution certificate for scale mixtures.
+- **Tuple designs** (common scale, equicorrelation, antithetic, r/√M, optimal transport, smart path, Lee tilt, decoupling, multiscale): each one is linear in d, circular, or loses covariance.
+- **Open:** a convolution-form output, i.e. a structured τ′ with H(τ′∗π, π) ≤ η, e.g. via π ≈ κ∗W.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
