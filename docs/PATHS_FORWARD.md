@@ -735,6 +735,17 @@ control is `d`-free too. The local structuring step still pays.**
 
 *Status: reformulated, open.* By Lean (`abs_conv_pairing_sub_le_tv`, sharp uniformly in S), pointwise convolution almost periodicity of μ_{A₁}∗μ_{A₂}∗1_S is exactly TV(τ∗ν, ν) ≤ ε for ν = μ_{A₁}∘μ_{A₂}. Croot–Sisask sampling with averaged functionals is circular (E_t F_{a+t} = τ∗F_a). The Fourier, L²(W), Rudelson and increment-fallback routes all pay the counting Bessel constant K ≥ 2^{d/2}. Fourier sampling (Croot–Laba–Sisask Thm 1.2) shows radius loss can be traded for rank. **Next:** a Chang-type entropy bound for a tight wave-packet frame (frame bound 1 in every d), centred at moved centres.
 
+### 4u. Window-adapted frames and modulated windows (round 19, BJ §79)
+
+- **Lean:** `WindowFrame.lean` (5 theorems):
+  - the transported Parseval frame (frame bound 1 in every d);
+  - TV ≤ √χ²;
+  - the Hellinger step;
+  - `tv_modulated_le`: a modulated window νχ is an approximate eigenvector of τ∗ in TV, with error TV(τ∗ν, ν) + avgCtrl τ χ and no dependence on d.
+- **Barrier:** every L² certificate (wave packets, Wilson bases, Chang on √π) has a multiplier defect 1 − (1 + r²/2θ²)^{−d/2} on packets. More generally there is a Heisenberg-type cost r ≲ 1/√d on window-localized functions (scratch/r19/hell.out: Hellinger defect 0.61 at d = 10⁴, where TV is 0.03).
+- **Prior art:** Hosseini–Kelley–Lovett, arXiv:2612.03344, prove TV almost periods in global groups at Croot–Sisask cost.
+- **Open:** (a) an ℓ¹-sparse relative Fourier expansion of μ_{A₁}∘μ_{A₂} against the atoms νχ_j; or (b) a local HKL with TV-native certification. Then (G2).
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

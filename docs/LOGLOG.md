@@ -772,6 +772,11 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 
 *Status (round 18, BJ §78).* (G1) is equivalent (Lean, uniform in S) to TV-smoothing of μ_{A₁}∘μ_{A₂} by a structured τ. Every known route pays either the counting Bessel constant K ≥ 2^{d/2} or a per-shift cost. The missing ingredient behind both (G1) and (G2) is a spectral system adapted to the window with a frame constant free of d, plus a Chang bound for it.
 
+*Round 19 (BJ §79).* No change to the log log status.
+- **What failed:** window-adapted tight frames exist with no dependence on d (Lean), but L²-type certification cannot see the d-free TV smoothness of scale-mixture windows. That is a Heisenberg-type barrier.
+- **What survives:** measure-level modulated windows are d-free approximate eigenvectors in TV (Lean `tv_modulated_le`).
+- **New prior art:** Hosseini–Kelley–Lovett (arXiv:2612.03344) give TV almost periods in global groups, so the gap is the local version.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;
