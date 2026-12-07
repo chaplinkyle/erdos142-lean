@@ -1584,3 +1584,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.ap3_flat
 #print axioms Erdos142Lean.KelleyMeka.pow_sub_pow_le'
 #print axioms Erdos142Lean.KelleyMeka.mix_shift_ge
+
+-- Erdos142Lean.KelleyMeka.ScaleSelect
+#print axioms Erdos142Lean.KelleyMeka.geom_restart
+#print axioms Erdos142Lean.KelleyMeka.iter_step_ge
+#print axioms Erdos142Lean.KelleyMeka.max_scale_marginal
+#print axioms Erdos142Lean.KelleyMeka.potential_count
+#print axioms Erdos142Lean.KelleyMeka.shift_tv_antitone
+#print axioms Erdos142Lean.KelleyMeka.semigroup_annihilate
