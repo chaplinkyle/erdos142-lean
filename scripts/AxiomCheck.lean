@@ -1552,3 +1552,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.deficit_trilinear_nonpos
 #print axioms Erdos142Lean.KelleyMeka.char_pow_expand
 #print axioms Erdos142Lean.KelleyMeka.window_moment_expand
+
+-- Erdos142Lean.KelleyMeka.SoftLayer
+#print axioms Erdos142Lean.KelleyMeka.autoc_selfconv_eq
+#print axioms Erdos142Lean.KelleyMeka.autoc_selfconv_ge
+#print axioms Erdos142Lean.KelleyMeka.perm_count_le
+#print axioms Erdos142Lean.KelleyMeka.window_moment_le
+#print axioms Erdos142Lean.KelleyMeka.he2_rate_le
