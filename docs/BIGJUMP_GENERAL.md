@@ -12372,3 +12372,91 @@ single frame (`max_scale_marginal`, N1). The obstruction moves to frame changes 
 attributed the L3 loss to "local Chang without ρ·dim²". The audit of Sanders' Proposition 4.2 shows that
 d² is two uses of regularity (Lemmas 4.4 and 4.8), so L3 is L1-type except for the intersection step
 (Int-Θ).
+
+
+## §98. Round 38: (L1-frame) by a single combined form, (Int-Θ) is aliasing, and what selection does for L2
+
+**Progress (Lean, `FrameStep.lean`, 6 theorems, axiom-clean).**
+* `net_gain`: y ≤ x/(2(1+x)) implies 1 + x/2 ≤ (1+x)(1−y).
+* `step_telescope`: Ψ_i + g ≤ Ψ_{i+1} for all i < n implies Ψ_0 + n·g ≤ Ψ_n.
+* `mix_annihilate`: Σ π_i(1 − e^{−t_i q}) ≤ q·Σ π_i t_i for π ≥ 0.
+* `gauss_frac_pow`: e^{−s′q} = (e^{−sq})^{s′/s}.
+* `alias_ratio`: |(m+e₁)/(1+e₂) − m| ≤ ε for 0 ≤ m ≤ 1 and e₁, e₂ ∈ [0, ε].
+* `select_regular`: at a maximiser of M·w, M(t) ≤ M(t*)·w(t*)/w(t).
+
+**(1) (L1-frame).**
+1. *Single combined form.* After a frequency step, put the new characters Λ into the quadratic form at
+   the current scale: Q_{k+1} = Q_k + (s′/σ)·Λ. The windows θ^{Q_{k+1}}_s form a one-parameter semigroup,
+   so maximal-scale selection (§97) applies to Q_{k+1} unchanged.
+2. *The Chang window can be a mixture.* By `mix_annihilate`, a scale mixture ν_π of combined-form windows
+   satisfies 1 − ν̂_π(γ) ≤ q(γ)·E_π[t]. So averaged annihilation (§97) holds with the mean scale, and the
+   exponential weight has mean t₀ + δ.
+3. *The increment lands on a mixture.* The KM increment is ⟨μ_{x+M}, 1_A ∗ ν_π⟩ ≥ (1+cε)D_k. Pigeonholing a
+   translate gives density ≥ (1+cε)D_k on y + ν_π, which is an exponential mixture in Q_{k+1}. Then
+   select in Q_{k+1}.
+4. *It telescopes.* With Ψ_k = log D_k (working-mixture density), Ψ_{k+1} ≥ Ψ_k + log(1+cε) − kb/δ. One
+   selection loss is paid per step, not per block. If kb/δ ≤ cε/(2(1+cε)), `net_gain` gives a net factor
+   ≥ 1 + cε/2, and `step_telescope` with Ψ ≤ 0 caps the step count at 2ℒ/(cε)-ish.
+5. *Is log D + κ log s monotone? No.* At each frequency step the scale drops by the Croot–Sisask constant
+   c_CS, so log D + κ log s loses κ·log(1/c_CS) there. The monotone quantity is log D. The scale term is
+   ledger cost (idea 2): the zoom factors (s_amb/s*)^κ multiply into density ≤ 1/α, so
+   Σ κ·log(zoom) ≤ ℒ. The per-direction cost is ½·log(zoom), which totals ≤ dℒ/(2κ), plus one constant
+   c_CS shrink per step.
+6. *N1 (multi-block test, K blocks of dimension 50, random radial sets and weights).* One combined form
+   gives min log marginal ratio −0.057, −0.007, +0.005, +0.020, +0.020 for K = 1, 4, 16, 64, 256 (bound about
+   −0.14 throughout). Product mixtures, one per block, sum to −0.06, −0.11, −0.94, −4.35, −17.2.
+7. *Caveats.* The combined form needs weighted frequencies (Λ enters at weight s′/σ). The c_CS constant is
+   the §97 averaged-annihilation step, assumed. F3 applies to the combined lattice (item 2 below).
+
+**(2) (Int-Θ) in ℤ/N is aliasing.**
+1. *Exact Poisson formula.* Let ν ∝ Π_j ϑ_{s_j}(γ_j t/N) over the combined set Γ ∪ Λ, with ϑ_s the
+   periodised Gaussian on ℝ/ℤ. Let L = {m ∈ ℤ^D : Σ m_jγ_j ≡ 0 (mod N)} and ρ(m) = exp(−2π²Σ s_j m_j²).
+   Expanding in Fourier series on the torus,
+   Σ_t ν(t)γ₀(t) / Σ_t ν(t) = ρ(c + L)/ρ(L),
+   where γ₀ = Σ c_jγ_j (c is zero on Λ). The ξ = 0 term is ρ(c) = e^{−2π²s′|c|²}, the frame value. It does
+   **not depend on Λ**, so intersecting does not change the averaged character beyond aliasing.
+2. *Error.* By `alias_ratio`, |E_ν[γ₀] − ρ(c)| ≤ ε whenever both the unshifted sum Σ_{ξ∈L∖0} ρ(ξ) and the
+   shifted sum Σ_{ξ∈L∖0} ρ(c+ξ) are ≤ ε. With `gauss_frac_pow` and `semigroup_annihilate` this gives
+   (Int-Θ) with constant C = 1 plus aliasing. No correlation inequality (Brascamp–Lieb) is needed in ℤ/N.
+   Poisson summation over lattices and the lattice smoothing parameter are standard (Micciancio–Regev).
+   Nothing here is new beyond the bookkeeping.
+3. *N3 (ℤ/1000003, total rank 5–8, ≥ 458 window points).* Max |E − ρ(c)| was 3e−10, 1.4e−3, 3.1e−4 and
+   2.1e−3 at ranks 5–8. The intersection/frame deficit ratio was in [0.997, 1.000]. The bound
+   |E − ρ| ≤ 2·(unshifted alias) + 1e−3 held in 95% of trials. The misses are cases where the shifted alias
+   exceeds the unshifted one, which is why the lemma takes both. N4 (aliased regime, < 1 point): errors
+   0.04–0.05 with an alias proxy up to 14.5.
+4. *Remaining.* The smoothing condition ρ(L∖0) ≤ ε, shifted and unshifted, for the combined lattice at the
+   working scale. A short annihilator vector is a small integer relation among the frequencies. In
+   Bohr-set language that is rank exceeding dimension. Handling it by passing to the quotient is not done
+   here: **(F3-lattice)**.
+
+**(3) (L2-high): starting Part 1 at a selected scale.** Smoothing at the selected scale t* cannot be the
+starting point. Relative to the zoomed window it is the rank-0 situation of X17, and it erases the deficit.
+What selection does buy: choose t* maximising M(t)·t^κ with M(t) = ‖1_A ∗ W_t‖_∞/α. The zoom is paid, and
+by `select_regular` every finer scale has M(t) ≤ M(t*)(t*/t)^κ. So the sup-to-mean ratio that sets the
+Croot–Sisask moment is ≤ (t*/t)^κ, and p ≍ κ·log(t*/t_def) + O(1), where t_def is the scale at which the
+deficit lives. That moment is low iff log(t*/t_def) = O(1/κ). Deficits that survive to scale ≥ c·t* are
+paid directly by the flat lemma (§96). So L2-high reduces to **(Scale-gap)**: after selection, the
+deficit lives within O(1) octaves of t*, or a paid step exists.
+
+**Remaining gap (precise).**
+> **(F3-lattice)** Smoothing of the combined annihilator lattice at the working scale, or passing to a quotient
+> when there are short relations. This now carries both (Int-Θ) and the aliasing of combined-form mixtures.
+> **(Scale-gap)** After maximal-scale selection, a fine 3AP deficit lives within O(1) octaves of t*, or a
+> paid step exists.
+> **(c_CS)** The constant old-direction shrink in averaged Croot–Sisask (§97, conditional on the above).
+(L1-frame) is closed in the model, conditional on these. No improvement is claimed.
+
+**Angles (≥ 10).** 1 single combined form; 2 mixture-valued Chang window (Lean); 3 pigeonhole onto a
+mixture translate; 4 telescoping density potential (Lean); 5 monotonicity of log D + κ log s (fails;
+charged to the ledger); 6 scale-budget accounting; 7 N1 multi-block test; 8 exact Poisson formula;
+9 Λ-independence of the main term; 10 alias ratio (Lean); 11 shifted vs unshifted aliasing; 12 rank 5–8
+numerics; 13 aliased regime; 14 Part 1 from a selected-scale smoothing (fails as a start); 15 κ-regularity
+and the Croot–Sisask moment (Lean `select_regular`); 16 semigroup power identity (Lean).
+
+**Correction (X20).** §97 listed (L1-frame) as open because of block-additive losses. In the model those
+losses disappear with a single combined form and a mixture-valued Chang window (N1). §97 named the model
+analogue of (Int-Θ) as Brascamp–Lieb and reported a ℤ/N median deficit ratio of 0.21 (N4). Those N4 windows
+were exp(−‖x‖²/s), which is not Fourier-exact. With periodised (Fourier-exact) theta windows the ratio is
+0.997–1.000, as the Poisson formula predicts. (Int-Θ) in ℤ/N is an aliasing statement, not a correlation
+inequality.

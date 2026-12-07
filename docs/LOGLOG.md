@@ -907,6 +907,13 @@ dimension-free in averaged form via the theta semigroup (Lean: `semigroup_annihi
 same marginal comparison. What remains for ℤ/N is (L1-frame), (Int-Θ), (L2-high) and F3. No improvement
 is claimed.
 
+*Round 38 (BJ §98).* (L1-frame) closes in the Gaussian model. All directions share one scale parameter, the
+almost-period window is taken as a mixture so the increment lands on a mixture, and the density potential
+then telescopes with one selection loss per step (Lean: `net_gain`, `step_telescope`, `mix_annihilate`). In ℤ/N,
+(Int-Θ) is exactly a lattice-aliasing statement: by Poisson summation the averaged character under an
+intersection equals the frame value plus aliasing (Lean: `alias_ratio`). What remains is (F3-lattice), a
+scale-gap lemma for fine deficits, and the Croot–Sisask constant. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -930,6 +937,7 @@ is claimed.
 | X17 | BJ §94 (round 34) | (Smooth-sift)(i) used the current window W_t as the smoothing kernel. That is false (at rank 0, 1_A ∗ W_t ≡ α; Behrend sets keep no deficit at any tested scale), and N3 ignored re-roughening of sifted products (factor 1 + m_eff). Corrected target: (CS-Θ, L¹) + (Energy) | Corrected in BJ §95 |
 | X18 | BJ §95 (round 35) and earlier CS remarks | (Energy) was listed as half of the gap; for smoothed functions it is moot (flat lemma `ap3_flat`; smoothed sifting is a dichotomy). "CS shrinks old directions by ε/rank" is refined into three lines L1 (regularity; Bloom–Sisask ρ ≈ cδα/(dk)), L2 (k-fold iteration), L3 (local Chang); the scale-mixture fix for L1 gives a dichotomy, not a paid step | Corrected in BJ §96 |
 | X19 | BJ §96 (round 36) | The mixture marginal "decays like a power of d" only for a fixed start; with maximal-scale selection it is dimension-free in a single frame (`max_scale_marginal`, N1). The L3 loss is two regularity uses (Sanders Lemmas 4.4 and 4.8), not an independent obstruction; what remains is (L1-frame) and (Int-Θ) | Corrected in BJ §97 |
+| X20 | BJ §97 (round 37) | (L1-frame) block-additive loss is avoided in the model by a single combined form plus a mixture-valued Chang window; the ℤ/N N4 median ratio 0.21 used non-Fourier-exact windows exp(−‖x‖²/s) — with periodised theta windows the ratio is 0.997–1.000; (Int-Θ) in ℤ/N is aliasing (Poisson), not a correlation inequality | Corrected in BJ §98 |
 
 ---
 

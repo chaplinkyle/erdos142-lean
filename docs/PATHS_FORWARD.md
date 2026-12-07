@@ -1001,6 +1001,21 @@ without ρ·dim²; Behrend-type fine-deficit tests relative to a window.
 *Next.* Combined-frame re-mixing after a frequency step; an (Int-Θ) proof or counterexample in ℤ/N at
 moderate rank.
 
+### 4an. (L1-frame) closes in the model; (Int-Θ) reduces to lattice aliasing (round 38, BJ §98)
+
+*Status.*
+* *Lean.* `FrameStep.lean` (6 theorems): `net_gain`, `step_telescope`, `mix_annihilate`,
+  `gauss_frac_pow`, `alias_ratio`, `select_regular`.
+* *(L1-frame).* A single combined form plus a mixture-valued Chang window telescopes, with one selection
+  loss per step. N1: min log marginal ratio ≥ −0.057 up to K = 256 blocks; product mixtures reach −17.2.
+* *(Int-Θ).* The Poisson formula E_ν[γ₀] = ρ(c+L)/ρ(L) has a main term independent of the added
+  frequencies. Rank 5–8 numerics agree to 2e−3.
+* *(L2-high).* Selection makes finer scales κ-regular, so the Croot–Sisask moment is p ≍ κ·log(t*/t_def).
+* *Open:* (F3-lattice), (Scale-gap), (c_CS).
+
+*Next.* Smoothing parameter of combined annihilator lattices (or a quotient step for short relations); a
+scale-gap lemma for fine deficits after selection.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
