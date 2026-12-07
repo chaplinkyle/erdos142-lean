@@ -1420,3 +1420,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.kl_le_log_of_le
 #print axioms Erdos142Lean.KelleyMeka.tv_conv_contract
 #print axioms Erdos142Lean.KelleyMeka.affinity_avg_le_conv
+-- Erdos142Lean.KelleyMeka.SamplingBarrier
+#print axioms Erdos142Lean.KelleyMeka.sum_sub_shift_eq
+#print axioms Erdos142Lean.KelleyMeka.sum_sq_sqrt_shift_eq
+#print axioms Erdos142Lean.KelleyMeka.affinity_le_of_le
+#print axioms Erdos142Lean.KelleyMeka.le_exp_mul_of_tilt
+#print axioms Erdos142Lean.KelleyMeka.per_shift_forces_window_affinity
+#print axioms Erdos142Lean.KelleyMeka.tv_mixture_le
