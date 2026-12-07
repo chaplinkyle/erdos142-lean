@@ -1669,3 +1669,12 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.CompoundSteps.paid_block
 #print axioms Erdos142Lean.KelleyMeka.CompoundSteps.unpaid_block_depth
 #print axioms Erdos142Lean.KelleyMeka.CompoundSteps.potential_rounds
+
+-- Erdos142Lean.KelleyMeka.VStep
+#print axioms Erdos142Lean.KelleyMeka.VStep.avg_le_of_le
+#print axioms Erdos142Lean.KelleyMeka.VStep.exists_ge_avg
+#print axioms Erdos142Lean.KelleyMeka.VStep.balanced_pos_part
+#print axioms Erdos142Lean.KelleyMeka.VStep.exists_ge_half_l1
+#print axioms Erdos142Lean.KelleyMeka.VStep.abs_coeff_le_l1
+#print axioms Erdos142Lean.KelleyMeka.VStep.roth_needs_C0
+#print axioms Erdos142Lean.KelleyMeka.VStep.V_shift
