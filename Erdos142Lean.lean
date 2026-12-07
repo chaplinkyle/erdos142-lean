@@ -107,6 +107,7 @@ import Erdos142Lean.KelleyMeka.FineDeficit
 import Erdos142Lean.KelleyMeka.SiftEnergy
 import Erdos142Lean.KelleyMeka.ScaleSelect
 import Erdos142Lean.KelleyMeka.FrameStep
+import Erdos142Lean.KelleyMeka.LatticeAlias
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep

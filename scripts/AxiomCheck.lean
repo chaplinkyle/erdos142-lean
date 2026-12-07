@@ -1600,3 +1600,12 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.gauss_frac_pow
 #print axioms Erdos142Lean.KelleyMeka.alias_ratio
 #print axioms Erdos142Lean.KelleyMeka.select_regular
+
+-- Erdos142Lean.KelleyMeka.LatticeAlias
+#print axioms Erdos142Lean.KelleyMeka.coset_lower
+#print axioms Erdos142Lean.KelleyMeka.sq_norm_le_shift
+#print axioms Erdos142Lean.KelleyMeka.gauss_shift_le
+#print axioms Erdos142Lean.KelleyMeka.gauss_shift_sum_le
+#print axioms Erdos142Lean.KelleyMeka.alias_scale
+#print axioms Erdos142Lean.KelleyMeka.flat_octave
+#print axioms Erdos142Lean.KelleyMeka.octave_pigeonhole
