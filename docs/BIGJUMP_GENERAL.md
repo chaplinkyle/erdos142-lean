@@ -13503,3 +13503,107 @@ selection restricted to frames of effective size ≥ 64), `n5.py` (model thresho
   needs 3AP-free-like sets with |A|·α ≫ 1 and n_eff ≫ 1 in the selected frame, for example dense non-periodic
   models (Behrend-type sets in ℤ/N with N ≥ 10⁷, or sets with few 3APs rather than none).
 * No improvement on Erdős 142 is claimed.
+
+## §111. Round 51: "no paid arc" is a bounded-ratio (D_∞) condition; the selected phase laws carry no 3AP deficit; dense 3AP-poor sets pay only by trimming
+
+*Lean.* `KelleyMeka/CellDivergence.lean` (5 theorems, floor 1464 → 1469): `lt_two_mul_of_unpaid_compl`,
+`lower_of_unpaid_compl`, `kl_le_entropy`, `le_sqrt_of_perturb`, `trilinear_ge`.
+Numerics (uncommitted): `scratch/r51/lib2.py` (torus-shell and annealed constructions, phase-circle Λ, arc and dyadic
+statistics, `cs_test`), `n0.py` (test-set deficits), `n1.py` (Cell-share test, standard selection), `n2.py` (same with a
+non-degenerate selection: windows with S·(M_jα)² ≥ 16 only), `n3.py` (circle model).
+
+**Headline (progress and correction first).**
+* **(1) Divergence form, proved.** Notation: a frame cell or arc T has window share μ(T) and A-share F(T); "paid" at
+  C₀ = 2, λ₀ = 1 means F(T) ≥ √μ(T) (`share_paid`, round 50). If neither T nor its complement is paid then
+  1 − √(1 − μ) < F < √μ, hence μ(T) < 2F(T) − F(T)² < 2F(T) (`lt_two_mul_of_unpaid_compl`). For general C₀ = C,
+  an unpaid complement gives (1 − 1/C)·μ(T) < F(T) (`lower_of_unpaid_compl`, via Bernoulli). So, applied to the
+  finest cells of a partition, "no paid cell and no paid co-cell" is exactly a **bounded-ratio condition**
+  μ/F < C/(C−1) pointwise, i.e. the Rényi divergence of order ∞ satisfies **D_∞(μ‖F) < log(C/(C−1))** (= log 2 for
+  C = 2), independently of μ. Every D_α(μ‖F), α ≤ ∞, and the Hellinger distance are then bounded by the same constant.
+  In the other direction, unpaid cells (log F ≤ (1 − 1/C) log μ) give KL(F‖μ) ≤ H(F)/(C − 1) (`kl_le_entropy`).
+  So f(μ) in the brief is a constant (log 2), not a function that vanishes as μ becomes uniform.
+* **Unpaid perturbations are large.** Any relative perturbation F = μ(1 + b) with |b| ≤ β ≤ √2 − 1 ≈ 0.414 on an arc
+  and its complement leaves the arc unpaid (`le_sqrt_of_perturb`). So "no paid arc" allows 41% relative
+  fluctuations.
+* **(2) Deficit as a divergence: the bound is too weak to be useful.** Pointwise F ≥ cμ gives Λ(F) ≥ c³Λ(μ) on ℤ/n
+  (`trilinear_ge`). So "no paid cell or co-cell at the finest level" caps the phase-circle deficit
+  1 − Λ(F)/Λ(μ) at 1 − (1 − 1/C)³ = 7/8 for C = 2. Equivalently g(σH) > f only for deficits σH > 7/8. In the circle
+  model (μ a wrapped Gaussian with |Ŵ| = w on 256 bins, `n3.py`) unpaid perturbations already reach deficits
+  **+0.059, +0.168, +0.191 at w = 0.5, 0.7, 0.9** (local optimum, β = √2 − 1; +0.041, +0.094, +0.105 at β = 0.2), and
+  about 0 for w ≤ 0.3 (the optimiser stalls near uniform μ; the exact bound there is β³ ≈ 0.071). So no divergence
+  inequality on one phase line can force a paid arc from deficits below about 0.06–0.19 at intermediate w. Observed
+  intermediate deficits are H_int = 0.06–0.26.
+* **(2′) The selected phase laws carry no deficit at all (new negative finding).** In every non-degenerate run the
+  phase-circle deficit of the selected γ is Def_γ ≤ +0.019, and usually negative (−0.004 to −0.825). The phase law of
+  A is *more* 3AP-rich on the circle than μ, because it is more concentrated. The frame's intermediate deficit
+  (H_int up to 0.26) therefore lives in the joint law of several phases, not in any one γ-line. A divergence argument
+  for (Cell-share) must be multi-frequency.
+* **(3) Multiscale dyadic arcs.** The finest-level contrapositive of `lower_of_unpaid_compl` is clean: a dyadic cell
+  with F < μ/2 makes its complement paid. Numerically "F ≥ μ/2 at all levels" fails in every run, so some co-cell is
+  always paid. But the best dyadic margin is small (+0.003 to +0.121 bits), and below the best arc margin in every run.
+  A paid co-cell of a small cell is a trimming payment, worth only about μ(cell) bits. No martingale or
+  entropy-increment gain 2^c with c bounded below was found. KL(F‖μ)/H(F) at levels 1–4 is 0.00–0.27, far below the
+  1/(C − 1) = 1 cap of `kl_le_entropy`.
+* **(4) Dense 3AP-poor test sets (N = 100 003, 300 007), with matched random controls.** Def(A) = 1 − Λ(A)/α³ from
+  `n0.py`:
+
+  | set | α | Def(A) |
+  |---|---|---|
+  | torus shell k = 3 | 0.10 | +0.179 |
+  | torus shell k = 4 | 0.10 | +0.149 |
+  | torus shell k = 4 | 0.05 | +0.234 |
+  | torus shell k = 5 | 0.20 | +0.077 |
+  | torus shell k = 6 | 0.10 | +0.090 |
+  | annealed, 60 rounds | 0.05 / 0.10 / 0.20 | +0.396 / +0.485 / +0.487 |
+  | annealed, 120 rounds | 0.10 / 0.05 | +0.674 / +0.714 |
+  | annealed, 100 rounds, N = 3·10⁵ | 0.10 | +0.690 |
+  | random (0 rounds) | 0.05 / 0.10 / 0.20 | −0.004 / −0.001 / −0.000 |
+
+  Here |A|·α = 242 to 4002, far outside the sparse regime of round 50.
+  * *Standard selection (`n1.py`).* This picks degenerate frames (S = 1–2, M* ≈ 1/α) on the shells and on the
+    random controls alike. Arc margins are +0.001 to +0.02 for the random sets and +0.005 to +0.024 for the shells, so
+    the test does not discriminate.
+  * *Non-degenerate selection (`n2.py`).* At absorption step k = 2 the frames are genuine (S = 1017–62 485,
+    S·dens² = 98–1290, H_int = +0.06 to +0.26). Every best arc margin is positive (+0.004 to +0.132). Class margins
+    are positive except on the k = 4, α = 0.1 shell (−0.046). For k = 0, 1 there is no intermediate frequency.
+  * *Random controls.* At matched density there is no intermediate frequency at any k, so the Cell-share test is
+    vacuous on them and there is nothing to compare.
+  * *But the paid arcs are trimming-type.* μ = 0.62–0.99 and F = 0.83–0.999: the arc is most of the frame, and the
+    payment comes from a thin complement that is nearly empty of A. That is the mechanism of `trim_paid`, not a
+    phase concentration on a small arc. Moreover β_arc (the largest relative deviation needed) is 0.67–1.0, well above
+    the 0.414 unpaid range.
+
+**Erratum X34 (qualifies round 50).** Round 50 stated the remaining gap as one inequality, (Cell-share), relating a
+frame's intermediate deficit to the A-share of one phase arc, and suggested testing it on dense 3AP-poor sets. On
+those sets (this round) the selected phase laws carry no 3AP deficit (Def_γ ≤ +0.02). The arc payments that do occur
+are trimming payments (μ ≥ 0.62). So (Cell-share) cannot be proved by a divergence argument on a single phase line.
+Positive arc margins on dense sets are not evidence for the intermediate-frequency mechanism.
+
+**Ten angles (status).**
+1. *D_∞ form of "no paid arc".* Proved (`lt_two_mul_of_unpaid_compl`, `lower_of_unpaid_compl`). f = log(C/(C − 1)),
+   a constant.
+2. *KL/entropy form.* Proved (`kl_le_entropy`). Numerically far from tight (0.00–0.27 against 1).
+3. *Perturbation range.* Proved (`le_sqrt_of_perturb`). 41% relative fluctuations stay unpaid.
+4. *Trilinear lower bound.* Proved (`trilinear_ge`). Caps the circle deficit at 7/8; too weak.
+5. *Circle model g against f.* Unpaid deficits reach 0.06–0.19 for w ≥ 0.5, above typical H_int. No single-line g
+   beats f.
+6. *Hellinger / χ² form.* χ²(F‖μ) ≤ K − 1 trivially, and Hellinger is bounded by the D_∞ constant. Neither depends on
+   the deficit; dropped.
+7. *Multiscale dyadic martingale.* Co-cells are always paid somewhere, but with margins of O(μ(cell)). No uniform 2^c.
+8. *Phase pushforward deficit.* Def_γ ≤ 0.02 in every run. The deficit is not on one γ-line (new negative).
+9. *Dense shells and annealed sets.* Non-degenerate frames give positive margins, but by trimming.
+10. *Random controls at matched density.* No intermediate frequencies, so the test is vacuous on them.
+11. *Selection variant.* The non-degenerate selection (S·(Mα)² ≥ 16) is needed on dense sets. The standard selection
+    collapses to S = 1–2 on random and structured sets alike.
+
+**Precise remaining gap.** (Cell-share, joint form) For a non-degenerate frame (S·dens² ≫ 1) whose deficit lies in
+the intermediate band (H_int ≥ σH), there must be a cell of the **joint** phase partition by the band frequencies
+γ₁, …, γ_m with F_c ≥ λ₀^{1/C₀} μ_c^{1−1/C₀} and margin bounded below independently of N. That cell must not be a
+trimming cell (μ_c ≤ 1 − η for fixed η > 0). Single-line arcs cannot do this (angles 5 and 8). Bounded-ratio
+divergences cannot do it below deficit 7/8 (angle 4). A joint-phase cell of this kind is a Bohr-set density increment
+in the Kelley–Meka sense, so any route must retain KM-strength almost-periodicity in the band. No improvement over
+Raghavan's exponent-1/6 bound is claimed.
+
+*Prior art.* The divergence facts used here (Rényi D_∞, Hellinger, KL against entropy, Bernoulli's inequality,
+trilinear monotonicity) are standard. Density increments on Bohr sets and almost-periodicity are the Kelley–Meka and
+Bloom–Sisask framework. No novelty is claimed.

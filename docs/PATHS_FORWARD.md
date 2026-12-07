@@ -1215,6 +1215,23 @@ sets, C11-type thinnings at several densities) to see whether the positive margi
 *Next.* (Cell-share): prove a frame-relative deficit ⇒ arc-discrepancy inequality, or test it on dense sets with few
 3APs (n_eff ≫ 1) at N ≥ 10⁷.
 
+### 4ba. (Cell-share): divergence form, phase-law deficit, dense test sets (round 51, BJ §111)
+
+*Status.*
+* *Lean.* `CellDivergence.lean` (5 theorems): `lt_two_mul_of_unpaid_compl`, `lower_of_unpaid_compl`, `kl_le_entropy`,
+  `le_sqrt_of_perturb`, `trilinear_ge`.
+* *Divergence form.* No paid cell or co-cell ⇔ bounded ratio μ/F < C/(C−1), i.e. D_∞(μ‖F) < log 2 for C₀ = 2. It
+  allows 41% relative fluctuations and caps the cyclic phase deficit only at 7/8.
+* *Circle model.* Unpaid perturbations carry phase deficits of 0.06–0.19 for |Ŵ| ≥ 0.5, so no single-line g beats f.
+* *Dense sets* (torus shells and annealed sets, α = 0.05–0.2, |A|α = 242–4002, Def(A) up to 0.71).
+  * With a non-degenerate selection, arc margins are +0.004 to +0.132.
+  * But the payments are all trimming-type (μ ≥ 0.62), and the selected phase laws have Def_γ ≤ +0.02.
+  * Random controls have no intermediate frequency, so the test is vacuous on them.
+* *Erratum X34.* A single-line (Cell-share) proof route is closed.
+
+*Next.* A joint-phase (multi-frequency) cell-share inequality excluding trimming cells, i.e. a Bohr-set increment that
+keeps KM almost-periodicity in the intermediate band.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
