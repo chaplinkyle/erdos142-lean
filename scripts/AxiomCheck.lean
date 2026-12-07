@@ -1537,3 +1537,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.ap3_transplant
 #print axioms Erdos142Lean.KelleyMeka.three_point_expand
 #print axioms Erdos142Lean.KelleyMeka.pd_quadratic_nonneg
+
+-- Erdos142Lean.KelleyMeka.Scheduler
+#print axioms Erdos142Lean.KelleyMeka.fibre_exists
+#print axioms Erdos142Lean.KelleyMeka.fibre_prod
+#print axioms Erdos142Lean.KelleyMeka.ledger_paid_total
+#print axioms Erdos142Lean.KelleyMeka.window_parseval_expand
+#print axioms Erdos142Lean.KelleyMeka.window_parseval
+#print axioms Erdos142Lean.KelleyMeka.coset_mass_conv
