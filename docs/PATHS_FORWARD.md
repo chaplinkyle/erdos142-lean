@@ -1145,6 +1145,22 @@ decreases or pays for. Prove KM sifting relative to a band and price it in the l
 
 *Next.* (V-step): prove ΔV ≥ c for a Chang round with J′ > 1, and that V is monotone under absorption.
 
+### 4aw. V-step: monotonicity up to one octave; the Roth rise needs E_fine = O(1) (round 47, BJ §107)
+
+*Status.*
+* *Lean.* `VStep.lean` (7 theorems): `avg_le_of_le`, `exists_ge_avg`, `balanced_pos_part`, `exists_ge_half_l1`,
+  `abs_coeff_le_l1`, `roth_needs_C0`, `V_shift`.
+* *(1).* M is a sup over translates. V_new ≥ V_old − 1/C₀ when the old window factors through the new one; this
+  needs the new frequency to equidistribute on the old frame (the far-frequency / alias condition). Random
+  additions decreased V twice (−0.13, −0.04), so exact monotonicity is false.
+* *(2).* The Roth step gives ΔV ≥ log₂(1 + c′H/E_fine), but its new direction is paid only if C₀δ ≥ log(1/δ),
+  δ ≍ H/E_fine. The rise is uniform iff E_fine = O(1). Then the rounds are O(ℒ) at constant radius cost (no log ℒ).
+* *(3).* C12 has a 3AP surplus (raw deficit −3.9): an artefact, not a counterexample. With gap > 0.25 stopping,
+  min ΔV ≥ 0.18 in all tests.
+
+*Next.* (Depth-energy): E_fine = O(1) after absorption; and the far-frequency condition. These are the two
+irreducible inputs.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

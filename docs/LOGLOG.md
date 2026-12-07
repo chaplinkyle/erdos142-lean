@@ -981,6 +981,14 @@ was monotone in every test and rose ≥ 0.33 bits per round while J′ > 1 in 4 
 uniform rise would bound the rounds by log₂(1/α)/c. That is (Absorb-1) restated, not proved. No improvement is
 claimed.
 
+*Round 47 (BJ §107).* The selection value V uses the densest translate at each scale. It can drop by at most
+one octave's worth (1/C₀) when a frequency is absorbed, provided the old window is an average of translates of the
+new, finer one (`avg_le_of_le`, `V_shift`). That holds when the new frequency is well mixed on the old frame, the
+same "far frequency" condition as before. Random additions did lower V slightly twice, so V is not exactly
+monotone. The Roth step gains density by 1 + cH/E_fine on some translate (`exists_ge_half_l1`), but its new
+direction pays only if C₀δ ≥ log(1/δ) (`roth_needs_C0`). So the rise is uniform only if the fine energy is O(1),
+which is the open condition again. C12 has a 3AP surplus and is not a counterexample. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1013,6 +1021,7 @@ claimed.
 | X26 | BJ §103 (round 43) | (i) The generalised von Neumann bound needs only the fine energy E_fine = M2_fine. Passing to the sup M_fine and then to M*·2^{κJ′} was unnecessary, and (M-fine) should be stated for E_fine. (ii) "κ = D/(2C₀) makes selection equal to the paid-zoom criterion" holds for total-volume accounting. Under the per-direction ledger the paid threshold for a J′-octave zoom is (2^{J′}/λ₀)^{1/C₀}, independent of D, so the effective κ is 1/C₀. | BJ §104.1, §104.2 |
 | X27 | BJ §104 (round 44) | (i) The "depth–rank exchange" read off C9 (about two octaves per frequency, linear) is not monotone: in C12 and C13 one absorbed frequency increased the measured depth (0→4, 8→10), because absorption moves t*. A monotone per-frequency statement is false as stated. (ii) "Choosing C₀ large pays everything except near-full-dimensional residuals" stands, but a large C₀ does not make unpaid deficits shallow: by `depth_lower` they are pushed to depth ≳ H√C₀/(3M*). | BJ §105.1, §105.4 |
 | X28 | BJ §105 (round 45) | The suggested potential "log-energy (or KL) at a fixed reference scale plus rank" does not work: at the deficit scale it saturates at log₂(1/α) after 1–3 absorption rounds, while J′ keeps falling with ΔΦ = 0. The selection value V (which already includes t*) is the candidate that behaved monotonically. | BJ §106.4 |
+| X29 | BJ §106 (round 46) | (i) "V was nondecreasing in all five constructions" holds for greedy absorption only. With random added frequencies V fell twice (C12 −0.134, C13 −0.043), so V is monotone only up to one octave (−1/C₀), and then only for frequencies that equidistribute on the old frame. (ii) The C12 "0.013 rise at J′ = 2" is an artefact: C12 has a 3AP surplus (raw deficit −3.887) and nothing hidden in that round (energy gap 0.028 bits). It is not a near-counterexample. | BJ §107.1, §107.3 |
 
 ---
 

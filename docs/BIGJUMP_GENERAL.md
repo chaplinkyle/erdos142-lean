@@ -13140,3 +13140,82 @@ Since (1) fails, the conditional chain is not rerun (item 13).
 * Spread deficits handled by shallow steps cost a factor J′E/H in C₀. That route reproduces log-loss accounting
   and should be dropped unless J′ = O(1).
 * No improvement on Erdős 142 is claimed.
+
+## §107. Round 47: V is monotone only up to one octave, and only for well-mixed frequencies; the Roth step gives a uniform rise only when E_fine = O(1); C12 is an artefact
+
+*Lean.* `KelleyMeka/VStep.lean` (7 theorems, floor 1438): `avg_le_of_le`, `exists_ge_avg`, `balanced_pos_part`,
+`exists_ge_half_l1`, `abs_coeff_le_l1`, `roth_needs_C0`, `V_shift`. Numerics: `scratch/r47/n1.py` (greedy and
+random absorption, rank-charged V, C12 diagnostics), uncommitted.
+
+**Headline.** (V-step) does **not** close.
+* (1) M_j **is** a sup over translates (`f.max()` in every script). V is monotone *up to one octave* (ΔV ≥ −1/C₀)
+  whenever the old window factors as the new window one octave finer convolved with a probability measure. That
+  factorisation holds when the new frequency equidistributes on the old frame, the same "far frequency" condition
+  as (F3-base′). With random added frequencies V fell in 2 of 60 cases (−0.134, −0.043), so exact monotonicity is
+  false. Round 46's "nondecreasing in all five" held only for greedy absorption (X29).
+* (2) The Roth step does give a rise of log₂(1 + cH/E_fine) at constant depth in the old directions. But it needs
+  a new direction of radius δ ≍ H/E_fine, which is paid at C₀ only if C₀δ ≥ log(1/δ). So the rise is uniform only
+  when E_fine = O(1): the round-44/45 (Depth-energy) condition again.
+* (3) C12 is an artefact: it has a 3AP surplus, not a deficit.
+
+### 107.1 (1) Monotonicity of V under absorption
+
+1. *M is a sup over translates.* M_j = max_x (1_A∗W_j)(x)/α in all scripts (r42–r47). So averaging arguments apply.
+2. *Averaging lemma.* If W_old,s = W_new,s′ ∗ μ for a probability μ, then 1_A∗W_old = (1_A∗W_new)∗μ, and its sup is
+   ≤ the sup at the new scale s′ (`avg_le_of_le`; existence of a good point: `exists_ge_avg`).
+3. *One-octave loss.* With s′ one octave finer, every old level j is dominated by new level j+1, so
+   V_new ≥ V_old − 1/C₀ (`V_shift`).
+4. *When does the factorisation hold?* In frame phases the new window is G_{s′}(φ_old)·g_{s′}(φ_γ). Take μ = the old
+   window at variance s − s′. Then W_new ∗ μ ≈ G_s(φ_old)·(g_{s′} ∗ law of φ_γ under μ). This equals W_old iff φ_γ is
+   equidistributed under μ, i.e. Σ_{k≠0} ρ′(k)·Ŵ_old,s−s′(kγ) ≈ 0. That is exactly the alias-update quantity A of
+   round 43 (`alias_update`). It holds for far frequencies and fails for intermediate ones (round 44, n3). So
+   **monotonicity up to one octave holds under the same condition as (F3-base′)**.
+5. *Numerics: greedy absorption.* V never decreased (C1, C9, C11, C12, C13), matching round 46.
+6. *Numerics: random frequencies (3 seeds × 4 additions × 5 constructions).* Two decreases: C12 −0.134 and
+   C13 −0.043. Both are within the one-octave bound −1/C₀ = −0.5; C1, C9 and C11 had none. **Exact monotonicity is
+   false.**
+7. *Rank charge.* With V_r = V − κ·rank, the minimum per-round ΔV_r is: κ = 0.1: +0.08 (C1), +0.48 (C9),
+   +0.10 (C11), +0.80 (C13), −0.09 (C12, artefact round). κ = 0.25: −0.07 (C1), −0.05 (C11). κ = 0.5: negative
+   except C9 and C13. So a uniform rise survives a rank charge of about 0.1 bit per direction, not 0.25. The
+   per-direction ledger itself charges new directions through the budget d·ℒ rather than through V, so κ is a
+   modelling choice, not forced.
+
+### 107.2 (2) A uniform rise when J′ > 1
+
+8. *Roth L¹ → L^∞.* A Fourier coefficient bounds the L¹ mass of the balanced function (`abs_coeff_le_l1`). A
+   weighted mean-zero function has positive part equal to half its L¹ mass (`balanced_pos_part`), so some translate
+   gains at least ‖g‖₁/2 (`exists_ge_half_l1`). With the round-43/44 coefficient |ĥ(r)| ≥ Hα/(3E_fine), refining by r
+   at phase width ≍ δ gives density gain 1 + cδ on some translate at scale t*, with δ = H/(3E_fine). So
+   ΔV ≥ log₂(1 + c′H/E_fine) at constant depth in the old directions.
+9. *The new direction's price.* Making e(r·x) nearly constant needs the r-direction at radius ≍ δ. A gain 1 + δ
+   paying for one direction at radius δ requires C₀δ ≥ log(1/δ) (`roth_needs_C0`). With H ≥ ε fixed per KM step,
+   the rise is uniform **iff E_fine = O(1)**. Otherwise δ shrinks with E_fine (up to α at the point scale, which is
+   classical Roth).
+10. *Round count against the ledger, if E_fine ≤ K.* The rounds are ≤ log₂(1/α)/log₂(1 + c′ε/K) ≍ Kℒ/ε. Each adds one
+    direction at radius ≍ ε/K, so the rank grows by O(Kℒ/ε) at log-radius cost log(K/ε) each. With K and ε
+    constants, both are O(ℒ) with **no log ℒ factor**, so this part does not generate a log log. A log log appears
+    if δ ~ ℒ^{−c}, since then log(1/δ) ~ log ℒ. Whether O(ℒ) extra directions fit the exponent-1/6 ledger has not
+    been checked.
+11. *So (V-step) ⇔ (Depth-energy) + (F3-base′).* The rise needs E_fine = O(1), and monotonicity needs the
+    absorbed frequencies to be far. Both are the open conditions from rounds 43–45.
+
+### 107.3 (3) C12
+
+12. C12's raw deficit is −3.887 (a 3AP **surplus**). The lift by m = 1251 contributes all progressions with
+    d ≡ 0 (mod m). The hidden H is negative in every round (−0.70 … −0.004). The 0.013 rise is in the round where
+    the energy gap is 0.028 bits, i.e. nothing is hidden. With an energy-gap stopping rule (gap > 0.25 bits) the
+    minimum ΔV over all five constructions is 0.18 (C1), 0.58 (C9), 0.20 (C11), 0.20 (C12) and 0.90 (C13). **C12 is
+    not a counterexample**, and it should be dropped from deficit tests, along with its round-45 depth entries.
+
+### 107.4 (4) Conditional chain
+
+13. Not rerun: (1)+(2) do not close. The status is §103.6, with (Absorb-1) ⇔ (V-step) ⇔ (Depth-energy) for the
+    rise plus (F3-base′) (far absorbed frequencies) for monotonicity.
+
+### 107.5 Remaining gap
+
+* **E_fine = O(1) after absorption** (unpaid branch), i.e. (Depth-energy). Given that, the Roth step gives a
+  uniform V-rise and O(ℒ) rounds with constant radius cost.
+* **Far absorbed frequencies** (F3-base′ / equidistribution), for V-monotonicity up to one octave. Intermediate
+  frequencies are exactly where both fail.
+* No improvement on Erdős 142 is claimed.
