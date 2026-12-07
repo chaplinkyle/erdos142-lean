@@ -12551,3 +12551,83 @@ annihilation, which only needs a lower bound on Re ν̂(γ₀), the unshifted su
 (`coset_lower`). The shifted sum matters only for two-sided statements such as approximate convolution
 exactness. §98 also listed (c_CS) as an independent assumption. The audit shows it is constant given L1, F3
 and low moments, so it folds into (Scale-gap).
+
+## §100. Round 40: averaged annihilation is alias-free; the octave depth J is the wrong invariant
+
+*Lean.* `KelleyMeka/CosetPair.lean` (6 theorems, floor 1391): `exp_add_exp_neg_ge`, `gauss_pair_ge`,
+`coset_ge`, `coset_ratio_ge`, `sum_log_le`, `mul_log_div_le`. Numerics: `scratch/r40/n1.py`, `scratch/r40/n2.py`
+(uncommitted).
+
+### 100.1 Headline (proved; elementary)
+
+For any lattice `L` (any frequencies, any scales, any amount of aliasing) and any real `c`,
+`ρ(c+L) ≥ ρ(c)·ρ(L)`, where `ρ(y) = exp(−π‖y‖²)` in the window's metric. Proof: pair `y` with `−y`;
+`ρ(c+y) + ρ(c−y) = ρ(c)ρ(y)(e^{−2π⟨c,y⟩} + e^{2π⟨c,y⟩}) ≥ 2ρ(c)ρ(y)` (`gauss_pair_ge`, `coset_ge` on symmetric
+finite truncations; the lattice sum is the limit over symmetric balls). With the round-38 Poisson formula
+`E_ν[γ₀] = ρ(c+L)/ρ(L)` for periodised theta windows in ℤ/N, this gives
+`E_ν[γ₀] ≥ ρ(c) = (torus value)` exactly (`coset_ratio_ge`). So averaged annihilation in ℤ/N holds with **no alias
+term at all**. The round-39 F3-lattice dichotomy, the √D smoothing threshold and `coset_lower`'s `e₂` are not
+needed for annihilation. N1: 54 configurations (N ∈ {101, 1009, 10007}, D ∈ {3, 5, 8}, s′ ∈ {0.002, 0.02, 0.1},
+with and without a planted short relation γ_D = 2γ₁ − γ₂), 40 trials each; min(E − ρ) = −4·10⁻¹⁴ (rounding).
+The pairing inequality is elementary and is very likely folklore in the lattice-Gaussian literature; a short
+search did not find it stated in this form, and no novelty is claimed.
+
+### 100.2 (F3-short)
+
+1. *Rank reduction is bookkeeping.* A primitive exact relation `m` (Σ m_jγ_j ≡ 0) puts the frequency subgroup
+   inside `ker(m) ≅ T^{D−1}` (complete `m` to a unimodular basis). The window is the same measure. Its profile on
+   `T^{D−1}` has Fourier coefficients `F̂(n) = Σ_k ρ((n,0) + k·m)`, which are theta sums along the relation and
+   not Gaussian.
+2. *For annihilation, moot* by 100.1. Short relations only help: they sit in the numerator coset sum.
+3. *For two-sided statements, still open.* The L1 selection in ℤ/N uses the exact semigroup
+   `ν_s ∗ ν_b = ν_{s+b}` (shift identity behind `max_scale_marginal`). On ℤ/N that identity has aliasing, and the
+   reduced profile `F` is not a semigroup. Rank potential: drops ≤ total rank added (poly ℒ), and each drop costs
+   no volume, so the *count* is harmless. What is unpriced is the semigroup defect. New name: **(F3-semi)**.
+
+### 100.3 (Scale-gap): ten-plus angles
+
+1. *(a) Two-stage zoom.* Zooming to `t_def` gains at most `1 + c·Def` (flat lemma) and costs `J` octaves, i.e.
+   `d·J·log2/2` volume. Paid iff `J ≲ 2C₀·log(1 + c·Def)/log 2`. Fails for deep deficits.
+2. *(a′) Re-select below t_def.* This does not refund the unpaid zoom. `select_regular` bounds M(t_def) above,
+   never below.
+3. *(b) Jensen amortisation* (Lean: `sum_log_le`, `mul_log_div_le`): if `Σ_i J_i ≤ S`, then
+   `Σ_i log J_i ≤ K·log(S/K) ≤ S/e`. So the per-direction cost `½ Σ log(κJ_i)` would be O(S) for every step
+   count K. This is the right shape *if* deep deficits consume scale.
+4. *(b′) They do not.* In the CS + Chang route, fine structure is captured by new frequencies, not by shrinking
+   old directions. So `Σ J_i` is not charged to the scale budget. Correction to the premise: the old-direction
+   scale range is `≍ log|B|/d` octaves, not ℒ. At KM parameters that is poly(ℒ), so the only bound is
+   `Σ log J_i ≤ K·O(log ℒ)`, which is the log log again.
+5. *(c) Band-pass CS.* The band `1_A∗(W_{t/2} − W_{2t})` has sup ≤ 2·M(t_def/2)·α, the same sup/mean ratio as the
+   smoothed function. So the moment is still `p ≍ κJ`. The L² variant loses `2^{κJ/2}` in precision (`k ≍ 2^{κJ}`).
+   Fails.
+6. *(d) Radial/shell models.* For a shell of width w, `M(t) ≈ w/(α√(w²+t))`. With κ < 1/2, selection lands at
+   `t ≈ w²`, the deficit scale. Nested shells: it lands at the finest shell. **J = O(1)**.
+7. *(d) Periodic-lift construction (exists).* `A = {x : x mod m ∈ S}` with `S` a 3AP-poor set in ℤ/m, dilated so
+   that it is physically spread (generally `A = {x : ξ·x mod m ∈ S}` with ξ a frequency far from the frame).
+   Smoothing at any old-direction scale above the period averages `S` out exactly, so `Def(t) = 0` and
+   `M(t) → 1`, while `Def(0)` is the full deficit of S. N2 (`m = 2·3⁷+1`, S = dilated base-3 {0,1}-digit set,
+   q = 241, N ≈ 1.05·10⁶, α = 0.029): Def = 0.73, 0.29, 0.16, 0.06, 0.003, 0 at sd = 0, 1, 2, 4, 8, ≥ 16; M = 1.17
+   at sd 128 and 1.00 by sd 2048. Selection picks sd* = 32768 (the top) for κ = 0.25 and 0.4, which is
+   **≈ 12 sd-octaves (24 t-octaves) above the deficit, i.e. the whole range**. For κ = 0.1 it picks sd* = 1,
+   because the dilation leaves residual clumping.
+8. *(d) What the construction says.* The same set has |Â(r)| = 0.85·|A| at multiples of q. That is one new
+   frequency of Fourier mass far above Roth strength, so a frequency step catches it at constant cost, and then
+   the problem recurses inside ℤ/m in one new direction. So **old-frame octave depth J can be ≍ the whole range
+   while the structure is cheap**. The round-38/39 moment `p ≍ κ·log(t*/t_def)` is only an upper bound from
+   κ-regularity, not the true moment.
+9. *Consequence for C₀.* N2-of-round-39 ("minimal C₀ grows like log J") measures the upper-bound route, not a
+   lower bound. It is not evidence that the log log is forced.
+10. *Ledger shape.* The right invariant must be measured after the CS/Chang frequency step, in the combined form.
+    **(Scale-gap′)**: in the combined form after the step, the residual fine deficit lies within O(1) octaves of
+    the re-selected scale, or a paid step exists. Equivalently, bound the CS moment by an invariant that is O(1)
+    for the periodic lift (for example the L^p norm of μ_A∘μ_A smoothed in the *new* frame) rather than by J.
+11. *Amortisation revisited.* If (Scale-gap′) gives `J′_i` with `Σ J′_i` charged to the combined-form scale
+    (which *is* consumed by paid zooms), then items 3 and `mul_log_div_le` give total cost O(ℒ) per direction.
+    This is conditional.
+
+### 100.4 Remaining gap (precise)
+
+* **(Scale-gap′)** as in 100.3(10), together with the charge of `J′_i` to consumed scale (100.3(11)).
+* **(F3-semi)**: approximate semigroup `ν_s ∗ ν_b ≈ ν_{s+b}` on ℤ/N for the L1 shift identity, with short
+  relations reduced as in 100.2.
+* (Int-Θ) for averaged annihilation is **closed** (100.1). No improvement on Erdős 142 is claimed.

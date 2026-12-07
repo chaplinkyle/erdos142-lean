@@ -921,6 +921,14 @@ the measurable mass excess of the window (Lean: `coset_lower`), and Banaszczyk /
 smoothing at a √D threshold that costs one constant per direction, not one per step. Short relations among
 frequencies are still to be priced. No improvement is claimed.
 
+*Round 40 (BJ §100).* Averaged annihilation under theta windows in ℤ/N needs no aliasing control at all:
+pairing y with −y gives ρ(c+L) ≥ ρ(c)ρ(L) (Lean: `coset_ge`, `coset_ratio_ge`). The octave depth J of a fine
+deficit below the selected scale turns out to be the wrong measure. A periodic lift of a 3AP-poor set in ℤ/m has J
+across the whole range, but a single frequency captures it. The log log question becomes (Scale-gap′): bound the
+Croot–Sisask moment by an invariant measured after the frequency step. Jensen (Lean: `sum_log_le`,
+`mul_log_div_le`) then makes the total O(ℒ) per direction *if* the residual depths are charged to consumed scale.
+No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -946,6 +954,7 @@ frequencies are still to be priced. No improvement is claimed.
 | X19 | BJ §96 (round 36) | The mixture marginal "decays like a power of d" only for a fixed start; with maximal-scale selection it is dimension-free in a single frame (`max_scale_marginal`, N1). The L3 loss is two regularity uses (Sanders Lemmas 4.4 and 4.8), not an independent obstruction; what remains is (L1-frame) and (Int-Θ) | Corrected in BJ §97 |
 | X20 | BJ §97 (round 37) | (L1-frame) block-additive loss is avoided in the model by a single combined form plus a mixture-valued Chang window; the ℤ/N N4 median ratio 0.21 used non-Fourier-exact windows exp(−‖x‖²/s) — with periodised theta windows the ratio is 0.997–1.000; (Int-Θ) in ℤ/N is aliasing (Poisson), not a correlation inequality | Corrected in BJ §98 |
 | X21 | BJ §98 (round 38) | (Int-Θ) needs only the unshifted alias for averaged annihilation (`coset_lower`); the shifted sum matters only for two-sided statements. (c_CS) is not independent: constant given L1, F3 and low moments, so it folds into (Scale-gap) | Corrected in BJ §99 |
+| X22 | BJ §98–§99 (rounds 38–39) | (i) Averaged annihilation in ℤ/N was said to need the unshifted alias / F3-lattice smoothing; in fact E_ν[γ₀] ≥ ρ(c) exactly (`coset_ge`), so F3 matters only for two-sided (semigroup) statements. (ii) "(Scale-gap) is the log log" / "C₀ ≍ log J" overstated: p ≍ κJ is an upper bound from κ-regularity; the periodic-lift construction has J ≍ whole range yet is caught by one frequency. Corrected target: (Scale-gap′) + (F3-semi) | Corrected in BJ §100 |
 
 ---
 

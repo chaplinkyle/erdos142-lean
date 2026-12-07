@@ -1032,6 +1032,23 @@ scale-gap lemma for fine deficits after selection.
 *Next.* A structural reason for J = O(1) (or a construction with J ≍ ℒ in the model); a quotient step for
 short relations.
 
+### 4ap. Averaged annihilation is alias-free; J is the wrong invariant (round 40, BJ §100)
+
+*Status.*
+* *Lean.* `CosetPair.lean` (6 theorems): `exp_add_exp_neg_ge`, `gauss_pair_ge`, `coset_ge`, `coset_ratio_ge`,
+  `sum_log_le`, `mul_log_div_le`.
+* *(Int-Θ), averaged.* `ρ(c+L) ≥ ρ(c)ρ(L)` by ±y pairing, so `E_ν[γ₀] ≥ ρ(c)` in ℤ/N exactly (N1: 2160
+  trials, min(E − ρ) = −4·10⁻¹⁴). Closed; no alias term.
+* *(F3-short).* Moot for annihilation. Rank reduction is bookkeeping (same measure on `ker m ≅ T^{D−1}`). The
+  semigroup defect (F3-semi) is open.
+* *(Scale-gap).* Two-stage zoom is unpaid for deep J. Band-pass does not lower the moment. Jensen amortisation
+  works only if J consumes scale, and in the CS + Chang route it does not. Periodic-lift construction: J ≍ the
+  whole range with M ≈ 1, yet one frequency carries 0.85|A|. So J is not the obstruction.
+* *Open:* (Scale-gap′) in the post-step combined form; (F3-semi).
+
+*Next.* Bound the CS moment by a new-frame invariant; prove the approximate semigroup on ℤ/N or replace the shift
+identity by a one-sided version.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
