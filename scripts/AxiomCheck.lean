@@ -1559,3 +1559,12 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.perm_count_le
 #print axioms Erdos142Lean.KelleyMeka.window_moment_le
 #print axioms Erdos142Lean.KelleyMeka.he2_rate_le
+
+-- Erdos142Lean.KelleyMeka.SmoothSift
+#print axioms Erdos142Lean.KelleyMeka.ap3w_avg
+#print axioms Erdos142Lean.KelleyMeka.smooth_transfer
+#print axioms Erdos142Lean.KelleyMeka.conv_mass
+#print axioms Erdos142Lean.KelleyMeka.multiplier_le
+#print axioms Erdos142Lean.KelleyMeka.kl_uniform_eq
+#print axioms Erdos142Lean.KelleyMeka.kl_prod_eq
+#print axioms Erdos142Lean.KelleyMeka.layer_count_le
