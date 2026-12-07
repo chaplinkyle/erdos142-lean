@@ -1568,3 +1568,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.kl_uniform_eq
 #print axioms Erdos142Lean.KelleyMeka.kl_prod_eq
 #print axioms Erdos142Lean.KelleyMeka.layer_count_le
+
+-- Erdos142Lean.KelleyMeka.FineDeficit
+#print axioms Erdos142Lean.KelleyMeka.ap3w_telescope
+#print axioms Erdos142Lean.KelleyMeka.ap3_le_sup_mul_sq
+#print axioms Erdos142Lean.KelleyMeka.drc_moment
+#print axioms Erdos142Lean.KelleyMeka.multiplier_le'
+#print axioms Erdos142Lean.KelleyMeka.pd_error_le
+#print axioms Erdos142Lean.KelleyMeka.energy_le_sup
