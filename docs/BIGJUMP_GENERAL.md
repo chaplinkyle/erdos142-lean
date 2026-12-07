@@ -12703,3 +12703,77 @@ search did not find it stated in this form, and no novelty is claimed.
   increment exists, or after O(1) rounds the residual depth is `J′ = O(1)`. Equivalently, the number of *unpaid*
   absorption rounds per KM step is O(1). Energy alone gives only `e^{O(ℒ)}`.
 * No improvement on Erdős 142 is claimed.
+
+## §102. Round 42: convolution-power windows close (F3-semi)/(F3-base) up to a mild alias condition; absorption is paid in every test
+
+*Lean.* `KelleyMeka/PowerWindow.lean` (6 theorems, floor 1403): `pow_annihilate`, `pow_core_le`, `atom_sq_le`,
+`one_sub_exp_neg_ge`, `poisson_core_le`, `decay_iter`. Numerics: `scratch/r42/n2.py` (absorption rounds),
+`n3.py` (Poisson-vs-theta in the torus model), `n4.py` (convolution powers in ℤ/N). All uncommitted.
+
+### 102.1 (F3-base) and a better window family
+
+1. *The compound-Poisson atom.* Every continuous-time convolution semigroup on a finite group is compound Poisson
+   (bounded generator; standard), so `P_s ≥ e^{−K}δ₀` and `‖P_s‖₂² ≥ e^{−2K}` (`atom_sq_le`). A volume comparison
+   with theta at `s` therefore needs `K ≥ ½ log|B_s|`. This is a hard requirement, not a proof artefact.
+2. *The compound-Poisson core.* `e^{−K(1−e^{−u})} ≤ e^{−Ku}e^{Ku²}` on `[0,1]` (`one_sub_exp_neg_ge`,
+   `poisson_core_le`). In the torus model the ℓ² volume ratio is `R(d,K) ≈ exp(d²/(16K))`. N3 for d = 2 … 64:
+   R within 1–2% of that for `K ≥ d²`; R = 15.2 at d = K = 32 and 181 at d = K = 64. So Poisson windows need
+   `K ≳ d²` *and* `K ≳ log|B_s|`.
+3. *Convolution powers avoid both.* The selection lemmas index scales by `u ∈ ℕ` (`s₀ + u·b`). So the discrete
+   semigroup `W_u := ν_b^{∗u}` is enough: it is exact (`W_u ∗ W_v = W_{u+v}`), positive, and has no atom.
+   Annihilation is `Ŵ_u(γ) = ν̂_b(γ)ᵘ ≥ e^{−2π²ub|c|²}` (`pow_annihilate` with `coset_ratio_ge`). On the core,
+   `(e^{−x}+ε)ᵘ ≤ e^{−ux}e^{uεe^x}` (`pow_core_le`), so **if the base alias is ε_b ≤ 1/u_max, W_u matches the torus
+   Gaussian up to a constant**.
+4. *N4 (ℤ/N, D = 2–4, N up to 10⁶):*
+   * base alias ≤ 3·10⁻⁴: vol(W_u)/vol(θ_{ub}) = 0.995–1.000 for u = 4, 16, 64;
+   * aliased base (ε_b = 0.68, 2.29): 0.69 down to 0.012, decreasing in u;
+   * annihilation ≥ the model value in every case (min −2.5·10⁻¹⁴, rounding).
+5. *Price of the alias condition.* `u_max ≍ (δ/b)·O(ℒ)` for the geometric mixtures, so `ε_b ≤ 1/poly(ℒ)`. By the
+   round-39 Banaszczyk / Micciancio–Regev threshold this is a *state* condition on the working window:
+   smoothing at `ε = 1/poly(ℒ)` costs a factor `√(log poly ℒ)` in the smoothing parameter. That is log-volume
+   `O(d·log log ℒ)` once, at the smallest window, which is lower order than the `dℒ` ledger. It is not per step.
+6. *Rank reduction does not substitute.* Quotienting by a short-relation sublattice is bookkeeping (round 40): the
+   aliased base still gives a walk that does not spread (N4 ratio 0.012). The condition must be met by working
+   at scales above the smoothing threshold, which is (5).
+7. *Correction to round 41.* Compound-Poisson windows are unnecessary and worse. Their volume comparison needs
+   `K ≳ max(d², log|B_s|)`, whereas convolution powers need only `ε_b ≤ 1/u_max`.
+
+### 102.2 (Absorb-O(1))
+
+8. *Deficit decay per round fails as stated.* The hidden deficit `H_k = Def_raw − Def(t*_k)` is not monotone.
+   Per-round ratios run 0.04–1.81, and are > 1 in 4 of the 9 first rounds, because re-selection can move t* to a
+   finer scale. `decay_iter` (Lean) is the bound one would use if decay held.
+9. *The right stopping rule is J′ = O(1).* H can stay large at O(1) depth: C7 has H ≈ 0.32 with J′ ≤ 1.5. That
+   costs only a constant moment.
+10. *Chang-sized rounds.* Absorbing all residual frequencies above 0.15 (at most 8) gives **J′ ≤ 1 after one round
+    in all five constructions**:
+    * C1 pure lift: −0.5;
+    * C4 two-level coprime lift: −1.5;
+    * C7 three-level coprime lift (19, 55, 163): +1.0;
+    * C8 lift-in-lift (1141 over 163): 0;
+    * C9 digit set directly in ℤ/N: −1.0.
+    With 3 frequencies per round it takes 1–2 rounds.
+11. *Those rounds are paid.* Every round that lowered J′ from > 1.5 to ≤ 1.5 raised the sup density by ×1.26–×290.
+    The effective exponent `C₀_eff = log(1/vol(t*))/log(sup)` was 1.98–2.43 in every round that raised the
+    density. That is a paid step at a fixed C₀ in these tests.
+12. *The L^p potential does not pay later rounds.* M2 and M4 jump in the paid round, then plateau (C4: M2 =
+    124 → 132 over four further rounds). Rounds that cut H without raising density barely move the L^p norm. Those
+    rounds were not needed under the J′ rule. Pricing "rounds ≤ ℒ/log c" would multiply the rank by ℒ, which
+    changes the exponent, so it is not acceptable.
+13. *DRC / spectral positivity in the new frame.* This turns a surviving residual ε′ into a (1+cε′) increment at
+    moment `p ≍ log(1/ε′) + κJ′`. It is paid exactly when J′ = O(1), which is consistent with (10)–(11) but
+    circular as a proof.
+14. *Adversarial attempts.* Three coprime levels (C7) needed the most frequencies (the frame grew to 33 with
+    residual frequencies still above threshold), but J′ stayed ≤ 1.5. Lift-in-lift was easy. No construction
+    needed more than one Chang-sized round. These are small, structured test sets, so this is evidence, not proof.
+
+### 102.3 Remaining gap (precise)
+
+* **(Absorb-1)**: after one Chang absorption of the residual spectrum relative to the frame at t*, either the sup
+  density on the new selected window rises by a factor with `vol ≥ λ₀·(sup)^{−C₀}` (paid), or J′ = O(1). This is
+  a structural lemma of the form "deep residual ⇒ concentration in the absorbed frame". It is supported by all
+  tests but not proved.
+* **(F3-base′)**: base alias `ε_b ≤ 1/u_max` at the working scale. This is a state condition of lower-order cost
+  given Banaszczyk / Micciancio–Regev, but the bookkeeping that it holds at every step (through frequency steps)
+  is not written out.
+* No improvement on Erdős 142 is claimed.

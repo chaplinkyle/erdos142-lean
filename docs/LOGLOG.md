@@ -937,6 +937,14 @@ every tested construction, absorbing at most four frequencies in two rounds brou
 O(1). Bounding the number of such rounds without density increments is open: energy alone gives only
 `e^{O(ℒ)}`. No improvement is claimed.
 
+*Round 42 (BJ §102).* Windows built as convolution powers of one base window are an exact semigroup on ℤ/N.
+They have no atom, annihilate as well as the Gaussian model, and match theta-window volume once the base alias
+is ≤ 1/(number of steps). That condition costs O(d·log log ℒ) of log-volume once, which is lower order (Lean:
+`pow_annihilate`, `pow_core_le`). On (Absorb-O(1)): the hidden deficit does not decay monotonically. In all five
+test constructions, however, one Chang-sized absorption round brought the depth to O(1), and that round came with
+a density increment at a fixed effective exponent C₀ ≈ 2–2.4. The open lemma is that this always happens. No
+improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -964,6 +972,7 @@ O(1). Bounding the number of such rounds without density increments is open: ene
 | X21 | BJ §98 (round 38) | (Int-Θ) needs only the unshifted alias for averaged annihilation (`coset_lower`); the shifted sum matters only for two-sided statements. (c_CS) is not independent: constant given L1, F3 and low moments, so it folds into (Scale-gap) | Corrected in BJ §99 |
 | X22 | BJ §98–§99 (rounds 38–39) | (i) Averaged annihilation in ℤ/N was said to need the unshifted alias / F3-lattice smoothing; in fact E_ν[γ₀] ≥ ρ(c) exactly (`coset_ge`), so F3 matters only for two-sided (semigroup) statements. (ii) "(Scale-gap) is the log log" / "C₀ ≍ log J" overstated: p ≍ κJ is an upper bound from κ-regularity; the periodic-lift construction has J ≍ whole range yet is caught by one frequency. Corrected target: (Scale-gap′) + (F3-semi) | Corrected in BJ §100 |
 | X23 | BJ §100 (round 40) | (i) "(F3-semi) is two-sided": L1 needs only the lower pointwise bound ν_s∗ν_b ≥ c·ν_{s+b}, which is false without smoothing (1D ratio ≈ 2e^{−1/(4v)}); the two-sided bound holds up to the alias at σ = sb/(s+b). (ii) "a frequency step catches the lift at constant cost": one round of 3 frequencies left J′ ≈ 4–4.5 octaves; a second (residual) round was needed, so the cost is O(1) rounds, unproved in general | Corrected in BJ §101 |
+| X24 | BJ §101 (round 41) | (i) Compound-Poisson windows were proposed as the fix; they carry an atom e^{−K} (any continuous semigroup on a finite group does) and their volume needs K ≳ max(d², log|B|). Convolution powers ν_b^{∗u} are the right family (exact, no atom, ε_b ≤ 1/u suffices). (ii) Tracking the hidden deficit H as the round potential was wrong: H is not monotone (ratios to 1.81); the stopping rule is J′ = O(1) | Corrected in BJ §102 |
 
 ---
 

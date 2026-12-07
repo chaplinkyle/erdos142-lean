@@ -1066,6 +1066,22 @@ identity by a one-sided version.
 *Next.* Prove the Poisson-window volume comparison. Look for a spectral-boosting-type lemma: a deep residual
 after absorption forces a paid increment.
 
+### 4ar. Convolution-power windows; absorption rounds are paid in every test (round 42, BJ §102)
+
+*Status.*
+* *Lean.* `PowerWindow.lean` (6 theorems): `pow_annihilate`, `pow_core_le`, `atom_sq_le`, `one_sub_exp_neg_ge`,
+  `poisson_core_le`, `decay_iter`.
+* *(F3-semi)/(F3-base).* Use `W_u = ν_b^{∗u}`: an exact semigroup, no atom, model-strength annihilation. Volume
+  matches theta within 0.5% when the base alias is ≤ 3·10⁻⁴ (N4). Compound-Poisson windows need
+  `K ≳ max(d², log|B|)` (atom; `R ≈ e^{d²/16K}`).
+* *(Absorb-O(1)).* Deficit decay per round fails (ratios up to 1.81). With the stopping rule J′ = O(1), one
+  Chang-sized round suffices in all 5 constructions, and each such round is paid (sup ×1.26–×290,
+  C₀_eff 1.98–2.43).
+* *Open:* (Absorb-1) as a lemma; step-by-step bookkeeping of (F3-base′).
+
+*Next.* Prove "deep residual ⇒ concentration in the absorbed frame" (spectral-boosting style), and write out the
+smoothing state condition through frequency steps.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
