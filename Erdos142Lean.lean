@@ -94,6 +94,8 @@ import Erdos142Lean.KelleyMeka.RelativeOscillation
 import Erdos142Lean.KelleyMeka.ConvWindow
 import Erdos142Lean.KelleyMeka.WeightedLedger
 import Erdos142Lean.KelleyMeka.DegreeBudget
+import Erdos142Lean.KelleyMeka.LogLogLogPaid
+import Erdos142Lean.KelleyMeka.SlabSplit
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep

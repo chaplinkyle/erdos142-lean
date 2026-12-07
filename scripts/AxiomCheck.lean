@@ -1479,3 +1479,24 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.convW_eq_zero_of_exterior
 #print axioms Erdos142Lean.KelleyMeka.dens_close_of_agree
 #print axioms Erdos142Lean.KelleyMeka.bohr_conv_dens_close
+
+-- Erdos142Lean.KelleyMeka.LogLogLogPaid
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_paidStep_upTo
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_logLogLogPaidStep
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_card_bound_at
+#print axioms Erdos142Lean.KelleyMeka.widthK_anti
+#print axioms Erdos142Lean.KelleyMeka.rothNumberNat_le_of_widthLogKMStep
+
+-- Erdos142Lean.KelleyMeka.SlabSplit
+#print axioms Erdos142Lean.KelleyMeka.slab_tail_mass
+#print axioms Erdos142Lean.KelleyMeka.slab_gain
+#print axioms Erdos142Lean.KelleyMeka.exists_piece_ratio
+#print axioms Erdos142Lean.KelleyMeka.paid_of_gain_ge_inv
+#print axioms Erdos142Lean.KelleyMeka.eff_degree_split
+#print axioms Erdos142Lean.KelleyMeka.pair_symm_identity
+#print axioms Erdos142Lean.KelleyMeka.clip_sub_abs_le
+#print axioms Erdos142Lean.KelleyMeka.clip_bounds
+#print axioms Erdos142Lean.KelleyMeka.clip_of_mem
+#print axioms Erdos142Lean.KelleyMeka.abs_exp_sub_exp_le
+#print axioms Erdos142Lean.KelleyMeka.pair_split_pointwise
+#print axioms Erdos142Lean.KelleyMeka.onesided_split
