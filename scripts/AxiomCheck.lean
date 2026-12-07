@@ -1660,3 +1660,12 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.BandEnergy.two_rpow_sub_one_le
 #print axioms Erdos142Lean.KelleyMeka.BandEnergy.band_sum_le
 #print axioms Erdos142Lean.KelleyMeka.BandEnergy.depth_lower
+
+-- Erdos142Lean.KelleyMeka.CompoundSteps
+#print axioms Erdos142Lean.KelleyMeka.CompoundSteps.energy_ratio_ge
+#print axioms Erdos142Lean.KelleyMeka.CompoundSteps.one_add_sum_le_prod
+#print axioms Erdos142Lean.KelleyMeka.CompoundSteps.sq_sum_le_card_mul'
+#print axioms Erdos142Lean.KelleyMeka.CompoundSteps.log_one_add_ge_half
+#print axioms Erdos142Lean.KelleyMeka.CompoundSteps.paid_block
+#print axioms Erdos142Lean.KelleyMeka.CompoundSteps.unpaid_block_depth
+#print axioms Erdos142Lean.KelleyMeka.CompoundSteps.potential_rounds
