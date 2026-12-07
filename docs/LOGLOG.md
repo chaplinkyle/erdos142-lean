@@ -790,6 +790,10 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 - Higher cumulants of tilted (Lee-type) densities survive any Gaussian-shaped blur, forcing r² ≲ ε/√K.
 - With K = O(ℒ²) that is a per-step radius loss polynomial in ℒ. The pairing form (G1-rel) avoids this on all examples.
 
+*Round 23 (BJ §83).* The two-sided relative oscillation is ≈ r√(2K): demanding it ≤ η gives r ≲ η/ℒ, the log log again.
+- The one-sided loss at the KM threshold is d-flat at constant r on semigroup-mixture windows (numerics), so a log-log-free route needs (G0) plus (G1-one-sided).
+- Radial (mixing-variable) structure costs only exp(−O(ℒ)) in radius via 1-D increments (paper).
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

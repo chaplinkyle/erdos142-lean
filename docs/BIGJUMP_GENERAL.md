@@ -10900,3 +10900,87 @@ Scratch (uncommitted): scratch/r21/{designs.py/.out, barrier.py/.out, equicorr.o
 Cumulant invariance under Gaussian convolution is classical; no novelty is claimed for the counterexamples.
 
 Scratch (uncommitted): scratch/r22/{aniso.py/.out, cubic.py/.out}.
+
+## 83. Round 23: the relative form (G1-rel) (2026-12-07)
+
+**Progress first.**
+- **Lean** (`RelativeOscillation.lean`, 8 theorems, axiom-clean, floor 1247 → 1255):
+  - `indicator_drop`, `threshold_drop_le`: the **one-sided** random-threshold step. Averaged over m thresholds
+    spaced by η, the pairing loss is ≤ P_{x∼ν, t∼τ}(g(x) − g(x+t) ≥ η) + 1/m. Only drops of g count.
+  - `exists_threshold_le`: some threshold is at least as good as the average.
+  - `level_mass_antitone`: level sets are nested, so one sifting at the top threshold serves every lower one.
+  - `clip_level_iff`, `clip_sub_le`: only g clipped to the threshold band matters, and clipping is 1-Lipschitz
+    (so g = −∞ off the support is harmless).
+  - `conv_le_of_le`, `kl_conv_le_log`: φᵢ ≤ Rᵢνᵢ ⇒ φ₁∘φ₂ ≤ R₁R₂·ν₁∘ν₂ and KL(φ₁∘φ₂ ‖ ν₁∘ν₂) ≤ log(R₁R₂).
+    So F = μ_{A₁}∘μ_{A₂}/ν₁₂ ≤ 1/(α₁α₂) and the KL budget is ≤ log(1/(α₁α₂)), free of d.
+- **Random thresholds are compatible with the KM increment** (paper, from the Lean pieces). Run the sifting once at
+  c_max = 1 + ε/2, giving ⟨μ_{A₁}∘μ_{A₂}, 1_{S_{c_max}}⟩ ≥ 1 − δ. Every S_c with c ∈ [1 + ε/4, 1 + ε/2] contains
+  S_{c_max}, so the same A₁, A₂ serve all m thresholds and the measure in `threshold_drop_le` is fixed. Pick the
+  threshold by `exists_threshold_le`; the increment is ≥ (1 + ε/4)(1 − δ − loss). With m ≈ 1/δ, η ≈ εδ/4: the cost is
+  polynomial in ε only.
+- **Numerics** (scratch/r23/osc.out, 400 samples per row; radial.out). Tilted axial families f = ν₁₂·e^g
+  (cubic, +He₄, −He₄ on the fibre coordinates z_j/√u), K = KL ∈ {2, 10, 40}, d ∈ {10², 10³, 10⁴}, blur N(0, r²I).
+  - *Two-sided:* P(|g(y+t) − g(y)| ≥ 0.1) = 0.83–1.00 in **every** row, both windows. sd of the change ≈ r√(2K).
+  - *One-sided at the KM threshold* c = log 1.05, scale-mixture window (u ∼ U[1,2]):
+    loss ≤ 0.073 at r = ¼ in every row (noise ≈ ±0.02); at r = ½ it is 0.003–0.235, worst at K = 2
+    (He₄−: 0.155 / 0.183 / 0.235 at d = 10² / 10³ / 10⁴, a mild rise not separated from noise), and it falls with K
+    (K = 40: ≤ 0.117).
+  - *Same, single Gaussian window:* −He₄ at r = ½ gives 0.47 / 0.53 / 0.86 (K = 2 / 10 at d = 10³ / K = 10 at
+    d = 10⁴) and 0.42 → 0.72 at K = 40 from d = 10² to 10⁴: the mean change is −17 at K = 10, d = 10⁴, growing like
+    √d (predicted θ·d·3r⁴ ≈ √(Kd/12)·3r⁴). The single-scale window fails d-extensively.
+  - *Threshold near the bulk* (5% quantile of g under f, a stress test): loss grows with K (mixture −He₄, r = ½:
+    0.6–0.78 at K = 40). The drift is ≈ −cKr² and the slack there is only √K; at the KM threshold the slack is ≈ K.
+
+**Barrier check (asked: does the relative log-ratio form escape the §81 barrier?).**
+- *Formally yes.* §81 needs π ≤ e^λν and an absolute ℓ² bound on √π. The relative form has F ≡ 1 for A = window,
+  so zero oscillation for every τ; the window's own variation cancels.
+- *But only on smooth, full-support windows.* (a) Compact (box/Bohr-type) windows: the blur leaves supp(B − B) even
+  for A = B. Survival at lam₀ = 0.1 is 0.85 / 0.19 / 6·10⁻⁸ at d = 10² / 10³ / 10⁴ (radial.out) — Bourgain's
+  ρ ≈ 1/d regularity loss in relative clothing. (b) Single-scale Gaussian windows: d-extensive drift for even tilts
+  (above). (c) Gaussian scale-mixture (semigroup) windows: d-flat in all tests. Call this requirement **(G0)**.
+
+**Angles (12).**
+1. *Barrier check:* above. Escapes iff (G0).
+2. *Two-sided (G1-rel) as stated:* false at constant radius (sd ≈ r√(2K), d-free but ≫ η). Correction below.
+3. *One-sided drop + KM slack* (Lean `threshold_drop_le`): works on all tilt families on mixture windows at r = ¼.
+4. *Random-threshold compatibility* (Lean `level_mass_antitone`, `exists_threshold_le`, clipping): yes, as above.
+5. *Croot–Sisask on the ratio F:* relative Chernoff needs k ≳ 1/p(z), p(z) = P_{a∼A₁}(a − z ∈ A₂)
+   = F(z)α₂·P_b(b − z ∈ window), which is e^{−Θ(d)} at typical z. Dead.
+6. *Importance weights / fibre sampling:* F(z) = P(a ∈ A₁, b ∈ A₂ | a − b = z)/(α₁α₂). The fibres over z and z + t
+   overlap in mass e^{−Θ(d)}, so no coupling. (G1-rel) ⇔ equidistribution of A₁ × A₂ across nearly disjoint fibres.
+   An exact restatement, not a proof.
+7. *KL budget / transport-entropy:* `kl_conv_le_log` gives KL ≤ log(1/(α₁α₂)), d-free. A T₂ inequality for
+   bounded-scale Gaussian mixtures would give W₂(f, ν₁₂) ≲ √K, tiny against the blur length r√d. Right scale,
+   but W₂ does not control indicator pairings. No proof.
+8. *Bobkov–Götze:* E_f φ − E_ν φ ≤ √(2K)·Lip(φ); with φ = blurred 1_S, Lip ~ 1/r: bound √(2K)/r. Fails.
+9. *Local KM sifting with bounded oscillation:* dependent random choice selects points, not smoothness of g. No route.
+10. *Dyadic level sets, radial direction* (radial.out). The mixing variable is 1-D: a slab A = {u ∈ I}, |I| = α,
+    gives loss ≈ r²/α (α = 0.05: 0.03 / 0.75 at r = 0.1 / 0.25). If ρ_A/ρ wiggles at scale r², A has a (1 + η)
+    increment on a mixing slab of relative length ≳ r²; each such step shrinks the mixing spread by a constant
+    factor, so O(ℒ/η) of them cost exp(−O(ℒ)) in radius: no log log. Paper only.
+11. *Dyadic level sets, fibre directions:* level sets of g are not Bohr-structured, so an increment onto them is not a
+    ledger step. Open.
+12. *Energy-increment alternative:* the drift in tilt families is dilution (≈ −cKr², proportional to g's own size),
+    not structure, so a dichotomy must be one-sided: "drops below the KM threshold are rare, or an increment".
+    The proportional-dilution inequality is the open core.
+
+**Corrections.**
+- §82 said the per-shift change of g is ~ √(2K)·r, "d-free", and called the pairing robust. It is d-free but not
+  small: the two-sided (G1-rel) bound, as stated for round 23, is false at constant radius for every tilt family
+  tested, already at K = 2. What survives is the one-sided version at the KM threshold.
+- The round-23 brief wrote g = log(μ_{A₁}∘μ_{A₂}/ν₁₂). In KM the level function is the one defining S, i.e.
+  g = log(μ_A∘μ_A/ν₁₂), and y ∼ μ_{A₁}∘μ_{A₂}. (§82 had this right.)
+- §82's model numerics used a scale-mixture window throughout; a single-scale window behaves differently (above).
+
+**Precise remaining gap.**
+- **(G0):** smooth full-support semigroup-mixture windows in ℤ/N (Gaussian-weighted Bohr windows averaged over
+  scale) with the KM increment run relative to them.
+- **(G1-one-sided):** for A of density α in such a window and A₁, A₂ sifted at c_max:
+  P_{y∼μ_{A₁}∘μ_{A₂}, t∼τ}(g_A(y + t) < log(1 + ε/4)) ≤ δ, τ structured, at constant r — modulo radial
+  (mixing-variable) increments, which are 1-D. A proportional-dilution inequality would suffice. Proof open.
+- Then (G2) and the bridge to `localFreqPaidTranslateAt_of_deficitCentres`; neither attempted.
+
+**Read.** Bloom–Sisask arXiv:2309.02353 (regular Bohr sets, ρ ≈ 1/d); HKL arXiv:2612.03344; Bobkov–Götze (1999)
+and Otto–Villani for transport-entropy (standard statements only). No novelty is claimed.
+
+Scratch (uncommitted): scratch/r23/{osc.py, osc.out, osc_q05_partial.out, radial.py, radial.out}.

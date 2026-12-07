@@ -769,6 +769,14 @@ control is `d`-free too. The local structuring step still pays.**
 - **Negative:** TV/Hellinger-(G1) at constant radius fails for tilted families (anisotropic, cubic); needs r² ≲ ε/√K.
 - **Open:** (G1-rel), relative log-Lipschitz smoothness of μ_A∘μ_A along structured τ at ν₁₂-typical points, then (G2).
 
+### 4y. The relative form (G1-rel) (round 23, BJ §83)
+
+- **Lean** (`RelativeOscillation.lean`, 8 theorems): one-sided random threshold, nested level sets, clipping, d-free KL budget of μ_{A₁}∘μ_{A₂}.
+- **Random thresholds are compatible** with the KM sifting (sift once at the top threshold).
+- **Negative:** two-sided (G1-rel) fails at constant radius (P ≈ 0.83–1.00); the relative form escapes the §81 barrier only on smooth semigroup-mixture windows (G0).
+- **Positive numerics:** one-sided loss at the KM threshold ≤ 0.073 at r = ¼, d-flat, on mixture windows.
+- **Open:** (G0) in ℤ/N and (G1-one-sided), e.g. via proportional dilution; then (G2).
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
