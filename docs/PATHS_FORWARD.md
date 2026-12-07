@@ -1227,7 +1227,7 @@ sets, C11-type thinnings at several densities) to see whether the positive margi
   * With a non-degenerate selection, arc margins are +0.004 to +0.132.
   * But the payments are all trimming-type (μ ≥ 0.62), and the selected phase laws have Def_γ ≤ +0.02.
   * Random controls have no intermediate frequency, so the test is vacuous on them.
-* *Erratum X34.* A single-line (Cell-share) proof route is closed.
+* *Erratum X34.* On the examples and in the circle model, the single-line (Cell-share) proof route is blocked (evidence, not a theorem).
 
 *Next.* A joint-phase (multi-frequency) cell-share inequality excluding trimming cells, i.e. a Bohr-set increment that
 keeps KM almost-periodicity in the intermediate band.

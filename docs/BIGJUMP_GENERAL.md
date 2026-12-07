@@ -13576,7 +13576,7 @@ non-degenerate selection: windows with S·(M_jα)² ≥ 16 only), `n3.py` (circl
 **Erratum X34 (qualifies round 50).** Round 50 stated the remaining gap as one inequality, (Cell-share), relating a
 frame's intermediate deficit to the A-share of one phase arc, and suggested testing it on dense 3AP-poor sets. On
 those sets (this round) the selected phase laws carry no 3AP deficit (Def_γ ≤ +0.02). The arc payments that do occur
-are trimming payments (μ ≥ 0.62). So (Cell-share) cannot be proved by a divergence argument on a single phase line.
+are trimming payments (μ ≥ 0.62). So, on these examples, a divergence argument on a single phase line cannot yield (Cell-share). This is a numerical and model-based obstruction, not a theorem.
 Positive arc margins on dense sets are not evidence for the intermediate-frequency mechanism.
 
 **Ten angles (status).**
@@ -13599,7 +13599,7 @@ Positive arc margins on dense sets are not evidence for the intermediate-frequen
 **Precise remaining gap.** (Cell-share, joint form) For a non-degenerate frame (S·dens² ≫ 1) whose deficit lies in
 the intermediate band (H_int ≥ σH), there must be a cell of the **joint** phase partition by the band frequencies
 γ₁, …, γ_m with F_c ≥ λ₀^{1/C₀} μ_c^{1−1/C₀} and margin bounded below independently of N. That cell must not be a
-trimming cell (μ_c ≤ 1 − η for fixed η > 0). Single-line arcs cannot do this (angles 5 and 8). Bounded-ratio
+trimming cell (μ_c ≤ 1 − η for fixed η > 0). On the examples and in the circle model, single-line arcs do not do this (angles 5 and 8). Bounded-ratio
 divergences cannot do it below deficit 7/8 (angle 4). A joint-phase cell of this kind is a Bohr-set density increment
 in the Kelley–Meka sense, so any route must retain KM-strength almost-periodicity in the band. No improvement over
 Raghavan's exponent-1/6 bound is claimed.
