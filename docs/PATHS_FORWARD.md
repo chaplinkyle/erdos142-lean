@@ -727,6 +727,10 @@ control is `d`-free too. The local structuring step still pays.**
 
 *Status: partial.* The Chang–Sanders 1/d² is two factors: Lemma 4.12 regularity and Lemma 4.8 pointwise control. Only the second is max-vs-average. Both vanish on Gaussian and 2-D axial-mixture windows in measure form (cf. Sanders arXiv:1011.0104 Lemma 3.5, already μ-relative; no novelty claim). The hybrid (tangential-Gaussian) window is flat but not regular: tangential KL is ((d−1)/2)(2r² − log(1+2r²)). The 2-D family F = {∫N(aŷ, vI)dπ} is closed and regular (d-free by data processing), and Sanders Lemma 5.2 in measure form works on it. Lean: `AverageControl.lean`, the average-form Lemma 5.2. **Open:** a dense almost-period lemma with log(1/μ(T)) = poly(ℒ) in a d-dimensional window, avoiding the shared-shift information cost (d/2)log(1 + c²Σs_i^{-2}) − O(k log d).
 
+### 4s. Dense almost periods: per-shift versus convolution (round 17, BJ §77)
+
+*Status: reduced, not solved.* Per-shift almost periods pay Fisher information (Chapman–Robbins, Lean), which forces per-coordinate scale ε/√d. Convolution almost periods (what Raghavan Thm 4.9 outputs and the increment uses) pay only second differences (Lean), and on axial mixtures this saturates in d (χ² ≈ 0.03–0.06 up to d = 10⁴). Croot–Sisask pays d through its per-shift pigeonhole, not through its statement. Correction to §4r: the Gaussian-window average Chang has old width ∝ 1/√k, which also breaks lam₀. **Open:** (G1) a convolution-form almost-period lemma proved by ensemble certification; (G2) entropy-to-Bohr conversion with O(1) old-width loss.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

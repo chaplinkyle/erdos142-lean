@@ -768,6 +768,8 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 
 *Status (round 16, BJ §76).* Per centre, flatness, regularity, average-form Chang (both factors of d removed) and the ℓ²→ℓ∞ increment are all d-free on 2-D axial-mixture windows. Tangential-Gaussian hybrids fail regularity. The log log factor now rests on a single step: the almost-periodicity (dense T) step, whose shared-shift sampling pays ≈ (d/2)log(1 + kc²) for any window shape.
 
+*Status (round 17, BJ §77).* Removing the log log needs old-direction radius loss O(1) per step: Raghavan's (c/2dℒ)^{O(log σ)} gives ρ_J = e^{−O(ℒ log ℒ)}. Two lemmas would suffice per centre: (G1) convolution-form almost periods without per-shift pigeonholing (per-shift forms are barred by Chapman–Robbins; convolution forms are d-free on axial mixtures), and (G2) entropy-to-Bohr conversion with O(1) old-width loss (currently 1/√k on Gaussian windows, a correction to the round-16 note).
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

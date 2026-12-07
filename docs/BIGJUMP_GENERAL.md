@@ -10524,3 +10524,74 @@ So the 1/d² does **not** come only from max-vs-average. Exactly one of the two 
 **Precise remaining gap.** A *dense almost-period lemma* inside a d-dimensional window: given A₁, A₂ of relative density α^{O(ℒ)} in a window of F, find T with log(1/μ(T)) = poly(ℒ) such that μ_{A1}∗μ_{A2} is ε-almost invariant (in L^p(μ)) under T − T. By the information bound it must avoid shared-shift sampling in the old directions. Everything else in the per-centre step is d-free on F.
 
 Scratch (uncommitted): scratch/r16/{sanders.pdf, sanders.txt, numerics.py, numerics.out}.
+
+## 77. Round 17: the dense almost-period lemma (Dec 4–6, 2026)
+
+**Target.** In a d-dimensional axial-mixture window, almost periods T (or a weight τ) with log(1/μ(T)) = poly(ℒ) for μ_{A₁}∗μ_{A₂}∗1_S, without sampling a shared shift in the old directions (the §76 gap).
+
+**Outcome: no breakthrough.** We searched the literature: the exponent-1/6 bound with a log log loss is Raghavan, arXiv:2603.27045 (2026), and we found nothing that removes that loss. The round produced:
+- a sharper and corrected account of where the log log comes from;
+- a proved separation between per-shift and convolution almost periods;
+- a reduction of the target to two precise lemmas (G1 and G2 below).
+
+**Lean (axiom-clean, floor 1214 → 1221).**
+- `AlmostPeriodBarrier.lean` (4 theorems): the Hammersley–Chapman–Robbins drift bounds `chapman_robbins`, `chiSq_ge_of_drift` and `drift_le_tv`, plus a centring lemma.
+- `ConvolutionAP.lean` (3 theorems):
+  - `sum_symm_sub_eq_second_diff`: for a symmetric τ, the convolution error is an average of second differences, so first-order drift cancels;
+  - `abs_conv_sub_le_avg`: the convolution error is at most the average per-shift error;
+  - `weight_ge_third_of_avg_ge_half`: a mixture with |bᵢ| ≤ 1 and average ≥ ½ puts weight ≥ ⅓ on components with |bᵢ| ≥ ¼. So the ½-spectrum of a scale mixture is governed by its bulk scales.
+- Not bridged to `localFreqPaidTranslateAt_of_deficitCentres`: the per-centre step is still open.
+
+**Statements read this round.**
+- Raghavan arXiv:2603.27045:
+  - Prop 4.2: rank +O(ℒ⁴); radius ≥ Ω((c/2dℒ)^{O(log σ)}ρ).
+  - Proof of Thm 1.4: J = O(ℒ) steps, d ≤ O(ℒ⁵), ρ_J ≥ exp(−O(ℒ log ℒ)), μ(B′)μ(B″) = exp(−O(ℒ⁶ log ℒ)).
+  - Thm 4.9 (Croot–Sisask): already in *convolution* form, ‖μ_X^{(k)}∗μ_A∗μ_M∗1_L − μ_A∗μ_M∗1_L‖_∞ ≤ ε. It needs |A+S| ≤ K|A| and is applied with S = B⁷ ⊆_{c/d} B⁶.
+  - Lemma 4.10: radius ρν/(d²ℒ(ξ)).
+- Sanders arXiv:1011.0104: Lemma 3.5 (μ-relative Chang entropy) and Lemma 3.6 = [San10, Cor 6.4], μ_B(B′) ≥ (η/2dk)^{O(d)}(1/2k)^{O(k)}.
+- Schoen–Sisask arXiv:1408.2568: Thm 2.1, Thm 5.1 (L^∞ form, |A+S| ≤ K|A|) and Thm 5.4 (radius ρεη^{1/2}/(d²d′)).
+
+**Accounting (correction).**
+- The log log in Raghavan is log(1/ρ_J) = O(ℒ log ℒ), coming from a per-step radius factor (c/2dℒ)^{O(log σ)}.
+- The ledger (`KernelPaidTranslateAt`: lam₀ ≤ θ) needs the *old-direction* width to shrink by at most a constant per step. New directions may have widths ≥ δmin.
+- So the d-loss **and** every ℒ-polynomial loss in the old-direction radius must go.
+- **Correction to §76:** the average-form Chang on Gaussian windows is d-free, but its old-direction width is ∝ κ ≍ 1/√k ≍ ε/√ℒ. That alone fails lam₀, costing log ℒ per step. §76 called it "d-free" without flagging this.
+- *Graded dissociativity* (S_m = {|β̂| ≥ 3^{-|m|}}, so κ = 1) does not help: the s-parts then have norm up to √k window units, giving the same 1/√k.
+
+**Main structural finding: per-shift versus convolution almost periods.**
+- *Per-shift (first order).* Almost periods pay Fisher information. Chapman–Robbins / Cramér–Rao give χ²(f_t‖f) ≥ |t|²/s² for any f with covariance ≤ s²I. A typical shift from a sub-window of relative width c has |t|² = c²d·w², so per-coordinate scale ε/√d is forced (scratch/r17/ap.out: log 1/μ_S(T) = 129 at d = 100 and 2405 at d = 10³, c = .25, ε = .1).
+- *Convolution (second order).* Almost periods with a symmetric τ pay only second differences. For a Gaussian, KL = (d/2)(r² − log(1+r²)) (χ² = 6.1 at d = 10³, r = .25). For axial scale mixtures χ²(f∗τ‖f) **saturates in d**: 0.053 / 0.060 at d = 10³ / 10⁴ (log-spread 4) and 0.027 / 0.030 (log-spread 8). Meanwhile the per-shift Cramér–Rao bound grows linearly (186 at d = 10⁴) (scratch/r17/conv.out).
+- The increment step only uses the convolution form. Raghavan Thm 4.9 outputs it.
+- **Correction to an unpublished draft from the paused run:** the drift barrier rules out per-shift almost periods only. It does not rule out the target.
+- *Where Croot–Sisask pays.* Its proof pigeonholes on single shifts, Σ_{t∈S}|A∩(A−t)|^m ≥ |S|(|A|²/|A+S|)^m. For a window-profiled A this is E_t e^{−m|t|²/4w²}, which forces c ≲ 1/√(md). Rescaling by k-fold convolution needs k ≳ md, at cost k²ε^{-2}ℒ ≳ m²d²ℒ.
+- So the d enters through the proof, not the statement.
+
+**Angles (19).**
+1. LP/duality τ costed by KL(τ‖ν): convolution form, fine for window-shaped f; the dual certificate gives no structure (reduces to G1/G2).
+2. Shifts drawn from the window: importance weights have variance e^{χ²}, which is per-shift and extensive.
+3. Per-point coupling shifts: KL(W∗σ‖W) is d-free on mixtures, but this yields smoothing, not invariance under structured shifts.
+4. Spectral almost periods via average Chang: level εα gives α⁻² frequencies, and the old width is 1/√k (G2).
+5. Schoen–Sisask L^∞: per-shift via Thm 2.1, needs doubling, radius loss 1/d².
+6. OU / hypercontractivity: Mehler needs a dilation, which is not a group map in ℤ/N.
+7. Polynomial method: no ℤ/N analogue (Raghavan §1; Behrend).
+8. Kelley–Meka spread without almost periodicity: Raghavan's iterated sifting still calls Thm 4.9.
+9. Information barrier: Chapman–Robbins (Lean), per-shift only.
+10. Numerics: ap.out, conv.out.
+11. 3AP-freeness inside the search: used only through sifted L^p mass; Behrend-type sets can be window-smooth, so there is no per-shift gain.
+12. Two-scale (old directions via mixture randomness, new via sampling): shifts in ℤ/N do not split; restricting new phases still leaves old coordinates; conditioning on an old cell costs (d/2)log.
+13. Recursion on dimension: Bohr rank only grows; passing to GAPs/APs costs size exponent 1/d.
+14. 𝔽_qⁿ import: subgroups make per-shift = convolution (|A+V| free). Windows separate the two forms. The entire ℤ/N loss sits in that gap.
+15. Chaining (Dudley/Talagrand): uniform control over a shift cloud costs γ₂(B₂^d) ≍ √d. Croot–Sisask needs density, not uniformity.
+16. Fisher/Hessian separation: positive (Lean + numerics, above).
+17. Mixture size amortisation: μ(∫B_θ dπ) ≥ w·θ^d, so weight loss is additive, not ×d. But the increment may live on small components (Markov cannot choose which).
+18. Graded dissociativity: old width still 1/√k.
+19. k-fold rescaling of the Croot–Sisask output: k ≳ md, extensive.
+
+**Precise remaining gap.**
+- **(G1) Measure-form Croot–Sisask by ensemble certification.**
+  - Setting: A₁ and A₂ of density α^{O(ℒ)} in an axial-mixture window.
+  - Find τ, a Bohr mixture with bulk old width ≥ lam₀·w and poly(ℒ) new frequencies at widths ≥ 1/poly(ℒ), with ‖τ∗μ_{A₁}∗μ_{A₂}∗1_S − μ_{A₁}∗μ_{A₂}∗1_S‖_∞ ≤ ε.
+  - The proof must certify invariance for a d-dimensional cloud of shifts at once, never pigeonholing on a single shift.
+- **(G2) Entropy-to-Bohr conversion with O(1) old-width loss.** The best known is (η/2dk) (flat); on Gaussian windows it is 1/√k.
+
+Both are needed. Neither is known to be false. Scratch (uncommitted): scratch/r17/{ap.py, ap.out, conv.py, conv.out, rag.txt, san11.txt, ss.txt}.
