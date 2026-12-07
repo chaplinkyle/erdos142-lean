@@ -1651,3 +1651,12 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.EnergyZoom.unpaid_rank_le
 #print axioms Erdos142Lean.KelleyMeka.EnergyZoom.aniso_alias_ge
 #print axioms Erdos142Lean.KelleyMeka.EnergyZoom.geom_growth
+
+-- Erdos142Lean.KelleyMeka.BandEnergy
+#print axioms Erdos142Lean.KelleyMeka.BandEnergy.sq_sub_le_sq_sub_sq
+#print axioms Erdos142Lean.KelleyMeka.BandEnergy.band_energy_le
+#print axioms Erdos142Lean.KelleyMeka.BandEnergy.band_need
+#print axioms Erdos142Lean.KelleyMeka.BandEnergy.band_telescope
+#print axioms Erdos142Lean.KelleyMeka.BandEnergy.two_rpow_sub_one_le
+#print axioms Erdos142Lean.KelleyMeka.BandEnergy.band_sum_le
+#print axioms Erdos142Lean.KelleyMeka.BandEnergy.depth_lower
