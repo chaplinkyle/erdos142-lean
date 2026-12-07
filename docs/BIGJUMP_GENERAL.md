@@ -11623,3 +11623,99 @@ the toy family; so the almost-periodicity step itself would have to change.
 (iii) (Jmp), (Asym), the Bohr-slab placement.
 
 No improvement is claimed.
+
+## §90. Round 30: 3AP counts of the degree-k toy sets, and the product transplant
+
+**Question.** The §86 toy that forces b ≍ δ/log ℒ uses spread even-degree-k threshold sets A = {T_k ≥ c},
+k ≈ log₂ℒ. It ignores the facts that A is 3AP-free (or 3AP-poor relative to the window) and that
+Kelley–Meka only calls almost periodicity on the sifted sets A₁, A₂ and on S = {μ_A∘μ_A large}. Can the
+worst case occur in that setting?
+
+**Progress.**
+
+**Lean.** `ThreeAP.lean` has 8 theorems, all axiom-clean (floor 1323 → 1331).
+* `pair_sum_le_pointwise`, `pair_sum_le`: for 0 ≤ u ≤ 1,
+  autoc u t + autoc u (2t) ≤ Σu + Σ_x u(x)u(x+t)u(x+2t). So a 3AP-free set has
+  |A ∩ (A−t)| + |A ∩ (A−2t)| ≤ |A| at every t ≠ 0.
+* `ap3_prod`, `autoc_prod`: on G₁ × G₂ both the 3AP form and the autocorrelation of a product weight factor.
+* `ap3_of_free`: a 0/1 indicator with only trivial 3APs has ap3 u = Σu. `ap3_transplant`: for A₁ × R with R
+  3AP-free, ap3 = ap3(A₁)·|R|.
+* `three_point_expand`: the mean/pair/trilinear expansion of Σ p(a+u)(b+v)(c+w).
+* `pd_quadratic_nonneg`: Σ_{x,z} f(x)f(z)k(x−z) is a nonnegative real for any positive-definite (PosChar) k.
+  So over steps drawn from a theta window the pair terms of the 3AP form are ≥ 0.
+
+**Numerics** (`scratch/r30/ap3.py`, exact 1-D Gauss–Legendre quadrature in log space; d → ∞ Gaussian model).
+For spread degree-k chaos, T_k at the midpoint is r(U₁+U₃) + √(1−2r²)ξ with r = 2^{−k/2}.
+
+* (W1) Wide 3APs (X, Z iid, midpoint (X+Z)/2), cone sets: log(Λ/α³) is large and positive. For example
+  ℒ = 9.2: 8.75 (k=2), 7.29 (k=3), 1.80 (k=8); ℒ = 36.8, k=5: 19.38; ℒ = 147.4, k=7: 45.09;
+  ℒ = 589.5, k=9: 97.12. The first-order value is ≈ 4ℒ·2^{−k/2}, i.e. ≈ 4√ℒ at k = log₂ℒ.
+* (W2) Fixed threshold: Λ/α³ is tiny only because the midpoint density α_mid = Φ̄(c·2^{k/2}) is tiny.
+  Relative to α²α_mid the count is ≈ e^{2ℒ} (17.0, 72.3, 293.4, 1177.6). That is a scale mismatch, i.e. a
+  density change between scales (an increment at the midpoint scale), not a genuinely 3AP-poor set.
+* (S) Small steps t at Mehler scale b, the regime where the toy loss lives: P(x, x+t, x+2t ∈ A)/α =
+  0.45–0.77 at b = 2⁻¹⁰, and P₁₂₃/α³ = e^{13}–e^{27}. The 3AP-free pair test (P₁₂ + P₁₃ − α)/α ≤ 0 is
+  **violated** at b = 2⁻¹⁰ (0.15–0.65), and holds only at b ≥ 2⁻⁶.
+
+So, **literally, case (ii):** the toy sets carry a large 3AP surplus at the scales where they force small b,
+and they cannot be 3AP-free there (`pair_sum_le`).
+
+**But the structure transplants into 3AP-poor sets, so no general (ii) statement holds.** Take
+A = A_s × R ⊂ G_s × ℤ/q, with A_s the toy set and R ⊂ ℤ/q 3AP-free of Behrend density β
+(log 1/β ≈ 2√(2 ln 2 · ln q)). By `ap3_prod` / `ap3_transplant`, normalised,
+Λ/α³ = (Λ_s/α_s³)·1/(qβ²). Choosing log q = surplus + 2 log(1/β) + 1 gives Λ/α³ = e^{−1}, and any smaller
+value is available (`scratch/r30/crt.out`):
+
+| ℒ_s | k | log surplus | log q | log 1/β | ℒ_total/ℒ_s |
+|---|---|---|---|---|---|
+| 9.2 | 3 | 7.29 | 36.9 | 14.3 | 2.56 |
+| 36.8 | 5 | 19.38 | 55.5 | 17.5 | 1.48 |
+| 147.4 | 7 | 45.09 | 91.0 | 22.5 | 1.15 |
+| 589.5 | 9 | 97.12 | 157.2 | 29.5 | 1.05 |
+
+Asymptotically log q ≍ √ℒ_s and log(1/β) ≍ ℒ_s^{1/4}, so ℒ_total = ℒ_s(1 + o(1)) and log ℒ is unchanged.
+For a window that does not resolve the ℤ/q factor (such as the initial window, or any Bohr set without
+q-frequencies), the Mehler kernel never moves the q-coordinate. So the almost-periodicity loss of A equals
+the toy loss of A_s (`loss_zero_of_fixed`, §88), and b ≍ δ/log ℒ is still forced. Windows that do resolve
+ℤ/q need a q-coset increment, which is unpaid: the gain is exp(c√log q) at radius 1/q.
+
+**Sifted sets and S.** Sifting commutes with products (`autoc_prod`; intersections of translates of a product
+are products), so A₁, A₂ = (sifted A_s) × (sifted R). On the A_s factor, translates of {T_k ≥ c} by
+Mehler-scale shifts are degree-≤k threshold sets again, so the sifted factor carries degree-≤k structure of
+the same kind. μ_A∘μ_A = (μ_{A_s}∘μ_{A_s}) ⊗ (μ_R∘μ_R), so on the fibre t_R = 0 (where the R factor is at its
+maximum 1/β), S restricts to S_s. I have not computed the sifted loss numerically; this paragraph is
+qualitative.
+
+**The ten angles.**
+1. Hermite expansion of the 3AP form: the degree-k chaos at the midpoint has correlation r = 2^{−k/2} with
+   each endpoint (wide model), so the 3AP form reduces to the 3-variable Gaussian (U₁, U₃, U_m) computed
+   above.
+2. Gaussian noise stability: Λ = α³ + pair terms + trilinear term (`three_point_expand`). With PD step windows
+   the pair terms are ≥ 0 (`pd_quadratic_nonneg`), so any deficit must come from the trilinear term.
+3. Borell / Mossel–Neeman multi-set isoperimetry: it identifies **maximisers** of positively correlated
+   3-point forms (half-spaces), the wrong direction for forcing a surplus on a given structure.
+4. Cauchy–Schwarz count: it gives upper bounds Λ ≤ α·‖·‖ and no lower bound for a fixed degree structure.
+5. Inclusion–exclusion (3AP-free constraint, `pair_sum_le`): it rules out the literal toy at b ≤ 2⁻⁶, but
+   not the product transplant, whose step-t overlap in the R coordinate is ≤ β.
+6. The KM L^p-mass dichotomy: the transplant's L^p mass comes from the R factor, ‖μ_R∘μ_R‖_p ≈ β^{−1+1/p}.
+   It is usable only through a q-coset increment, which is unpaid.
+7. Midpoint dichotomy (§89, Hölder lifting): (W2) is the increment branch, while cone sets and transplants
+   are the "midpoint density ≈ α" branch.
+8. A density-increment check on cone sets: the surplus does not give a paid increment, since the toy sets'
+   structure is non-Bohr (degree k ≥ 2).
+9. Scale-free check: the (W1) surplus decays like 2^{−k/2}. For k ≫ 2 log₂ℒ the toy sets are 3AP-typical
+   even literally, while their Mehler loss persists at degree k.
+10. Prior art: product/CRT constructions crossing with a Behrend set are standard (Behrend-type lower-bound
+    constructions, and products in ℤ/N₁ × ℤ/N₂ ≅ ℤ/N₁N₂). The use here, as a test of the §86 toy, is
+    routine; nothing new is claimed.
+
+**Verdict.** (ii) holds for the literal toy sets, but only because they are not 3AP-free. The obstruction
+survives in 3AP-poor sets through the product transplant, so no argument that uses only "A is 3AP-poor"
+can revive constant b. This does **not** show that the KM iteration on A_s × R actually pays the toy loss:
+the iteration may take the R branch first. What it shows is that excluding the toy needs more than the
+3AP count, for example control of the iteration's trajectory. Full log log removal is **not** back in reach
+by this route, and no improvement is claimed.
+
+**Correction.** §86 presented the toy as the worst case without checking its 3AP count. The literal toy sets
+are 3AP-rich at the relevant scales. The conclusion b ≍ δ/log ℒ stands only through the transplant
+(erratum X12 in LOGLOG).

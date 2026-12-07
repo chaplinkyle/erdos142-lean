@@ -847,6 +847,12 @@ statement when its step uses `M = O(u⁴)` frequencies, and a weaker `log log`-f
 reference): gap 1, the common or constrained Kelley–Meka step at Kelley–Meka strength for
 3AP-rich heavy families (BJ §11.3, §13.3).
 
+*Round 30 (BJ §90).* The §86 toy sets {T_k ≥ c} are 3AP-rich at the scales where they force
+b ≍ δ/log ℒ (surplus ≈ e^{4ℒ2^{−k/2}}; P₁₂₃/α ≈ 0.5–0.8 at Mehler-scale steps), and they violate the
+3AP-free pair constraint (`ThreeAP.lean`). Crossing with a Behrend set in ℤ/q, however, gives 3AP-poor sets
+with the same Mehler loss and ℒ·(1 + o(1)). So 3AP-poorness alone does not revive constant b, and the
+log log log shape stands. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -862,6 +868,7 @@ reference): gap 1, the common or constrained Kelley–Meka step at Kelley–Meka
 | X9 | PATHS_FORWARD §6 literature check (2026-12-03) | Missed Kıral's Zenodo preprint (2026-11-29) claiming the `log log` removal; it was retracted 2026-12-02 | Added (PATHS_FORWARD §6, BJ §88) |
 | X10 | BJ §87 / PATHS_FORWARD 4ac, (G0-in″) | "Narrow only the new frequencies" cannot be realised exactly in ℤ/N, since there is no pure new-direction factor. The real cost is splitting the consumed Mehler factor (box TV 1 − (1 − s/4)^d) | Corrected in BJ §88 |
 | X11 | BJ §88 (round 28) | Called the theta split's error "wrap-around, i.e. GAP properness". More precisely it is the smoothing parameter of the phase lattice: directions with spacing ≳ θs break the isotropic split, and the fine-sublattice split repairs this (BJ §89) | Refined in BJ §89 |
+| X12 | BJ §86 (round 26) | Presented the degree-k toy as the worst case without checking its 3AP count. The literal toy sets are 3AP-rich at Mehler-scale steps and are not 3AP-free. The b ≍ δ/log ℒ conclusion survives only through the product transplant A_s × R (BJ §90) | Corrected in BJ §90 |
 
 ---
 

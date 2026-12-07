@@ -864,6 +864,23 @@ moved F; (Jmp); (Asym); the Bohr-slab placement.
 *Next.* A local Chang lemma relative to Θ; the lattice form of the anisotropic split; any almost-periodicity
 replacement that tolerates constant b.
 
+### 4af. 3AP counts of the degree-k toy and the product transplant (round 30, BJ §90)
+
+*Status.*
+* *Lean.* `ThreeAP.lean` (8 theorems):
+  * the 3AP-free pair constraint |A∩(A−t)| + |A∩(A−2t)| ≤ |A|;
+  * product formulas for the 3AP form and the autocorrelation, and the trivial-3AP count;
+  * the three-point expansion, and nonnegative pair terms for positive-definite step windows.
+* *Numerics.* The literal §86 toy sets are 3AP-rich: wide surplus ≈ e^{4ℒ2^{−k/2}}; at Mehler-scale steps
+  P₁₂₃/α ≈ 0.45–0.77. They also violate the 3AP-free pair constraint for b ≤ 2⁻¹⁰.
+* *Transplant.* A_s × R with R a Behrend set in ℤ/q (log q ≍ √ℒ) makes Λ/α³ as small as needed. ℒ changes by
+  a factor 1 + o(1), and the Mehler loss is unchanged on windows that do not resolve ℤ/q. So "3AP-poor"
+  alone cannot force constant b.
+* *Verdict.* Log log removal is not back in reach by this route. No improvement is claimed.
+
+*Next.* An argument that controls the iteration's trajectory, so that the 3AP-poor factor is used
+first, or a proof that the R branch is always paid.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
