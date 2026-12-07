@@ -1678,3 +1678,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.VStep.abs_coeff_le_l1
 #print axioms Erdos142Lean.KelleyMeka.VStep.roth_needs_C0
 #print axioms Erdos142Lean.KelleyMeka.VStep.V_shift
+
+-- Erdos142Lean.KelleyMeka.Intermediate
+#print axioms Erdos142Lean.KelleyMeka.Intermediate.paid_each_of_max
+#print axioms Erdos142Lean.KelleyMeka.Intermediate.quotient_paid
+#print axioms Erdos142Lean.KelleyMeka.Intermediate.log_q_lt_log_inv
+#print axioms Erdos142Lean.KelleyMeka.Intermediate.exp_neg_comb
+#print axioms Erdos142Lean.KelleyMeka.Intermediate.comb_var_scale
+#print axioms Erdos142Lean.KelleyMeka.Intermediate.energy_split

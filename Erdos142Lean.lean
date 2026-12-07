@@ -116,6 +116,7 @@ import Erdos142Lean.KelleyMeka.EnergyZoom
 import Erdos142Lean.KelleyMeka.BandEnergy
 import Erdos142Lean.KelleyMeka.CompoundSteps
 import Erdos142Lean.KelleyMeka.VStep
+import Erdos142Lean.KelleyMeka.Intermediate
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
