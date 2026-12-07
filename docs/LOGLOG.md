@@ -786,6 +786,10 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 - With d up to O(ℒ⁵) and λ = O(ℒ/ε), that is a per-step radius loss polynomial in ℒ, i.e. the log log.
 - Avoiding it needs either total rank O(ℒ/ε) or a convolution-form certificate.
 
+*Round 22 (BJ §82).* TV-form convolution certificates reproduce the log log.
+- Higher cumulants of tilted (Lee-type) densities survive any Gaussian-shaped blur, forcing r² ≲ ε/√K.
+- With K = O(ℒ²) that is a per-step radius loss polynomial in ℒ. The pairing form (G1-rel) avoids this on all examples.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

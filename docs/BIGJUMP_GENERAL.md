@@ -10835,3 +10835,68 @@ Scratch (uncommitted): scratch/r20/{orbit.py/.out, orbit2.py/.out, orbit3.py/.ou
 **Read.** Bloom–Sisask arXiv:2309.02353 (Lemma 8 and its remark on the dℒ loss); Croot–Laba–Sisask arXiv:1103.6000 Thm 1.2 (re-checked); HKL arXiv:2612.03344 Lemma 9 (re-read for the certificate form).
 
 Scratch (uncommitted): scratch/r21/{designs.py/.out, barrier.py/.out, equicorr.out}.
+
+## 82. Round 22: direct convolution certificates (2026-12-07)
+
+**Progress first.**
+- **Lean** (`ConvCertificate.lean`, 6 theorems, axiom-clean):
+  - `donsker_varadhan`: s·E_w g ≤ KL(w‖P) + log E_P e^{sg} (finite form, via `gibbs_sum_le`).
+  - `kl_tilt_le_of_opt`: Lee's maximiser satisfies KL(π‖ν) ≤ KL(φ‖ν) ≤ K, with no d-dependence (0 is in the class).
+  - `tv_product_split`: τ′∗(νF) − νF = τ′∗(ν(F(·−t) − F)) + F·(τ′∗ν − ν), i.e. commutation term + weighted window term.
+  - `indicator_crossing`, `card_band_le_one`, `threshold_crossing_le`: averaged over m thresholds spaced by η,
+    the pairing loss ⟨ν, 1[g ≥ c] − τ∗1[g ≥ c]⟩ is ≤ P_{x∼ν, t∼τ}(|g(x+t) − g(x)| ≥ η) + 1/m (co-area / random threshold).
+- **Counterexample families to TV-(G1) at constant radius** (d-free, but cost a power of ℒ in the radius):
+  - *Anisotropic second-order bias* (scratch/r22/aniso.out). A = {R ≤ ½ − δ}, R = share of |x|² on half the coordinates;
+    μ_A∘μ_A under an isotropic blur. TV lower bound (1-D statistic, noise ≈ 0.008):
+    K = 10: 0.015 (r = ¼), 0.05 (r = ½); K = 40: 0.03, 0.105 — flat in d from 10³ to 10⁴, ≈ 0.05·r²·√(2K).
+    A covariance-adapted blur cures it (0.008–0.019).
+  - *Cubic tilt as a model Lee density* (scratch/r22/cubic.out). π_θ = ν·exp(θΣh(x_j/s))/Z, h = clip(u,−4,4)³.
+    At d = 10⁴: K = 10: Gaussian blur 0.10 / 0.30 (r = ¼ / ½), self-similar 0.175 / 0.22;
+    K = 40: Gaussian 0.19 / 0.58, self-similar 0.34 / 0.42 (d = 10³ similar).
+    Theory ≈ 0.36·r²·√(2K): cumulants of order ≥ 3 are unchanged by a Gaussian blur, while the variance grows.
+    Quartic tilts survive in difference measures (odd cumulants cancel when A₁ = A₂).
+  - **Consequence:** the uniform-in-S TV form of (G1) forces r² ≲ ε/√K, a radius loss polynomial in ℒ, i.e. the log log.
+    Structured (Bohr/Gaussian-shaped) τ′ cannot match higher cumulants. Lazy blurs ((1−p)δ₀ + pγ) are TV-close
+    but put bulk at 0, which violates the ledger.
+- **Pairing form survives these examples.** In KM, S = {μ_A∘μ_A ≥ (1+ε)·window} and ν₁₂ sits deep inside S.
+  With g = log(μ_A∘μ_A / window∘window), the window's own per-shift variation cancels, and on the tilted
+  families the per-shift change of g is ~ √(2K)·r (θ ~ √(K/d)), which is d-free. `threshold_crossing_le` turns this
+  into a pairing bound once the sifting picks a random threshold.
+
+**Angles (13).**
+1. *Structure theorem π ≈ κ∗W* (then `tv_mixture_le`): false in TV at constant radius for tilted families (above).
+2. *Lee maximisation over a pre-blurred class {τ′∗g}*: circular (needs τ′ first), or an energy increment that pays the K-cost (round 18).
+3. *Few-character h / hypercontractivity* (checked carefully). Lee's h = λφ_{A₁}∗g is not few-character; making it so
+   needs a spectral approximation of φ_{A₁}∗g, which has the K-cost. Even granting k = O(ℒ/ε²) characters,
+   `tv_product_split` leaves (a) a commutation term, d-free when χ_j(t) ≈ 1 on supp τ′ (δ ≲ ε²/ℒ), and (b) a weighted
+   window term E_π|τ′∗ν/ν − 1|. By `donsker_varadhan` with KL ≤ K, (b) needs the window likelihood ratio uniformly
+   within γ of 1 off mass e^{−K/ε}; scale mixtures fail at the edges of the mixing law, forcing r ≲ √(γε/K). Also needs
+   the new phases independent of the old coordinates off mass e^{−K/ε}. Verdict: polynomial radius loss.
+4. *Fibre/complement product decomposition*: needs equidistribution with exponentially small exceptional mass. Open, no route.
+5. *Rank-threshold restart*: rank never decreases, and the per-step increment ℒ⁴ ≫ λ.
+6. *Bloom–Sisask rank bound*: gives the same O(ℒ⁴)-per-step rank; does not reach the threshold λ/r².
+7. *Spectral gap / Metropolis*: rejection rate = averaged per-shift TV, so per-shift again (§81 barrier).
+8. *Stein's method*: first-order (score) quantity, d-extensive pointwise; for scale mixtures reduces to the mixing-law shift.
+9. *de Bruijn / Fisher information*: same as 8; d-extensive unless reduced to `tv_mixture_le`.
+10. *Covariance-adapted blur*: cures second-order bias (aniso.out) but not third/fourth cumulants (cubic.out).
+11. *Self-similar (scale-matched) blur*: better at r = ½ for large K, still ≈ 0.4 TV; no constant-radius cure.
+12. *Hellinger via joint convexity*: same obstruction as TV (H ≥ TV²/2-type comparison).
+13. *Pairing / random threshold* (Lean `threshold_crossing_le`): survives all examples; reduces to (G1-rel) below.
+
+**Corrections.**
+- §81 used λ = O(ℒ/ε). In the KM application A₁, A₂ have density α′ = α^{O(ℒ)}, so K = log(1/α′) = O(ℒ²) and
+  λ = 8K/ε = O(ℒ²/ε). The rank threshold is ≲ ℒ²/(εr²), still far below rank O(ℒ⁴) per step; conclusions unchanged.
+- The round-22 target in its TV/Hellinger form ("H(τ′∗π, π) ≤ η at constant radius") is false for tilted families.
+  Only the pairing form is viable.
+
+**Precise remaining gap.**
+- **(G1-rel):** relative log-Lipschitz smoothness of μ_A∘μ_A along a structured τ (bulk old width ≥ lam₀·w,
+  poly(ℒ) new frequencies) at ν₁₂-typical points: P_{x∼ν₁₂, t∼τ}(|g(x+t) − g(x)| ≥ η) ≤ ε, g = log of the relative
+  density. Plus a random-threshold choice of S in the sifting (cost 1/m). Proof method open: Croot–Sisask sampling
+  reintroduces the window cost.
+- Then (G2) and the bridge to `localFreqPaidTranslateAt_of_deficitCentres`; neither attempted.
+
+**Read.** Bloom–Sisask arXiv:2309.02353; HKL arXiv:2612.03344 (Lemmas 8–9); Wigderson's almost-periodicity exposition.
+Cumulant invariance under Gaussian convolution is classical; no novelty is claimed for the counterexamples.
+
+Scratch (uncommitted): scratch/r22/{aniso.py/.out, cubic.py/.out}.

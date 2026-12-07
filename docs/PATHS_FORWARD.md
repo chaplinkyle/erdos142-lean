@@ -763,6 +763,12 @@ control is `d`-free too. The local structuring step still pays.**
 - **Tuple designs** (common scale, equicorrelation, antithetic, r/√M, optimal transport, smart path, Lee tilt, decoupling, multiscale): each one is linear in d, circular, or loses covariance.
 - **Open:** a convolution-form output, i.e. a structured τ′ with H(τ′∗π, π) ≤ η, e.g. via π ≈ κ∗W.
 
+### 4x. Direct convolution certificates (round 22, BJ §82)
+
+- **Lean** (`ConvCertificate.lean`, 6 theorems): Donsker–Varadhan, Lee KL ≤ K, product split, random-threshold pairing bound.
+- **Negative:** TV/Hellinger-(G1) at constant radius fails for tilted families (anisotropic, cubic); needs r² ≲ ε/√K.
+- **Open:** (G1-rel), relative log-Lipschitz smoothness of μ_A∘μ_A along structured τ at ν₁₂-typical points, then (G2).
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
