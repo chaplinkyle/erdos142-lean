@@ -1710,3 +1710,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.CellShare.sum_sqrt_le_concentrated
 #print axioms Erdos142Lean.KelleyMeka.CellShare.share_paid
 #print axioms Erdos142Lean.KelleyMeka.CellShare.trim_paid
+#print axioms Erdos142Lean.KelleyMeka.CellDivergence.lt_two_mul_of_unpaid_compl
+#print axioms Erdos142Lean.KelleyMeka.CellDivergence.lower_of_unpaid_compl
+#print axioms Erdos142Lean.KelleyMeka.CellDivergence.kl_le_entropy
+#print axioms Erdos142Lean.KelleyMeka.CellDivergence.le_sqrt_of_perturb
+#print axioms Erdos142Lean.KelleyMeka.CellDivergence.trilinear_ge

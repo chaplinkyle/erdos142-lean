@@ -119,6 +119,7 @@ import Erdos142Lean.KelleyMeka.VStep
 import Erdos142Lean.KelleyMeka.Intermediate
 import Erdos142Lean.KelleyMeka.JointSplit
 import Erdos142Lean.KelleyMeka.CellShare
+import Erdos142Lean.KelleyMeka.CellDivergence
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
