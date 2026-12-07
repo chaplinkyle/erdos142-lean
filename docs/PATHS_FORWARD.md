@@ -900,6 +900,24 @@ first, or a proof that the R branch is always paid.
 *Next.* Decide the shell candidate: centre a theta window on the shell while keeping the T_k density. Then
 prove (Sched), or find a 3AP-poor set with no outside-window spectrum that carries the toy structure.
 
+### 4ah. The shell candidate settled; zoom steps; (Sched-soft) (round 32, BJ §92)
+
+*Status.*
+* *Lean.* `ZoomStep.lean` (5 theorems):
+  * the zoom step (`exists_point_increment`);
+  * the deficit identity (the trilinear term carries the deficit);
+  * the order-2m window-moment expansion (the core of a local Chang lemma relative to Θ).
+* *Shell, multiple shells, mixed orders, radial Behrend.* None is a counterexample. In the regular regime
+  they are 3AP-rich (log Λ/α³ = 2.3–13.7). They become poor only at feature width w with log(1/w) ≍ ℒ, and
+  then one zoom to √w centred in A makes both factors dense (toy gain 99.9% of ℒ_T at ρ = 0.3/(c√k)), at
+  ≈ (d/2)log(1/w) ≤ d × gain. Constant-b almost periodicity fails on them (loss 0.94–0.999).
+* *`exists_slab_increment`.* Not paid on its own (ratio ≍ d·ℒ_rad); paid only together with the toy gain.
+* *Open:* (Sched-soft). The candidate is soft spread degree-k structure on a generic 3AP-poor background,
+  which would give log log log. It has not been constructed.
+
+*Next.* Construct (or exclude) a generic 3AP-poor background with no zoom, fibre or frequency increment;
+prove "one-sided loss ⇒ narrow peak" quantitatively; add the counting step of the order-2m local Chang.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

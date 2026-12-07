@@ -860,6 +860,14 @@ statement is (Sched): a 3AP-poor set either has KM L^p mass on spectrum outside 
 constant-b almost periodicity. With §89 that would remove the log log, but it is unproved. The curved
 Gaussian-shell "virtual product" is the remaining candidate counterexample. No improvement is claimed.
 
+*Round 32 (BJ §92).* The shell candidate and its variants (multiple shells, mixed chaos orders, a Behrend
+set in the radius) are not counterexamples to (Sched). They are 3AP-rich unless their feature width w
+satisfies log(1/w) ≍ ℒ, and then one zoom step (`exists_point_increment`) makes everything dense at
+≈ (d/2)log(1/w) ≤ d × gain. What remains is (Sched-soft): soft spread degree-k structure on a generic
+3AP-poor background, where both zooming and almost periodicity cost log k = log log ℒ per step. If that
+configuration is realisable, log log log is the expected answer for the Mehler route. It has not been
+constructed. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -877,6 +885,7 @@ Gaussian-shell "virtual product" is the remaining candidate counterexample. No i
 | X11 | BJ §88 (round 28) | Called the theta split's error "wrap-around, i.e. GAP properness". More precisely it is the smoothing parameter of the phase lattice: directions with spacing ≳ θs break the isotropic split, and the fine-sublattice split repairs this (BJ §89) | Refined in BJ §89 |
 | X12 | BJ §86 (round 26) | Presented the degree-k toy as the worst case without checking its 3AP count. The literal toy sets are 3AP-rich at Mehler-scale steps and are not 3AP-free. The b ≍ δ/log ℒ conclusion survives only through the product transplant A_s × R (BJ §90) | Corrected in BJ §90 |
 | X13 | BJ §90 (round 30) | Called the q-coset increment for A_s × R "unpaid" and said the toy obstruction "survives in 3AP-poor sets through the transplant". The fibre G_s × {r} is a subgroup coset: restricting to it costs log q ≍ √ℒ, gains log(1/β), and leaves a 3AP-rich set. So the transplant is defeated by scheduling R first | Corrected in BJ §91 |
+| X14 | BJ §91 (round 31) | Said the Gaussian shell is 3AP-poor at Mehler-scale steps (midpoint loses \|t\|² ≈ bd). That holds only in the curvature regime δ = b√(d/2) ≥ η; with a regular window (√(bd) ≲ 1) a thin shell is 3AP-rich. The zoom cost "O(d log(√d/η))" is refined to (d/2)log(1/η) plus a rank-1 ½log(1/η) | Corrected in BJ §92 |
 
 ---
 

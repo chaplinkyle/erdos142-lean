@@ -11827,3 +11827,108 @@ factors; 7 the virtual-product shell; 8 shell localisation to a slab; 9 entangle
 
 **Corrections.** X13: §90's "q-coset increment is unpaid" and "the obstruction survives in 3AP-poor sets
 through the transplant" are withdrawn. The transplant is defeated by the R-first scheduler.
+
+## §92. Round 32: the shell candidate settled, radial Behrend, and an attempt at (Sched)
+
+**Progress.** The shell candidate is **settled: it is not a counterexample to (Sched)**, and neither are
+multiple shells, mixed chaos orders, or a Behrend set in the radius coordinate. Each of them becomes 3AP-poor
+only at a fine feature width w. One zoom step to radius √w, centred at a point of A (a narrower theta window,
+followed by a rank-1 slab), then makes **both** the radial factor and the degree-k toy factor dense, at
+log-volume cost ≈ (d/2)·log(1/w) ≤ d × (gain). Constant-b almost periodicity fails on all of them (shell
+Mehler loss 0.94–0.999). So they need the zoom branch, and the zoom branch pays. (Sched) itself is not
+proved: the remaining candidate is soft spread degree-k structure on a fine-scale pseudorandom 3AP-poor
+background, where zooming costs log k = log log ℒ per gain of δ, which is the log log log shape again. No
+improvement is claimed.
+
+**Lean.** `ZoomStep.lean` has 5 theorems, all axiom-clean (floor 1337 → 1342).
+* `exists_point_increment`: for weights u ≥ 0 and any window w, some p in the support of u has
+  Σ_y w(y)u(p+y) ≥ (Σ_x u(x)Σ_y w(y)u(x+y))/Σu. This is the zoom step: the autocorrelation of A on a
+  narrow window is realised as a density on a translate of that window centred at a point of A.
+* `deficit_in_trilinear`, `deficit_trilinear_nonpos`: if Λ = α³ + P + T with P ≥ 0 and Λ ≤ (1−ε)α³, then
+  T ≤ −εα³ − P ≤ −εα³. The deficit lives in the trilinear term (with `three_point_expand` and
+  `pd_quadratic_nonneg`).
+* `char_pow_expand`, `window_moment_expand`: the 2m-th moment of Σcᵢχᵢ against a window Σa_jψ_j is |G| times
+  the sum over (j, f, g), with f, g : Fin m → κ and ψ_j + Σ_r χ_{f r} = Σ_r χ_{g r}. This is the order-2m
+  expansion behind a Rudin-type bound relative to the window spectrum, i.e. the order-2m core of a local
+  Chang lemma relative to Θ. The counting step (only trivial solutions under relative dissociativity, giving
+  ≤ m!·(Σ|cᵢ|²)^m) is not in Lean.
+
+**Model** (`scratch/r32/shell.py`, `shell.out`; exact d → ∞ limit). The radial coordinate is
+R(y) = (|y|² − d)/√(2d). Along x, x+t, x+2t with t ∼ N(0, bI), R_j = R₀ + jv + j²δ, with v = √(2b)Z and
+δ = b√(d/2) (concentrated). Degree-2 and degree-k chaoses are asymptotically independent (Peccati–Tudor), so
+3-point probabilities factor and log(Λ/α³) adds. Regularity of the window needs √(bd) ≲ 1, so δ ≤ √(b/2).
+
+**(N1) Shell [0, η] × toy.** In the regular regime (δ ≤ η/2) the shell is **3AP-rich**, being a 1-D
+interval and hence convex: log(Λ_sh/α_sh³) = 6.5–13.7 for η = 10⁻²–10⁻⁴ and b = 10⁻³–10⁻⁴. Added to the toy's
+small-step surplus (18.1 at ℒ_T = 9.2; 72.6–73.3 at ℒ_T = 36.8), the totals are 24.6–87.0. The shell is
+3AP-free only in the curvature regime δ ≥ η (it gives −∞ at δ = 2η), which needs η < √(b/2).
+
+**(N2) Radial Behrend.** The radial set is a union of intervals [aD, aD+w], a ∈ S, with S a greedy
+Salem–Spencer set in [0, N) and D = 1/N. For N = 64, 256, 1024 (|S| = 16, 39, 112), w = D/4 or D/50 and
+b = 10⁻³ or 10⁻⁵: log(Λ/α³) = 2.3–8.2, so it is **rich**. Small steps inside one interval dominate, since
+Λ ≈ α·w/√(4πb) against α³. It becomes poor enough to cancel the toy surplus e^{2ℒ_T} only when
+w ≲ √b·α_rad²·e^{−2ℒ_T}, i.e. log(1/w) ≈ 2ℒ_T + 2ℒ_rad + ½log(1/b) and log N ≈ 2ℒ_T. Mehler loss at
+b = 1/64 is 0.94–0.998.
+
+**(N3) Zoom.** Centre the window at p ∈ A with radius ρ. Then T_k(p + ρg) = T_k(p) + √((1+ρ²)^k − 1)·ξ.
+* Toy gain log(local density/α_T) at ρ = 0.3/(c√k): 9.09 of 9.2, 36.69 of 36.8, 147.29 of 147.4.
+  Cost/d = log(1/ρ) = 3.2, 4.2, 5.1. So cost/(d·gain) = 0.35, 0.12, 0.034.
+* Shell [0, η]: zoom to ρ = √η, then a rank-1 slab of width η. Gain log(1/α_sh) = 5.5, 10.1, 19.3, 37.8 for
+  η = 10⁻², 10⁻⁴, 10⁻⁸, 10⁻¹⁶; isotropic cost/d = ½log(1/η); (cost/d)/gain = 0.42–0.49; plus a rank-1 slab
+  cost of ½log(1/η).
+* Radial Behrend at the poor width: zoom to √w costs (d/2)log(1/w) ≈ d(ℒ_T + ℒ_rad + ¼log(1/b)) and gains
+  ℒ_T + ℒ_rad (both factors become dense). The ratio is ≈ d per unit, i.e. constant ratio.
+
+**(N4) Almost periodicity at constant b.** Single shell, one-sided Mehler loss: η = 10⁻²: 0.936, 0.984,
+0.992 at b = 2⁻¹⁰, 2⁻⁶, 2⁻⁴; η = 10⁻³: 0.994–0.999. On sifted sets (intersections of translates of the
+shell, thinner lenses) the loss is at least as large. So constant-b AP fails on all of these, and the zoom
+branch is what pays.
+
+**The radial slab increment (`exists_slab_increment`, round 24).** The radial profile of the radial
+Behrend set has mean absolute deviation ≈ 2α(1−σ), so the lemma gives a radial shell of relative density
+1/σ. That shell is not a window, though. Its realisation is the zoom-plus-slab above, at cost
+(d/2)log(1/w). **On its own it does not pay:** the gain is only ℒ_rad ≈ c√(log N), against
+log(1/w) ≥ log N, so the ratio is ≍ d·ℒ_rad. It pays here only because the same zoom also delivers the
+toy's gain ℒ_T.
+
+**Other variants.** Multiple shells are the radial unions of (N2). Mixed orders Σ_j T_j have local variance
+Σ_j jρ², so the same zoom resolves them. Entangled poorness is ruled out (§91). In the smooth d → ∞ model,
+every construction from finitely many chaos or radial thresholds of feature width w is resolved by one zoom
+to √w. 3AP-poorness against the toy surplus forces log(1/w) ≍ ℒ, so the zoom costs O(d·ℒ) for a gain of ℒ.
+**The smooth Gaussian model cannot produce a (Sched) counterexample of this type.**
+
+**Priority 2: towards (Sched).**
+1. *Deficit identity.* Lean: T ≤ −εα³ − P, so the deficit sits in the three-way term.
+2. *Three-way term vs Mehler loss.* A one-sided Mehler loss ε at parameter b means F = μ_{A₁}∘μ_{A₂} has
+   excess mass ε on peaks narrower than √b. For spread degree-k structure the peak scale is ≈ √(b/k).
+   `exists_point_increment` turns such a peak at z₀ into a density (1 + ε′) on a translate of z₀ + W_ρ with
+   ρ ≈ √(b/k), at cost (d/2)log(k/b). For threshold-type structure (gain ≈ ℒ at once) that pays. For soft
+   structure (gain ≈ δ per step) it costs log k = log log ℒ per step, the log log log shape. This is a
+   heuristic chain; the step "loss ⇒ peak at scale √(b/k)" is not proved.
+3. *Energy increment.* The KM L^p mass (p ≈ ℒ) is not captured by L² energy on Spec_η at constant η for
+   generic sets. That is exactly why Croot–Sisask / Mehler almost periodicity is needed. So branch 3 of the
+   scheduler is non-empty in general, and (Sched) is a real statement, not a tautology.
+4. *Order-2m local Chang.* The expansion is in Lean (above); the counting step and the ρ·dim² question
+   remain.
+
+**Remaining gap, made precise.**
+
+> **(Sched-soft)** Let A be 3AP-poor relative to (W, W_b) with no zoom, fibre or single-frequency increment
+> paying at constant ratio. Then AP runs at constant b on the sifted sets of A.
+
+The candidate counterexample is a fine-scale pseudorandom 3AP-poor background carrying soft
+(constant-amplitude) spread degree-k structure, k ≈ log₂ℒ, afresh at every step. If it can be realised, the
+Mehler route's expected answer is log log log. Realising it needs a 3AP-poor background whose KM increments
+come only from almost periodicity. That is the generic case, and constructing it explicitly was not
+achieved, so this is **not** a counterexample yet.
+
+**Angles (≥ 10).** 1 shell 3AP ratio in the regular regime; 2 curvature regime δ ≥ η; 3 shell × toy totals;
+4 radial Behrend counts; 5 zoom on the toy; 6 zoom + slab on the shell; 7 `exists_slab_increment` realisation
+and its standalone cost; 8 constant-b Mehler loss on shells; 9 multiple shells and mixed chaos orders;
+10 deficit identity (Lean); 11 Mehler loss ⇒ narrow peak ⇒ zoom (heuristic chain); 12 energy-increment
+limits; 13 order-2m window moment (Lean).
+
+**Corrections (X14).** §91 said the shell is "3AP-poor at Mehler-scale steps because the midpoint loses
+|t|² ≈ bd". That holds only in the curvature regime δ = b√(d/2) ≥ η. With a regular window (√(bd) ≲ 1, so
+δ ≤ √(b/2)) and η > δ, a thin shell is 3AP-rich. §91's zoom cost "O(d log(√d/η))" is refined to
+(d/2)log(1/η) isotropic plus ½log(1/η) rank-1.
