@@ -10925,8 +10925,8 @@ Scratch (uncommitted): scratch/r22/{aniso.py/.out, cubic.py/.out}.
     loss ≤ 0.073 at r = ¼ in every row (noise ≈ ±0.02); at r = ½ it is 0.003–0.235, worst at K = 2
     (He₄−: 0.155 / 0.183 / 0.235 at d = 10² / 10³ / 10⁴, a mild rise not separated from noise), and it falls with K
     (K = 40: ≤ 0.117).
-  - *Same, single Gaussian window:* −He₄ at r = ½ gives 0.47 / 0.53 / 0.86 (K = 2 / 10 at d = 10³ / K = 10 at
-    d = 10⁴) and 0.42 → 0.72 at K = 40 from d = 10² to 10⁴: the mean change is −17 at K = 10, d = 10⁴, growing like
+  - *Same, single Gaussian window:* −He₄ at r = ½ gives 0.30 / 0.47 / 0.79 (K = 2), 0.41 / 0.53 / 0.86 (K = 10)
+    and 0.43 / 0.42 / 0.72 (K = 40) at d = 10² / 10³ / 10⁴. The mean change is −17 at K = 10, d = 10⁴, growing like
     √d (predicted θ·d·3r⁴ ≈ √(Kd/12)·3r⁴). The single-scale window fails d-extensively.
   - *Threshold near the bulk* (5% quantile of g under f, a stress test): loss grows with K (mixture −He₄, r = ½:
     0.6–0.78 at K = 40). The drift is ≈ −cKr² and the slack there is only √K; at the KM threshold the slack is ≈ K.
