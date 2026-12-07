@@ -13901,7 +13901,7 @@ intersections.
 | shell α = 0.05: 10⁵ / 3·10⁵ | +0.069 / +0.127 | 0.38 / 0.24 [0.69 / 0.92] | 0.38 / 0.23 [0.68 / 0.93] | 0.07 / 0.07 | 0.78 / 0.76 |
 | shell α = 0.1: 10⁵ / 3·10⁵ | +0.105 / +0.128 | 0.24 / 0.17 [0.83 / 0.97] | 0.24 / 0.16 [0.83 / 0.97] | 0.14 / 0.07 | 0.65 / — |
 
-* **The depletion is one-dimensional.** The union ratio equals the aggregate single-slab ratio to within 0.03 in
+* **The depletion is one-dimensional.** The union ratio equals the aggregate single-slab ratio to within 0.05 in
   every family: the slabs are individually depleted (0.16–0.49 of their fair share, against 0.40–0.97 for the
   controls). Pairwise intersections are not enriched: on the annealed sets they are even more depleted (0.02–0.39);
   on the shells they carry only 7–14% of the union's mass. The clustering requirement of `union_balanced`
