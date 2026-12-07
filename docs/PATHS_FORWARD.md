@@ -950,6 +950,23 @@ structured co-spread background; turn `window_moment_le` into a dimension bound 
 *Next.* A ℤ/N analogue of the degree dichotomy: fine-scale (off-window) 3AP deficit ⇒ paid zoom, fibre or
 frequency step. Check the functional form of KM sifting for g = 1_A ∗ W_t.
 
+### 4ak. (Smooth-sift) in ℤ/N: fine deficits, Behrend tests, a PD error bound (round 35, BJ §95)
+
+*Status.*
+* *Lean.* `FineDeficit.lean` (6 theorems): telescoping split of the 3AP deficit; concentration ⇒ zoom
+  (`ap3_le_sup_mul_sq`); symmetric dependent random choice for functions (`drc_moment`); the PD error
+  bound for smoothed sifted objects without a majorant of 1_S (`pd_error_le`, `multiplier_le'`); the energy
+  dichotomy.
+* *Part 1.* §94 (i) is false as stated (rank 0; Behrend Q ≥ 1 at every scale). Linear Fourier gives only Roth
+  strength, and scale pigeonhole needs ≍ 1/(εα) bands. Croot–Sisask in L¹(μ_A) keeps the deficit after one
+  step, but standard Bohr CS shrinks old directions by ε/rank.
+* *Part 2.* Almost periodicity at constant b reduces to the sifted energy E_{A′}(t/2) and the effective order
+  m_eff (≈ 2·log‖F‖_p = O(1) in the model).
+* *Open:* (CS-Θ, L¹) and (Energy).
+
+*Next.* Low-moment Croot–Sisask relative to theta windows with a constant old-direction shrink; a bound on
+the energy of sifted sets for sets without a paid step.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

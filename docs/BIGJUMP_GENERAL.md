@@ -12084,3 +12084,98 @@ sifting; 4 deep zoom j layers; 5 coherent / self-similar layers; 6 3AP factor of
 7 deficit share vs L^p share; 8 fibre averaging identity (Lean); 9 smoothing before sifting, footprint
 suppression; 10 window-convolution transfer (Lean); 11 frequency multiplier bound (Lean); 12 degree
 dichotomy for deficit-carrying structure; 13 what fails to transfer to ℤ/N (fine-scale deficits, PD vs 1_S).
+
+## §95. Round 35: (Smooth-sift) in ℤ/N — fine deficits, Behrend tests, symmetric sifting and a PD error bound
+
+**Lean.** `Erdos142Lean/KelleyMeka/FineDeficit.lean` (6 theorems, floor 1354 → 1360):
+* `ap3w_telescope`: Λ(f,f,f) − Λ(g,g,g) = Λ(f−g,f,f) + Λ(g,f−g,f) + Λ(g,g,f−g).
+* `ap3_le_sup_mul_sq`: 0 ≤ g ≤ m ⇒ Σ_x Σ_t g(x)g(x+t)g(x+2t) ≤ m(Σg)².
+* `drc_moment`: |G|·Σ_x (g∘g)(x)^p = Σ_{s∈G^p} (Σ_y Π_i g(y+s_i))². This is dependent random choice for
+  functions: the sifted products g_s appear in squares, so the almost-periodicity object g_s∘g_s is positive
+  definite.
+* `multiplier_le'`: (1 − e^{−bq})e^{−2tq} ≤ (b/t)e^{−tq}.
+* `pd_error_le`: for a_ξ ≥ 0, q_ξ ≥ 0, |c_ξ| ≤ C,
+  |Σ a_ξ e^{−2tq}(1 − e^{−bq})c_ξ| ≤ C(b/t)Σ a_ξ e^{−tq}.
+* `energy_le_sup`: Σu² ≤ mΣu for 0 ≤ u ≤ m.
+
+**Part 1: does the deficit survive 1_A ∗ W_t?**
+1. *The formulation of §94 (i) is false as stated (X17).* At the first step W is the whole group, so
+   1_A ∗ W_t ≡ α and Λ = α³ for every A. More generally, whenever the deficit-carrying frequencies lie
+   outside Spec W, smoothing by the current window removes the deficit. The smoothing kernel has to be
+   built after the step that finds those frequencies.
+2. *Splitting.* By `ap3w_telescope` the fine part enters through three terms ⟨f − f∗K, Φ_j⟩. Here Φ_j is a
+   two-fold convolution of f and f∗K, evaluated along the progression. So "the fine part carries the deficit"
+   is the same as "some Φ_j is not K-almost-invariant in L¹(μ_A)".
+3. *Linear Fourier branch: Roth strength only.* Bounding Λ(f−g,f,f) by sup_ξ (1−Ŵ_t)|f̂| · ‖f‖₂² gives an
+   off-window coefficient ≥ εα²/3. That is a density gain ≈ εα per frequency, ratio ≍ 1/(εα): unpaid.
+4. *Energy pigeonhole over scales t_j = 2^{−j}t₀.* The band deficits are ≤ E_j/α² with Σ_j E_j/α² ≤ 1/α. So up
+   to J/(εα) bands can carry ε/J each. No O(1)-scale pigeonhole is available from linear energy. The
+   adaptive choice t* = the largest t keeping (1 − ε/4) of the deficit costs d·log(1/t*) per step, which is
+   paid only if log(1/t*) = O(1).
+5. *Concentration (zoom) branch, rigorous.* If the smoothed count has a surplus,
+   Λ(1_A ∗ K) ≥ Q·α³·(comparator), then `ap3_le_sup_mul_sq` forces ‖1_A ∗ K‖_∞ ≥ Qα: a translate of K with
+   relative density Q, i.e. a zoom with gain log Q at cost rank·log(1/ρ).
+6. *Croot–Sisask branch.* The three Φ_j are convolutions with one set factor, so Croot–Sisask in L¹(μ_A)
+   (moment O(log 1/ε)) should give an almost-period set T with poly(ℒ) new frequencies, on which
+   ⟨f − f∗K_T, Φ_j⟩ ≤ εα³/4. Then smoothing by W ∩ T keeps the deficit. This is the standard Bohr-set
+   Croot–Sisask lemma, not re-derived here, including the dilated factor f(2·). Standard Bohr Croot–Sisask, however,
+   shrinks the old directions by ≍ ε/rank, which is exactly the origin of the log log (LOGLOG §0.1).
+7. *Behrend tests in ℤ/N* (scratch/r35/behrend.py, crossing.py). The sets are
+   A = {Σ a_i B^i : a_i < M, Σa_i² = r} in ℤ/B^{d+1}, with B = 2M − 1 and (d, M) = (3, 25), (4, 12), (5, 7):
+   |A| = 54, 204, 340, α = 9.4·10⁻⁶ to 7.0·10⁻⁵, and only trivial 3APs.
+   * The top Fourier coefficients are ≈ |A| (ξ = 1 and ξ ≈ N/2), because A sits in an interval of
+     length N/(2B). The frequency branch fires at constant ratio.
+   * Relative to the digit box P, after smoothing by a theta window: Q = Λ(1_A∗K)/(dens_P³·Λ(1_P∗K)).
+     Rank 1 (ξ = 1): Q = 1.0002–1.019, so the deficit is gone. All d + 1 digit frequencies at
+     ρ = 0.25–2 digit units: Q = 42.4 → 2.03, 7.93 → 1.22, 4.18 → 1.00. For ρ ≤ 0.2 (d = 4) Q saturates at
+     7.97.
+   * Q ≥ 1 at every tested scale, so **the deficit never survives smoothing**, and the concentration branch
+     fires: zoom gain log max(1_A∗K/(dens_P·1_P∗K)) = 4.62 = log(1/dens_P), at cost log(1/ρ) = 1.39–3.51 per
+     rank.
+   * Caveat: at feasible N these sets are tiny and the smoothed counts are dominated by trivial progressions.
+     This is not the Kelley–Meka regime. The d → ∞ sphere is §92: 3AP-rich in the regular regime, and a zoom
+     pays.
+
+**Part 2: almost periodicity at constant b on the sifted sets of the smoothed function.**
+1. *Symmetric sifting* (`drc_moment`). The sifted object is g_s ∘ g_s, which is positive definite (ĝ ≥ 0),
+   for functions as for sets.
+2. *PD error bound, no majorant needed* (`pd_error_le` with c = 1̂_S, |1̂_S| ≤ μ(S)). For
+   F = (μ_{A′}∘μ_{A′}) ∗ W_{2t}: |⟨F − F∗W_b, 1_S⟩| ≤ μ(S)·(b/t)·E_{A′}(t/2), where
+   E_{A′}(s) = ‖μ_{A′} ∗ W_s‖₂². Equivalently ≤ μ(S)·[E(t) − E(t + b/2)], the energy drop. This is
+   dimension-free, up to the theta aliasing F3.
+3. *Smoothed sifted weight* 1_S ∗ W_b: ⟨F∗W_b, 1_S⟩ = ⟨F, 1_S∗W_b⟩, the same estimate. A PD majorant of 1_S is
+   not needed.
+4. *Re-roughening by sifting.* The functional sifted products g_s = Π_i g(·+s_i) of a t-smooth g are smooth
+   only at scale t/m_eff. For g = α(1 + ηh), m_eff = pη²/(1+η²) exactly (scratch/r35/meff.py). At constant
+   KM excess log‖F‖_p = λ (η² ≈ 2λ/p), m_eff ≈ 2λ: 0.43–0.45 (λ = log 1.25), 1.22–1.39 (log 2), 1.67–2.00
+   (λ = 1) for p = 10 to 10⁴. So the PD error factor is (b/t)(1 + m_eff) ≈ 1.4–3.0: bounded. The worst
+   case (η² ≍ 1) is m_eff ≍ p/2, i.e. b ∝ t/p (log log returns). This is a model computation (independent
+   factors), not a theorem.
+5. *Energy dichotomy* (`energy_le_sup`). Either E_{A′}(t/2) ≤ M, or ‖μ_{A′} ∗ W_{t/2}‖_∞ ≥ M, an increment
+   for the *sifted* set A′. That transfers to A only if M ≥ (α/α′)(1+η), and α′ ≈ α^{O(p)}. So E_{A′} can be
+   as large as α/α′ without a paid step.
+6. *Croot–Sisask on the smoothed function.* Valid (one set factor), but its almost-period set is a new Bohr
+   set with old-direction shrink ε/rank, the same cost as raw. It does not give constant b.
+
+**Remaining gap.**
+> **(CS-Θ, L¹)** Part 1: there is a theta window K = W′ ∩ T, with poly(ℒ) new frequencies and old directions
+> shrunk by a constant only, such that ⟨f − f∗K, Φ_j⟩ ≤ εα³/4 for the three convolutions Φ_j. This is
+> low-moment Croot–Sisask relative to Θ.
+> **(Energy)** Part 2: the sifted function's energy E_{A′}(t/2) and effective order m_eff are O(1) unless a
+> paid step exists.
+With both, (Smooth-sift) holds in the corrected form, and with §89 the log log would go. Neither is proved.
+(Energy) is a statement about sifted sets that the PD bound reduces almost-periodicity to. (CS-Θ, L¹) is a
+low-moment form of the original theta-window question. No improvement is claimed.
+
+**Angles (≥ 10).** 1 telescoping split (Lean); 2 Fourier bound for the fine part (Roth strength); 3 energy
+pigeonhole over scales; 4 adaptive t* and its price; 5 concentration ⇒ zoom (Lean); 6 Croot–Sisask in L¹(μ_A)
+for the three convolutions; 7 rank-0 counterexample to §94 (i); 8 Behrend sets in ℤ/N, three sizes;
+9 crossing scale and zoom gain (Behrend); 10 symmetric functional sifting (Lean); 11 PD error bound
+without a majorant (Lean); 12 smoothed sifted weight; 13 re-roughening m_eff; 14 energy dichotomy and
+transfer from A′ to A; 15 Croot–Sisask on the smoothed function.
+
+**Correction (X17).** §94's (Smooth-sift)(i) used the current window W_t as the smoothing kernel. That
+form is false (at rank 0, smoothing gives Λ = α³), and Behrend tests confirm that the deficit never survives
+smoothing at window scale. §94's N3 also ignored the re-roughening of sifted products (factor 1 + m_eff;
+bounded in the model at constant KM excess, ≍ p in the worst case). The corrected target is
+(CS-Θ, L¹) + (Energy).

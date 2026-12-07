@@ -883,6 +883,15 @@ background's deficit, and transfers increments back exactly (`smooth_transfer`).
 is not an obstruction. The open statement is (Smooth-sift) in ℤ/N: a fine-scale deficit must survive
 constant-scale smoothing or pay a step. No improvement is claimed.
 
+*Round 35 (BJ §95).* (Smooth-sift) as stated in §94 is false: smoothing by the current window can remove
+the whole deficit (rank 0; Behrend sets in ℤ/N keep no deficit at any tested scale). In its corrected form it
+splits into two statements:
+* (CS-Θ, L¹): low-moment Croot–Sisask relative to theta windows with a constant old-direction shrink. This
+  is a form of the original log log question.
+* (Energy): the sifted function's energy at scale t/2 is bounded unless a paid step exists.
+The second half now rests on a rigorous, dimension-free PD error bound (`pd_error_le`) and symmetric
+functional sifting (`drc_moment`). No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -903,6 +912,7 @@ constant-scale smoothing or pay a step. No improvement is claimed.
 | X14 | BJ §91 (round 31) | Said the Gaussian shell is 3AP-poor at Mehler-scale steps (midpoint loses \|t\|² ≈ bd). That holds only in the curvature regime δ = b√(d/2) ≥ η; with a regular window (√(bd) ≲ 1) a thin shell is 3AP-rich. The zoom cost "O(d log(√d/η))" is refined to (d/2)log(1/η) plus a rank-1 ½log(1/η) | Corrected in BJ §92 |
 | X15 | BJ §92 (round 32) | Said soft structure gives "gain ≈ δ per step" and might be washed out by sifting. In the d → ∞ model it is visible at first order (conditional-mean term 2c·2^{−k/2}U), keeps a constant L^p share, and a zoom gains ≈ c²/2 per layer at cost (d/2)log k + O(d); log log log needs regeneration | Corrected in BJ §93 |
 | X16 | BJ §93 (round 33) | Said the regenerating cascade gives the log log log shape "conditional on realisability" and that constant-b loss ∝ k forces b ∝ 1/k. Both hold only for a scheduler that sifts the unsmoothed μ_A∘μ_A at p ≍ ℒ. In the d → ∞ model the cascade is 3AP-invisible and smoothing before sifting removes it | Corrected in BJ §94 |
+| X17 | BJ §94 (round 34) | (Smooth-sift)(i) used the current window W_t as the smoothing kernel. That is false (at rank 0, 1_A ∗ W_t ≡ α; Behrend sets keep no deficit at any tested scale), and N3 ignored re-roughening of sifted products (factor 1 + m_eff). Corrected target: (CS-Θ, L¹) + (Energy) | Corrected in BJ §95 |
 
 ---
 
