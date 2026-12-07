@@ -784,6 +784,15 @@ control is `d`-free too. The local structuring step still pays.**
 - **Negative:** proportional dilution is false as stated (degree-dependent, aimed at the window value).
 - **Open:** (G1-deg), bounded effective degree of g_A or an increment; new-phase equidistribution; then (G2).
 
+### 4aa. Degree dichotomy and weighted-input ledger (round 25, BJ §85)
+
+*Status.* (G0-in) bookkeeping in Lean (`WeightedLedger.lean`, 9 theorems): window probabilities,
+associativity, point masses = boxes, row extraction, ledger recursion, phase equidistribution. (G1-deg) open:
+toy-model one-sided Mehler loss is flat in d and ≈ 1–1.6·b, unchanged within 0.04 from α = 0.1 to 0.01.
+Energy dichotomy is false (random sets); level-set increments are not Bohr. *Next:* prove (G1-deg′) of §85
+for spread even-degree structure, or show the degree budget λ ≤ √(2ℒ) ⟹ effective degree O(log ℒ) rigorously
+(gives log log log, not full removal).
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

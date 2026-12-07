@@ -797,6 +797,12 @@ proved. Missing for an end-to-end `log log`-free `1/6`: F1 (BH″, open mathemat
 *Round 24 (BJ §84).* Convolution windows remove the d-cost of the window exactly (Lean), and the Mehler kernel keeps the radial variable.
 - What remains is degree: a degree-k component dilutes like (1 − b)^k, so constant radius needs bounded effective degree; degree ≈ ℒ would force b ≈ 1/ℒ, the log log again.
 
+*Round 25 (BJ §85).* The weighted-input ledger's combinatorics are in Lean (`WeightedLedger.lean`); weighted
+inputs cost nothing over boxes. The log log factor would go if the Mehler parameter b per step can be held
+≥ ℒ^{−o(1)}; numerics in a degree-k toy model show constant b suffices with no d-drift, but only for
+ℒ ≤ 4.6. A heuristic degree budget (threshold height ≤ √(2ℒ)) gives b ~ 1/log ℒ, i.e. log log log in place of
+log log. Neither is proved.
+
 *Exponent bookkeeping* (BJ §24, read off the Lean statements). `LogLogFreePaidStep` needs:
 * `M ≤ 10¹⁶u⁴` new frequencies per step;
 * total rank `D = (2000u + 1)M`;

@@ -11075,3 +11075,86 @@ Bloom–Sisask arXiv:2309.02353 (local Chang, regular Bohr sets); HKL arXiv:2612
 shared-component kernel is the standard Gaussian/Mehler coupling.
 
 Scratch (uncommitted): scratch/r24/{mehler.py, mehler.out, radial24.out}.
+
+
+## §85. Round 25: a degree dichotomy for (G1) and a weighted-input ledger for (G0)
+
+**Progress.** (G0-in) is reduced to the box ledger plus one analytic input. `WeightedLedger.lean` (9 theorems,
+floor 1264 → 1273) proves: convolution windows of probabilities are probabilities (`convW_nonneg`,
+`convW_sum`); windows associate (`convW_assoc`), so a window built as `σ ∗ κ₁ ∗ κ₂` carries an exact Mehler
+factor for the next step; a box translate is `δ_x ∗ μ_P` (`convW_point`), so the weighted ledger contains
+the box ledger; densities on a probability window are ≤ 1 (`dens_le_one`); a density on `σ ∗ κ` is carried by
+a row `X + κ` with `σ(X) > 0` (`exists_row_of_dens`, weighted input ⟹ box input); the ledger recursion
+(`ledger_iterate`: density ≥ (1+g)^J α, rank ≤ r₀ + JM, width ≥ λ^J w₀; `ledger_gain_le_one`); and
+new-frequency phase equidistribution on a row kernel (`phase_equidist`: |κ ∗ φ − c₀| ≤ Σ_k |c_k| |κ̂(ψ_k)|).
+
+(G1-deg) is **not** proved. Numerics in a toy model show the one-sided Mehler loss is flat in d and roughly
+linear in b, with no visible growth in ℒ over the tested range. The proposed dichotomy as stated fails, and
+a corrected form is recorded below.
+
+**Numerics** (scratch/r25/degree.py; Gaussian window, A = {T_k ≥ c}, T_k = Σ_j He_k(x_j)/√(d·k!);
+F_AA by a bivariate CLT; Mehler kernel on N(0,2I)). One-sided loss at b = 1/16, 1/8, 1/4:
+
+| k | α | d = 10² | d = 10³ | d = 10⁴ | mean_f g (d=10³) |
+|---|---|---|---|---|---|
+| 2 | 0.1 | .10/.18/.30 | .08/.17/.35 | .07/.15/.34 | +1.67 |
+| 2 | 0.01 | .09/.15/.39 | .10/.18/.45 | – | +3.68 |
+| 4 | 0.1 | .08/.13/.23 | .06/.13/.21 | .08/.14/.19 | +0.46 |
+| 4 | 0.01 | .10/.16/.30 | .08/.20/.24 | – | +1.51 |
+| 6 | 0.1 | .03/.07/.18 | .11/.12/.16 | .04/.08/.18 | +0.20 |
+| 6 | 0.01 | .07/.19/.35 | .10/.13/.28 | – | +1.26 |
+| 8 | 0.1 | .02/.05/.06 | .03/.03/.06 | .02/.06/.06 | −0.22 |
+| 8 | 0.01 | .07/.17/.34 | .07/.13/.25 | – | +1.41 |
+
+Readings: (i) no drift in d at fixed b (the Mehler kernel is dimension-free here, as in §84); (ii) the loss
+is ≈ 1–1.6·b at b ≤ 1/8, so loss ≤ δ needs b ≍ δ, a constant; (iii) at α = 0.1 the surviving tilt (mean g)
+decays with k (1.67, 0.46, 0.20, −0.22), consistent with the predicted 2^{1−k/2}λ survival; at α = 0.01 the
+decay is much weaker and finite-d skew of T_k is visible (k = 8, d = 10²: mean 3.4), so the clean decay law is
+**not** confirmed at small α. Moving α from 0.1 to 0.01 (ℒ ≈ 2.3 → 4.6) changes the b = 1/16 loss by ≤ 0.04 —
+too narrow a range to say anything about ℒ-dependence.
+
+**Angles (≥ 10).**
+1. *Energy dichotomy* (bounded Mehler-degree energy or an energy increment): fails. A random A has χ² ≈ e^ℒ of
+   high-degree energy, no loss and no increment — the same obstruction that bars L² certificates.
+2. *Fine stripes* (one new character at high frequency): a single new frequency, legal in the ledger at
+   constant δ (rank +1). Not an obstruction.
+3. *Spread even-degree product structure* A = {T_k ≥ c}: the tilt survives in μ_A∘μ_A as ≈ λ·2^{1−k/2} with
+   λ ≈ Φ⁻¹(1−α) ≤ √(2ℒ); odd k cancel at first order. Supported by the α = 0.1 numerics, not cleanly at 0.01.
+4. *Degree budget*: if (3) holds, effective degree ≲ log₂ ℒ + O(log 1/ε), so b ~ 1/log ℒ and the radius loss
+   per step would be exp(−O(log log ℒ)) multiplicatively → total exp(−O(ℒ log log ℒ)). This would replace
+   log log by log log log in the toy model. **Heuristic**; the numerics show constant b suffices at tested ℒ,
+   which is better than this budget, but over a range too small to separate the two.
+5. *Pointwise bound* F_A ≤ 1/α: rules out unbounded tilt families; any tilt has log-size ≤ ℒ.
+6. *MOO invariance*: transfers Gaussian noise stability to low-influence functions on product spaces; in ℤ/N
+   the analogue of "degree" is harmonics of characters, and the invariance step needs low influences, which a
+   3AP-free set need not have. Not usable directly.
+7. *Noise-stability increment onto low-degree level sets*: gives density increment on {h ≥ t} for a
+   low-degree h, which is not a Bohr set; the ledger (`KmStepSupplyPaid`) only accepts Bohr outputs. Dead
+   unless level sets of degree-k harmonics are themselves covered by O(k)-rank Bohr sets — false in general.
+8. *Paid clause*: `KmStepSupplyPaid` already absorbs big gains (ρ′ ≥ lam·(ratio)^{C₀}ρ), so any high-degree
+   mass that converts to a gain ≥ e^{O(1)} pays for itself; the danger is only gains in (1, 1+1/2000).
+9. *Weighted-input equivalence*: via point masses (`convW_point`) and row extraction (`exists_row_of_dens`)
+   a weighted step is equivalent to a box step — so weighted inputs do not by themselves lose anything.
+10. *Self-similar windows*: output density on σ′∗μ_{P′}∗μ_{P′_θ}; associativity (`convW_assoc`) gives the
+    Mehler split at the next step without re-blurring.
+11. *New-phase equidistribution*: the error from new characters on the narrow factor is ≤ Σ|c_k||κ̂(ψ_k)|
+    (`phase_equidist`); for regular Bohr κ with ψ_k outside its spectrum this is the standard small-coefficient
+    bound, so it costs only a regularity condition already in the ledger.
+
+**Corrections.** §84's remark that χ² ≤ e^ℒ "allows degree ≈ ℒ" is superseded: the relevant budget is the
+threshold height λ ≤ √(2ℒ), which (heuristically, angle 3) limits effective degree to O(log ℒ). Angle 4 is a
+toy-model heuristic, not a theorem; the α = 0.01 numerics do not show the predicted clean decay in k.
+
+**Precise remaining gap.** (G1-deg′): for A 3AP-free of density α on a window σ∗κ, with Mehler kernel at
+parameter b, either the one-sided loss P_f(g ≥ τ) − P_{f′}(g ≥ τ) ≤ δ at b ≥ b(δ, ℒ), or there is a Bohr-set
+increment with gain ≥ 1 + c and radius ratio ≥ (gain)^{−C₀}. Needed: b(δ, ℒ) ≥ ℒ^{−o(1)} for a full
+removal of log log, or b ≥ 1/polylog ℒ for a log log log result. In addition, (G0-in) needs only the
+analytic input that the output of a step can be written as σ′∗κ′ with κ′ a regular Bohr measure — the
+combinatorial bookkeeping is now in Lean. (G2) and the bridge to `localFreqPaidTranslateAt_of_deficitCentres`
+were not attempted, as (G1-deg) did not yield.
+
+**Read.** Raghavan arXiv:2603.27045 v3 (sifting, §1 outline); Kelley–Meka arXiv:2302.05537; Mossel–O'Donnell–
+Oleszkiewicz (Ann. Math. 2010, invariance); Bloom–Sisask arXiv:2309.02353. No novelty is claimed: the
+lemmas are standard convolution/Fourier facts, and the degree heuristic is a toy-model computation.
+
+Scratch (uncommitted): scratch/r25/{degree.py, degree.out, build.log, audit.log}.
