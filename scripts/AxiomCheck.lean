@@ -1625,3 +1625,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.semi_ratio
 #print axioms Erdos142Lean.KelleyMeka.poisson_annihilate
 #print axioms Erdos142Lean.KelleyMeka.card_large_mul_le
+
+-- Erdos142Lean.KelleyMeka.PowerWindow
+#print axioms Erdos142Lean.KelleyMeka.pow_annihilate
+#print axioms Erdos142Lean.KelleyMeka.pow_core_le
+#print axioms Erdos142Lean.KelleyMeka.atom_sq_le
+#print axioms Erdos142Lean.KelleyMeka.one_sub_exp_neg_ge
+#print axioms Erdos142Lean.KelleyMeka.poisson_core_le
+#print axioms Erdos142Lean.KelleyMeka.decay_iter
