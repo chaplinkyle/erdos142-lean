@@ -1492,6 +1492,17 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   - T4 (E_c) is killed everywhere.
 - Gap (ii) and gap (iii) restate R64's gaps; gap (i) is new in form.
 
+### 4bp. Known constructions do not go dry; the log log is Raghavan's per-step radius term; corners need Bohr sets too (round 66, BJ §126)
+
+- Lean: `card_lt_of_box_slab` wires box, slab and KM steps into one `card_lt_of_mixed` instance;
+  `dry_gap_lt` (restates `floor_supply`).
+- Green–Wolf/Elkin sets keep a coefficient of 2/π (0.62–0.64) at every θ_i, through four chain steps. Only
+  random-deletion sets at α²|K| < 10 went dry, and T3 there passes at c = ½ and fails at c = ¼.
+- Audit of Bloom–Sisask and Raghavan: 𝔽_qⁿ is clean; in ℤ the log log is the radius factor
+  (c/(2dℒ))^(O(log σ)) per increment (Raghavan, Prop. 4.2).
+- Audit of JLLOS: corners in general groups use Bohr sets (§§6–7), so this is not a Bohr-free route (killed).
+- Next: constant radius ratio per unit of log σ inside Raghavan's Proposition 4.2 framework.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

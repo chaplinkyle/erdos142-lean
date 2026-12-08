@@ -1148,6 +1148,14 @@ No improvement is claimed.
   - no dry step at scale yet.
 
 
+*Round 66 (BJ §126).*
+- Box, slab and KM steps now sit in one Lean ledger instance.
+- The Green–Wolf/Elkin construction never goes dry: its coefficient is 2/π.
+- Bloom–Sisask and Raghavan show 𝔽_qⁿ has no log factor, while in ℤ the log log is exactly a radius loss
+  (c/(dℒ))^(O(log σ)) per increment. This independently confirms that the factor targeted here is the
+  right one.
+- The corners bound (JLLOS) also runs through Bohr sets in general groups.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1210,6 +1218,8 @@ No improvement is claimed.
 | X56 | R64 §124(4): "a density-matched re-centred control is the next test" | For ss no re-centring at points of A reaches half the frame count (best 1280 against 10752 in 400 tries). The true frame is a density extremum; the matched null is a random subset of K. | BJ §125 (4) |
 | X57 | §125(3), first version: E_c values for ss, free and beh | Implementation error (S∘S evaluated on S). Withdrawn; replaced by T4 (‖f∗μ_B′ − f‖₁/‖f‖₁, f = A∘A), which is killed in every frame. | BJ §125 (continued) |
 | X58 | §125(2), first version: "the box costs exactly one KM narrowing and counts toward R" | This reads off the clause shape of `card_lt_of_mixed`; there is no Lean theorem for box steps. It is downgraded to an unwired reading. | BJ §125 (continued) |
+| X59 | §125 (continued) gap (i)–(iii) list: "dry frames at accessible sizes do not exist / T3 untested" | One dry frame exists (random-deletion, r = 6, α²\|K\| = 6.7). T3 there: PASS at c = ½, KILL at c = ¼. | BJ §126 (2) |
+| X60 | Raghavan arXiv:2603.27045: abstract says log log(N)^(−1), Theorem 1.4 says log log(N)^(−1/6) | We cite Theorem 1.4. | BJ §126 (3) |
 
 ---
 

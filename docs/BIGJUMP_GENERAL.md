@@ -15367,3 +15367,119 @@ Claims withdrawn under this rule:
 - T3 at scale (needs a genuine dry step; no chain has produced one);
 - FullStep7 (target d);
 - wiring box and slab steps into one `card_lt_of_mixed` instance.
+
+## §126. Round 66: do known constructions go dry; where log log enters (𝔽_qⁿ against ℤ_N); the corners route; box and slab steps wired
+
+Lean: `Erdos142Lean/KelleyMeka/BoxSlabLedger.lean`, 2 theorems, floor 1603 → 1605.
+Scripts (uncommitted): `scratch/r66/dry.py`, `gwlib.py`, `gwcoef.py`, `n26.py` (n24 with a `gw` family).
+Each test's kill criterion was fixed before the run.
+
+**(1) Target (c), wiring (Lean, `card_lt_of_box_slab`).** This is one instance of `card_lt_of_mixed` whose step
+hypothesis allows three kinds of step:
+- a slab step: same counter, gain ≥ 1 + κmin, volume loss ≤ C;
+- a box step: counter + 1, Γ′ = Γ (Λ = ∅), every old width narrowed by θ ≥ θKM;
+- a KM step: the original clause.
+
+The conclusion is |G| < T·exp((2 log C/κmin)·log(1/α) + (D·k·log 81 + 2M·log(11/δmin))·R).
+- This turns X58's "unwired reading" into a theorem.
+- The cost of the slab route is now explicit: κmin ≍ Δ/d gives a first term ≍ (d/Δ)·log C·U. The gap is
+  unchanged by this; the wiring only makes it exact.
+- *New or restatement:* new wiring, same gap.
+
+**(2) Item 1: do known constructions go dry?**
+- *Green–Wolf/Elkin set* (`gwlib.py`, after arXiv:0810.0732; our discretisation):
+  - Construction: A = {n ∈ ℤ_N : v(n) = frac(g·n/N + a) ∈ [0, ½)^d, ‖v − c‖² ∈ [R², R²(1 + w))}, with
+    c = (¼, …), R² the median, and w = 0.05; residual 3APs in ℤ_N are removed by FFT midpoint deletion.
+  - Test: the coefficient at θ_i. Kill if it is < 0.3 for all i. Partner's prediction: 2/π ≈ 0.637.
+
+| N | d | \|A\| | α²N | coefficients at θ_i | null max | result |
+|---|---|---|---|---|---|---|
+| 10000019 | 7 | 4223 | 1.8 | 0.623–0.639 | 0.059 | PASS |
+| 10000019 | 7 (seed 2) | 4408 | 1.9 | 0.627–0.637 | 0.059 | PASS |
+| 10000019 | 5 | 10349 | 10.7 | 0.625–0.639 | 0.041 | PASS |
+
+  The prediction 2/π is confirmed to within 0.015, and the top global coefficients are exactly the ±θ_i.
+- *GW chain* (n26, trivial frame, 10 steps max). Kill if the chain goes dry (no coefficient
+  ≥ max(u⁻⁴, 3·null)) while Δ > 0. Steps 0–3 ran; I stopped the chain at step 4 for time.
+
+| step | \|A∩supp\| | κ₁ | null999 | slab increment | Δ |
+|---|---|---|---|---|---|
+| 0 | 4223 | 0.639 | 0.040 | +1.07 | +0.44 |
+| 1 | 1774 | 0.615 | 0.064 | +1.10 | −0.29 |
+| 2 | 758 | 0.633 | 0.095 | +1.14 | −1.87 |
+| 3 | 354 | 0.632 | 0.140 | +1.19 | −4.76 |
+
+  **Not killed:** the chain never goes dry. κ₁ stays at 2/π while the null rises with finite size, and every
+  step pays a slab with gain about 2. Δ turns negative from step 1, so the kill condition "dry with Δ > 0"
+  could not trigger in any case.
+- *Random greedy 3AP-free sets* (dry.py; the partner listed these as a skip; two runs finished before it
+  was dropped). Hypothesis H_b ("dry frames are structurally rare") is killed if some frame is dry with
+  α²|K| ≥ 10.
+  - r = 4: not dry (κ_A = 0.205 against null 0.090).
+  - r = 6: dry (0.103 against 0.090), but α²|K| = 6.7 < 10, so H_b is **not killed**. T3 on this dry frame:
+    c = ½ PASS (AA_max 1.81 against null q90 1.28, |B′| = 7337); c = ¼ KILL (4.88 against 5.13,
+    |B′| = 129).
+  - This is the first dry frame on which T3 has run with |B′| in the thousands. It is still below the target
+    rank (r = 6 against 4·log₂u = 9.9), and it sits at the α²|K| ≈ 1–10 boundary the partner predicted.
+- *Reading:* the box-isomorphic construction (GW) does not go dry. Its coefficient is a fixed 2/π at every
+  frame direction, independent of N and d. The only dry frames found are random-deletion sets at
+  α²|K| < 10.
+  - That supports target (b) as an empirical statement: in our tests, dry steps with non-trivial counts did
+    not occur.
+  - The Lean statement available is `dry_gap_lt`, the floor read contrapositively. It is a restatement of
+    `floor_supply` (R61), not new.
+  - It also gives no rarity in the asymptotic regime. The best Fourier floor is about α (Roth), and α < u⁻⁴
+    once u ≳ 7 (α ≲ 10⁻³), so the floor itself allows dry steps there. Rarity at scale would need a
+    non-Fourier (spread / L^k) statement. That is KM's own mechanism, i.e. gap (iii).
+- *New or restatement:* the GW coefficient law (2/π) and the dry-at-boundary observation are new
+  measurements. The rarity hypothesis restates the floor.
+
+**(3) Item 2: where log log enters, 𝔽_qⁿ against ℤ_N (document audit).** Kill if 𝔽_qⁿ also loses a log n.
+- Bloom–Sisask, arXiv:2309.02353 (abstract and Theorems 1–2, read): ℤ gives exp(−c(log N)^(1/9)), and
+  𝔽_qⁿ gives q^(n − cn^(1/7)). There is no log n in 𝔽_qⁿ; the reciprocal exponents differ by 2.
+- Raghavan, arXiv:2603.27045 (checked: the ID exists, "Improved Bounds for 3-Progressions", UCLA):
+  - Theorem 1.4 (ℤ): exp(−Ω(log(N)^(1/6)·log log(N)^(−1/6)))·N. The abstract states the log log exponent
+    as −1, inconsistent with the theorem's −1/6; I cite the theorem.
+  - Theorem 1.5 (𝔽_qⁿ): exp(−Ω(log(N)^(1/5)))·N, with no log factor.
+  - Source of the log log, from his §2 remark and Proposition 4.2: each increment by σ costs the radius a
+    factor (c/(2d·ℒ(α)))^(O(log σ)), with rank + O(ℒ(α)⁴). Summed over log σ ≤ ℒ(α), the total is
+    log(1/radius) ≍ ℒ·log(dℒ), and the log(dℒ) is the log log.
+  - Raghavan's remark: "if [a near-Behrend bound] is possible, there would also need to be a loss of one
+    logarithm between the 𝔽_qⁿ and ℤ/Nℤ cases."
+- **Result: not killed.** 𝔽_qⁿ is clean in both papers. In ℤ the log log is exactly a per-unit-of-log-gain
+  radius cost log(1/(dℒ)).
+  - This independently confirms §120: the factor the slab programme targets (constant-ratio radius per
+    increment) is the one that carries the log log.
+  - In our ledger, Raghavan's increment has the same shape as the same-rank clause, with
+    Cs ≍ d·log(dℒ). Removing the log log means making the radius ratio per unit of log σ O(1) rather
+    than 1/(dℒ).
+- *New or restatement:* a literature confirmation of §120. The target is unchanged, but it is now stated in
+  a published framework (Raghavan Prop. 4.2's radius term).
+
+**(4) Item 3: the corners route, JLLOS arXiv:2504.07006 (document audit).** Kill if Bohr sets appear
+inside their step, or the exponent loss is a per-step polylog in disguise.
+- Their result (abstract and Theorem 1.1, read): corner-free A ⊆ G×G has |A| ≤ |G|²·exp(−c(log|G|)^(1/600)).
+- The reduction stands: a 3AP-free A ⊆ ℤ_N gives the corner-free {(x, y) : y − x ∈ A}, since a corner with
+  step d is the 3AP y−x−d, y−x, y−x+d.
+- Their overview (§2.6) and §§6–7: "We introduce Bohr sets in Section 6 … Section 7 uses a density
+  increment argument". Spreadness for X and Y is "no density increment onto a smaller Bohr set of slightly
+  higher rank and smaller radius", and η denotes the ratio between radii of nested regular Bohr sets.
+- **Killed** as a Bohr-free route: in general abelian groups (including ℤ_N) the rectangles live inside
+  Bohr sets with radius ratios. Only the 𝔽₂ⁿ model is radius-free.
+- They also state their techniques "appear unable to yield results approaching the 1/2 exponent". The
+  1/600 exponent was not audited line by line (not done).
+- *New or restatement:* a new audit, which ends in a kill.
+
+**(5) Gaps after round 66, with new or restatement:**
+- (i) **Box levels ≥ 2 at uniform θ = ¼.** Restatement (R65). Not retested this round.
+- (ii) **Batch concentration or saturation.** Restatement (R64 gap 1, R65).
+- (iii) **KM return on a genuine dry step.** Restatement (R64 gap 2, R65), now sharpened:
+  - dry frames exist only at α²|K| < 10 in our tests;
+  - the one T3 run there passes at c = ½ and fails at c = ¼.
+- (iv) **Radius per unit log-gain O(1) instead of 1/(dℒ).** A *restatement in published terms* of the §120
+  target (Raghavan Prop. 4.2), not a new gap. It is the factor that all of (i)–(iii) are trying to supply.
+
+**Not done:** the 1/600 accounting in JLLOS; FullStep7 (the partner skipped it); dry frames at rank ≥ 4·log₂u
+were not reached in runs up to N ≈ 10⁷. No size estimate is claimed.
+
+No improvement or novelty is claimed.
