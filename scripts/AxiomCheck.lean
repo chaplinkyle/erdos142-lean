@@ -1836,3 +1836,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.SiftSplit.sift_dichotomy
 #print axioms Erdos142Lean.KelleyMeka.SiftSplit.located_vacuous
 #print axioms Erdos142Lean.KelleyMeka.SiftSplit.half_pow_le_of_log
+#print axioms Erdos142Lean.KelleyMeka.TentLocal.exists_superlevel_ge
+#print axioms Erdos142Lean.KelleyMeka.TentLocal.mixture_pigeonhole
+#print axioms Erdos142Lean.KelleyMeka.TentLocal.gibbs_le
+#print axioms Erdos142Lean.KelleyMeka.TentLocal.level1_slab
+#print axioms Erdos142Lean.KelleyMeka.TentLocal.pair_region
