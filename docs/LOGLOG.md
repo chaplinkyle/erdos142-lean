@@ -1122,6 +1122,16 @@ real test chains, the density gains survive when cut down to much smaller boxes 
 step is to prove that the shortage always localises like that, and that the second piece gives a single strip.
 No improvement is claimed.
 
+*Round 64 (BJ §124).*
+- Averaging over tent translates loses 2^{−0.28d}, as the partner said and we checked. The Hoeffding level-1
+  and level-2 parts of the tent deficit do localise, with loss 1/d or ¼ (`level1_slab`, `pair_region`).
+- On free toys, levels ≤ 2 carry all of t₁ up to r = 6.
+- On the structured sets (ss, beh), t₁ ≤ 0 at r ≥ 5, and the sifting term carries the gap.
+- The log log question now rests on two points:
+  - whether level-1 deficit concentrates on O(u⁴) old directions;
+  - whether the sifting increment, which belongs to S = A∩(A−s), returns to A at constant ratio. It does on
+    anfree and shfree; on beh it does not do so in one slab.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1178,6 +1188,8 @@ No improvement is claimed.
 | X50 | Round-62 partner estimate "class floor loses 2^{−d/2}" | Measured residual ≈ 2^{−0.6r} on rank 1–5 toys; the extra comes from the Σ\|q̂_ε\|² term (∝ α2^r). The 2^{−r/2} is the Parseval part only. | BJ §122 (4) |
 | X51 | Round-63 brief "expose the §119(5) held-out KM increments" | The chain code has no KM steps; the §119(5) held-out increments are slab increments. What is now exposed and tested (n23) is the held-out slab increment localised on the old directions; a KM-localised test needs a KM step in the chain. | BJ §123 (4) |
 | X52 | Round-62 "the located form says nothing once d ≳ 4 log₂ u" (prose) | Now in Lean (`located_vacuous`, `half_pow_le_of_log`). The partner's threshold d log 2 > U is weaker than needed; 2^{−d} ≤ 3κ already suffices. | BJ §123 (6) |
+| X53 | R63 §123 gap item 1: tent-weighted deficit localisation via "averaging + level_sum_ge / Hoeffding on log T" | Full-tent averaging loses 2^{−0.28d} (gain t₁·w/(1−w), w ≈ 2^{−d}). Only the level-≤2 parts localise at constant ratio, with loss 1/d (`level1_slab`) or ¼ (`pair_region`). | BJ §124 (1)–(2) |
+| X54 | R63 §123 gap item 2: "the sifting term is unmeasurable at toy sizes" | It is measured on the structured frames: on ss (N ≈ 9.6e6, r = 5–7) it carries the whole gap, with t₁ = −0.185. | BJ §124 (4) |
 
 ---
 

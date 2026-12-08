@@ -1452,6 +1452,21 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   * Sifting term ⇒ a single slab rather than a rank-u⁴ Chang output.
   * A KM step inside the chain code; FullStep7.
 
+### 4bn. Tent shortfall at levels ≤ 2 localises with 1/d loss; ss/beh gaps are carried by the sifting term (round 64, BJ §124)
+
+- The 2^{−0.28d} typical-region loss for full-tent averaging is verified. The Lean lemmas are
+  `exists_superlevel_ge`, `gibbs_le` and `mixture_pigeonhole`.
+- Proved in `TentLocal`:
+  - `level1_slab`: level-1 deficit t ⇒ a centred old-direction slab with deficit ≥ t/(2d).
+  - `pair_region`: the pair version, with t/4.
+- Free toys: levels ≤ 2 carry all of t₁ for r ≤ 6. On the structured sets, t₁ ≤ 0: on ss the sifting term
+  carries the whole gap; on beh it carries the positive part.
+- KM emulation (S = A∩(A−s)): A's gain on S's slab survives at c = ½, ¼ on anfree and shfree, but not on beh.
+- Next:
+  - (i) a concentration lemma: level-1 mass on O(u⁴) directions, or a multi-slab version of `level1_slab`;
+  - (ii) a density-matched control for the ss and beh frames;
+  - (iii) on beh, dependent-random-choice from S's increment back to A.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

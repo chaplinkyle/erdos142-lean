@@ -15076,3 +15076,103 @@ No new result is claimed.
 3. the step is a big gain.
 
 No improvement is claimed.
+
+## §124. Round 64: where the tent shortfall sits (levels ≤ 2), KM emulation at the anfree steps, structured frames
+
+Lean: `Erdos142Lean/KelleyMeka/TentLocal.lean`, 5 theorems, floor 1590 → 1595.
+
+**(1) The 2^{−0.28d} loss is checked (partner item 1).** Write W = T/u for the full-frame tent ratio, with
+u uniform on the frame, so that t₁ = E_u[(1 − r)W]. For a product tent, W = ∏(1 + h_i) with h_i = 1 − 2|t_i|.
+- The positive layer cake `exists_superlevel_ge` says: if 0 ≤ w ≤ M and t ≤ Σ f w, then some superlevel
+  set carries Σ f ≥ t/M. With M = ‖W‖_∞ = 2^d this is the 2^{−d} loss.
+- `gibbs_le` gives Σ u log(T/u) ≤ ΣT − Σu. Hence E_u log W ≤ 0, while E_T log W = d(log 2 − ½) > 0. The
+  T-mass therefore sits on a set of uniform measure ≈ e^{−0.193d} = 2^{−0.28d}. The partner's claim is
+  verified.
+- `mixture_pigeonhole`: suppose a weighted family of translates averages 1 and a subfamily of weight w_J
+  averages ≤ 1 − t. Then some member outside the subfamily has gain ≥ 1 + t·w_J/(W − w_J). For the tent
+  family, w_J/W ≈ 2^{−d}.
+
+So target (a) in its stated form, "t₁ ≥ Δ/2 ⇒ increment on x + B_old(ρ/C)", cannot come from averaging over
+translates plus level_sum_ge alone.
+
+**(2) Level-1 and level-2 versions (proved).** Expand the deficit by Hoeffding levels:
+t₁ = Σ_k L_k, with L_k = E_u[(1 − r)e_k(h)], and L_0 = 0 because E_u r = 1.
+- `level1_slab`: let f = (1 − r)u, so Σ f = 0. Suppose |h_j| ≤ 1 over d directions and L_1 = Σ_j Σ f h_j ≥ t > 0.
+  Then there is one direction j and one centred superlevel region {h_j ≥ h_j(v)} (a centred old-direction slab
+  at constant ratio) with Σ f ≥ t/(2d). That is a deficit on the slab, hence an increment ≥ 1 + t/(2d) on its
+  complement (cf. `Amortise.slab_keep_gain`). The loss is 1/d instead of 2^{−cd}.
+- `pair_region`: for a single pair, a level-≤2 correlation t ≤ Σ f(h₁ + h₂ + h₁h₂) puts Σ f ≥ t/4 on one
+  superlevel region of (1 + h₁)(1 + h₂)/4.
+
+Open: how these combine with the rank budget. With d ≍ u⁵ old directions, the level-1 route gives κ ≈ Δ/u⁵.
+That is one power of u short of the κ_rel ≳ u⁻⁴ that slab counting needs, unless L_1 concentrates on
+O(u⁴) directions or the level-1 mass is spread so that several slabs can be taken.
+
+**(3) Numerics: free toy frames (big.py, N = 300007, ρ = 0.24).**
+
+| r | gap | t₁ | L₁ | L₂ | L≥3 | share₁₂ | best layer cake | best one-direction | 2^{−0.28r} |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0.91 | 0.33 | 0.33 | 0.00 | -0.00 | 1.00 | 1.55 | 1.52 | 0.82 |
+| 2 | 0.89 | 0.54 | 0.64 | -0.10 | -0.00 | 1.00 | 2.15 | 1.31 | 0.68 |
+| 3 | 0.87 | 0.65 | 0.81 | -0.17 | -0.00 | 1.00 | 1.61 | 0.89 | 0.56 |
+| 4 | 0.82 | 0.72 | 0.72 | 0.05 | -0.05 | 1.07 | 0.88 | 0.63 | 0.46 |
+| 5 | 0.74 | 0.73 | 0.54 | 0.23 | -0.04 | 1.06 | 0.45 | 0.47 | 0.38 |
+| 6 | 0.52 | 0.68 | 0.41 | 0.30 | -0.03 | 1.04 | 0.24 | 0.35 | 0.31 |
+| 7 | -0.13 | 0.48 | 0.22 | 0.19 | 0.11 | 0.79 | 0.10 | 0.13 | 0.26 |
+
+- Levels ≤ 2 carry all of t₁ through r = 6 (share 1.00–1.07) and 0.79 of it at r = 7.
+- The best single-direction centred-slab increment falls 1.52 → 0.13 over r = 1–7, by a factor of about 0.7–0.75 per rank up to r = 6. That is faster than 2^{−0.28r}, but it is above the best layer-cake increment from r = 5 on (0.47/0.45, 0.35/0.24, 0.13/0.10). The layer-cake increment falls by about ½ per rank from r = 4, which is faster than the predicted e^{−0.19r}. r = 7 has a negative gap at this N (finite size).
+- At c = ½ the median-translate test on these toys stays at or below the null (0.89/1.07, 0.90/0.98,
+  0.65/1.01 at r = 4, 5, 6). This is finite size, as in R63.
+
+**(4) Structured frames (partner item 3).**
+- ss (N = 9565939, frames from its own top frequencies, r = 5, 6, 7):
+  - t₁ = −0.185 at every r, so the gap 0.89/0.85/0.80 is carried entirely by the sifting term
+    (sift = 1.07/1.03/0.98).
+  - The best single-direction increment is still 1.50: the digit structure gives an old direction with a
+    large gain.
+  - Translate test: at c = ¼ the median is 1.33 against a null of 1.00 (passes); at c = ½ the median is
+    1.00, equal to the null.
+- beh: t₁ = −0.46/−0.40/−0.14 at r = 5/6/7 (N = 20000003, own top frequencies), gap −0.11/−0.07/+0.16, sift = +0.35/+0.33/+0.30; levels ≤ 2 hold 0.76/0.65/0.61 of the (negative) tent term; best one-direction increment 0.86/0.80/0.60; translate test c = ½ median 0.91/0.90/1.15 (null 1.02/1.00/1.00), c = ¼ median 1.06/1.07/1.09 (null 1.02/1.00/1.02), q90 ≈ 1.9 against null ≈ 1.06. So on beh t₁ ≤ 0 at r ≥ 5 and the positive part of the gap is the sifting term. Control (frame re-centred at a random point): for ss and beh the random-phase frame contains no points of A at r = 5, 7 (ss) and r = 5–7 (beh), and the one non-empty case (ss r = 6, |A∩K| = 192) is degenerate (gap −41). The control as specified is therefore uninformative for these sparse sets; a density-matched control (a random translate restricted to frames meeting A in ≥ α|K|/2 points) is the next test.
+
+This is the partner's branch "t₁ ≈ 0 ⇒ the gap is carried by U_k ⇒ item 2".
+
+**(5) KM emulation (partner item 2; n24.py).** At every step with old directions, take
+s = argmax_{s≠0} |A ∩ (A − s)|, S = A ∩ (A − s), S's top coefficient, and its keep slab. Then measure G₀_A (the
+gain of A on that slab) and the median of A's gain over translates x + B_old(cρ), against a null.
+
+| chain | step | \|S\| | G₀_A | G₀_S | median c=½ (null) | median c=¼ (null) |
+|---|---|---|---|---|---|---|
+| anfree s3 | 2 | 115 | 1.65 | 1.69 | 1.71 (0.85) | 1.73 (0.85) |
+| anfree s3 | 3 | 59 | 1.10 | 1.84 | 0.99 (0.95) | 1.20 (0.96) |
+| anfree s3 | 4 | 28 | 1.17 | 1.92 | 1.09 (1.04) | 1.43 (1.07) |
+| shfree s2 | 2 | 45 | 1.68 | 1.82 | 1.69 (1.08) | 1.62 (1.01) |
+| shfree s2 | 3 | 24 | 1.54 | 1.83 | 1.52 (1.02) | 1.11 (1.01) |
+| beh s1 | 4 | 59 | 0.98 | 2.24 | 0.75 (1.15) | 0.00 (1.08) |
+| beh s1 | 5 | 32 | 0.90 | 2.13 | 0.83 (0.90) | — |
+
+- On anfree and shfree, when the A-gain on S's slab is large, it survives at constant ratio.
+- On beh, S always gains (G₀_S ≈ 2.1–2.2), but A does not gain on S's slab. The KM increment there is for
+  S = A ∩ (A − s), i.e. a density-squared object, as in KM. For A itself it needs the KM dependent-random-choice
+  step, not a single slab.
+- Note: the emulation was run at every step with old directions, not only at steps with G₀ < 1.
+
+**(6) Reductions and dead ends.**
+- (b) → (a): exists_factor_ge_root on KM's rank-M box gives one factor ≥ (1 + ε)^{1/M} on a narrowed translate.
+  So "a single slab from U_k" needs the same narrow-to-constant-ratio lift as (a).
+- Dead ends, as the partner listed: the dilate-pair flat middle, per-spell amortisation, and "U_k gives a single
+  slab".
+- Wildcard W2/W3 reduce to the class floor (X50). W1 goes to the backlog.
+
+**(7) Not attempted:** FullStep7 with LocalChangSplitAt (target (d)). The toy63 run for r = 2–4 was replaced by
+big.py free r = 1–7 above.
+
+**Precise remaining gap.** On all but O(K/log u) hard-phase steps, one of the following must hold:
+1. the level-≤2 part of the tent deficit concentrates on O(u⁴) old directions. Then `level1_slab` and
+   `pair_region` give κ ≳ Δu⁻⁴ at constant ratio;
+2. the sifting part (which carries the whole gap on ss) gives a KM increment for A, not only for S, at constant
+   ratio. On beh it does not do so in one slab;
+3. the step is a big gain.
+
+Prior art: Hoeffding/Efron–Stein decompositions, Gibbs' inequality, and KM's sifting are standard. No new
+result is claimed.
