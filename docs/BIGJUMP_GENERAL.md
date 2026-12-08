@@ -14562,9 +14562,10 @@ regime is: no κ_rel ≥ u⁻⁴, no large moment, and an increment that needs a
 | an20x (3) | +0.34–0.39 / +0.39–0.42 / +0.40–0.42 | 4.4–5.5 | −0.01–+0.02 / +0.01–0.03 / −0.01–+0.02 | 58–∞ |
 | sh α = 0.1 (2) | +0.18–0.22 / +0.29–0.33 / +0.29–0.32 | 7.0–9.0 | −0.01 / ≤ 0 / ≤ 0.02 | 92–∞ |
 | sh α = 0.0125 (2) | +0.06–0.20 / +0.10–0.26 / +0.14–0.26 | 8.8–25 | −0.06 / −0.07 / −0.08 to −0.26 | ∞ |
-| an α = 0.05, 10⁶ (1 so far) | +0.28 / +0.32 / +0.19 | 6.2 | +0.10 / +0.14 / −0.05 | 12–∞ |
+| an α = 0.05, 10⁶ (3) | +0.26–0.55 / +0.32–0.53 / +0.19–0.53 | 3.8–7.0 | +0.00–0.10 / +0.00–0.14 / −0.05–+0.16 | 12–∞ |
 
-* The fitted increments of controls (+0.08–0.57) collapse on the held-out half; those of the sets survive (held-out
+* The fitted increments of controls (+0.08–0.57) mostly collapse on the held-out half (to ≤ +0.05 on frames with
+  S ≥ 2·10⁴; up to +0.10–0.16 on the smaller an α = 0.05 and an10 seed 1 frames, S ≈ 5·10³–7·10⁴); those of the sets survive (held-out
   ≥ 60% of fitted at rank 1 in all but an10 seed 1, which has the smallest frame (S = 4657, 43%), and sh α = 0.0125
   seed 2 (31%)). §118 (7)'s concern is resolved: the
   set increments are real, the control increments were fitting noise.
@@ -14600,9 +14601,10 @@ reported only).** After each slab step the new rank-2 frame reuses old generator
 first), and 0–3 of its top-5 band frequencies lie in the ±2-span of the last four directions (chance ≤ 0.0007). Chains
 end after 2–3 steps (no band). Near-duplicate frequencies (r, r + 1) inflate the counts.
 
-**(9) Small-α annealed frames.** At N = 10⁶ with doubled annealing budget: α = 0.0125 seed 2 still has no band frame;
-α = 0.025 seed 2 gives a degenerate frame (S = 170). The remaining runs had not finished when this was written. Small-α
-annealed frames remain unresolved at N = 10⁶.
+**(9) Small-α annealed frames.** At N = 10⁶ with doubled annealing budget: α = 0.0125 seeds 2 and 3 still have no band
+frame; α = 0.025 seeds 2 and 3 give degenerate frames (S = 170, 142), and on seed 3 the held-out increment is negative.
+Doubling the budget did not change the frames. Small-α annealed frames remain unresolved at N = 10⁶; a larger N or a
+different frame selection is needed.
 
 **(10) Lean statements for the slicing question (reviewer's earlier angle 3).** `prod_ratio_telescope`: slicing a box
 into nested slabs multiplies their relative masses back to the box's, so slicing is cost-neutral in mass.

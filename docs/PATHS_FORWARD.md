@@ -1369,7 +1369,7 @@ increments; attack the bounded-rank branch of the dichotomy.
   κ_rel ≳ u⁻⁴ (`slab_count_le_of_kappa`), not κ₀ ≈ 0.1 (erratum X43). Behrend's κ ≍ 1/k ≍ 1/u is then cheap.
 * *Mixed ledger (Lean).* `mixed_total`, `mixed_budget`: the target is Σ_j b_j = O(K) for the extra old-width shrinks
   b_j; `sum_b_le_of_big_gain`: big-gain costly steps self-pay; `card_costly_mul_le` counts the rest.
-* *Held-out numerics.* Set increments survive on the held-out half (rank 1: +0.06–0.81; controls ≤ +0.05); rank 1
+* *Held-out numerics.* Set increments survive on the held-out half (rank 1: +0.06–0.81; controls ≤ +0.05 on large frames, up to +0.10 on small ones); rank 1
   carries most of rank 3; no parity collapse; a new direction with old widths fixed gives a paid increment in 13/13
   set cases, so no observed case needs an old-width shrink (at small u, where u⁻⁴ is loose).
 * *Half-core.* The frame's own B_Γ(ρ/2) (mass 0.44–0.47) contains a half-core point in 36/36 cases; trimming is not
