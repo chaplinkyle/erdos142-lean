@@ -1798,3 +1798,16 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.Amortise.slab_count_le_of_kappa
 #print axioms Erdos142Lean.KelleyMeka.Amortise.slab_paid_shrink
 #print axioms Erdos142Lean.KelleyMeka.Amortise.sum_b_le_of_big_gain
+#print axioms Erdos142Lean.KelleyMeka.kmLamW7_eq_factors
+#print axioms Erdos142Lean.KelleyMeka.log_inv_kmLamW7
+#print axioms Erdos142Lean.KelleyMeka.kmLam6_factor_le
+#print axioms Erdos142Lean.KelleyMeka.kmLam6_noChang_le
+#print axioms Erdos142Lean.KelleyMeka.kmLam6_noChang_ge
+#print axioms Erdos142Lean.KelleyMeka.card_mul_le_sum_of_ge
+#print axioms Erdos142Lean.KelleyMeka.card_le_of_sum_le
+#print axioms Erdos142Lean.KelleyMeka.ledger_potential_iteration
+#print axioms Erdos142Lean.KelleyMeka.paid_mono
+#print axioms Erdos142Lean.KelleyMeka.widthStepAt_mono
+#print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_unit_shrink
+#print axioms Erdos142Lean.KelleyMeka.LocalChangSplitAt.toLocalChangAt
+#print axioms Erdos142Lean.KelleyMeka.localChangSplitAt_poly
