@@ -14635,3 +14635,104 @@ No new result is claimed.
 * *Formal wiring.* `mixed_total` is bookkeeping; it is not yet connected to `card_lt_of_widthStepAt`.
 
 No improvement is claimed.
+
+## §120. Round 60: the old-width shrink of one KM step, factor by factor; the log log is not one factor; slab chains with the frame carried do not stop early
+
+**(1) Lean: the per-factor shrink ledger (`ShrinkDissect.lean`, floor 1565).** One `FullStep7` step has radius ratio
+λ = `kmLamW7 r ℓ J J₀` = r/(65536·J⁴·12·J₀) (FullStep7:376). `kmLamW7_eq_factors` and `log_inv_kmLamW7` give the exact
+split log(1/λ) = log(1/r) + 4 log J + log J₀ + log 786432. `kmLam6_factor_le` gives, at the 1/6 parameters,
+1/r ≤ 1600·10¹⁶u⁴, J ≤ 72002·2001·10¹⁶u⁵ and J₀ ≤ 4·37·57601·(2001·10¹⁶)²·10¹⁶u¹⁴. So the u-exponents are
+4 + 4·5 + 14 = **38**, and log(1/λ) = 38 log u + 422 (nats). The exponent 44 in `kmLam6_ge`
+((16384u)⁻⁴⁴ ≤ λ, Polylog6:97) absorbs the constant 10¹⁸³ into 16384⁴⁴; it is not the u-exponent (erratum X46).
+
+| factor | where | what it narrows | b_j contribution |
+|---|---|---|---|
+| r = 1/(1600M) | Chang radius, FullStep6:232–248, `LocalChangAt` | new frequencies Λ (but `min s r` puts it on Γ₀ too) | 4 log u + 44.2 |
+| J⁴ | regular radii σ = ρ/(4J), σ₂ = σ/(32J) (FullStep7, `exists_isRegularRadius`) and two more 1/J inside the step | all old directions | 20 log u + 222.5 |
+| J₀ = 4J₁MJ₂ | slack s = ρ₀/(2J₀) of the local Chang supply | old directions Γ₀ | 14 log u + 141.7 (J₁, J₂ ≍ D: 10 log u; M: 4 log u) |
+| 65536·12 | constants (kk₇ = 12) | all | 13.6 |
+
+Here J ≥ 9D/κ (`hJD`), J₁ = 36D + 1, J₂ = 57600D + 1, D = (K + 1)M ≍ u⁵, M ≍ u⁴. The "dilation κ/d" candidate is the
+same thing as the regularity parameter: every 1/J is a slack κ/(9D) with D the current rank.
+
+**(2) The log log is not a single factor.** The only factor that a width vector confines to new directions is the Chang
+radius r. `LocalChangSplitAt` and `localChangSplitAt_poly` restate Sanders' local Chang lemma with slack s on Γ₀ and
+radius r on Λ (the `min s r` of LocalInvariance:53 is an artifact; `LocalChangSplitAt.toLocalChangAt` recovers it).
+Removing r leaves u-exponent 34: `kmLam6_noChang_le` proves λ(r = 1) ≤ u⁻⁶ and `kmLam6_noChang_ge` proves
+λ(r = 1) ≥ (16384u)⁻⁴⁰ (absorbed form; the reviewer's "about 40"). At least six of the remaining narrowings (J⁴, J₁, J₂)
+are regularity slacks of size κ/(9D), each costing log(9D/κ) ≈ 5 log u + O(1) per old direction. By
+`sum_log_inv_ge_of_sum_le` (R3), reweighting a regularity layer across directions under an additive budget Σ τ_γ/ρ_γ ≤ κ
+cannot bring its average below log(d/κ). So none of the three candidates can be made O(1) on old directions by a
+per-direction width vector. The saving from (2) is 4 log u of 38 per step, and the remaining old-width cost is still
+≍ log u per KM step.
+
+**(3) Paid by a big gain, or few steps?** A KM step has gain 1 + 1/2000, so b_j ≤ cℓ_j would need c ≍ log u; the only
+self-paying KM steps are the big-gain ones of `sum_b_le_of_big_gain`. What is left is the count.
+`card_mul_le_sum_of_ge` and `card_le_of_sum_le` show: if every KM step has b_j ≥ β (β ≈ 5 log u from a single regularity
+layer), then Σ b_j ≤ B forces #KM ≤ B/β. With `mixed_budget` this is an equivalence: **Σ_j b_j = O(K) holds exactly when
+#KM = O(K / log u)**. Gap (b) is therefore a count of KM steps (reviewer's item 1).
+
+**(4) Slab chains with the frame carried (decides item 1).** §119 (8) reported that slab chains end after 2–3 steps with
+"no band". That was a pipeline artifact: `n13.py` re-derived a frame from scratch for the kept set over all of G. The
+new frame then had S ≈ N, its "local density" was |A_cur|/N, and its band was empty by construction (`n15.py`
+reproduces this: S jumps from 2.6·10⁴ to 299914 and α_loc to 0.002). `n16.py`/`n17.py` carry the ledger's frame instead
+(μ′ = μ·1_keep, the offset box). They choose the direction and arcs on a random half of the frame and score them on the
+other half; the first frames have S ≥ 2·10⁴.
+
+| family, N | seeds | steps | density growth | held-out C per step | why it stops |
+|---|---|---|---|---|---|
+| sh, 3·10⁵ | 3 | 3–4 | ×7.9–14.1 | 2.0–5.3, all paid | finite size (S_eff 36–41) ×2; 1.5×null floor at S_eff 206 ×1 |
+| sh, 10⁶ | 2 | 4 | ×12.1–13.9 | 2.0–4.5, all paid | finite size (S_eff 119–122) |
+| an10, 3·10⁵ | 2 | 2 | ×3.8–4.3 | 2.1–2.6, all paid | saturation: α_loc 0.89–0.99 |
+| rnd, 3·10⁵ (control) | 1 | 0 | — | — | κ₁ = 0.028 < 1.5×null |
+
+Each slab keeps mass m ≈ 0.20–0.25 and roughly doubles the density (increment +0.4 to +1.2). The top coefficient
+stays at 0.25–0.66, far above u⁻⁴ (1.4·10⁻³ to 0.36) and above the 99.9% null quantile. At these sizes no chain needed a
+KM step, and none stopped because no coefficient was ≥ u⁻⁴. Chain length is limited by N (4 steps at 10⁶ against 3–4
+at 3·10⁵). So the route is **not** killed by early stopping. These are small-u runs (u ≈ 4–5, where u⁻⁴ is loose), so
+they cannot show #KM = O(K/log u) asymptotically.
+
+**(5) Piece-averaging (reviewer's item 2).** `n18.py` uses Bohr boxes in ℤ_N (N = 4 000 037, |B| ≈ 2·10⁵, d = 1–6 random
+generators), B′ = B_old(cρ) ∩ B_new(ε) and ν = 1_B ∗ μ_{B′}. It compares 3AP counts T(ν)/T(1_B). In d = 1 the gap is exactly
+c²/4 (0.0039, 0.0156, 0.0625 at c = ⅛, ¼, ½): the first-order term vanishes by symmetry. In d = 2 the ratio is the
+square (0.8789 = 0.9375² at c = ½), and d = 3–4 match (1 − c²/4)^d to lattice noise. ε plays no role. So the gap is
+1 − (1 − c²/4)^d ≈ dc²/4. That is neither O(c) nor O(cd). It kills constant c once d ≫ 1/c² (here d ≍ u⁵); it needs
+c ≲ d^{−1/2}, which halves a regularity layer's cost (½ log d) but does not make it O(1). Caveat: this tests the
+frame-level count only. The first-order cross terms of KM step 1 (Λ(f, ν, ν) with f balanced) were not tested, and the
+r59 frames have d = 3, too few to separate the laws, so the test used synthetic boxes. KM step 1 relative to ν is not
+restated.
+
+**(6) Secondary targets.**
+* *Slab step type.* `widthStepAt_of_unit_shrink`: a step with θ = 1 (`KMStepPolyAt … 1 …`) is a `WidthStepAt` at every
+  C₀ ≥ 0 and 0 ≤ λ₀ ≤ 1, because its shrink is always paid. `paid_mono` and `widthStepAt_mono` allow lowering g and λ₀ and
+  raising M, C₀ and δ_min⁻¹. But `WidthStepAt` is the wrong home for slabs, for two reasons. Its rate has 1/log(1 + g)
+  in front of D log 81, so lowering g to a slab gain κ/2 ≈ u⁻⁴ multiplies the rate by u⁴. And `card_le_of_widthStep`
+  charges |Γ| log 81 even when θ = 1, through the halving in `card_bohrW_inter_ge`. A slab should instead be charged
+  its actual mass ratio.
+* *Wiring.* `ledger_potential_iteration` is the rate ledger with a bounded potential Φ that pays for costly steps:
+  vol₀ < T·exp(c log(1/α) + BΦ₀). With vol the actual frame volume, a slab enters as vol x ≤ m⁻¹ vol y with
+  m⁻¹ ≤ (α′/α)^{C_s}, and a costly KM step as an extra exp(B(Φx − Φy)) with Φ the remaining KM budget. The concrete
+  instance on width-vector frames, a step type carrying a KM counter, is not built, so `mixed_total` is still not
+  connected to `card_lt_of_widthStepAt`.
+* *FullStep7 for offset frames.* Not attempted.
+
+**(7) Skipped per reviewer.** Per-direction pigeonhole dilating one coordinate and charging 1/(2J) to new directions
+(R3); almost-periodicity relative to a width frame with old widths within a constant (R16/R84–86, round 21);
+Schoen–Sisask (DoublingBarrier); spectral boosting for the radius (round 37). Item 3(b), porting the regularity
+narrowings to the power-window ledger, was not done. (5) suggests a caution: any comparison of a d-dimensional frame
+with its constant-ratio blur has multiplicative error ∏(1 − Θ(c²)) in the product model, and Gaussian-type windows
+obey the same law. A constant ratio therefore works only for quantities whose error is not multiplicative across
+directions. This is a heuristic, not a proof.
+
+**(8) Prior art.** Regular Bohr sets with slack ≍ 1/d (Bourgain), local Chang (Sanders), Croot–Sisask/KM
+(Kelley–Meka; Bloom–Sisask): standard. The product law for blurred boxes is elementary. No new result is claimed.
+
+**Precise remaining gap.** *(b)* Every formal KM step pays b_j ≥ log(9D/κ) ≈ 5 log u from each regularity layer (six
+layers, 30 log u, plus 4 log u from M in J₀; the Chang radius's 4 log u is now confinable). So Σ b_j = O(K) iff
+#KM = O(K / log u). The missing statement is a *slab supply*: on all but O(K / log u) steps, the current frame has a
+new-direction coefficient κ_rel ≳ u⁻⁴ whose slab is paid (or the step is a big-gain step). Numerically, slab chains
+with the carried frame meet this at every tested step until finite size or saturation. *(a)/wiring* The concrete
+mixed step type on width-vector frames, with slabs charged by mass and KM steps by a counter, feeding
+`ledger_potential_iteration`; FullStep7 restated with `LocalChangSplitAt` and offset frames.
+
+No improvement is claimed.

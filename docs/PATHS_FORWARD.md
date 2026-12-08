@@ -1380,6 +1380,29 @@ increments; attack the bounded-rank branch of the dichotomy.
 *Next.* Prove that on all but O(K / log u) steps one of: κ_rel ≳ u⁻⁴ on a new direction, a KM increment with old
 widths within a constant, or b_j ≤ cℓ_j. Build the slab step type and wire the mixed ledger.
 
+### 4bj. The KM step's old-width shrink, factor by factor; gap (b) is a count of KM steps; carried-frame slab chains (round 60, BJ §120)
+
+*Status.*
+* *Shrink ledger (Lean, `ShrinkDissect`).* log(1/λ) = log(1/r) + 4 log J + log J₀ + log 786432, with u-exponents
+  4 (Chang radius r), 20 (J⁴, regularity), 14 (J₀ = 4J₁MJ₂): 38 in all; log(1/λ) = 38 log u + 422. The 44 of
+  `kmLam6_ge` absorbs constants (erratum X46).
+* *Not one factor.* Only r can be confined to new directions (`localChangSplitAt_poly`: s on Γ₀, r on Λ). Without it,
+  (16384u)⁻⁴⁰ ≤ λ ≤ u⁻⁶ (`kmLam6_noChang_*`, true exponent 34). The remaining narrowings are regularity slacks κ/(9D),
+  each ≥ log(9D/κ) ≈ 5 log u per old direction and not reweightable (R3's `sum_log_inv_ge_of_sum_le`).
+* *Count.* `card_le_of_sum_le` with `mixed_budget`: Σ b_j = O(K) iff #KM = O(K / log u).
+* *Slab chains (numerics).* §119 (8)'s "no band after 2–3 steps" came from re-framing the kept set from scratch
+  (erratum X45). With the frame carried and held-out scoring, chains run 2–4 steps, every step paid (C 2.0–5.3),
+  growing the density ×3.8–14. They stop only at finite size or saturation; no tested chain needed a KM step (small u).
+* *Piece-averaging.* T(ν)/T(1_B) = (1 − c²/4)^d on Bohr boxes: the gap is ≈ dc²/4, so c ≲ d^{−1/2} is needed. That
+  halves a regularity layer and no more. Only the frame-level count was tested.
+* *Secondary.* `widthStepAt_of_unit_shrink` (θ = 1 steps are always paid), `widthStepAt_mono`, `paid_mono`. Slabs should
+  be charged their mass, not through `WidthStepAt` (uniform g, |Γ| log 81). `ledger_potential_iteration` is the
+  wiring target. FullStep7 for offset frames: not attempted.
+
+*Next.* A slab-supply statement: on all but O(K / log u) steps, a paid new-direction slab with κ_rel ≳ u⁻⁴ (or a
+big gain). Then the concrete mixed step type (slab by mass, KM by counter) into `ledger_potential_iteration`, and
+FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widths).
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

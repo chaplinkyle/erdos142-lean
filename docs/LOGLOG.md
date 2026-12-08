@@ -1089,6 +1089,16 @@ of the data and check on the other show that the gains in our test sets are real
 single direction. The missing piece is a proof that, apart from a few steps, every step has either such a wave, a gain
 that needs no extra shrinking, or a gain big enough to pay for its own shrinking. No improvement is claimed.
 
+*Round 60 (BJ §120).* We took one main step of the proof apart and measured how much each ingredient shrinks the old
+directions. Only one ingredient, the radius of the new Chang directions, can be moved onto the new directions, and we
+proved a version of that lemma in Lean. It accounts for about a tenth of the shrinking. The rest comes from six
+"regularity" safety margins, each forced to be about one over the number of directions, and those cannot be moved. So
+the log log is spread over many unavoidable margins rather than sitting in one factor. That turns the target into a
+counting question: the expensive main steps must be rare, about one in log u. A test from last round seemed to show the
+cheap strip steps running out after two or three rounds. That was a bug in how the test rebuilt its frame. Done
+correctly, strip steps keep working until the test sets run out of room, and they do all the work at the sizes we can
+test. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1137,6 +1147,8 @@ that needs no extra shrinking, or a gain big enough to pay for its own shrinking
 | X42 | BJ §116 (gap), §117 (6) | "κ ≍ α generically" stated a worst-case bound as a scaling. κ is the relative coefficient; the general lower bound is Roth's κ_rel ≳ δα_F (deficit spread over ≍ 1/α_F frequencies). It is not an observed law: on shells at N = 10⁶ κ_rel rises as α falls (0.024 → 0.12). The conclusion (no constant κ₀ in general) stands. | BJ §118 (1)–(2), (6) |
 | X43 | BJ §117 (6) and gap (b), §118 (4) and gap (b), PATHS_FORWARD 4bg–4bh, Page rounds 57–58 | The coefficient threshold κ₀ ≈ 0.1 at C₀ = 3, and "Behrend spheres must fit in the exceptional budget", priced a slab in the single-radius ledger, where C₀ shrinks all D directions. In the width-vector ledger a slab adds one direction with θ = 1 and never charges old widths; it is limited by rank, and κ_rel ≳ u⁻⁴ suffices. Behrend's κ ≍ 1/k ≍ 1/u is then cheap. The gap is Σ_j b_j = O(K) for the extra old-width shrinks. (Reviewer, round 59.) | BJ §119 (1), (3) |
 | X44 | BJ §118 (9), PATHS_FORWARD 4bh, Page round-58 section | "Half-core failures are repairable but at about half the slab's mass" used a core of mass 0.002–0.02. With the frame's own B_Γ(ρ/2) (mass 0.44–0.47) the strict test fails in 0 of 36 cases (1 of 36 at ρ/4), so no trimming is needed. | BJ §119 (7) |
+| X45 | BJ §119 (8), PATHS_FORWARD 4bi, Page round-59 section | "Slab chains end after 2–3 steps with no band" came from `n13.py` rebuilding a frame from scratch for the kept set over all of G (S jumps to ≈ N and the local density becomes |A_cur|/N, so the band is empty by construction). With the ledger's frame carried (μ′ = μ·1_keep), chains run until finite size or saturation, every step paid on held-out data. | BJ §120 (4) |
+| X46 | Round-60 reviewer brief ("log(1/λ) ≈ 44 log u", "about 40 without r") | 44 and 40 are the exponents of the absorbed forms (16384u)⁻⁴⁴ and (16384u)⁻⁴⁰. The true u-exponents are 38 and 34: log(1/λ) = 38 log u + 422. | BJ §120 (1), (2) |
 
 ---
 
