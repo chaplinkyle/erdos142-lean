@@ -14695,7 +14695,7 @@ they cannot show #KM = O(K/log u) asymptotically.
 **(5) Piece-averaging (reviewer's item 2).** `n18.py` uses Bohr boxes in ℤ_N (N = 4 000 037, |B| ≈ 2·10⁵, d = 1–6 random
 generators), B′ = B_old(cρ) ∩ B_new(ε) and ν = 1_B ∗ μ_{B′}. It compares 3AP counts T(ν)/T(1_B). In d = 1 the gap is exactly
 c²/4 (0.0039, 0.0156, 0.0625 at c = ⅛, ¼, ½): the first-order term vanishes by symmetry. In d = 2 the ratio is the
-square (0.8789 = 0.9375² at c = ½), and d = 3–4 match (1 − c²/4)^d to lattice noise. ε plays no role. So the gap is
+square (0.8789 = 0.9375² at c = ½), and d = 3–4 match (1 − c²/4)^d to lattice noise. At d = 5–6 the radii are wide (ρ ≈ 0.27–0.30, far from box-like) and the sign flips (ratio > 1), but the size of the gap still grows like dc²/4 (|gap| = 0.068–0.087 at c = ¼, against 0.078–0.094). ε plays no role. So the gap is
 1 − (1 − c²/4)^d ≈ dc²/4. That is neither O(c) nor O(cd). It kills constant c once d ≫ 1/c² (here d ≍ u⁵); it needs
 c ≲ d^{−1/2}, which halves a regularity layer's cost (½ log d) but does not make it O(1). Caveat: this tests the
 frame-level count only. The first-order cross terms of KM step 1 (Λ(f, ν, ν) with f balanced) were not tested, and the
