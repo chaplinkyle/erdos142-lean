@@ -1819,3 +1819,15 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.FloorSupply.floor_ge_of_density
 #print axioms Erdos142Lean.KelleyMeka.costly_vol_le
 #print axioms Erdos142Lean.KelleyMeka.card_lt_of_mixed
+#print axioms Erdos142Lean.KelleyMeka.FloorSlab.level_sum_ge
+#print axioms Erdos142Lean.KelleyMeka.FloorSlab.exists_slab_of_coeff
+#print axioms Erdos142Lean.KelleyMeka.FloorSlab.slab_gain_of_coeff
+#print axioms Erdos142Lean.KelleyMeka.FloorSlab.floor_slab_gain
+#print axioms Erdos142Lean.KelleyMeka.FloorSlab.dry_density_lt
+#print axioms Erdos142Lean.KelleyMeka.FloorSlab.log_dry_density
+#print axioms Erdos142Lean.KelleyMeka.MidParity.mid_arc_iff
+#print axioms Erdos142Lean.KelleyMeka.MidParity.card_same_class
+#print axioms Erdos142Lean.KelleyMeka.MidParity.two_class_sq
+#print axioms Erdos142Lean.KelleyMeka.MidParity.sum_sq_ge_of_classes
+#print axioms Erdos142Lean.KelleyMeka.MidParity.sum_sq_le_max_mul
+#print axioms Erdos142Lean.KelleyMeka.MidParity.exists_class_coeff_ge
