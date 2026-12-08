@@ -1467,6 +1467,25 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   - (ii) a density-matched control for the ss and beh frames;
   - (iii) on beh, dependent-random-choice from S's increment back to A.
 
+### 4bo. Paying for the level-1 slab; the sign-adapted box costs one KM narrowing; beh returns S's increment to A but is not dry (round 65, BJ §125)
+
+- `LevelLedger` (Lean):
+  - batch concentration (`level1_slab_batch`, t/(4|E|));
+  - saturation (`abs_sum_mul_le_coeffs`, `level1_slab_saturated`);
+  - the weighted-ledger clause (`exp_log_le_of_gain`, Cs = 2 log C/κ);
+  - the box expansion (`box_expand`, `powerset_sum_split`, `box_gain_of_levels`): the level-1 terms add,
+    giving a gain ≥ t/2 independent of |I| when levels ≥ 2 lose ≤ t/2.
+- The box costs θ = ¼ on all old widths at once, i.e. one costly-clause step with Λ = ∅. Uniform-θ caveat: the
+  gain must survive on the centred ¼ sub-box.
+- Toys: the L_j are spread evenly (d_eff ≈ r), and the box gains at r ≤ 3 and is empty from r = 5 at this N.
+- beh (d = 6): an all-centre box gives 2.25–3.35, against a null of 1.07–1.35.
+- beh drc: S's slab gives A a gain of 1.43–1.70, but A's own top slab already gives 2.00/4.00 (not dry).
+- Next:
+  - (i) a dry step at scale (longer chains);
+  - (ii) E_c with the correct KM normalisation;
+  - (iii) uniform-θ sub-box gain;
+  - (iv) wire `exp_log_le_of_gain` and box steps into one `card_lt_of_mixed` instance.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

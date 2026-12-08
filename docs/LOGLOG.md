@@ -1132,6 +1132,17 @@ No improvement is claimed.
   - whether the sifting increment, which belongs to S = A∩(A−s), returns to A at constant ratio. It does on
     anfree and shfree; on beh it does not do so in one slab.
 
+*Round 65 (BJ §125).*
+- The level-1 loss now has three Lean payment routes: batch concentration, saturation, and a weighted-ledger
+  clause with Cs ≍ d, which is the same order as KM's own narrowing.
+- The partner's sign-adapted box adds the level-1 terms instead of averaging them (Lean: box_gain_of_levels).
+  It costs one KM narrowing with no new directions.
+- On beh the centre box gains 2.25–3.35, and S = A∩(A−s)'s slab returns a gain of 1.43–1.70 to A. Neither is
+  on a dry step.
+- The log log question now rests on two points:
+  - whether levels ≥ 2 stay bounded on the box at uniform θ = ¼;
+  - the KM return on a genuine dry step.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1190,6 +1201,8 @@ No improvement is claimed.
 | X52 | Round-62 "the located form says nothing once d ≳ 4 log₂ u" (prose) | Now in Lean (`located_vacuous`, `half_pow_le_of_log`). The partner's threshold d log 2 > U is weaker than needed; 2^{−d} ≤ 3κ already suffices. | BJ §123 (6) |
 | X53 | R63 §123 gap item 1: tent-weighted deficit localisation via "averaging + level_sum_ge / Hoeffding on log T" | Full-tent averaging loses 2^{−0.28d} (gain t₁·w/(1−w), w ≈ 2^{−d}). Only the level-≤2 parts localise at constant ratio, with loss 1/d (`level1_slab`) or ¼ (`pair_region`). | BJ §124 (1)–(2) |
 | X54 | R63 §123 gap item 2: "the sifting term is unmeasurable at toy sizes" | It is measured on the structured frames: on ss (N ≈ 9.6e6, r = 5–7) it carries the whole gap, with t₁ = −0.185. | BJ §124 (4) |
+| X55 | R64 §124(5): "on beh A does not gain on S's slab; the KM increment for A needs DRC, not a single slab" | Those beh steps were not dry (κ₁ = 0.68–0.70 against null 0.17–0.23). On beh's Z_N frame A gains 1.43–1.70 on S's slab, but A's own top slab gives 2.00/4.00. No DRC conclusion follows. | BJ §125 (3) |
+| X56 | R64 §124(4): "a density-matched re-centred control is the next test" | For ss no re-centring at points of A reaches half the frame count (best 1280 against 10752 in 400 tries). The true frame is a density extremum; the matched null is a random subset of K. | BJ §125 (4) |
 
 ---
 
