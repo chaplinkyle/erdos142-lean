@@ -1849,3 +1849,5 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.LevelLedger.box_expand
 #print axioms Erdos142Lean.KelleyMeka.LevelLedger.powerset_sum_split
 #print axioms Erdos142Lean.KelleyMeka.LevelLedger.box_gain_of_levels
+#print axioms Erdos142Lean.KelleyMeka.card_lt_of_box_slab
+#print axioms Erdos142Lean.KelleyMeka.dry_gap_lt
