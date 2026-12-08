@@ -1320,6 +1320,24 @@ step for Bohr systems with radius vectors.
 *Next.* Prove a centred-arc lemma with a higher-harmonic hypothesis (h1 ≥ h₀) on all but R steps; compute the joint
 (γx, γd) law; run the alternating KM-proxy/slab simulation and the matched-S, N = 3·10⁶ checks.
 
+### 4bg. Off-centre slabs as phase-offset boxes; regularity inheritance; κ/2 rotation bound (round 57, BJ §117)
+
+*Status.*
+* *Lean.* `OffsetSlab.lean` (12 theorems): offset-box closure, differences, translate form and sandwich,
+  `shift_overlap_ge`, `exists_large_of_rotation_re` and `exists_neg_of_antiperiodic` (half-circle deficit ≥ κ/2),
+  `kappa_accum` and `repairs_le_budget`.
+* *Audit.* The KM chain (`FullStep7`, 58 modules) uses no frame symmetry: `pair_count_ge` is off-path and `neg_mem_bohr`
+  is applied only to the shift set. Off-centre slabs need no translate (erratum X41); the chain needs a refactor to
+  offset frames.
+* *Regularity.* β/(1 − t) = 0.84–1.00; with shifts narrow in the new direction κ_new/κ_old = 1 + O(width) (1.02 at
+  width 0.005 on shells).
+* *Arcs.* Exactly centred arcs pass C₀ = 3 in 7/9 and C₀ = 4 in 8/9 top-κ cases; annealed depth comes from the offset.
+* *Chain proxy.* 1–2 paid slabs per frame; the KM proxy cycles, so the no-slab fraction (0.4–0.6) is not a usable
+  estimate.
+
+*Next.* Refactor the KM chain to an abstract frame interface; prove κ_γ ≥ κ₀ with a small higher-harmonic tail on all
+but R steps; build a faithful KM proxy.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

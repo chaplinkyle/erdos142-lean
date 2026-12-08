@@ -14234,3 +14234,121 @@ step (5), and on Behrend spheres a single direction gives depth ≈ 0.75/k (4), 
 high-dimensional frames. Off-centre slabs reintroduce the shrink.
 
 No improvement is claimed.
+
+## §117. Round 57: the Kelley–Meka chain uses no frame symmetry, so off-centre slabs can be carried as phase-offset boxes (primitives in Lean); regularity is inherited up to an edge term set by the new direction's shift width; the rotation bound sharpens to κ/2
+
+*Lean.* Floor 1519 → 1531. New file `KelleyMeka/OffsetSlab.lean` (12 theorems): `mem_offBox`,
+`norm_offset_add_le`, `offBox_add_mem`, `offBox_sub_mem`, `offBox_translate`, `offBox_sandwich_inner`,
+`offBox_sandwich_outer`, `shift_overlap_ge`, `exists_large_of_rotation_re`, `exists_neg_of_antiperiodic`,
+`kappa_accum`, `repairs_le_budget`. Commit 2b499eb.
+
+Numerics (uncommitted, `scratch/r57/`): `lib8.py`; `n6.py` (best and exactly centred arcs at η = 0.1, 0.2, 0.3,
+boundary-layer share β, regularity ratio κ_new/κ_old, symmetry ratio, half-core), N = 3·10⁵, seeds 1–3, shells k = 4
+α = 0.1 (sh10), annealed α = 0.1 (an10) and α = 0.2 with budget scaled with N (an20x), with matched controls; `n6b.py`
+(shifts narrow in the new direction); `n7.py` (alternating KM-proxy/slab chain, N = 10⁵). η₀ = 0.2 fixed in advance; 0.1
+and 0.3 reported. C₀ = 3 throughout (q*(0.2, 3) = 0.691).
+
+**(1) Symmetry audit of the Kelley–Meka chain (reviewer item 1, verified).** The import closure of `FullStep7` has 58
+modules.
+* From `Bourgain/Step.lean` it uses only `exists_isRegularRadius`. Bourgain's `pair_count_ge`, which assumes X = −X, is
+  not on the path.
+* `neg_mem_bohr` is applied once, in `RelativeStep2.lean:106`, to the shift set B_Γ(τ), not to the frame.
+  `zero_mem_bohr` is applied only to small sets (`BohrIncrement`, `LocalStep`, `OneStep`, `LocalizedPeriods`).
+* The frame properties actually used are: closure under small shifts (`add_mem_bohr`/`sub_mem_bohr` with a frame
+  point: `RelativeStep2:39`, `Bootstrap`, `LocalizedStep*`, `RelativeIncrement`); differences A − A ⊆ B(2ρ)
+  (`RelativeIncrement:127`); doubling and halving (`RelativeHolder:106`, `HalvedBohr`, `RelativeSiftStep`); frame
+  regularity (`IsRegularRadius Γ ρ`, via `sum_indR_mul_indR_add_ge`); and the volume lower bound `card_bohr_ge` on the
+  final frame (`GroupBound*`, `HybridKM:173`).
+
+**(2) Offset boxes have these properties (Lean, except halving).** For K = offBox Γ c w = {‖γx − c_γ‖ ≤ w_γ}:
+* closure: `offBox_add_mem` (K + B_Γ(τ) ⊆ offBox Γ c (w + τ));
+* differences: `offBox_sub_mem` (K − K ⊆ B_Γ(2w), centred);
+* regularity transfer: `shift_overlap_ge` (|S ∩ (K − x)| ≥ |S| − κ|K| for any S ⊆ K ⊆ K⁺ with K + x ⊆ K⁺ and
+  |K⁺| ≤ (1 + κ)|K|), the set-level form of `sum_indR_mul_indR_add_ge`;
+* sandwich: a point x⋆ of offBox Γ c v gives x⋆ + B_Γ(w − v) ⊆ K ⊆ x⋆ + B_Γ(w + v)
+  (`offBox_sandwich_inner`, `_outer`), so with a half-core point (v = w/2) doubling and the final volume bound hold
+  with a factor 2 per direction, paid once at the end;
+* translate form: `offBox_translate` (centres realised by a point give y + B_Γ(w)), the offset form of
+  `centred_box_eq`;
+* halving and doubling: {z : 2z ∈ K} is the offset box of the characters γ∘(2·) with the same centres (argument, not
+  formalised).
+* The slab's volume is exact, |K| = (1 − t)|B|, so the ledger needs no translate and no R16-type cost.
+* *Not done.* The KM chain is stated for `bohr Γ ρ` throughout, so ledgering offset boxes directly needs a refactor of
+  the chain to an abstract frame interface with the properties above. This is scoped, not carried out. Erratum X41
+  withdraws round 56's statement that off-centre slabs force translate averaging.
+
+**(3) Half-core and symmetry (numerics, η = 0.2, core of mass 0.002 / 0.02).**
+* The half-core is nonempty in every tested case: 1.000 for centred arcs; 0.48–0.81 (an20x) and 0.67–0.92 (an10) of the
+  frame core for best arcs.
+* Symmetry ratio max_s(φ∗φ)(s)/Σφ², relative to the frame: centred 0.998–0.999, off-centre 0.89–0.95. This is not
+  needed on the KM path by (1); it is reported because the other bot's rank-2 toy compared it.
+
+**(4) Regularity inheritance (reviewer item 2).** Regularity defect κ = E_h Σ|φ(x + h) − φ(x)| / Σφ over shifts h from
+the frame core.
+* With broad shifts: β/(1 − t) = 0.84–0.97 (the frame's boundary layer sits slightly more in the deficit arc) and
+  κ_new/κ_old = 1.35–1.52 (sets) and 1.6–3.9 (controls). The excess is the edge of the new arc.
+* With shifts narrow in the new direction (γ-displacement ≤ 0.02 / 0.01 / 0.005 of a turn): on shells
+  β/(1 − t) = 0.999 / 1.000 / 1.000 and κ_new/κ_old = 1.07 / 1.04 / 1.02, about 1 + 3.5–4 × width. On an10:
+  1.13 / 1.14 (seed 1), 1.11 (seed 2); seed 3 had too few shifts.
+* So the candidate lemma holds in the form κ_new ≤ κ_old·β/(1 − t) + O(δ_γ) with β ≈ 1 − t, where δ_γ is the shift
+  width in the new direction. `kappa_accum`: with ratio ≤ 1 the defects add, κ_n ≤ κ_0 + Σ e_j.
+* Choosing δ_γ = 1/poly(u) (the form of `WidthKMStep`'s δmin, already in the u⁵ ledger) keeps Σ e_j bounded over
+  K = poly(u) steps without repairs. If repairs are needed, `repairs_le_budget`: they fit the hybrid budget when
+  e·B ≤ κ(κmax − κ₀).
+* Rank-2 frames, N ≤ 3·10⁵; not a proof.
+
+**(5) Rotation bound sharpened to κ/2 (reviewer item 3; Lean plus computation).**
+* `exists_large_of_rotation_re`: X ≤ ‖Σ v_t z_t‖ and Σ|Re(ωz_t)| ≤ S for all unit ω give some |v_t| ≥ X/S.
+* For half-circle masses v_t = ν([t, t + B/2)) on B bins, |Σ v_t e(t/B)| = κ/sin(π/B). Also
+  S_B = max_ψ Σ|cos(2πt/B + ψ)| = 2/sin(π/B): 10.252, 40.760, 162.979 at B = 16, 64, 256 (computed). So max|v_t| ≥ κ/2.
+* By antiperiodicity (`exists_neg_of_antiperiodic`), some half-circle has signed mass ≤ −κ/2.
+* Continuous form: arcs of length L reach −κ sin(πL)/2 (round 55 had κ sin(πL)/π). Equality at ν = (κ/2)(δ₀ − δ_½).
+* The arc need not be centred; by (2) that is no longer disqualifying once the chain is refactored.
+
+**(6) Lower tail under a higher-harmonic hypothesis (derivation, not formalised).** Write ν = f − m with
+|ν̂(±1)| = κ and phase φ, and E = Σ_{|k|≥2}|ν̂(k)||sin(πkL)|/|k|. The arc H of length L centred at φ + ½ has
+ν(H) ≤ −(2κ sin(πL) − E)/π, so its depth is 1 − q ≥ (2κ sin(πL) − E)/(π m(H)).
+* At C₀ = 3, t = m(H) = 0.2 and L ≈ ½, this is paid when κ ≥ 0.097 + E/2.
+* Shell check: κ ≈ 0.19 and E small give a bound of about 0.60 against observed 0.57. The bound is not exact at bin
+  resolution; it slightly overshoots.
+* So a constant κ with a small higher-harmonic tail suffices at C₀ = 3. The obstruction is unchanged: κ ≍ α
+  generically, and κ ≈ 1/k on Behrend spheres (§116 (4)).
+
+**(7) Centred versus best arcs (decisive for X39).** Top-κ frequency, η = 0.2, q_best / q_centred (exact antipode):
+* sh10: 0.430/0.433, 0.424/0.424, 0.431/0.431;
+* an10: 0.545/0.546, 0.299/0.412, 0.616/0.863;
+* an20x: 0.184/0.592, 0.094/0.751, 0.089/0.587.
+* Centred passes C₀ = 3 in 7 of 9 cases and C₀ = 4 in 8 of 9; controls have q_c = 0.97–1.00.
+* Means of q_centred at η = 0.1 / 0.2 / 0.3: sh10 0.11 / 0.43 / 0.62; an10 0.48 / 0.61 / 0.72; an20x 0.61 / 0.64 / 0.67.
+* On annealed sets the offset is what makes the best arcs deep; the centred arcs pass only shallowly (depth 0.25–0.4).
+
+**(8) Alternating KM-proxy/slab chain (R56 leftover).** Each step takes the paid slab with the largest margin at C₀ = 3
+(centred or any). If none exists, a KM proxy re-derives the rank-2 frame from A restricted to the current frame. Ten steps,
+N = 10⁵, three seeds.
+* Fraction of steps with no paid slab at η = 0.2: sh10 0.4 / 0.4 / 1.0 (centred), 0.4 / 0.4 / 0.4 (any); an10 0.5 /
+  0.6 / 0.6 (centred), 0.4 / 0.6 / 0.4 (any); an20x 0.4 / 0.6 / 0.5 (centred), 0.4 / 0.4 / 0.5 (any).
+* At η = 0.1 / 0.3 (centred): an10 0.6 / 0.6 / 0.4 and 0.4 / 1.0 / 1.0; sh10 0.3 / 0.4 / 1.0 and 0.6 / 0.4 / 1.0.
+* Within one frame, paid slabs run out after 1–2 steps.
+* *Caveat.* The proxy often returns to a previous frame (the logs cycle), so it is not a faithful KM step and these
+  fractions do not estimate the real target. An earlier launch collided with a library global (`C0`, used in frame
+  selection) and was discarded; the figures above are after the fix.
+
+**(9) Matched S (R56 leftover).** The frame size S scales with N, so absolute S does not match across N. At matched
+S/N = 0.072:
+* an20x depth 0.806 (10⁵), 0.816 / 0.906 / 0.911 (3·10⁵), 0.910 / 0.902 / 0.906 (10⁶, all three seeds now finished);
+* fixed-budget an20 0.806, 0.712 / 0.290, 0.246 / 0.666 / 0.265;
+* controls 0.16 → 0.06–0.09 → 0.03–0.06.
+* The scaled-budget sets show no decline. X39 stands, now on three seeds at 10⁶.
+
+**(10) Not done.** The joint (γx, γd) law, N = 3·10⁶ with ≥ 20 seeds, and the KM-chain refactor to offset frames.
+
+**Precise remaining gap.**
+* *(a) Refactor (mechanical, scoped by (1)–(2)).* Restate the KM step for offset width-vector frames, i.e. frames with
+  closure, differences, halving, regularity and a half-core point.
+* *(b) Analytic.* On all but R = O(K / log log u) steps, find a band γ with κ_γ ≥ κ₀ (≈ 0.1 at C₀ = 3, η₀ = 0.2) and a
+  small higher-harmonic tail E. Then (6) gives a paid arc, centred or not.
+* *(c) Regularity.* The new-direction shift width must be 1/poly(u); (4) supports this numerically, unproved.
+* (b) fails at every step by the Behrend no-go, so the KM steps must regenerate the slab supply. The proxy suggests only
+  O(1) slabs per frame.
+
+No improvement is claimed.

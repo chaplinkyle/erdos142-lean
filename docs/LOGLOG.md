@@ -1063,6 +1063,13 @@ why it cannot work at every step. The decline seen last round on annealed sets w
 did not grow with N. The missing piece is still a proof that such symmetric strips exist on almost every step. No
 improvement is claimed.
 
+*Round 57 (BJ §117).* An audit of the Lean proof showed that the Kelley–Meka step never uses the fact that its frame is
+symmetric about a centre. So a strip cut off-centre can be carried as a box with shifted centres, without the costly
+re-centring feared last round, once the step is rewritten for such boxes. The basic facts about these boxes are now in
+Lean. The numbers suggest the boxes stay nearly as regular as the frame they came from. A cleaner bound shows that some
+half-circle is always short by at least half the size of the first wave pattern. The missing pieces are the rewrite and
+a proof that the first wave pattern stays large on almost every step. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1107,6 +1114,7 @@ improvement is claimed.
 | X38 | BJ §115 (11) (round 55), PATHS_FORWARD 4be | Round 55 said the Lean KM step uses one radius for every frequency and must be restated for radius vectors. The width-vector step already exists (`Bohr/WidthVector.lean`, `KelleyMeka/WidthLedger.lean`: `WidthStepAt`, `card_lt_of_widthStepAt`, `WidthKMStep`, `ledger_rate_iteration`). The restatement needed only `centred_box_eq`; off-centre slabs still need the shrink. | BJ §116 (3) |
 | X39 | BJ §115 (9) and gap (round 55), PATHS_FORWARD 4be | "c declines on annealed α = 0.2 (+0.26 → −0.14)" was measured with a fixed annealing budget. With the budget scaled with N the best depth at η = 0.2 is 0.878 at 3·10⁵ (3 seeds) and 0.910 at 10⁶ (1 seed), against 0.606 and 0.392. Λ/α³ and n_half are stable in N. The decline is largely an artefact, not evidence of a counterexample; N-trend claims on annealed sets are withdrawn. | BJ §116 (13) |
 | X40 | BJ §112–§115 (rounds 52–55), PATHS_FORWARD 4bb–4be | The target "F(H) ≤ (½ − c)μ(H)" is the C₀ = 2, λ₀ = 1 convention. At any fixed C₀ a slab of mass t is paid iff q ≤ q*(t, C₀) = (1 − (1 − t)^{(C₀−1)/C₀})/t (0.69 at C₀ = 3, 0.77 at C₀ = 4, t = 0.2), as round 51's `lower_of_unpaid_compl` already implied. | BJ §116 (1) |
+| X41 | BJ §116 (3) and gap (round 56), PATHS_FORWARD 4bf, Page round-56 section | "Off-centre slabs need translate averaging, which reintroduces the κ/d shrink" assumed the next step needs a centred frame. The KM chain uses no frame symmetry (BJ §117 (1)); an offset box has the closure, difference, regularity and volume properties the chain uses (`OffsetSlab.lean`), so off-centre slabs can be carried directly after a refactor of the chain. The R16 cost is not forced. Round 56's an20x figure at 10⁶ (1 seed) now holds on 3 seeds (0.902–0.910). | BJ §117 (1)–(2), (9) |
 
 ---
 
