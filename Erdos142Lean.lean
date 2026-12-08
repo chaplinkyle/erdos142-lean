@@ -123,6 +123,8 @@ import Erdos142Lean.KelleyMeka.CellDivergence
 import Erdos142Lean.KelleyMeka.JointCell
 import Erdos142Lean.KelleyMeka.DepletedSlab
 import Erdos142Lean.KelleyMeka.HybridLedger
+import Erdos142Lean.KelleyMeka.HybridKM
+import Erdos142Lean.KelleyMeka.LowerTail
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
