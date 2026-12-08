@@ -1361,6 +1361,25 @@ but R steps; build a faithful KM proxy.
 *Next.* Restate FullStep7 for offset frames; measure the frame mass in B_Γ(ρ/2); held-out estimates of box
 increments; attack the bounded-rank branch of the dichotomy.
 
+### 4bi. Per-direction pricing of gap (b); mixed ledger; held-out increments; B_Γ(ρ/2) half-core (round 59, BJ §119)
+
+*Status.*
+* *Re-pricing (reviewer, checked).* In the width-vector ledger a slab adds one direction with θ = 1
+  (`slab_paid_shrink`), so it never charges old widths. Slabs are limited by rank: 4U/κ slabs fit D′ ≍ M₀u⁵ once
+  κ_rel ≳ u⁻⁴ (`slab_count_le_of_kappa`), not κ₀ ≈ 0.1 (erratum X43). Behrend's κ ≍ 1/k ≍ 1/u is then cheap.
+* *Mixed ledger (Lean).* `mixed_total`, `mixed_budget`: the target is Σ_j b_j = O(K) for the extra old-width shrinks
+  b_j; `sum_b_le_of_big_gain`: big-gain costly steps self-pay; `card_costly_mul_le` counts the rest.
+* *Held-out numerics.* Set increments survive on the held-out half (rank 1: +0.06–0.81; controls ≤ +0.05); rank 1
+  carries most of rank 3; no parity collapse; a new direction with old widths fixed gives a paid increment in 13/13
+  set cases, so no observed case needs an old-width shrink (at small u, where u⁻⁴ is loose).
+* *Half-core.* The frame's own B_Γ(ρ/2) (mass 0.44–0.47) contains a half-core point in 36/36 cases; trimming is not
+  needed (erratum X44).
+* *Not done.* FullStep7 for offset frames; a slab step type in the mixed ledger; wiring `mixed_total` into
+  `card_lt_of_widthStepAt`; small-α annealed frames at 10⁶.
+
+*Next.* Prove that on all but O(K / log u) steps one of: κ_rel ≳ u⁻⁴ on a new direction, a KM increment with old
+widths within a constant, or b_j ≤ cℓ_j. Build the slab step type and wire the mixed ledger.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

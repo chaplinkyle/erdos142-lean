@@ -14496,3 +14496,140 @@ standard (Roth; Bourgain; Kelley–Meka; Bloom–Sisask). No new result is claim
 * *(c) Regularity.* Unchanged from §117: the new-direction shift width must be 1/poly(u).
 
 No improvement is claimed.
+
+## §119. Round 59: priced per direction, a slab costs rank and not old widths, so the coefficient threshold drops from κ₀ ≈ 0.1 to κ_rel ≳ u⁻⁴ and the target becomes Σ_j b_j = O(K); held-out increments are real and carried mostly by one direction; the frame's own B_Γ(ρ/2) always contains a half-core point
+
+*Lean.* Floor 1540 → 1552. New file `KelleyMeka/Amortise.lean` (12 theorems), imported after `OffsetFrame`:
+`mixed_total`, `mixed_budget`, `sum_b_le_of_big_gain`, `slab_paid_shrink`, `slab_keep_gain`,
+`slab_count_le_of_kappa`, `card_costly_mul_le`, `costly_card_mul_le`, `paid_iff_increment`, `exists_le_ratio`,
+`prod_ratio_telescope`, `exists_factor_ge_root`. Commit bbcfe57.
+
+Numerics (uncommitted, `scratch/r59/`): `lib9.py`; `n11.py` (held-out rank-1/2/3 box increments: frequencies and arcs
+fitted on a random half of the frame, scored on the other half, matched random controls, mass ≥ 0.2 and ≥ 0.05);
+`n12.py` (half-core test with the frame's own B_Γ(ρ/2)); `n13.py` (direction reuse along a slab chain); `n14.py`
+(held-out: (a) new direction with old widths fixed, (b) old widths shrunk to ρ/2 and ρ/4 with and without a new arc;
+moments of the frame-relative self-correlation). Families: an10, an20x at N = 3·10⁵ (seeds 1–3); shells k = 4 at
+N = 10⁶ and α = 0.1 (seeds 1–2), 0.025 and 0.0125 (seeds 1–3); annealed α = 0.05 at 10⁶ and α = 0.025, 0.0125 at 10⁶
+with doubled budget (partial, see (9)). The reviewer batch of this round re-priced gap (b); this section follows it and
+checks its arithmetic against the Lean statements.
+
+**(1) Re-pricing gap (b) per direction (reviewer item 1, checked).**
+* *Single-radius ledger.* `KmStepSupplyHybrid` (HybridKM) applies one radius to every direction:
+  ρ′ ≥ λθ^e(α/α′)^{C₀}ρ. A slab paid at C₀ ≥ 2/κ therefore shrinks all D directions by (α/α′)^{C₀}, and the costly
+  steps enter as θ^R with θ = e^{−B}, i.e. b_j ∈ {0, B} and the condition R·B ≤ κK (`hybrid_budget`). This is where
+  §117–§118's κ₀ ≈ 0.1 came from.
+* *Width-vector ledger.* `WidthStepAt` (WidthLedger) shrinks only the old widths, by θ ≥ λ₀(α/α′)^{C₀}, and charges
+  `widthRate` = (D log 81 (2 + log(1/λ₀)/log 2) + 2M log(11/δmin))/log(1 + g) + D log 81·C₀/log 2. A slab step adds one
+  direction and has θ = 1 (`centred_box_eq`, `offBox_*`); `slab_paid_shrink`: λ₀(α/α′)^{C₀} ≤ 1 at every C₀, so the slab
+  never charges the old widths. Its exact cost is its relative volume log(1/(1 − t)).
+* *Mixed ledger (Lean).* `mixed_total`: with KM steps J costing s_j ≤ P + Q(C₀ℓ_j + b_j) (P the fixed per-step volume,
+  Q ≍ D log 81/log 2 per unit of extra old-width shrink b_j) and slab steps costing s_j ≤ C_s ℓ_j,
+  Σ s_j ≤ |J|P + (QC₀ + C_s)U + QΣ_J b_j. `mixed_budget`: Σ_J b_j ≤ βK gives an extra QβK only, the same order as the
+  main term. So the target is Σ_j b_j = O(K); R·B ≤ κK is its special case b_j ∈ {0, B}.
+* *What limits slabs is rank.* `slab_keep_gain`: a deficit region with F(D) ≤ t − κ/2 leaves a keep region of relative
+  density ≥ 1 + κ/2. `slab_count_le_of_kappa`: slabs of gain ≥ 1 + κ/2 number at most 4U/κ, so they fit a rank budget
+  D′ once κ ≥ 4U/D′. With U = u log 2 and D′ ≍ M₀u⁵ (`WidthKMStep`: M₀u⁴(1 + u/log(1 + g)) directions), κ_rel ≳ u⁻⁴
+  suffices. Their volume C_sU with C_s ≲ log(1/η₀)·4/κ is ≲ u⁵, below the KM main term ≍ D·K ≍ u⁶.
+* *Later regularity losses.* KM's regular-radius shrink costs log(dℒ) per step. Slabs add at most D′ ≍ u⁵
+  directions, so d grows by at most a constant factor and log(dℒ) by O(1). Verified at the level of the formulas; the
+  chain itself is not restated.
+* So the second branch of `coeff_or_wiener_large` is harmless when the high-rank directions are *new*. What is costly
+  is an increment that needs a shrink of the *old* widths beyond the paid θ; that shrink is b_j.
+
+**(2) Big-gain costly steps pay for themselves (Lean; reviewer item 3).** `sum_b_le_of_big_gain`: if every costly step
+has b_j ≤ cℓ_j (its log-gain is at least b_j/c, the moment-ladder case where ‖h‖_{3p} ≥ ℒ^{c′} forces a jump ≳ B),
+then Σ_J b_j ≤ cU = O(K). `card_costly_mul_le` (Markov) counts the rest: at most Σb/M steps have b_j > M. The residual
+regime is: no κ_rel ≥ u⁻⁴, no large moment, and an increment that needs an old-width shrink.
+
+**(3) Thresholds re-scored (reviewer's cheap test).**
+* §118 (6) top coefficients κ_rel = 0.02–0.20 against u⁻⁴ = 0.0014–0.05 (u = log₂(1/α_F) + 1 = 2.1–5.1): every case
+  is above the threshold. So are most matched controls (κ_rel(R) = 0.006–0.14; the sh α = 0.1 controls 0.006–0.009 sit
+  near u⁻⁴ ≈ 0.005). At these u the threshold does not separate sets from noise; the separating test is the held-out
+  increment in (4).
+* Behrend spheres: depth ≈ 0.75/k (§116 (4)). Taking κ ≍ 1/k, and since Behrend's optimal k ≍ √log N ≍ u, κ ≍ 1/u ≫ u⁻⁴:
+  cheap under per-direction pricing. Consistency check: a pure-slab run with κ ≍ 1/k costs C_sU ≍ k·u ≍ u² ≍ log N,
+  which is Behrend's own size, so this does not contradict Behrend. The §116 (5) no-go (constant rank, fixed C₀) is
+  unaffected; it does not apply to per-direction pricing with C_s ≍ k.
+* The generic Roth floor κ_rel ≳ δα_F (§118 (2)) is ≍ 2^{−u}, far below u⁻⁴. So the threshold is not available
+  generically; it must come from structure.
+
+**(4) Held-out increments (reviewer item 2; numerics).** Held-out relative increment F/m − 1 at mass ≥ 0.2, rank
+1 / 2 / 3, and paid exponent C = log(1/m)/log(1 + inc) on the held-out half:
+
+| family (seeds) | A: rank 1 / 2 / 3 | A: C (rank 1) | controls: rank 1 / 2 / 3 | controls: C |
+| --- | --- | --- | --- | --- |
+| an10 (3) | +0.10–0.81 / +0.07–0.90 / +0.10–0.91 | 2.6–13.9 | −0.11–+0.05 / −0.11–+0.14 / +0.01–0.17 | 10–∞ |
+| an20x (3) | +0.34–0.39 / +0.39–0.42 / +0.40–0.42 | 4.4–5.5 | −0.01–+0.02 / +0.01–0.03 / −0.01–+0.02 | 58–∞ |
+| sh α = 0.1 (2) | +0.18–0.22 / +0.29–0.33 / +0.29–0.32 | 7.0–9.0 | −0.01 / ≤ 0 / ≤ 0.02 | 92–∞ |
+| sh α = 0.0125 (2) | +0.06–0.20 / +0.10–0.26 / +0.14–0.26 | 8.8–25 | −0.06 / −0.07 / −0.08 to −0.26 | ∞ |
+| an α = 0.05, 10⁶ (1 so far) | +0.28 / +0.32 / +0.19 | 6.2 | +0.10 / +0.14 / −0.05 | 12–∞ |
+
+* The fitted increments of controls (+0.08–0.57) collapse on the held-out half; those of the sets survive (held-out
+  ≥ 60% of fitted at rank 1 in all but an10 seed 1, which has the smallest frame (S = 4657, 43%), and sh α = 0.0125
+  seed 2 (31%)). §118 (7)'s concern is resolved: the
+  set increments are real, the control increments were fitting noise.
+* *(c) rank 3 vs sub-boxes.* The rank-1 sub-box carries 60% or more of the rank-3 held-out increment except sh α = 0.0125
+  seed 2 (43%). No parity-like collapse (no case with rank 1 ≈ 0 and rank 3 large); the drop from rank 3 to rank 1 is
+  mild. *(d) 2D vs 1D:* rank-2 / rank-1 = 0.67–1.66 (below 1 only on an10 seed 1).
+* At mass ≥ 0.05 the picture is the same with larger C (3.7–19 for sets).
+
+**(5) New direction vs old-width shrink (reviewer item 2 (a)/(b); numerics).** (a) a new arc with old widths fixed;
+(b) old widths shrunk to ρ/2 (|phase_j| ≤ σ_j, mass 0.27–0.47) or ρ/4 (mass 0.05–0.15), with or without a new arc.
+* (a) gives a held-out paid increment in 13 of 13 set cases (C = 2.6–51); controls 6 of 13 (C = 21–180).
+* (b) alone: C = 3.6–16.4 at ρ/2 on sets, often comparable to (a) (shells 4.6–16.4 vs 7.0–51); controls are mostly ∞
+  but reach 9.3–44 on small-α shells.
+* *Caveat.* The frame is centred where A's smoothed density peaks (`get_frame`: x0 = argmax f), so (b) is biased upward
+  for A by selection; (b) is not a clean held-out score. And a rank-3 frame cannot price (b) as the ledger does: in the
+  ledger an old-width halving costs ≍ D log 2 (exponential in rank), here only log(1/0.3).
+* *Empirical stand-in for R/K:* the fraction of set cases where (a) fails but (b) succeeds is 0/13. This says nothing
+  at large u (the threshold in (3) is loose here), but no observed case needs an old-width shrink.
+
+**(6) Moments (reviewer item 3).** For h = (f∘f)/(μ∘μ) − 1 under μ∘μ: ‖h‖₂ = 0.37–1.09 (sets) vs 0.02–0.55 (controls).
+Higher moments (p = 4, 3⌈ℒ⌉) are dominated by the noisy tail where μ∘μ is small (controls exceed sets), so they are not
+usable as computed; the ℒ^{c′} axis is not tabulated.
+
+**(7) Half-core from the frame's own B_Γ(ρ/2) (secondary target).** With ρ_j = 2σ_j for the Gaussian frame:
+* mass of B_Γ(ρ/2) = 0.44–0.47 and of B_Γ(ρ/4) = 0.14–0.15;
+* strict half-core failures (top 6 frequencies, best arcs, η = 0.2): 0 of 36 at ρ/2 and 1 of 36 at ρ/4 (an20x
+  seed 2, its 4th frequency).
+* So trimming (§118 (9)) is not needed: the R57/R58 test used a core of mass 0.002–0.02, far smaller than the
+  B_Γ(ρ/2) the sandwich asks for. This corrects §118's "repairable but costly" (erratum X44).
+
+**(8) Direction reuse along a slab chain (numerics; the reviewer marks rank amortisation as a dead end, so this is
+reported only).** After each slab step the new rank-2 frame reuses old generators (2 of 2 in every step after the
+first), and 0–3 of its top-5 band frequencies lie in the ±2-span of the last four directions (chance ≤ 0.0007). Chains
+end after 2–3 steps (no band). Near-duplicate frequencies (r, r + 1) inflate the counts.
+
+**(9) Small-α annealed frames.** At N = 10⁶ with doubled annealing budget: α = 0.0125 seed 2 still has no band frame;
+α = 0.025 seed 2 gives a degenerate frame (S = 170). The remaining runs had not finished when this was written. Small-α
+annealed frames remain unresolved at N = 10⁶.
+
+**(10) Lean statements for the slicing question (reviewer's earlier angle 3).** `prod_ratio_telescope`: slicing a box
+into nested slabs multiplies their relative masses back to the box's, so slicing is cost-neutral in mass.
+`exists_factor_ge_root`: one of r slabs carries a factor ≥ (1 + ε)^{1/r}. `exists_le_ratio` (mediant) with
+`paid_iff_increment` (a keep region of mass 1 − t and density 1 + δ is paid at C iff 1 ≤ (1 − t)(1 + δ)^C): some slab is
+paid at an exponent no larger than the whole box's, log(1/η)/log(1 + ε). Under per-direction pricing these slabs are new
+directions, so this is how a rank-r increment becomes r cheap steps, with the same total volume.
+
+**(11) Secondary target (a).** FullStep7 is not restated. What (7) adds: the half-core point exists in the frame's
+B_Γ(ρ/2) on every tested case, so the offset sandwich (`offBox_sandwich_*`, `offBox_card_two_mul_le`) applies without
+trimming. A centred slab already has the output shape of `WidthStepAt` with Λ = {γ} and θ = 1, but `WidthStepAt` asks for a
+uniform gain 1 + g, which a slab of gain κ/2 < g does not meet. The slab therefore needs its own step type in the
+mixed ledger rather than `WidthStepAt`.
+
+**(12) Prior art and dead ends.** The width-vector ledger, regular radii and density-increment accounting are standard
+(Bourgain; Sanders; Kelley–Meka; Bloom–Sisask). Per the reviewer, band-energy/index potentials, rank amortisation,
+Chang's bound and A − A increments are not pursued. The φ pile-up of §118 (8) is mostly the frame's own small-d 3APs.
+No new result is claimed.
+
+**Precise remaining gap.**
+* *(b), re-priced.* Show Σ_j b_j = O(K), where b_j is the extra old-width shrink at step j. By `mixed_budget`,
+  `sum_b_le_of_big_gain` and `slab_count_le_of_kappa` it suffices that on every step one of three holds: (i) a band
+  coefficient κ_rel ≳ u⁻⁴ on a new direction (a slab, b_j = 0); (ii) a KM increment on new directions with old widths
+  within a constant (b_j = O(1)); (iii) a big gain, b_j ≤ cℓ_j. The residual steps (none of the three) must number
+  O(K / log u). The generic floor κ_rel ≳ δα_F ≍ 2^{−u} does not reach (i).
+* *(a).* A slab step type in the mixed ledger, and FullStep7 restated for offset frames with the half-core point
+  taken from B_Γ(ρ/2).
+* *Formal wiring.* `mixed_total` is bookkeeping; it is not yet connected to `card_lt_of_widthStepAt`.
+
+No improvement is claimed.

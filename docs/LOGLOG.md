@@ -1079,6 +1079,16 @@ now in Lean too. The numbers show that three-term progressions inside a frame al
 wave alone cannot explain the missing progressions, and that the off-centre strips that lacked a central point can be
 fixed by trimming, at the price of about half the strip. No improvement is claimed.
 
+*Round 59 (BJ §119).* A reviewer pointed out that we had been charging the cheap strip steps too much. In the
+version of the proof that tracks each direction's width separately, cutting a strip adds one new direction and leaves
+all the old widths alone, so its only real cost is that the number of directions grows. That makes a much smaller
+wave enough: about one over the fourth power of the main parameter instead of a fixed 0.1, and on Behrend's sets the
+waves are big enough by this measure. Lean now has this bookkeeping. The real target becomes: the total extra
+shrinking of old widths over the whole run must stay proportional to the number of steps. Tests that fit on one half
+of the data and check on the other show that the gains in our test sets are real, not noise, and come mostly from a
+single direction. The missing piece is a proof that, apart from a few steps, every step has either such a wave, a gain
+that needs no extra shrinking, or a gain big enough to pay for its own shrinking. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1125,6 +1135,8 @@ fixed by trimming, at the price of about half the strip. No improvement is claim
 | X40 | BJ §112–§115 (rounds 52–55), PATHS_FORWARD 4bb–4be | The target "F(H) ≤ (½ − c)μ(H)" is the C₀ = 2, λ₀ = 1 convention. At any fixed C₀ a slab of mass t is paid iff q ≤ q*(t, C₀) = (1 − (1 − t)^{(C₀−1)/C₀})/t (0.69 at C₀ = 3, 0.77 at C₀ = 4, t = 0.2), as round 51's `lower_of_unpaid_compl` already implied. | BJ §116 (1) |
 | X41 | BJ §116 (3) and gap (round 56), PATHS_FORWARD 4bf, Page round-56 section | "Off-centre slabs need translate averaging, which reintroduces the κ/d shrink" assumed the next step needs a centred frame. The KM chain uses no frame symmetry (BJ §117 (1)); an offset box has the closure, difference, regularity and volume properties the chain uses (`OffsetSlab.lean`), so off-centre slabs can be carried directly after a refactor of the chain. The R16 cost is not forced. Round 56's an20x figure at 10⁶ (1 seed) now holds on 3 seeds (0.902–0.910). | BJ §117 (1)–(2), (9) |
 | X42 | BJ §116 (gap), §117 (6) | "κ ≍ α generically" stated a worst-case bound as a scaling. κ is the relative coefficient; the general lower bound is Roth's κ_rel ≳ δα_F (deficit spread over ≍ 1/α_F frequencies). It is not an observed law: on shells at N = 10⁶ κ_rel rises as α falls (0.024 → 0.12). The conclusion (no constant κ₀ in general) stands. | BJ §118 (1)–(2), (6) |
+| X43 | BJ §117 (6) and gap (b), §118 (4) and gap (b), PATHS_FORWARD 4bg–4bh, Page rounds 57–58 | The coefficient threshold κ₀ ≈ 0.1 at C₀ = 3, and "Behrend spheres must fit in the exceptional budget", priced a slab in the single-radius ledger, where C₀ shrinks all D directions. In the width-vector ledger a slab adds one direction with θ = 1 and never charges old widths; it is limited by rank, and κ_rel ≳ u⁻⁴ suffices. Behrend's κ ≍ 1/k ≍ 1/u is then cheap. The gap is Σ_j b_j = O(K) for the extra old-width shrinks. (Reviewer, round 59.) | BJ §119 (1), (3) |
+| X44 | BJ §118 (9), PATHS_FORWARD 4bh, Page round-58 section | "Half-core failures are repairable but at about half the slab's mass" used a core of mass 0.002–0.02. With the frame's own B_Γ(ρ/2) (mass 0.44–0.47) the strict test fails in 0 of 36 cases (1 of 36 at ρ/4), so no trimming is needed. | BJ §119 (7) |
 
 ---
 
