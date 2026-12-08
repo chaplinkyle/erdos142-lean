@@ -14359,3 +14359,140 @@ S/N = 0.072:
   O(1) slabs per frame.
 
 No improvement is claimed.
+
+## §118. Round 58: κ is the relative coefficient, and its only general lower bound is Roth's κ_rel ≳ δα; Kelley–Meka supplies κ_rel ≥ ε/W only through the Wiener norm W of its box, so the hybrid dichotomy is by box rank, not by KM cost; offset-frame halving and doubling in Lean; the joint (γx, γd) law is far from independent; half-core failures are repairable but not cheaply
+
+*Lean.* Floor 1531 → 1540. New file `KelleyMeka/OffsetFrame.lean` (9 theorems), imported after `OffsetSlab`:
+`offBox_double`, `midpoint_mem`, `offBox_card_two_mul_le`, `offBox_shift_overlap`, `pow_le_of_bernoulli`,
+`paid_of_depth`, `paid_of_coeff`, `paid_of_box_increment`, `coeff_or_wiener_large`. Commits c9f9533 (8 theorems) and
+a65267e (`coeff_or_wiener_large`).
+
+Numerics (uncommitted, `scratch/r58/`): `n8.py` (κ in both normalisations against α, with matched random controls and
+rank-1/2/3 box increments at mass ≥ 0.2), N = 10⁶ + 3, shells (k = 4, width 0.3) and annealed sets (budget scaled with N)
+at α = 0.05, 0.025, 0.0125, seeds 1–3, plus random sets at α = 0.025; `n9.py` (joint law of (γx, γd) over
+frame-weighted 3APs on a 32 × 32 grid, 3·10⁶ samples), an10 and an20x at 3·10⁵ (seeds 1–3), sh10 at 10⁶ (seeds 1–2);
+`n10.py` (trimming repair of strict half-core failures), an10 and an20x at 3·10⁵, seeds 1–3, top 6 frequencies, core
+masses 0.002, 0.02, 0.25. η₀ = 0.2 and C₀ = 3 throughout (q*(0.2, 3) = 0.691).
+
+**(1) Normalisation (settled).** Every κ in §112–§117 and in the Lean statements is *relative*: the set's phase law
+F = μ·1_A / Σμ·1_A is normalised to total mass 1, like the frame's law μ, and κ = |F̂(γ) − μ̂(γ)|. The absolute
+coefficient is κ_abs = α_F·κ_rel, where α_F is A's density on the frame. `paid_of_coeff` is stated in the relative
+normalisation (Σf = Σm), so its threshold C₀ ≥ 2/κ is C₀ ≥ 2/κ_rel.
+
+**(2) What is generically available (derivation, standard).** If F's relative 3AP count is Λ(F) ≤ (1 − δ)Λ(μ), the
+Roth/Fourier step bounds |Λ(F) − Λ(μ)| by about 3·max_band|F̂ − μ̂|·‖F‖₂², and ‖F‖₂² ≤ 1/(α_F S) on a frame of size S
+with Λ(μ) ≍ 1/S. So κ_rel ≳ δα_F/3 (frame-regularity constants suppressed). This is the only general lower bound, and it
+is a *worst case*: the deficit can spread over ≍ 1/α_F band frequencies. So "κ ≍ α generically" (§116, §117 (6))
+should read "the general lower bound is κ_rel ≳ δα_F"; this is erratum X42. A constant κ₀ ≈ 0.1 is out of reach of
+this bound once α_F < 0.3/δ.
+
+**(3) What Kelley–Meka supplies (Lean for the transfer, derivation for KM).** KM gives a constant relative increment ε
+(F/m − 1 ≥ ε on a sub-box) on a Bohr set of rank r = polylog(1/α). A soft box is a product of r soft arcs, whose Wiener
+norm is W ≤ 2.41^r (`wiener_prod`). `paid_of_box_increment`: the increment ε against a box of Wiener norm W yields a band
+coefficient with κ_rel ≥ ε/W, hence a paid slab at C₀ ≥ 2W/ε. At r = polylog(1/α) this is κ_rel ≥ exp(−polylog(1/α)),
+far below even the Roth bound. So the KM increment does not by itself supply a constant κ.
+
+**(4) The dichotomy, formalised.** `coeff_or_wiener_large`: if ε ≤ ‖Σ c_j a_j‖, then either some a_j has norm ≥ κ, or
+ε ≤ κ·Σ‖c_j‖. Combined with (3):
+* *either* some band coefficient has κ_rel ≥ κ, and `paid_of_coeff` gives a paid slab at C₀ = ⌈2/κ⌉ (a rank +1 step);
+* *or* every coefficient is below κ, and then every box carrying an increment ε has Wiener norm ≥ ε/κ, so rank
+  r ≥ log(ε/κ)/log 2.41.
+* The second branch is not "KM is cheap". It says the increment cannot live on a box of rank below log(ε/κ)/log 2.41,
+  and KM's polylog rank satisfies that with room to spare. So the either/or is true but does not bound the number of
+  costly steps. The question it isolates is whether KM's increment can be found on a box of *bounded* rank on all but
+  R = O(K / log log u) steps (§114).
+
+**(5) Paid-slab arithmetic (Lean).** `pow_le_of_bernoulli`: (1 − t)^{C−1} ≤ (1 − (1 − 1/C)t)^C for 0 ≤ t < 1 and C ≥ 1,
+by Bernoulli applied to 1 + t/(C(1 − t)). So q*(t, C) ≥ 1 − 1/C for every t, which §116 (1) used numerically.
+`paid_of_depth` is the monotone form. `paid_of_coeff`: the deficit region D = {f < m} of a coefficient κ is paid at
+every C ≥ 2/κ (via `deficit_region_of_coeff`, F(D) ≤ t − κ/2 ≤ (1 − 1/C)t because t ≤ 1).
+
+**(6) κ_rel against α (numerics, N = 10⁶).** Top band coefficient, with the matched random control R (same density on
+the same frame):
+
+| family, α | seeds | α_F | κ_rel(A) | κ_rel/α_F | κ_rel(R) | A/R | depth at η = 0.2 (A / R) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| sh, 0.05 | 3 | 0.131 | 0.022–0.025 | 0.17–0.19 | 0.018–0.032 | 0.75–1.39 | 0.07–0.08 / 0.04–0.11 |
+| sh, 0.025 | 3 | 0.088–0.090 | 0.058–0.065 | 0.66–0.74 | 0.030–0.042 | 1.46–1.99 | 0.18–0.25 / 0.09–0.11 |
+| sh, 0.0125 | 3 | 0.057 | 0.119–0.124 | 2.07–2.20 | 0.042–0.049 | 2.44–2.95 | 0.34–0.38 / 0.15–0.18 |
+| an, 0.05 | 3 | 0.12–0.21 | 0.08–0.20 | 0.45–1.66 | 0.030–0.064 | 1.5–6.5 | 0.45–0.51 / 0.13–0.24 |
+| an, 0.025 | 1 usable | 0.086 | 0.098 | 1.13 | 0.036 | 2.71 | 0.41 / 0.22 |
+| an, 0.0125 | 1 usable | 0.055 | 0.166 | 3.01 | 0.143 | 1.16 | 0.49 / 0.43 |
+
+* On shells κ_rel *grows* as α falls (0.024 → 0.061 → 0.12), so κ_rel is not proportional to α_F there; κ_rel/α_F goes
+  from 0.18 to 2.1. At α = 0.05 the shell band coefficient is at the control level (A/R ≈ 1) and near the Roth floor of
+  (2) (δ/3 ≈ 0.1), although the set is depleted (relative deficit 0.29).
+* Annealed sets at N = 10⁶ and small α are poorly resolved: at α = 0.0125 two seeds give no band frame and the third
+  has a control as large as A (A/R = 1.16); at α = 0.025 two seeds give degenerate frames (S = 142, 170). These rows are
+  not usable evidence either way.
+* Random sets at α = 0.025: no band frame (both seeds), as expected.
+* So the data neither show κ_rel ≍ α nor establish a constant κ_rel as α → 0. On the one family with a clean signal
+  (shells), κ_rel rises as α falls, which is the favourable direction but is a property of the construction.
+
+**(7) Rank-r box increments (numerics, inconclusive).** Best boxes of rank 1, 2, 3 on the top-3 frequencies, mass
+≥ 0.2, increment F/m − 1:
+* A: 0.03–0.55 (rank 1), 0.05–0.68 (rank 2), 0.05–0.82 (rank 3).
+* Controls R: 0.06–0.51, 0.08–0.64, 0.09–0.70 on the resolved frames (up to 3.8 on degenerate frames).
+* The arc search fits noise about as well as signal at this size, so these figures cannot test whether KM's increment
+  sits on a low-rank box. A test needs a held-out estimate (fit the arcs on half the frame, measure on the other).
+
+**(8) Joint (γx, γd) law (numerics; the R56–R57 leftover).** For the top-3 frequencies, θ = γx and φ = γd over
+3APs (x, x + d, x + 2d) weighted by μ(x)μ(x + d)μ(x + 2d):
+* The law is far from a product: TV(J, θ-marginal ⊗ φ-marginal) = 0.22–0.36. φ is far from uniform: TV(φ, uniform) =
+  0.12–0.45, and P(|φ| ≤ 1/32 turn) = 0.14–0.26 against 0.094 for uniform φ. The figures depend on the frame and the
+  frequency, and are nearly identical across families on comparable frames. Frame differences have γd near 0.
+* Phase-only prediction r = Σ J(θ, φ)ρ(θ)ρ(θ + φ)ρ(θ + 2φ), with ρ the relative density per phase bin, against the
+  actual Λ(F)/Λ(μ):
+  * an10: actual 0.62–0.95, predicted 1.08–1.32;
+  * an20x: actual 1.07–1.13, predicted 1.23–1.40;
+  * sh10: actual 0.90, predicted 0.98.
+  * With φ replaced by a uniform, independent φ (the D3-type model): 0.53–0.98.
+* So with the true joint law a single band coordinate predicts *no* 3AP deficit (by Jensen, as φ concentrates at 0), and
+  the independent-φ model overstates the single-phase deficit. The deficit is not carried by one phase coordinate. This
+  agrees with §115 ("phase-law information alone cannot force a paid slab"), now with the actual joint law.
+* The an20x sets are not 3AP-poor relative to their own frames (actual > 1), although they are depleted globally.
+
+**(9) Half-core repair by trimming (numerics).** Strict failures (no core point in the central half of the kept arc)
+among 18 top-6 cases per family, and the cheapest trim of the deficit arc (from either end, keeping the largest mass)
+that restores a core point:
+
+| family | core mass | failures | Δt (sorted) | paid at C₀ = 3 after trim |
+| --- | --- | --- | --- | --- |
+| an10 | 0.002 | 5 | 0.037, 0.060, 0.101, 0.127, 0.163 | 4 / 5 |
+| an10 | 0.02 | 4 | 0.021, 0.043, 0.090, 0.112 | 3 / 4 |
+| an20x | 0.002 | 8 | 0.037, 0.055, 0.097, 0.098, 0.122, 0.126, 0.127, 0.170 | 8 / 8 |
+| an20x | 0.02 | 6 | 0.021, 0.021, 0.085, 0.089, 0.090, 0.153 | 6 / 6 |
+| both | 0.25 | 0 | — | — |
+
+* Every failure is repairable, and 21 of 23 repaired slabs are still paid at C₀ = 3. The two that are not (an10 seed 3,
+  g = 48100) had margin only +0.013 before trimming.
+* The cost is not slight: the median Δt is ≈ 0.09–0.10 out of t ≈ 0.20, so the typical repaired slab has about half
+  the mass, and the gain per slab falls accordingly. Only 4 of 23 repairs cost Δt ≤ 0.04.
+* With core mass 0.25 the strict test never fails. The sandwich needs a point of B_Γ(ρ/2), which is between these
+  extremes; the frame's mass in B_Γ(ρ/2) was not measured.
+
+**(10) Offset-frame refactor started (Lean).** For K = offBox Γ c w:
+* doubling of points: `offBox_double`, x ∈ K(c, w) ⇒ 2x ∈ K(c², 2w) when ‖c_γ‖ ≤ 1;
+* halving: `midpoint_mem`. If σ_γ is a character with σ_γ(z + z) = γ(z) (a half of γ, which exists when |G| is odd)
+  and x, y lie in the offset box of the halves with centres c, then any m with m + m = x + y has ‖γm − c_γ²‖ ≤ 2w_γ;
+* doubling of volume: `offBox_card_two_mul_le`. A half-core point x⋆ ∈ K(c, w/2) gives
+  |K(c, 2w)| ≤ 81^{3|Γ|}|K(c, w)|, via the sandwich and three applications of `card_bohrW_two_mul_le`;
+* regularity transfer: `offBox_shift_overlap`, the offset form of `RelativeStep2.sum_indR_mul_indR_add_ge`.
+* Together with §117's `offBox_add_mem`, `offBox_sub_mem` and the sandwich, every frame property listed in §117 (1)
+  now has an offset-box version in Lean, *conditional on a half-core point* for the doubling and volume bounds. The
+  chain itself (FullStep7) is not yet restated; that is the next mechanical step.
+
+**(11) Prior art.** The relative/absolute distinction, the Roth bound in (2), and the Wiener-norm transfer in (3) are
+standard (Roth; Bourgain; Kelley–Meka; Bloom–Sisask). No new result is claimed.
+
+**Precise remaining gap.**
+* *(a) Refactor.* Restate FullStep7 for offset width-vector frames using (10); the half-core point must be supplied,
+  either by trimming as in (9) (a cost of about half the slab's mass in typical deep annealed cases) or by measuring
+  the frame's mass in B_Γ(ρ/2).
+* *(b) Analytic.* By (4), it is enough to show that on all but R = O(K / log log u) steps, either a band coefficient
+  has κ_rel ≥ κ₀ ≈ 0.1 or the KM increment sits on a box of rank ≤ log(ε/κ₀)/log 2.41 + O(1). Neither is proved. The
+  general lower bound is κ_rel ≳ δα_F (2). On Behrend spheres κ ≈ 1/k at every step (§116 (4)) and no bounded-rank
+  increment has been exhibited, so those steps must fit in the exceptional budget R; whether they can is open.
+* *(c) Regularity.* Unchanged from §117: the new-direction shift width must be 1/poly(u).
+
+No improvement is claimed.

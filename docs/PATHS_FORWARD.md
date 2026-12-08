@@ -1339,6 +1339,28 @@ step for Bohr systems with radius vectors.
 *Next.* Refactor the KM chain to an abstract frame interface; prove κ_γ ≥ κ₀ with a small higher-harmonic tail on all
 but R steps; build a faithful KM proxy.
 
+### 4bh. κ normalisation settled; coefficient-or-rank dichotomy; offset-frame halving and doubling (round 58, BJ §118)
+
+*Status.*
+* *Normalisation.* κ is relative (A's phase law normalised to mass 1); κ_abs = α_F·κ_rel, and the paid threshold is
+  C₀ ≥ 2/κ_rel. The only general lower bound is Roth's κ_rel ≳ δα_F, a worst case (erratum X42 qualifies "κ ≍ α
+  generically").
+* *KM.* A relative increment ε on a box of Wiener norm W gives κ_rel ≥ ε/W (`paid_of_box_increment`); at KM's polylog
+  rank this is exp(−polylog), so KM does not supply a constant κ.
+* *Dichotomy (Lean).* `coeff_or_wiener_large` with `paid_of_coeff`: either some κ_rel ≥ κ (paid at C₀ = ⌈2/κ⌉) or
+  every increment box has rank ≥ log(ε/κ)/log 2.41. True but weak: it does not bound the costly steps.
+* *Arithmetic (Lean).* `pow_le_of_bernoulli` (q* ≥ 1 − 1/C₀ for every t), `paid_of_depth`.
+* *Offset frames (Lean).* `offBox_double`, `midpoint_mem` (halving), `offBox_card_two_mul_le` (volume doubling from a
+  half-core point), `offBox_shift_overlap`; every frame property the chain uses now has an offset version, conditional
+  on a half-core point.
+* *Numerics.* On shells at N = 10⁶, κ_rel rises as α falls (0.024 → 0.061 → 0.12 at α = 0.05, 0.025, 0.0125); annealed
+  sets at small α are unresolved. Rank-r box increments do not separate A from controls. The joint (γx, γd) law is far
+  from a product, and with it a single band coordinate predicts no 3AP deficit. Half-core failures are all repairable
+  by trimming, 21/23 still paid at C₀ = 3, but at a median cost of about half the slab's mass.
+
+*Next.* Restate FullStep7 for offset frames; measure the frame mass in B_Γ(ρ/2); held-out estimates of box
+increments; attack the bounded-rank branch of the dichotomy.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

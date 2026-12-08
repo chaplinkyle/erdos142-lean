@@ -1070,6 +1070,15 @@ Lean. The numbers suggest the boxes stay nearly as regular as the frame they cam
 half-circle is always short by at least half the size of the first wave pattern. The missing pieces are the rewrite and
 a proof that the first wave pattern stays large on almost every step. No improvement is claimed.
 
+*Round 58 (BJ §118).* The size of the "first wave pattern" is measured relative to the set's own density, and the
+only bound that always holds for it is proportional to the density, which is too weak. The Kelley–Meka step does not
+fix this on its own: its gain lives on a box with very many directions, and spreading it over so many directions makes
+each single wave tiny. A new Lean lemma makes the trade-off exact: either one wave is large, which pays for a strip,
+or the gain needs a box with many directions. The basic geometry of off-centre boxes (halving, doubling, regularity) is
+now in Lean too. The numbers show that three-term progressions inside a frame almost never wrap around a wave, so one
+wave alone cannot explain the missing progressions, and that the off-centre strips that lacked a central point can be
+fixed by trimming, at the price of about half the strip. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1115,6 +1124,7 @@ a proof that the first wave pattern stays large on almost every step. No improve
 | X39 | BJ §115 (9) and gap (round 55), PATHS_FORWARD 4be | "c declines on annealed α = 0.2 (+0.26 → −0.14)" was measured with a fixed annealing budget. With the budget scaled with N the best depth at η = 0.2 is 0.878 at 3·10⁵ (3 seeds) and 0.910 at 10⁶ (1 seed), against 0.606 and 0.392. Λ/α³ and n_half are stable in N. The decline is largely an artefact, not evidence of a counterexample; N-trend claims on annealed sets are withdrawn. | BJ §116 (13) |
 | X40 | BJ §112–§115 (rounds 52–55), PATHS_FORWARD 4bb–4be | The target "F(H) ≤ (½ − c)μ(H)" is the C₀ = 2, λ₀ = 1 convention. At any fixed C₀ a slab of mass t is paid iff q ≤ q*(t, C₀) = (1 − (1 − t)^{(C₀−1)/C₀})/t (0.69 at C₀ = 3, 0.77 at C₀ = 4, t = 0.2), as round 51's `lower_of_unpaid_compl` already implied. | BJ §116 (1) |
 | X41 | BJ §116 (3) and gap (round 56), PATHS_FORWARD 4bf, Page round-56 section | "Off-centre slabs need translate averaging, which reintroduces the κ/d shrink" assumed the next step needs a centred frame. The KM chain uses no frame symmetry (BJ §117 (1)); an offset box has the closure, difference, regularity and volume properties the chain uses (`OffsetSlab.lean`), so off-centre slabs can be carried directly after a refactor of the chain. The R16 cost is not forced. Round 56's an20x figure at 10⁶ (1 seed) now holds on 3 seeds (0.902–0.910). | BJ §117 (1)–(2), (9) |
+| X42 | BJ §116 (gap), §117 (6) | "κ ≍ α generically" stated a worst-case bound as a scaling. κ is the relative coefficient; the general lower bound is Roth's κ_rel ≳ δα_F (deficit spread over ≍ 1/α_F frequencies). It is not an observed law: on shells at N = 10⁶ κ_rel rises as α falls (0.024 → 0.12). The conclusion (no constant κ₀ in general) stands. | BJ §118 (1)–(2), (6) |
 
 ---
 
