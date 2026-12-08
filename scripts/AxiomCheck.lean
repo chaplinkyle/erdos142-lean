@@ -1786,3 +1786,15 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.OffsetFrame.paid_of_coeff
 #print axioms Erdos142Lean.KelleyMeka.OffsetFrame.paid_of_box_increment
 #print axioms Erdos142Lean.KelleyMeka.OffsetFrame.coeff_or_wiener_large
+#print axioms Erdos142Lean.KelleyMeka.Amortise.card_costly_mul_le
+#print axioms Erdos142Lean.KelleyMeka.Amortise.costly_card_mul_le
+#print axioms Erdos142Lean.KelleyMeka.Amortise.paid_iff_increment
+#print axioms Erdos142Lean.KelleyMeka.Amortise.exists_le_ratio
+#print axioms Erdos142Lean.KelleyMeka.Amortise.prod_ratio_telescope
+#print axioms Erdos142Lean.KelleyMeka.Amortise.exists_factor_ge_root
+#print axioms Erdos142Lean.KelleyMeka.Amortise.mixed_total
+#print axioms Erdos142Lean.KelleyMeka.Amortise.mixed_budget
+#print axioms Erdos142Lean.KelleyMeka.Amortise.slab_keep_gain
+#print axioms Erdos142Lean.KelleyMeka.Amortise.slab_count_le_of_kappa
+#print axioms Erdos142Lean.KelleyMeka.Amortise.slab_paid_shrink
+#print axioms Erdos142Lean.KelleyMeka.Amortise.sum_b_le_of_big_gain
