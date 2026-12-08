@@ -1785,3 +1785,4 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.OffsetFrame.paid_of_depth
 #print axioms Erdos142Lean.KelleyMeka.OffsetFrame.paid_of_coeff
 #print axioms Erdos142Lean.KelleyMeka.OffsetFrame.paid_of_box_increment
+#print axioms Erdos142Lean.KelleyMeka.OffsetFrame.coeff_or_wiener_large

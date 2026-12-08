@@ -27,7 +27,9 @@ exponent `C₀ ≥ 2/κ`:
 * `paid_of_depth`: a slab holding `s ≤ (1 - 1/C) t` of a share `t < 1` is paid;
 * `paid_of_coeff`: `D = {f < m}` is paid at every `C ≥ 2/κ`;
 * `paid_of_box_increment`: a relative increment `ε` against a soft box of Wiener norm `≤ W` gives
-  a coefficient `≥ ε / W`, hence a paid slab at `C ≥ 2W/ε`.
+  a coefficient `≥ ε / W`, hence a paid slab at `C ≥ 2W/ε`;
+* `coeff_or_wiener_large`: either some coefficient is `≥ κ`, or `ε ≤ κ ·` (the box's Wiener
+  norm) (the rank branch).
 -/
 
 namespace Erdos142Lean.KelleyMeka.OffsetFrame
@@ -181,4 +183,23 @@ theorem paid_of_box_increment {κ' : Type*} (J : Finset κ') (c a : κ' → ℂ)
   have ha : 0 < ‖a j‖ := lt_of_lt_of_le (by positivity) hεW
   refine ⟨j, hj, hεW, ?_⟩
   rw [div_le_div_iff₀ ha hε]; nlinarith
+
+/-- The rank dichotomy behind §118: a relative increment `ε` against a soft box with coefficients
+`c` (Wiener norm `Σ‖c j‖`) either exhibits a coefficient `≥ κ` (hence a paid slab at
+`C ≥ 2/κ`, `paid_of_coeff`), or forces `ε ≤ κ · (Wiener norm)`. For a product of `r` soft
+arcs the norm is at most `2.41^r`, so the second branch forces rank `r ≥ log(ε/κ) / log 2.41`. -/
+theorem coeff_or_wiener_large {κ' : Type*} (J : Finset κ') (c a : κ' → ℂ) {ε κ : ℝ}
+    (h : ε ≤ ‖∑ j ∈ J, c j * a j‖) :
+    (∃ j ∈ J, κ ≤ ‖a j‖) ∨ ε ≤ κ * ∑ j ∈ J, ‖c j‖ := by
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨hsmall, hW⟩ := hcon
+  have : ‖∑ j ∈ J, c j * a j‖ ≤ κ * ∑ j ∈ J, ‖c j‖ := by
+    calc ‖∑ j ∈ J, c j * a j‖ ≤ ∑ j ∈ J, ‖c j‖ * ‖a j‖ :=
+          (norm_sum_le _ _).trans (le_of_eq (sum_congr rfl fun i _ => norm_mul _ _))
+      _ ≤ ∑ j ∈ J, ‖c j‖ * κ :=
+          sum_le_sum fun j hj => mul_le_mul_of_nonneg_left (hsmall j hj).le (norm_nonneg _)
+      _ = κ * ∑ j ∈ J, ‖c j‖ := by rw [← sum_mul, mul_comm]
+  linarith
+
 end Erdos142Lean.KelleyMeka.OffsetFrame
