@@ -1503,6 +1503,21 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
 - Audit of JLLOS: corners in general groups use Bohr sets (§§6–7), so this is not a Bohr-free route (killed).
 - Next: constant radius ratio per unit of log σ inside Raghavan's Proposition 4.2 framework.
 
+### 4bq. Raghavan's Prop. 4.2 factor by factor; only iterated sifting scales with the gain; the radius ledger (round 67, BJ §127)
+
+- Lean: `RadiusLedger` (`card_calls_le`, `radius_budget`, `log_volume_le`, `card_lt_of_unit_cost` via
+  `card_lt_of_box_slab`). Per-call cost a·log σ + b gives a total of (a + b/g₀)ℒ, so the log log is absent iff a = O(1)
+  and b = O(g₀).
+- Raghavan's radius per call: F1 input nesting (A.8), F2 Hölder lifting (L4.4), F3 iterated sifting (L4.5/4.8,
+  (c/2d)^{O(log σ′)}, the only gain-proportional term), F4 Croot–Sisask window (Thm 4.9), F5 local Chang (L4.10,
+  ν/(d²ℒ⁴), the only 1/ℒ). F6 (passing back to a translate) costs nothing.
+- F5's ℒ also sits on the old frequencies: Sanders math/0605520 L4.12 uses auxiliary radius κδ/(2|Λ|), κ ≍ 1/d. So the
+  Chang split removes only the new-frequency half (kill test, done).
+- Constant-ratio window measured: |B_{1.25ρ}|/|B_ρ| = 1.25^d and |B_{2ρ}|/|B_ρ| ≈ 2^d (KILL at d ≥ 6); the slack 1/(4d) keeps
+  the ratio at 1.28 for every d.
+- No mechanism forces σ′ ≥ d^c: small-gain calls are the §120(3) / Path 5 count (restatement).
+- Next: L4.8 Case (2) as a constant-ratio increment (F3), and the frequency of Case (2) on our families.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

@@ -1156,6 +1156,14 @@ No improvement is claimed.
   right one.
 - The corners bound (JLLOS) also runs through Bohr sets in general groups.
 
+*Round 67 (BJ §127).*
+- Raghavan's per-increment radius (c/(2dℒ))^(O(log σ)) splits into five sub-steps. Only iterated sifting scales with
+  log σ; ℒ comes only from local Chang; every 1/d is a regularity or nesting slack.
+- Local Chang's ℒ also multiplies the old-frequency radius (Sanders' localised Rudin step). The new-frequency split
+  removes only half of it.
+- In Lean, `radius_budget` states the exact condition: O(1) log-radius per unit log-gain, plus per-call costs paid by
+  the minimum gain, gives O(ℒ) with no log log.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1220,6 +1228,8 @@ No improvement is claimed.
 | X58 | §125(2), first version: "the box costs exactly one KM narrowing and counts toward R" | This reads off the clause shape of `card_lt_of_mixed`; there is no Lean theorem for box steps. It is downgraded to an unwired reading. | BJ §125 (continued) |
 | X59 | §125 (continued) gap (i)–(iii) list: "dry frames at accessible sizes do not exist / T3 untested" | One dry frame exists (random-deletion, r = 6, α²\|K\| = 6.7). T3 there: PASS at c = ½, KILL at c = ¼. | BJ §126 (2) |
 | X60 | Raghavan arXiv:2603.27045: abstract says log log(N)^(−1), Theorem 1.4 says log log(N)^(−1/6) | We cite Theorem 1.4. | BJ §126 (3) |
+| X61 | LOGLOG round-66 note and BJ §126(3): "in ℤ the log log is exactly a radius loss (c/(dℒ))^(O(log σ)) per increment" | Only iterated sifting (F3) scales with log σ. The other factors (A.8 and Hölder nesting, Croot–Sisask window, local Chang ν/(d²ℒ⁴)) are fixed per call and are absorbed only because log σ ≥ log(1+2⁻¹²). | BJ §127 (1) |
+| X62 | Round-67 partner: "ℒ from Chang is removable by the split" | Sanders math/0605520 L4.12 takes auxiliary radius κδ/(2\|Λ\|), κ ≍ 1/d, so \|Λ\| ≍ ℒ(ξ) also multiplies the old-frequency radius. The split removes only the new-frequency part (§120's r), not the M inside J₀. | BJ §127 (2) |
 
 ---
 

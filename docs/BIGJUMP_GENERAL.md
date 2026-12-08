@@ -15483,3 +15483,139 @@ inside their step, or the exponent loss is a per-step polylog in disguise.
 were not reached in runs up to N ≈ 10⁷. No size estimate is claimed.
 
 No improvement or novelty is claimed.
+
+## §127. Round 67: Raghavan's Proposition 4.2 line by line; the radius cost is five sub-steps, one gain-proportional; the radius ledger in Lean
+
+Source: Raghavan, arXiv:2603.27045, §4 (Prop. 4.2, Lemmas 4.4–4.10, Thm 4.9, App. A.8), read in full. The sparring partner's F1–F5
+mapping was checked against the text and against the cited sources; it is recorded here with corrections. Every arXiv ID
+below was opened this round (abs page or the paper's own bibliography).
+
+**(1) The proof of Prop. 4.2, step by step, with its radius factor.** B has rank d and radius ρ; c = 1/(2¹³·100).
+`B′ ⊆_r B` means B′ = B_δ is regular with δ ∈ [r/2, r] (Def. 4.1).
+
+| step | where | what it does | radius factor | rank | source of the 1/d or 1/ℒ |
+|---|---|---|---|---|---|
+| F1 | Prop. 4.2 input; A.8 (= Schoen, arXiv:2310.09584, "On convex equations") | B¹ ⊆_{c/d} B, B² ⊆_{c/2d} B¹; either A has density ≥ (1−2⁻¹¹)α on translates of both, or an L^∞ increment σ = 1+2⁻¹² | (c/d)² | d | A.8 needs \|B\| ≥ (1−ε)\|B_{1+δ}\|, i.e. regularity: δ ≈ ε/d |
+| F2 | Lemma 4.4 (Hölder lifting, unbalancing via Bloom–Sisask L7) | 2·B² ⊆ B¹_{c/d}; B⁴ ⊆_{c/d} B³ ⊆_{c/d} 2·B²; ‖μ_A′∘μ_A′‖_{p(ν)} ≥ (1+2⁻⁵)μ(B¹)⁻¹, p = O(ℒ) | (c/d)² | d | μ_B ∗ μ_{B′} ≈ μ_B needs B′ ⊆ B_{c/d} (regularity) |
+| F3 | Lemmas 4.5, 4.8 (iterated sifting) | J = O(ℒ(σ′)) rounds; each round that hits Case (2) of L4.8 narrows by (c/2d)² or (c/2d)³; result B⁵ = B³_δ, δ = (c/2d)^{O(log σ′)}, B⁶ ⊆_{c/d} B⁵ | (c/2d)^{O(log σ′)} | d | each round puts A₂ in a narrower Bohr set than A₁ (needed later for F4); L4.8 Case (1) costs nothing when i = 1 and one c/d (the B^{2J} ⊆_{c/d} B^{2J−1} nesting) when i = 2 |
+| F4 | Thm 4.9 (= Schoen–Sisask arXiv:1408.2568 Thm 5.1, Croot–Sisask window) | B⁷ ⊆_{c/d} B⁶ so that \|A₂+B⁷\| ≤ 2\|B⁶\|, i.e. doubling K = α^{−O(ℒ)}; X ⊆ B⁷ of density ξ = exp(−O(k²ℒ⁴)) | c/d | d | the window must have small doubling against A₂'s frame |
+| F5 | Lemma 4.10 (= Schoen–Sisask Prop. 5.3 = Sanders, arXiv:math/0605520, Prop. 4.2, local Chang) | B⁸ annihilates Spec_{1/2}(X) to within ν | ν/(d² k² ℒ⁴) | d + O(k²ℒ⁴) | see (2): one 1/d from Sanders L3.5/L4.8(2), one 1/(d·\|Λ\|) from the L = 2\|Λ\| smoothing of L4.12 |
+| F6 | end of proof (passing back) | ‖μ_{B⁸} ∗ μ_A′‖_∞ ≥ (1−2⁻⁸)σ′μ(B¹)⁻¹: a translate of A′, hence of A, gains σ = (1−2⁻⁸)(1−2⁻¹¹)σ′ on B⁸ | 1 | — | none: an L^∞ average, no further narrowing |
+
+So the ratio per call is (c/d)^{O(1)} · (c/2d)^{O(log σ′)} · ν/(d²k²ℒ⁴). Since log σ ≥ log(1+2⁻¹²), Raghavan absorbs it into
+(c/(2dℒ))^{O(log σ)}. The partner's F1–F5 is confirmed, with two corrections: F3's (c/2d)² per round comes from L4.8 Case (2); Case (1) costs at most one c/d (when i = 2), and
+F5's ℒ is not confined to the new frequencies (item (2)). Candidate "passing from B+B′ back to B" (F6) costs nothing in
+radius. The 1/ℒ comes only from F5. Every 1/d is a regularity or nesting slack (F1, F2, F3, F4, and one of F5's two).
+Only F3 scales with the gain.
+
+*Map to §120 (exponents 4/20/14 of FullStep7).* F1/F2/F4 match J⁴ and J₁, J₂ inside J₀: regular radii at slack κ/(9D),
+20 log u + 10 log u. F5's new-frequency part matches r = 1/(1600M), 4 log u. F5's old-frequency |Λ| matches the M inside
+J₀ = 4J₁MJ₂, 4 log u on Γ₀. F3 has no FullStep7 analogue: KM's single sifting has fixed gain 1 + 1/2000, and Raghavan's
+iteration turns a fixed cost into one proportional to log σ′. Lean pieces: `ShrinkDissect` (`kmLamW7_eq_factors`,
+`LocalChangSplitAt`, `card_le_of_sum_le`), `card_lt_of_box_slab` (R66), and `RadiusLedger` (below).
+
+**(2) Partner item 1: is F5's ℒ only in the new-frequency containment?** *Kill criterion, stated in advance:* the split
+fails if ℒ(ξ) also multiplies a radius on the old frequencies Γ. Checked against Sanders math/0605520:
+- Prop. 4.2 there follows from L4.3 and L4.4. L4.8 gives δ′ ≫ min{η/|Λ|, η′ηδ/d}. Its part (1) puts η/|Λ| on the new
+  frequencies only. Its part (2) puts η′ηδ/d on Γ.
+- But L4.4 and L4.12 (localised Rudin) take dissociativity relative to an auxiliary Bohr set B(Γ, δ′) with
+  **δ′ = κδ/L, L = 2|Λ|, κ ≍ 1/d**. The L-fold smoothed measure β_{(1+κ)δ} ∗ β_{κδ/L}^{L} is what makes the Riesz-product
+  operator bounded on L² (Claim 1).
+- L4.3 is then applied with β′ = β_{δ′}, so the old-frequency radius is ≍ ηδ/(d²|Λ|). That is the d² ℒ(ξ) of Schoen–Sisask
+  Prop. 5.3, whose single radius ρ′ covers Γ ∪ Λ.
+
+**Result: KILLED** for the old-frequency part. The split (`LocalChangSplitAt`) removes the new-frequency ℒ (§120: 4 log u)
+but not the |Λ| in L4.12's smoothing (§120: the M in J₀). This agrees with §120's table. The ℓ² Chang variant is R15 (dead
+end; not retried). *New or restatement:* a new source-level identification of where the old-frequency ℒ comes from. The gap
+itself, "an old-frequency radius without the |Λ| factor", is a restatement of §120's J₀/M entry.
+
+**(3) Literature replacements per sub-step (≥ 3 each), each with a kill criterion stated in advance.**
+
+*F1/F2/F4 (regularity nesting δ ≈ c/d).* Kill criterion: KILL if the replacement still needs dilation ≲ 1/d, or a
+doubling K that grows exponentially in d.
+1. Sanders' smoothed Bohr measures (math/0605520 §2; math/0605522 §7.10). They are built on a regular B with error
+   (1 + O(κd)) (eq. (3)), so κ ≲ 1/d. **Killed.** There is no paper titled "Bohr sets without regularity" that we could
+   find. The nearest are these two, both IDs verified.
+2. Sanders, arXiv:1011.0104 ("On Roth's theorem on progressions"), C-regularity for |η| ≤ 1/(Cd). **Killed**, same reason.
+3. Croot–Łaba–Sisask, arXiv:1103.6000 (L^p almost periodicity), and Bloom arXiv:1405.5800. The window S needs
+   |A+S| ≤ K|A|. Taking window = frame (constant ratio) is tested numerically, see (4). **Killed:** K ≈ 2^d.
+4. Offset frames (X41/X44) plus slab and box (ours). These replace F1's alternative (2), the L^∞ increment, by a
+   constant-ratio slab increment at O(1) per unit log-gain (`card_lt_of_box_slab`, `card_lt_of_unit_cost`; R63 and §120(4)
+   held-out chains). **Survives for F1's increment branch only.** It does not touch F2 or F4, which need μ_B ∗ μ_{B′} ≈ μ_B
+   and small doubling. Restatement (R63–R66).
+
+*F3 (iterated sifting).* Kill criterion: KILL if the replacement still narrows by a 1/d slack per doubling of σ′.
+1. Bloom–Sisask arXiv:2309.02353 (Raghavan's [3]; ID from the bibliography). The iteration in L4.5 is theirs, with the
+   same narrowing per round. **Killed** for this purpose. Not audited line by line.
+2. L4.8 Case (1): no narrowing when ‖μ_A∘μ_A‖_{p(μ_{B²+t})} ≤ 8σ for every t. **Open, not tested:** how often Case (2)
+   occurs on our families. A numeric test needs a sifting implementation at p = O(ℒ); not done this round.
+3. A slab or box step in place of a Case (2) round: if the Case (2) concentration ‖·‖_{p(μ_{B²+t})} ≥ 8σ were turned into a
+   constant-ratio increment instead of a narrowing, F3's coefficient would be O(1). In Lean this is
+   `RadiusLedger.radius_budget` with a = O(1). No proof that Case (2) yields such a slab. Restatement of §125 gap (ii)
+   in Raghavan's terms.
+
+*F5 (local Chang).* Kill criterion: KILL if ℒ(ξ) still multiplies an old-frequency radius, or the rank cost rises.
+1. Bloom's Chang refinement, arXiv:1405.5800: rank ≪ η⁻¹ log(1/α) for a large part of Spec_η instead of η⁻². Here
+   η = 1/2 is fixed, so nothing changes. **Killed.**
+2. `LocalChangSplitAt` (ours): see (2). **Killed** for the old-frequency |Λ|.
+3. ℓ² Chang (R15): dead end, not retried.
+4. Christ–Iliopoulou, arXiv:1808.08368 (verified: "Inequalities of Riesz–Sobolev type for compact connected Abelian
+   groups"). It has no statement about Bohr radii. **Not applicable** (partner concurs: R38 direction).
+
+**(4) Numeric test (pre-stated kill): constant-ratio window.** `scratch/r67/reg.py` uses N = 20 000 003 and random rank-d
+Bohr sets with |B| ≈ 2·10⁴, 3 seeds, medians. *Kill criterion for "a constant-ratio window keeps the Croot–Sisask doubling
+O(1)":* KILL if log₂(|B_{1.25ρ}|/|B_ρ|) ≥ 0.25d for some d ≥ 6.
+
+| d | \|B_{(1+1/4d)ρ}\|/\|B_ρ\| | \|B_{1.25ρ}\|/\|B_ρ\| (1.25^d) | \|B_{2ρ}\|/\|B_ρ\| (2^d) | verdict |
+|---|---|---|---|---|
+| 2 | 1.266 | 1.562 (1.56) | 4.0 (4) | pass |
+| 4 | 1.275 | 2.443 (2.44) | 16.0 (16) | pass |
+| 6 | 1.280 | 3.824 (3.81) | 64.2 (64) | KILL |
+| 8 | 1.282 | 5.975 (5.96) | 256.5 (256) | KILL |
+| 10 | 1.275 | 9.288 (9.31) | 997.9 (1024) | KILL |
+| 12 | 1.284 | 14.647 (14.55) | (capped at 2ρ = ½) | KILL |
+
+The ratio at slack 1/(4d) stays at ≈ e^{1/4} = 1.284 for every d. At constant ratio it is (1.25)^d, and doubling is 2^d. So
+F4 with B⁷ = B⁶ would have log K ≈ d. Then ℒ(ξ) ≈ ℒ·d and the rank grows by O(k²ℒ·d) per call (partner's hand
+calculation, now numerically grounded): **worse.** F1/F2/F4 are intrinsic to regular-Bohr-set arguments at this level.
+*New or restatement:* a restatement (R60 §120(5) and the R3 `sum_log_inv_ge_of_sum_le`), now measured directly.
+
+**(5) Lean (`RadiusLedger.lean`, floor 1605 → 1609).**
+- `card_calls_le`: log-gains g_j ≥ g₀ > 0 with Σ g_j ≤ U give #calls ≤ U/g₀.
+- `radius_budget`: per-call log-radius cost c_j ≤ a·g_j + b gives Σ c_j ≤ (a + b/g₀)·U.
+- `log_volume_le`: the same, times the rank bound D.
+- `card_lt_of_unit_cost`, via `card_lt_of_box_slab`: if every slab step of gain ≥ 1 + κmin loses volume
+  ≤ exp(κmin K/2), the same-rank term of the card bound is K·log(1/α).
+
+Instantiation: Raghavan has a ≍ log(2d/c) (F3) and b ≍ log(d/c) + log(d²ℒ⁴/ν) (F1, F2, F4, F5), with
+g₀ = log(1+2⁻¹²) and U = ℒ, so Σ c_j = O(ℒ log(dℒ)) = O(ℒ log ℒ), which is Thm 1.4's radius. The reduction in Lean reads:
+**if every sub-step costs O(1) in log-radius per unit log-gain (a = O(1), b = O(g₀)), the total is O(ℒ) and the log log is
+absent.** By (2)–(4), F1/F2/F4 and F5's old-frequency part are the obstacles to b = O(g₀), and F3 is the obstacle to
+a = O(1). The partner's suggested lemma ("window = frame forces K ≥ 2^d for boxes") was **not** formalised; (4) grounds it
+numerically only.
+
+**(6) Partner item 3: small-gain steps.** *Kill test:* is there any mechanism in Prop. 4.2, L4.5 or Thm 1.4 forcing
+σ′ ≥ d^c unless a cheap alternative holds? **Result: none.** A.8's increment branch returns σ = 1 + 2⁻¹², and L4.4 Case (2)
+returns σ = 2(1−2⁻¹¹). L4.5 gives σ′ ∈ [1+2⁻⁷, α⁻¹] with no lower bound in d. The Remark at the end of §3 notes only that σ
+"can be much greater" in some cases. So small-gain calls pay the per-call b ≈ log(dℒ) at gain ≈ 2⁻¹²; b/g₀ ≈ 2¹² log(dℒ).
+This is the §120(3) count (Σ b_j = O(K) ⟺ #small steps = O(K/log u)), i.e. Path 5's moment ladder. **Restatement.** The
+partner's Salem–Spencer data (κ_A 0.84–0.86 against null 0.36–0.43, k = 12, r = 0..8) is theirs and not re-run here.
+
+**(7) Circling flag, answered honestly.** Prop. 4.2 confirms §120. ℒ enters from local Chang. The split removes only its
+new-frequency half; the old-frequency |Λ| in Sanders' L4.12 smoothing remains, which is a correction to the partner's
+"removable by the split". The 1/d slacks come from regularity and are intrinsic at constant ratio (measured). What this
+round adds is precise rather than new: a source-level location of every factor; F3 identified as the only gain-proportional
+term, with its (c/2d)² paid in L4.8's Case (2) rounds; and the radius ledger in Lean, which states the exact sufficient condition.
+
+**(8) Gaps after round 67, with new or restatement:**
+- (i) **F3 coefficient.** Turn L4.8 Case (2) concentration into a constant-ratio increment instead of a (c/2d)² narrowing.
+  Restatement of §125(ii) in Raghavan's terms.
+- (ii) **Per-call fixed cost b.** F1/F2/F4 regularity plus F5's old-frequency |Λ| ≈ log(dℒ) per call, or equivalently
+  #small-gain calls = O(ℒ/log ℒ). Restatement of §120(3) / Path 5.
+- (iii) **Old-frequency |Λ| in local Chang.** A localised Rudin inequality with auxiliary radius ≍ δ/d instead of
+  δ/(d|Λ|). Restatement of §120's J₀/M entry, now located at Sanders L4.12 (new location, old gap).
+
+**Not done:** a numeric frequency of L4.8 Case (2) on our families; the Lean box-doubling lemma; a line-by-line audit of
+Bloom–Sisask 2309.02353; and a re-run of the partner's Salem–Spencer data.
+
+No improvement or novelty is claimed.
