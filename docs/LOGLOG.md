@@ -1142,6 +1142,11 @@ No improvement is claimed.
 - The log log question now rests on two points:
   - whether levels ≥ 2 stay bounded on the box at uniform θ = ¼;
   - the KM return on a genuine dry step.
+- Kill-criterion tests after the interruption (BJ §125, continued):
+  - the uniform-θ box gain survives on beh;
+  - the constant-ratio almost-periodicity error E_c is killed everywhere;
+  - no dry step at scale yet.
+
 
 ### 0.5 Errata and corrections so far
 
@@ -1203,6 +1208,8 @@ No improvement is claimed.
 | X54 | R63 §123 gap item 2: "the sifting term is unmeasurable at toy sizes" | It is measured on the structured frames: on ss (N ≈ 9.6e6, r = 5–7) it carries the whole gap, with t₁ = −0.185. | BJ §124 (4) |
 | X55 | R64 §124(5): "on beh A does not gain on S's slab; the KM increment for A needs DRC, not a single slab" | Those beh steps were not dry (κ₁ = 0.68–0.70 against null 0.17–0.23). On beh's Z_N frame A gains 1.43–1.70 on S's slab, but A's own top slab gives 2.00/4.00. No DRC conclusion follows. | BJ §125 (3) |
 | X56 | R64 §124(4): "a density-matched re-centred control is the next test" | For ss no re-centring at points of A reaches half the frame count (best 1280 against 10752 in 400 tries). The true frame is a density extremum; the matched null is a random subset of K. | BJ §125 (4) |
+| X57 | §125(3), first version: E_c values for ss, free and beh | Implementation error (S∘S evaluated on S). Withdrawn; replaced by T4 (‖f∗μ_B′ − f‖₁/‖f‖₁, f = A∘A), which is killed in every frame. | BJ §125 (continued) |
+| X58 | §125(2), first version: "the box costs exactly one KM narrowing and counts toward R" | This reads off the clause shape of `card_lt_of_mixed`; there is no Lean theorem for box steps. It is downgraded to an unwired reading. | BJ §125 (continued) |
 
 ---
 

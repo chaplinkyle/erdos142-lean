@@ -15300,3 +15300,70 @@ density-matched null therefore remains a random subset of K at density α, run t
 
 Prior art: the product expansion ∏(1 + g) = Σ_T ∏_T g, Fourier coefficient bounds, and KM's sifting with
 almost periodicity (Kelley–Meka 2023; Bloom–Sisask) are standard. No new result is claimed.
+
+### §125 (continued, after the interruption): kill-criterion tests and grounding
+
+Script `scratch/r65/box3.py` (uncommitted). Each test states its kill criterion in advance.
+- **T1** (hypothesis of `box_gain_of_levels`): KILL if level1 ≤ 0 or high < −level1/2.
+- **T2** (uniform θ = ¼ sub-box): KILL if the gain is ≤ the q90 of 200 random subsets at density α.
+- **T3** (KM return, dry frames only, i.e. κ_A ≤ 1.2·κ_null): KILL if max_x⟨A∘A, 1_(x+B′)⟩/(α²⟨K∘K, 1_(x+B′)⟩)
+  is ≤ the q90 of the nulls.
+- **T4** (almost periodicity): E_c = ‖f∗μ_(B′) − f‖₁/‖f‖₁ with f = A_K∘A_K. KILL at c = ¼ if E_c(A) ≥ E_c(null).
+
+| frame | r | dry | level1 | high | E_u[W] | T1 | box gain (n) | ¼ sub-box gain (n) | null q90 | T2 | T3 c=½ / c=¼ | E_c(A) / null at c=¼ | T4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| free 300007 | 1 | no | +0.29 | +0.00 | 1.00 | PASS | 1.29 (36001) | 1.29 | 1.05 | PASS | n/a | 0.63 / 0.22 | KILL |
+| free | 2 | no | +0.57 | +0.21 | 1.00 | PASS | 1.78 (4320) | 1.78 | 1.13 | PASS | n/a | 0.54 / 0.24 | KILL |
+| free | 3 | no | +0.86 | +0.27 | 1.00 | PASS | 2.13 (518) | 2.13 | 1.23 | PASS | n/a | 0.37 / 0.25 | KILL |
+| free | 4 | no | +1.06 | −0.14 | 0.98 | PASS | 1.94 (61) | 1.94 | 1.50 | PASS | n/a | 0.32 / 0.27 | KILL |
+| free | 5 | no | +0.83 | −2.03 | 1.20 | KILL | 0 (9) | 0 | 2.52 | KILL | n/a | 0.28 / 0.25 | KILL |
+| free | 6 | **yes** | +0.70 | −1.82 | 1.12 | KILL | 0 (1) | 0 | 5.27 | KILL | 2.86 vs 2.74 PASS (\|B′\| = 49) / KILL (\|B′\| = 1) | — | — |
+| beh d=6, 2000003 | 4 | no | +1.79 | +3.34 | 2.18 | PASS | 3.35 (31190) | 3.99 (15713) | 1.22 | PASS | n/a | 1.57 / 1.21 | KILL |
+| beh | 5 | no | +2.04 | +6.33 | 6.68 | PASS | 2.25 (30978) | 3.68 (9484) | 1.21 | PASS | n/a | 1.57 / 1.02 | KILL |
+| beh | 6 | no | +2.34 | +14.40 | 13.38 | PASS | 2.25 (29955) | 4.45 (7582) | 1.22 | PASS | n/a | 1.57 / 0.92 | KILL |
+
+**Readings (each tied to its test):**
+- **T1.** The `box_gain_of_levels` hypothesis holds on free toys at r = 1–4. It is killed at r = 5, 6, where the
+  box holds 9 and 1 points (finite size).
+  - On beh it holds, but E_u[W] = 2.2–13.4 instead of 1. The frame is far from product, so the Lean identity
+    is not a density statement there.
+  - The density gain on beh is nevertheless measured directly (T2).
+- **T2.** The uniform-θ caveat is not killed. On beh the centred ¼ sub-box gains 3.99, 3.68 and 4.45
+  against a null q90 of about 1.2. On free toys at r ≤ 4 all directions are outer, so the sub-box equals
+  the box.
+- **T3.** There is only one dry frame (free, r = 6), and it is too small: it passes at c = ½ by 2.86 to 2.74
+  on 49 points and is killed at c = ¼ on 1 point. **The KM return on a dry step is untested at scale**; this
+  is still the partner's prerequisite.
+- **T4.** E_c is killed in every frame. A's own convolution A∘A is less almost-periodic at constant ratio
+  than a random set's, and far above the ε/4 ≈ 0.1–0.25 that KM needs.
+  - This is consistent with the partner's listing of constant-ratio Croot–Sisask as a dead end for proofs.
+  - It is measured here only as a test, on non-dry frames.
+
+**Grounding (Kyle's rule).** Every claim in §125 is backed by one of these:
+- Lean: `level1_slab_batch`, `level1_slab_saturated`, `abs_sum_mul_le_coeffs`, `half_le_log_one_add`,
+  `exp_log_le_of_gain`, `box_expand`, `powerset_sum_split`, `box_gain_of_levels`;
+- numeric tests with these kill criteria:
+  - T1–T4 above;
+  - drc: the return α_S·G_S/α against 1, with A's own top slab as the dryness check;
+  - the density-matched recentring: ≥ ½ the true count within 400 tries;
+  - the free toys' d_eff.
+
+Claims withdrawn under this rule:
+- the earlier E_c numbers (§125(3); implementation error);
+- the "box costs one KM narrowing" statement as a *proof*. That is a reading of `card_lt_of_mixed`'s clause
+  shape (widthsW with Λ = ∅, θ = ¼, cost via `card_le_of_widthStep`), not a Lean theorem about box steps.
+  Wiring it is open.
+
+**Is the gap new or a restatement?**
+- Gap (ii), batch concentration or saturation, restates R64's gap 1 (§124: the level-≤2 deficit concentrates
+  on O(u⁴) old directions), now with Lean statements for both payment routes.
+- Gap (iii), the KM return on a dry step, restates R64's gap 2, sharpened by the dryness requirement (X55).
+- Gap (i), levels ≥ 2 against a sign-adapted box at uniform θ = ¼, is new in form. T1 shows it fails exactly
+  where frames stop being product-like (E_u[W] ≠ 1) or the box empties. That ties it back to the
+  large-deviation, product-law obstruction of R64 (§124(1), the 2^(−0.28d) loss), so it is plausibly a
+  restatement of that obstruction in level language.
+
+**Incomplete:**
+- T3 at scale (needs a genuine dry step; no chain has produced one);
+- FullStep7 (target d);
+- wiring box and slab steps into one `card_lt_of_mixed` instance.

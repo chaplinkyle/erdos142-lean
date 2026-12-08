@@ -1485,6 +1485,12 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   - (ii) E_c with the correct KM normalisation;
   - (iii) uniform-θ sub-box gain;
   - (iv) wire `exp_log_le_of_gain` and box steps into one `card_lt_of_mixed` instance.
+- Kill tests (box3.py):
+  - T1 passes at free r ≤ 4 and on beh, but beh has E_u[W] = 2–13, so it is not product-like;
+  - T2 (uniform-θ sub-box) passes on beh, with gains 3.7–4.5 against a null q90 of 1.2;
+  - T3 (KM return on a dry step) is untested at scale;
+  - T4 (E_c) is killed everywhere.
+- Gap (ii) and gap (iii) restate R64's gaps; gap (i) is new in form.
 
 ## 5. Seeds judged and set aside
 
