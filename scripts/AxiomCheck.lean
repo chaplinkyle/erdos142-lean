@@ -1811,3 +1811,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.widthStepAt_of_unit_shrink
 #print axioms Erdos142Lean.KelleyMeka.LocalChangSplitAt.toLocalChangAt
 #print axioms Erdos142Lean.KelleyMeka.localChangSplitAt_poly
+#print axioms Erdos142Lean.KelleyMeka.FloorSupply.cubic_term_le
+#print axioms Erdos142Lean.KelleyMeka.FloorSupply.cubic_diff_le
+#print axioms Erdos142Lean.KelleyMeka.FloorSupply.exists_coeff_ge_of_cubic_gap
+#print axioms Erdos142Lean.KelleyMeka.FloorSupply.cubic_weight_le
+#print axioms Erdos142Lean.KelleyMeka.FloorSupply.floor_supply
+#print axioms Erdos142Lean.KelleyMeka.FloorSupply.floor_ge_of_density
+#print axioms Erdos142Lean.KelleyMeka.costly_vol_le
+#print axioms Erdos142Lean.KelleyMeka.card_lt_of_mixed
