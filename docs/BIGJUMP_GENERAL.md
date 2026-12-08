@@ -14997,7 +14997,8 @@ one with the most points of A.
 * U_k and κ_sift do **not** separate free from null at these sizes (|A_ε| = 24–3006). P is spiky, so
   ‖1 − P/T‖_k is noise-dominated. The sifting half is untested in practice, and κ_sift ≈ 0.25 is no evidence of a
   single-slab output.
-* r = 2–4 and r = 8 were still running at write-up.
+* r = 8 (|K| = 5757, |A_ε| = 13): gap 0.66, t₁ 0.58, null t₁ −0.09. Still no 2^{−cr} trend; the c = ½ windows
+  (27 points) are too small for the translate test. r = 2–4 did not finish in the round.
 * Along the chains, the sifted spread M_p = ‖(f⋆f̃)/(μ⋆μ̃)‖_{L^p(μ⋆μ̃)} keeps M₂ − 1 at 0.4–1.1 on shfree/anfree
   while τ_K falls from 1 to 0.06 (beh: 7.8 → 1.2 as α rises). In the chains the spread does not decay with rank.
 
