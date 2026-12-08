@@ -1841,3 +1841,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.TentLocal.gibbs_le
 #print axioms Erdos142Lean.KelleyMeka.TentLocal.level1_slab
 #print axioms Erdos142Lean.KelleyMeka.TentLocal.pair_region
+#print axioms Erdos142Lean.KelleyMeka.LevelLedger.level1_slab_batch
+#print axioms Erdos142Lean.KelleyMeka.LevelLedger.abs_sum_mul_le_coeffs
+#print axioms Erdos142Lean.KelleyMeka.LevelLedger.level1_slab_saturated
+#print axioms Erdos142Lean.KelleyMeka.LevelLedger.half_le_log_one_add
+#print axioms Erdos142Lean.KelleyMeka.LevelLedger.exp_log_le_of_gain
+#print axioms Erdos142Lean.KelleyMeka.LevelLedger.box_expand
+#print axioms Erdos142Lean.KelleyMeka.LevelLedger.powerset_sum_split
+#print axioms Erdos142Lean.KelleyMeka.LevelLedger.box_gain_of_levels
