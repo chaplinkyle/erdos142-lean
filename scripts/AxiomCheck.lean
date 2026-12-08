@@ -1755,3 +1755,13 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.LowerTail.sum_sdiff_eq_neg
 #print axioms Erdos142Lean.KelleyMeka.LowerTail.exists_large_of_wiener
 #print axioms Erdos142Lean.KelleyMeka.LowerTail.wiener_prod
+#print axioms Erdos142Lean.KelleyMeka.AlignTail.slab_gain
+#print axioms Erdos142Lean.KelleyMeka.AlignTail.deficit_eq_sum_filter
+#print axioms Erdos142Lean.KelleyMeka.AlignTail.deficit_region_depleted
+#print axioms Erdos142Lean.KelleyMeka.AlignTail.excess_le_cap
+#print axioms Erdos142Lean.KelleyMeka.AlignTail.cap_concentrates_deficit
+#print axioms Erdos142Lean.KelleyMeka.AlignTail.exists_dense_piece
+#print axioms Erdos142Lean.KelleyMeka.AlignTail.km_card_lt_exp_sq_of_const_rank
+#print axioms Erdos142Lean.KelleyMeka.AlignTail.slab_paid_pow
+#print axioms Erdos142Lean.KelleyMeka.AlignTail.deficit_region_of_coeff
+#print axioms Erdos142Lean.KelleyMeka.AlignTail.centred_box_eq
