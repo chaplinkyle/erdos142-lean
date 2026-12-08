@@ -1765,3 +1765,15 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.AlignTail.slab_paid_pow
 #print axioms Erdos142Lean.KelleyMeka.AlignTail.deficit_region_of_coeff
 #print axioms Erdos142Lean.KelleyMeka.AlignTail.centred_box_eq
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.mem_offBox
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.norm_offset_add_le
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.offBox_add_mem
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.offBox_translate
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.offBox_sandwich_inner
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.offBox_sandwich_outer
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.shift_overlap_ge
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.exists_large_of_rotation_re
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.exists_neg_of_antiperiodic
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.offBox_sub_mem
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.kappa_accum
+#print axioms Erdos142Lean.KelleyMeka.OffsetSlab.repairs_le_budget
