@@ -1099,6 +1099,13 @@ cheap strip steps running out after two or three rounds. That was a bug in how t
 correctly, strip steps keep working until the test sets run out of room, and they do all the work at the sizes we can
 test. No improvement is claimed.
 
+*Round 61 (BJ §121).* We proved (in Lean) an exact version of Roth's "if the set has too few 3-term progressions, some
+single frequency must be large" on the current frame, and found it carries a factor for the frame's own progression
+density that the reviewer's version omitted. It supplies the needed slabs whenever the density is not tiny. We also
+built the bookkeeping that charges cheap steps by their real cost and counts expensive ones. Two earlier test families
+turned out not to be progression-free (erratum X47). The missing piece is unchanged in kind: showing expensive steps
+are rare once the density is tiny. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1149,6 +1156,8 @@ test. No improvement is claimed.
 | X44 | BJ §118 (9), PATHS_FORWARD 4bh, Page round-58 section | "Half-core failures are repairable but at about half the slab's mass" used a core of mass 0.002–0.02. With the frame's own B_Γ(ρ/2) (mass 0.44–0.47) the strict test fails in 0 of 36 cases (1 of 36 at ρ/4), so no trimming is needed. | BJ §119 (7) |
 | X45 | BJ §119 (8), PATHS_FORWARD 4bi, Page round-59 section | "Slab chains end after 2–3 steps with no band" came from `n13.py` rebuilding a frame from scratch for the kept set over all of G (S jumps to ≈ N and the local density becomes |A_cur|/N, so the band is empty by construction). With the ledger's frame carried (μ′ = μ·1_keep), chains run until finite size or saturation, every step paid on held-out data. | BJ §120 (4) |
 | X46 | Round-60 reviewer brief ("log(1/λ) ≈ 44 log u", "about 40 without r") | 44 and 40 are the exponents of the absorbed forms (16384u)⁻⁴⁴ and (16384u)⁻⁴⁰. The true u-exponents are 38 and 34: log(1/λ) = 38 log u + 422. | BJ §120 (1), (2) |
+| X47 | R59–R60 numerics on an10 and sh shells ("3AP-free families") | an10 has ≈10% of random's 3AP count and sh ≈62%: both are 3AP-poor, not 3AP-free. Exactly 3AP-free families: ss, beh (w=1), anfree/shfree (greedy-deleted, verified). | BJ §121 (3) |
+| X48 | Round-61 reviewer floor "κ_rel ≳ δ·α_F, supply wherever α_F ≫ u⁻⁴" | The exact Fourier floor is κ_top ≥ (2/3)Δτ_Kα_F/(1+α_F): the frame's 3AP density τ_K (halving per slab) is missing, and Δ > 0 needs α_F²|K|τ_K ≳ 1. | BJ §121 (1), `FloorSupply` |
 
 ---
 

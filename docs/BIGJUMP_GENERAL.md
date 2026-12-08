@@ -14736,3 +14736,91 @@ mixed step type on width-vector frames, with slabs charged by mass and KM steps 
 `ledger_potential_iteration`; FullStep7 restated with `LocalChangSplitAt` and offset frames.
 
 No improvement is claimed.
+
+
+## §121. Round 61: the slab-supply lemma; the exact Fourier Roth floor (with the frame factor τ_K); the mixed ledger built; an10/sh are not 3AP-free; the patchwork adversary does not dilute
+
+**(1) Easy/hard phase split (Lean, `FloorSupply`).** For g on ℤ_N write Λ(g) = N⁻¹Σ_ξ ĝ(ξ)²ĝ(−2ξ). If |ĝ − ĥ| ≤ κ on
+the support, then |Λ(g) − Λ(h)| ≤ κ·S/N with S ≤ (3/2)(Σ|ĝ|² + Σ|ĥ|²) (`cubic_diff_le`, `cubic_weight_le`; ξ ↦ −2ξ
+injective). Hence a positive cubic gap forces a coefficient ≥ gap/S (`exists_coeff_ge_of_cubic_gap`, `floor_supply`).
+With g = carried-frame indicator μ′ = 1_{A∩K}/|K| and h = α_F μ_K the normalised form is
+κ_top ≥ (2/3)·Δ·τ_K·α_F/(1 + α_F) (`floor_ge_of_density`), where τ_K is the frame's own 3AP density and Δ the
+relative 3AP deficit. **Correction to the reviewer's floor κ_rel ≳ δα_F:** the factor τ_K is missing, and it halves
+per narrow slab direction (numerics: τ_K = 1, 0.5, 0.25, 0.125, 0.063 along chains). The easy phase is therefore
+α_F ≥ 3u⁻⁴/(Δτ_K), not α_F ≥ C u⁻⁴/δ. Δ > 0 needs roughly α_F²|K|τ_K > 1 (finite size); at late steps Δ < 0 in
+every tested family (trivial APs dominate). Formal content: the floor lemma itself, six theorems; it does not
+yet feed `slab_keep_gain`/`slab_count_le_of_kappa` (Amortise:162/168), which needs the frame normalisation
+(Bohr-set Fourier transform rather than ℤ_N) and is a round-62 wiring item. So #KM = O(K/log u) is needed only in the
+hard phase α_F·τ_K·Δ < 3u⁻⁴; but because τ_K shrinks with each slab, "hard phase" is not only "α_F < u⁻⁴".
+
+**(2) Floor numerics (n20; exact inequality verified in every row).** κ₁/floor ∈ [10, 7676]: actual coefficients sit
+far above the floor. floor/u⁻⁴ runs from 117 down to 0.15. The floor covers most early steps but not all: ssthin step
+3 (0.26–0.55), shfree step 5 (0.58), anfree seed 3 step 4 (0.15, where the chain also stops: no coefficient ≥
+max(u⁻⁴, 1.5·null)). So "every tested chain already gets supply from the floor" is mostly true but needs τ_K and
+Δ > 0, and fails at the last steps before finite size.
+
+**(3) an10 and sh are not 3AP-free (erratum X47).** an10 has 2.97·10⁷ 3AP pairs, ≈10% of random (2.99·10⁸); the sh
+shells ≈62% of random. R59–R60 rows on an10/sh were 3AP-poor, not 3AP-free. Exactly 3AP-free families used this round:
+ss (Salem–Spencer base-3 digits), beh (Behrend, w = 1), and anfree/shfree (greedy deletion, verified exactly).
+
+**(4) Exactly 3AP-free chains (n19/n20, FRAME=trivial to reach u up to 13.6).**
+* ss: κ ≈ 0.49–0.50 at every step; slabs are digit slabs (m = 1/3, C ≈ 2.7, or m = 1/4, C = 2). Random thinning
+  (p = 0.25, 0.06) leaves κ ≈ 0.5 while α falls, so κ/α_F grows like 1/α. Closest approach to the hard phase:
+  ssthin p = 0.06, α_F = 1.6·10⁻⁴ vs u⁻⁴ = 2.9·10⁻⁵, but Δ < 0 there.
+* beh (N = 5 971 971, u = 13.3 → 2.5): κ₁ = 0.92, 0.90, 0.70, 0.68, 0.70, 0.68, 0.56, all ≥ 4× the 0.999 null; held-out
+  slab increments +3.4, +3.3, +1.3, +1.3, +0.85, +1.3, +0.54 (log-density, m ≈ 0.2). The step-0 frequency
+  r = 2 714 532 ≈ (1/2 − 1/22)N is the "parity-twisted" digit character Σ_j (parity·e(a_j c_j)) predicted in R61
+  analysis (c_j ≈ 1/(2(2m−1)), 2m−1 = 11). **Sparring caveat answered:** ℤ_N (N odd) has no parity character, but the
+  twisted character is a genuine frequency of ℤ_N and carries κ ≈ 0.9; spheres under the digit embedding are not a
+  small-κ family.
+* an (not 3AP-free, for comparison) and anfree: κ₁ ≈ 0.35–0.58 at every step until finite size.
+**The hard phase is numerically out of reach:** it needs α_F ≲ 10⁻⁵ (u ≈ 17.6) together with α_F²|K|τ_K > 1, i.e.
+|K| ≫ 10¹⁰.
+
+**(5) Kill test: patchwork adversary (n21, ℤ_N, N = 300 007, one old direction, m pieces, own phase γ_c per piece,
+greedy 3AP deletion; modes indep / same / affine c ↦ γ_c).** For m = 1, 4, 16, 64, 256 and all three modes the global
+top coefficient stays 0.44–0.47 (at frequency ±41: interval ends, an old-direction position slab), against a
+3/√|A| ≈ 0.085 noise scale; piece-local κ at the planted frequencies *rises* with m (median 0.28 → 0.47–0.53, small
+pieces). Greedy deletion keeps ≈9% in every case. So the adversary as built does **not** dilute the global
+coefficients, and the three modes are indistinguishable: the test neither confirms nor refutes the reviewer's
+guess that 3AP-freeness forces c ↦ γ_c affine along APs, because the deletion's own low-frequency structure
+dominates. A sharper adversary (3AP-free by construction inside each piece, e.g. per-piece Behrend with dilated
+phases) is a round-62 item. The conjecture "structure with all single-direction coefficients < κ costs
+≥ c log(1/κ) of log-density" is unrefuted, not supported.
+
+**(6) Hard phase, re-priced (analysis, no proof).**
+* *§61 / LargeSpectrumGreedy (Bloom 2016 Thm 4.1).* κ_rel is the frame-normalised coefficient |Σ_{A∩K}e(ξx)|/|A∩K|,
+  the same scale as Bloom's ĥ for the balanced function off ξ = 0. "No new-direction slab with κ_rel ≥ u⁻⁴" therefore
+  says the new-direction spectrum at height u⁻⁴ is empty, so the KM deficit lives at ĥ < u⁻⁴ in new directions or in
+  old directions. Chang at height η gives dimension ≤ η⁻²log(1/α): at η = u⁻⁴ this is useless (skip list agrees).
+  θ = 1 windows plus `exists_le_ratio` (Amortise:86) turn a ratio bound into one paid slab only when some coefficient
+  already exceeds the threshold, so the reduction to (BH‴) at X43 prices is **not** closed: it needs exactly the
+  supply statement it is meant to give.
+* *`exists_factor_ge_root` (Amortise:118) on KM's rank-M box.* An increment ε on a rank-M box yields one factor with
+  increment ≥ ε/M, but on the narrowed old translate. So "no slab" ⇒ the increment is localised in old directions,
+  which is a big gain only if the good translates are sparse. This is the precise dichotomy left open.
+* *§55 (Path 5).* Bounded-height dust steps must number O(ℒ/log ℒ) or produce a paid window; nothing this round
+  changes that price.
+
+**(7) Mixed ledger (Lean, `MixedLedger`).** `costly_vol_le`: a costly width-vector KM step costs volume
+exp(|Γ|k log 81 + 2|Λ| log(11/δ_min)) when 2^{−k} ≤ θ_KM/2. `card_lt_of_mixed`: states (Γ, ρ, A, n) with n a counter of
+costly steps; slab/paid steps are charged by actual mass (vol ≤ exp(C_s log(α′/α))·vol′, n unchanged), costly steps
+increment n. If reachable counters stay ≤ R, |G| < T·exp(C_s log(1/α) + (Dk log 81 + 2M log(11/δ_min))·R). This is
+the concrete width-vector instance of `ledger_potential_iteration` (Φ = R − n) requested in R60. With R = O(K/log u),
+D ≍ u⁵, k ≍ log u the costly term is O(u⁶ log u); this is bookkeeping only: the hypothesis "counters ≤ R" is exactly the
+slab-supply count and is **not** proved. FullStep7 with `LocalChangSplitAt` was not attempted.
+
+**(8) Sparring input (sphere DP slope ≈ 0.47, CI [0.42, 0.51]).** Recorded as a **round-62 target**: if
+log(1/rel. density) ≥ c·log(1/κ) with c ≈ ½ held for 3AP-free structure, dry spells would number ≲ u/(2 log u). This
+round's numerics cannot test it in the relevant range (hard phase unreachable), and the patchwork test (5) did
+not reach small κ. It is a candidate lemma, not evidence.
+
+**(9) Prior art.** Fourier counting of 3APs and the resulting Roth density-increment floor are classical (Roth;
+Bourgain; Sanders; Bloom). Ledger bookkeeping is elementary. No new result is claimed.
+
+**Precise remaining gap.** The slab-supply count in the hard phase: on all but O(K/log u) steps with
+α_F·τ_K·Δ < 3u⁻⁴, either a new-direction slab with κ_rel ≳ u⁻⁴ exists, or the old-direction-localised increment from
+`exists_factor_ge_root` is a big gain (good translates sparse). Given that count as R, `card_lt_of_mixed` closes the
+bookkeeping; wiring `floor_supply` into the Bohr-normalised `slab_keep_gain` is a separate, routine-looking item.
+
+No improvement is claimed.

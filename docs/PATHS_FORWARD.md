@@ -1403,6 +1403,20 @@ widths within a constant, or b_j ≤ cℓ_j. Build the slab step type and wire t
 big gain). Then the concrete mixed step type (slab by mass, KM by counter) into `ledger_potential_iteration`, and
 FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widths).
 
+### 4bk. Slab supply: the exact Roth floor with the frame factor τ_K; the mixed ledger; patchwork adversary (round 61, BJ §121)
+
+*Status.*
+* *Lean.* `FloorSupply` (exact Fourier Roth floor: κ_top ≥ (2/3)Δτ_Kα_F/(1+α_F)) and `MixedLedger`
+  (`costly_vol_le`, `card_lt_of_mixed`: mass-charged slabs plus counted costly KM steps); floor 1573; commit 513797d.
+* *Easy phase* α_F τ_K Δ ≥ 3u⁻⁴ gets supply from the floor; τ_K halves per slab, so the reviewer's δα_F floor is
+  optimistic (erratum X48).
+* *Numerics.* an10/sh are not 3AP-free (X47). On exactly 3AP-free families (ss, beh, anfree, shfree) κ stays 0.35–0.92
+  at every step until finite size; the hard phase (α_F ≲ 10⁻⁵ with α_F²|K|τ_K > 1) is out of numerical reach.
+  Patchwork adversary: global κ_top 0.44–0.47 for m ≤ 256 in all modes; no dilution; inconclusive on affinity.
+* *Open.* Hard-phase count: no slab ⇒ increment localised in old directions (via `exists_factor_ge_root`) ⇒ big gain
+  only if good translates are sparse. Round-62: sharper patchwork (3AP-free by construction per piece), the c ≈ ½
+  log-density conjecture, wiring `floor_supply` into Bohr-normalised `slab_keep_gain`.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
