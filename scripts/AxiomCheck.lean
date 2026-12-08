@@ -1777,3 +1777,11 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.OffsetSlab.offBox_sub_mem
 #print axioms Erdos142Lean.KelleyMeka.OffsetSlab.kappa_accum
 #print axioms Erdos142Lean.KelleyMeka.OffsetSlab.repairs_le_budget
+#print axioms Erdos142Lean.KelleyMeka.OffsetFrame.offBox_double
+#print axioms Erdos142Lean.KelleyMeka.OffsetFrame.midpoint_mem
+#print axioms Erdos142Lean.KelleyMeka.OffsetFrame.offBox_card_two_mul_le
+#print axioms Erdos142Lean.KelleyMeka.OffsetFrame.offBox_shift_overlap
+#print axioms Erdos142Lean.KelleyMeka.OffsetFrame.pow_le_of_bernoulli
+#print axioms Erdos142Lean.KelleyMeka.OffsetFrame.paid_of_depth
+#print axioms Erdos142Lean.KelleyMeka.OffsetFrame.paid_of_coeff
+#print axioms Erdos142Lean.KelleyMeka.OffsetFrame.paid_of_box_increment

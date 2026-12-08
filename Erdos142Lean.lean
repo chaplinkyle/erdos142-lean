@@ -127,6 +127,7 @@ import Erdos142Lean.KelleyMeka.HybridKM
 import Erdos142Lean.KelleyMeka.LowerTail
 import Erdos142Lean.KelleyMeka.AlignTail
 import Erdos142Lean.KelleyMeka.OffsetSlab
+import Erdos142Lean.KelleyMeka.OffsetFrame
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
