@@ -1328,7 +1328,8 @@ step for Bohr systems with radius vectors.
   `kappa_accum` and `repairs_le_budget`.
 * *Audit.* The KM chain (`FullStep7`, 58 modules) uses no frame symmetry: `pair_count_ge` is off-path and `neg_mem_bohr`
   is applied only to the shift set. Off-centre slabs need no translate (erratum X41); the chain needs a refactor to
-  offset frames.
+  offset frames. Offset boxes need a half-core point for the doubling and volume bounds; a strict core test finds none
+  for 25–44% of annealed off-centre arcs.
 * *Regularity.* β/(1 − t) = 0.84–1.00; with shifts narrow in the new direction κ_new/κ_old = 1 + O(width) (1.02 at
   width 0.005 on shells).
 * *Arcs.* Exactly centred arcs pass C₀ = 3 in 7/9 and C₀ = 4 in 8/9 top-κ cases; annealed depth comes from the offset.

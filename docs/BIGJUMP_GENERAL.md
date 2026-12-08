@@ -14266,8 +14266,8 @@ modules.
 * regularity transfer: `shift_overlap_ge` (|S ∩ (K − x)| ≥ |S| − κ|K| for any S ⊆ K ⊆ K⁺ with K + x ⊆ K⁺ and
   |K⁺| ≤ (1 + κ)|K|), the set-level form of `sum_indR_mul_indR_add_ge`;
 * sandwich: a point x⋆ of offBox Γ c v gives x⋆ + B_Γ(w − v) ⊆ K ⊆ x⋆ + B_Γ(w + v)
-  (`offBox_sandwich_inner`, `_outer`), so with a half-core point (v = w/2) doubling and the final volume bound hold
-  with a factor 2 per direction, paid once at the end;
+  (`offBox_sandwich_inner`, `_outer`). So *if* a half-core point exists (v = w/2), doubling and the final volume bound
+  hold with a factor 2 per direction, paid once at the end. Existence is not automatic; see (3);
 * translate form: `offBox_translate` (centres realised by a point give y + B_Γ(w)), the offset form of
   `centred_box_eq`;
 * halving and doubling: {z : 2z ∈ K} is the offset box of the characters γ∘(2·) with the same centres (argument, not
@@ -14278,15 +14278,21 @@ modules.
   withdraws round 56's statement that off-centre slabs force translate averaging.
 
 **(3) Half-core and symmetry (numerics, η = 0.2, core of mass 0.002 / 0.02).**
-* The half-core is nonempty in every tested case: 1.000 for centred arcs; 0.48–0.81 (an20x) and 0.67–0.92 (an10) of the
-  frame core for best arcs.
+* Half-core test: does the frame core (mass 0.002 or 0.02, stricter than the B_Γ(ρ/2) the sandwich needs) contain a
+  point whose γ-phase is in the central half of the kept arc?
+  * Centred arcs: yes in every deep case (share 1.000).
+  * Deep off-centre best arcs: the test fails in 0 of 6 cases on sh10, 4–5 of 16 on an10 and 6–8 of 18 on an20x. Mean
+    shares 0.45–0.78 (an20x), 0.67–1.00 (an10).
+  * So for a quarter to almost half of the annealed off-centre arcs, the sandwich at a constant factor is not supported
+    by this test. Those arcs may need a smaller v, or may fail.
 * Symmetry ratio max_s(φ∗φ)(s)/Σφ², relative to the frame: centred 0.998–0.999, off-centre 0.89–0.95. This is not
   needed on the KM path by (1); it is reported because the other bot's rank-2 toy compared it.
 
 **(4) Regularity inheritance (reviewer item 2).** Regularity defect κ = E_h Σ|φ(x + h) − φ(x)| / Σφ over shifts h from
 the frame core.
 * With broad shifts: β/(1 − t) = 0.84–0.97 (the frame's boundary layer sits slightly more in the deficit arc) and
-  κ_new/κ_old = 1.35–1.52 (sets) and 1.6–3.9 (controls). The excess is the edge of the new arc.
+  κ_new/κ_old = 1.06–1.69 on deep frequencies (best and centred arcs; up to 24 on shallow low-κ frequencies of sh10)
+  and 1.6–13 on controls. The excess is the edge of the new arc.
 * With shifts narrow in the new direction (γ-displacement ≤ 0.02 / 0.01 / 0.005 of a turn): on shells
   β/(1 − t) = 0.999 / 1.000 / 1.000 and κ_new/κ_old = 1.07 / 1.04 / 1.02, about 1 + 3.5–4 × width. On an10:
   1.13 / 1.14 (seed 1), 1.11 (seed 2); seed 3 had too few shifts.
@@ -14344,7 +14350,8 @@ S/N = 0.072:
 
 **Precise remaining gap.**
 * *(a) Refactor (mechanical, scoped by (1)–(2)).* Restate the KM step for offset width-vector frames, i.e. frames with
-  closure, differences, halving, regularity and a half-core point.
+  closure, differences, halving, regularity and a half-core point. The half-core point is not automatic for annealed
+  off-centre arcs; see (3).
 * *(b) Analytic.* On all but R = O(K / log log u) steps, find a band γ with κ_γ ≥ κ₀ (≈ 0.1 at C₀ = 3, η₀ = 0.2) and a
   small higher-harmonic tail E. Then (6) gives a paid arc, centred or not.
 * *(c) Regularity.* The new-direction shift width must be 1/poly(u); (4) supports this numerically, unproved.
