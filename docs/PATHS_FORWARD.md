@@ -1435,6 +1435,23 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   * A floor without 2^{−cd} loss: frame-normalised, using μ̂_K(−2ξ) concentration, or the sifted L^p floor.
   * KM-localised increments on chain data; FullStep7.
 
+### 4bm. Sifted floor as a physical split; tent deficit carries the class gap; chain increments survive constant ratio (round 63, BJ §123)
+
+*Status.*
+* *Lean (7efac05, floor 1590).* `SiftSplit`: `gap_split`, `sift_term_le` (α^{−1/k}U_k, with no τ and no
+  |E|/|M|), `sift_dichotomy`, `located_vacuous`, `half_pow_le_of_log`.
+* *Numerics.*
+  * Toys at r = 1, 5, 6, 7: the class gap is 0.78–0.95 and t₁ is 0.33–0.85, with no 2^{−cr} trend. U_k and
+    κ_sift do not separate free from null at toy size.
+  * Chains (beh, shfree, anfree): the held-out slab gain survives on x + B_old(cρ), down to c = ⅛, with up to 4 old
+    directions.
+  * Toys at r = 5–7: the median falls to the null at |B| ≤ 1583, which is finite size and inconclusive.
+* *Parked.* L² single-frame and class floors (DoublingBarrier); the located c-lemma (vacuous from the first KM step).
+* *Open.*
+  * Tent deficit ⇒ constant-ratio localisation (a proof).
+  * Sifting term ⇒ a single slab rather than a rank-u⁴ Chang output.
+  * A KM step inside the chain code; FullStep7.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

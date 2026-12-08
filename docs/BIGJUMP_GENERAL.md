@@ -14964,3 +14964,114 @@ That count is R in `card_lt_of_mixed`. The floor route needs a floor with no 2^{
 achieves c ≈ 0.6.
 
 No improvement is claimed.
+
+
+## §123. Round 63: the sifted floor as a physical split (Lean); tent deficit carries the class gap with no 2^{−r} trend; chain held-out increments survive constant-ratio localisation; the located c-lemma is vacuous after one KM step
+
+**(1) The split (Lean, `SiftSplit`; partner item 1; target (a)).** Notation:
+* the class frame is K_ε, with tent midpoint law T(m) = (q_ε∗q_ε)(2m), a probability on K;
+* the set's midpoint law is P(m) = (p_ε∗p_ε)(2m);
+* r = 1_{A∩K}/α, with 0 ≤ r ≤ R = 1/α.
+
+`gap_split` gives class gap = Σ T − Σ rP = t₁ + Σ r(T − P), where t₁ = 1 − E_T[r] is a tent-weighted density
+deficit and carries no Fourier weight. `sift_term_le` (weighted Hölder, from Mathlib's
+`inner_le_weight_mul_Lp_of_nonneg`) gives Σ r(T − P) ≤ R^{1/k}·U_k, with U_k = ‖1 − P/T‖_{L^k(T)}, provided
+T = 0 ⇒ P = 0 and E_T[r] ≤ 1. R^{1/k} = α^{−1/k} = O(1) at k ≍ log(1/α). There is no τ and no |E|/|M| factor,
+which confirms the partner's hand calculation. `sift_dichotomy`: a gap ≥ Δ gives t₁ ≥ Δ/2 or α^{−1/k}U_k ≥ Δ/2.
+
+**(2) Toys, head to head (`toy63.py`).** Rank-r Bohr frames in ℤ_N with N = 2 000 003 and ρ = 0.24. A is a greedy
+3AP-free subset of a 0.3-random subset of K. The null is a random subset at the same density. The class used is the
+one with the most points of A.
+
+| r | gap (free) | t₁ (free) | t₁ (null) | κ_sift (free / null) | κ_top (free) |
+|---|---|---|---|---|---|
+| 1 | 0.95 | 0.33 | −0.01 | 0.57 / 0.88 | 0.47 |
+| 5 | 0.89 | 0.85 | −0.03 | 0.24 / 0.34 | 0.19 |
+| 6 | 0.84 | 0.84 | +0.05 | 0.25 / 0.26 | 0.13 |
+| 7 | 0.78 | 0.76 | −0.03 | 0.27 / 0.24 | 0.09 |
+
+* **The class gap and the tent deficit t₁ show no 2^{−cr} trend.** From r = 5 on, t₁ carries almost the whole gap,
+  so max(t₁, U_k) ≥ Δ/2 holds with no rank loss: the partner's success criterion is met through t₁.
+* The free-set deficit is mostly greedy deletion removing high-involvement points, which sit near the tent's
+  centre. That is family-specific and should be re-checked on Behrend-type sets.
+* U_k and κ_sift do **not** separate free from null at these sizes (|A_ε| = 24–3006). P is spiky, so
+  ‖1 − P/T‖_k is noise-dominated. The sifting half is untested in practice, and κ_sift ≈ 0.25 is no evidence of a
+  single-slab output.
+* r = 2–4 and r = 8 were still running at write-up.
+* Along the chains, the sifted spread M_p = ‖(f⋆f̃)/(μ⋆μ̃)‖_{L^p(μ⋆μ̃)} keeps M₂ − 1 at 0.4–1.1 on shfree/anfree
+  while τ_K falls from 1 to 0.06 (beh: 7.8 → 1.2 as α rises). In the chains the spread does not decay with rank.
+
+**(3) Frame-normalised Fourier wiring using μ̂_K(−2ξ) concentration (target (a)).** Not built; it is parked for the
+reason the partner gives (item 3).
+* In any single-frame L² floor the gap is N(Λ(q) − Λ(p)) with Λ(q) = τ_K/|K|, while the weights are L² masses ≥ N/|A|.
+  Splitting off the linear terms (weight Σ(2|b||b∘σ| + |b|²) ≈ 3N/|K|) still leaves κ ≳ Δτα.
+* Any count with τ = 1 forces the middle frame M ⊇ 2⁻¹(E + E), so |M|/|E| ≥ 2^d (DoublingBarrier). With the ends
+  on E = K_ε, the L² class floor loses √(|E|/|M|) or |E|/|M|, which is consistent with X50's 2^{−0.6r}.
+* The physical split (1) avoids both, because t₁ has no Fourier weight and the sifting term is an L^k(T) norm.
+
+**(4) Constant-ratio kill test on the chains (target (b); partner item 2).** `n23.py` is n20 with three additions:
+* old directions (r_j, arc) are recorded;
+* at each step the held-out keep slab, chosen on one half and evaluated on the other (§119(5)), is restricted to
+  translates x + B_old(cρ), c ∈ {1, ½, ¼, ⅛}, with B_old the centred box in the old directions;
+* the median, q25 and a same-density random null are recorded.
+
+Median gains over translates (FRAME = trivial):
+
+| Chain, step (old dirs) | G₀ | Median, c = 1 / ½ / ¼ / ⅛ | Null median |
+|---|---|---|---|
+| beh 1 (1) | 4.40 | 4.53 / 4.88 / 3.35 / 3.77 | ≈ 1.25 |
+| beh 2 (2) | 2.34 | 2.35 / 2.34 / 2.21 / 1.90 | — |
+| beh 3 (3) | 2.56 | 2.52 / 2.57 / 2.31 / 1.55 (\|B\| = 379) | — |
+| beh 4 (4) | 2.46 | 2.33 / 2.33 / 2.10 | — |
+| shfree s1, 1–3 | 2.02, 1.78, 1.76 | stays within ±0.1 down to c = ⅛ | 0.9–1.1 |
+| shfree s2 | similar | similar | — |
+| anfree s2, s3, 1–3 | 1.64–2.03 | 1.61–2.27 at every c with support | — |
+
+* **Not killed on the chains:** the median translate keeps the full held-out gain at constant c with up to 4 old
+  directions.
+* The two anfree late steps where G₀ < 1 are steps with no paid slab; the chain stops there.
+* Precision on the brief: the chain code never contained KM steps. The §119(5) held-out increments are slab
+  increments, so the "KM held-out increments" do not exist in it. What is now exposed and tested is the held-out
+  slab increment at each step, localised on the old directions. A KM-localised test needs a KM step in the chain
+  (round 64).
+
+**(5) Alternative 2 against alternative 3 at rank 5–8 (toys, c = ½).**
+
+| r | Median gain | G₀ | Good-translate fraction | Gain on good | Null median | Null good fraction | Null gain on good |
+|---|---|---|---|---|---|---|---|
+| 5 | 1.11 | 1.24 | 0.39 | 1.55 | 0.99 | 0.49 | 1.27 |
+| 6 | 1.01 | 1.14 | 0.37 | 1.46 | 1.00 | 0.49 | 1.37 |
+| 7 | 0.86 | 1.13 | 0.29 | 1.43 | 1.01 | 0.48 | 1.44 |
+
+(1 − c²/4)^r = 0.72, 0.68, 0.64. The median falls to the null by r = 6–7, which formally meets the partner's kill
+criterion on toys. But |B(ρ/2)| = 1583, 379, 79 points, so the null's gain on good translates matches the free
+set's: this is the finite-size regime, inconclusive between alternatives 2 and 3. The shrinking good fraction
+(0.39 → 0.29) is the partner's alternative-3 signature, but the null shows the same gain on good translates. The
+chains (4) are the cleaner test and pass. The ℤ_L^d box embeddings (d = 6–8) were not run: at d = 7–8 the group
+has 5–6·10⁶ points but the c = ½ windows have ≤ 30.
+
+**(6) The c-lemma per dry spell (target (c); partner item 3).** Parked, with the reason in Lean.
+`located_vacuous`: once τ ≤ 2^{−d} ≤ 3κ, the located bound Δτα ≤ 3κ holds for every α ∈ [0, 1], so it says
+nothing. `half_pow_le_of_log`: 2^{−d} ≤ 3κ as soon as d log 2 ≥ log(1/(3κ)), i.e. d ≥ 4 log₂ u − log₂ 3 at
+κ = u⁻⁴. A KM step adds ≍ u⁴ directions, so the located form is vacuous from the first KM step on. Amortising the
+loss log(1/τ_K) = d log 2 over dry spells cannot help, because d log 2 then exceeds the whole log-density budget
+U ≈ 0.69u (the partner's R70 pattern). This is verified, with a stronger threshold (4 log₂ u instead of U/log 2).
+The per-spell form fails exactly at the τ_K factor of the single-frame floor. The split (1) has no τ, so a
+per-spell version would have to go through t₁ or U_k, not through the floor.
+
+**(7) Not attempted:** FullStep7 with LocalChangSplitAt (target (d)), and "tent deficit ⇒ single old-direction
+position slab" (backlog).
+
+**(8) Prior art.** Hölder and Fourier counting are standard. KM's sifting and spread (Kelley–Meka 2023;
+Bloom–Sisask's exposition) is the source of the L^k(T) term. The DoublingBarrier is the 2^d doubling of Bohr sets.
+No new result is claimed.
+
+**Precise remaining gap.** On all but O(K/log u) hard-phase steps, one of three must hold:
+1. the tent deficit t₁ ≥ Δ/2 yields an increment on x + B_old(ρ/C) ∩ (old region) with C = O(1). On the chains
+   this survives to c = ⅛; the open part is a proof that a tent-weighted deficit localises at constant ratio,
+   which is the Hoeffding-on-log T backlog item;
+2. the L^k(T) sifting term α^{−1/k}U_k ≥ Δ/2 produces a slab with κ_rel ≳ u⁻⁴ rather than a rank-u⁴ Chang
+   output. This is unmeasurable at toy sizes;
+3. the step is a big gain.
+
+No improvement is claimed.

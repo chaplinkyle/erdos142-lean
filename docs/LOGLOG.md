@@ -1114,6 +1114,14 @@ the loss belongs to the method, not to the sets. A refined count recovers about 
 missing piece is unchanged in kind: show that expensive steps are rare once the frame has many directions. No
 improvement is claimed.
 
+*Round 63 (BJ §123).* Following the partner, we split the "too few triples" gap into two physical pieces. The
+first is a plain shortage of the set near the centre of the frame. The second is a lopsidedness measured by an
+average, which has no Fourier weight. Neither piece carries the dimension loss that limited last round's bound;
+this is proved in Lean. On test frames the first piece carries almost all of the gap at every dimension tried. On
+real test chains, the density gains survive when cut down to much smaller boxes in the old directions. The open
+step is to prove that the shortage always localises like that, and that the second piece gives a single strip.
+No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1168,6 +1176,8 @@ improvement is claimed.
 | X48 | Round-61 reviewer floor "κ_rel ≳ δ·α_F, supply wherever α_F ≫ u⁻⁴" | The exact Fourier floor is κ_top ≥ (2/3)Δτ_Kα_F/(1+α_F): the frame's 3AP density τ_K (halving per slab) is missing, and Δ > 0 needs α_F²|K|τ_K ≳ 1. | BJ §121 (1), `FloorSupply` |
 | X49 | R61 "τ_K halves per narrow slab direction" (numerical) | Exact statement: τ_K = Σ_ε(\|K_ε\|/\|K\|)² over midpoint-parity classes (N odd, ρ < 1/4); one direction gives 1/2 + boundary term, not exactly 1/2 (e.g. 0.0919 at r = 4 vs 2⁻⁴). | BJ §122 (2), `MidParity` |
 | X50 | Round-62 partner estimate "class floor loses 2^{−d/2}" | Measured residual ≈ 2^{−0.6r} on rank 1–5 toys; the extra comes from the Σ\|q̂_ε\|² term (∝ α2^r). The 2^{−r/2} is the Parseval part only. | BJ §122 (4) |
+| X51 | Round-63 brief "expose the §119(5) held-out KM increments" | The chain code has no KM steps; the §119(5) held-out increments are slab increments. What is now exposed and tested (n23) is the held-out slab increment localised on the old directions; a KM-localised test needs a KM step in the chain. | BJ §123 (4) |
+| X52 | Round-62 "the located form says nothing once d ≳ 4 log₂ u" (prose) | Now in Lean (`located_vacuous`, `half_pow_le_of_log`). The partner's threshold d log 2 > U is weaker than needed; 2^{−d} ≤ 3κ already suffices. | BJ §123 (6) |
 
 ---
 
