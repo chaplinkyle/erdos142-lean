@@ -1831,3 +1831,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.MidParity.sum_sq_ge_of_classes
 #print axioms Erdos142Lean.KelleyMeka.MidParity.sum_sq_le_max_mul
 #print axioms Erdos142Lean.KelleyMeka.MidParity.exists_class_coeff_ge
+#print axioms Erdos142Lean.KelleyMeka.SiftSplit.gap_split
+#print axioms Erdos142Lean.KelleyMeka.SiftSplit.sift_term_le
+#print axioms Erdos142Lean.KelleyMeka.SiftSplit.sift_dichotomy
+#print axioms Erdos142Lean.KelleyMeka.SiftSplit.located_vacuous
+#print axioms Erdos142Lean.KelleyMeka.SiftSplit.half_pow_le_of_log
