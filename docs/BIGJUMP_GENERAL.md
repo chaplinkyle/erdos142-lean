@@ -13969,3 +13969,131 @@ improvement over Raghavan's exponent-1/6 bound is claimed.
 
 *Prior art.* Amortised density-increment accounting, Bourgain's regular Bohr sets (1999), the Bonferroni
 inequalities, Chang's lemma and the Kelley–Meka and Bloom–Sisask frameworks are standard. No novelty is claimed.
+
+## §115. Round 55: the R51/R54 tension is resolved (depletion follows the first band coefficient, which the single-phase cubic deficit does not see); the hybrid step budget is wired into the KM bound; phase-law information alone cannot force a paid slab
+
+*Lean.* Floor 1491 → 1509.
+* `KelleyMeka/HybridKM.lean` (4 theorems): `kmStepSupplyHybrid_of_paid`, `km_group_bound_of_hybrid_supply`,
+  `km_card_lt_exp_of_hybrid_supply`, `km_card_lt_exp_of_hybrid_budget`.
+* `KelleyMeka/LowerTail.lean` (14 theorems): `pos_sub_neg`, `deficit_eq_excess`, `abs_sum_eq_two_deficit`,
+  `coeff_le_two_deficit`, `deficit_ge_of_depleted`, `deficit_le_tail`, `tail_depleted`, `dilution_no_tail`,
+  `neg_part_ge_of_var`, `exists_pos_le_of_kernel`, `exists_large_of_rotation`, `sum_sdiff_eq_neg`,
+  `exists_large_of_wiener`, `wiener_prod`.
+
+Numerics (uncommitted):
+* `scratch/r55/lib6.py`, `n1.py`: annealed α = 0.05, 0.1, 0.2 and shells k = 4, α = 0.05, 0.1 at N = 10⁵, 3·10⁵, 10⁶,
+  6 seeds each (90 sets; uniformly random sets have no intermediate band and are excluded). For each set, the top 12
+  band frequencies γ by κ_γ = |F̂(γ) − μ̂(γ)|. For each γ: the 64-bin phase laws m (frame) and f (set), the
+  first coefficient κ_γ, W_γ = |μ̂(γ)|, TV, χ², the share h1 of the first harmonic in f − m, the single-phase cubic
+  deficit D3 = 1 − Λ_circ(f)/Λ_circ(m) (round 51's Def_γ), and, for slab mass η ∈ {0.1, 0.2, 0.3}, the least
+  ratio q_η = F(H)/μ(H) over arcs H with μ(H) ≥ η, with the margin of the complementary box.
+* The control is a random set of the same density in the same frame, with its own top-12 frequencies.
+* `summ.py`: means with 95% t-intervals over seeds, correlations, and fits.
+
+**(1) The tension, resolved.** On the circle, the 3AP density of a phase law p is
+Λ(p) = Σ_k p̂(k)² p̂(−2k). The cubic deficit sees only harmonic pairs (k, 2k). An arc's depletion is linear in p and
+sees every harmonic.
+* *Exact example.* p = 1 + cos θ has only the harmonics 0 and ±1, so Λ(p) = Λ(1) = 1 and D3 = 0. But p vanishes at
+  θ = π, so arcs around π hold an arbitrarily small share of their mass.
+* *Numerics.* Over 1080 set frequencies, corr(κ_γ, 1 − q_0.2) = 0.91 and corr(TV, 1 − q_0.2) = 0.89, but
+  corr(TV, |D3|) = 0.42. Among the frequencies with q_0.2 ≤ 0.45 (20% of set frequencies, 6.2% of control
+  frequencies), the median |D3| is 0.039.
+* So round 51's "no single-phase deficit" and round 54's "strongly depleted single slabs" are compatible. The
+  depletion is driven by the first band coefficient κ_γ, which is N-stable on the sets (max κ 0.14–0.27). On the
+  controls it decays with N (0.004–0.054 at N = 10⁶).
+
+**(2) Deficit to coefficient to total variation (Lean).**
+* `deficit_eq_excess` and `abs_sum_eq_two_deficit`: d = Σ(m − f)⁺ = Σ(f − m)⁺ = ½Σ|f − m|.
+* `coeff_le_two_deficit`: κ_γ ≤ 2d.
+* A band deficit gives a large κ_γ by the usual band-Fourier argument, hence d ≥ κ_γ/2.
+
+**(3) Level-set tails (Lean).** `deficit_le_tail` and `tail_depleted`: the level set S = {f ≤ q m} holds at most q·m(S)
+and has q·m(S) ≥ d − (1 − q). At q = ½ this needs d > ½. The observed d is at most 0.39 on the sets, so this route is vacuous
+there. Controls reach 0.82 at small N, which is sampling noise.
+
+**(4) Necessity (Lean).** `deficit_ge_of_depleted`: a slab of mass t holding at most q of its share forces
+d ≥ (1 − q)t. A paid slab at t ≥ η₀ therefore needs d ≥ (½ + c)η₀. This holds on every tested frequency (the slack
+is ≥ 0).
+
+**(5) Extremal calibration (Lean).** `dilution_no_tail`: the law f = (1 − δ)m + δ·(point mass) has d = δ and κ up to
+2δ, but no set holds less than 1 − δ of its share. So no function c(κ) or c(TV) with c > 0 exists for κ < 1: a
+single phase law's moments cannot force a slab at depth ½. Any proof must use more than one phase law, such as
+3AP-freeness, the frame, or the joint law.
+
+**(6) Positivity of the band-restricted balanced function (Lean).** `neg_part_ge_of_var`: a mean-zero g with |g| ≤ U
+has negative mass ≥ Σw g²/(2U). This gives a dip of relative depth V/(2U), which is ½ only when the band part's
+variance is comparable to its sup. That is not available in the regime where the KM step is costly.
+
+**(7) Kelley–Meka's even-moment Hölder lift.** For a positive-definite f, the lift turns two-sided L^p mass into the
+*upper* tail ‖1 + f‖_{p′} ≥ 1 + ε/2. The phase-law analogue gives excess arcs. A box H′ with an excess δ is paid iff
+μ(H′) + δ ≥ √μ(H′). The excess from a coefficient κ at arc length L is of order κL, against √μ ≈ √L, so this fails
+unless κ is of constant size. The lift has no lower-tail counterpart: the dilution law of (5) is a counterexample.
+
+**(8) Fejér averaging over rotations (Lean plus a derivation).**
+* `exists_large_of_rotation`: weighting the arc masses ν(H_t) of ν = f − m by e(−t) gives an arc of length L with
+  |ν(H_t)| ≥ κ sin(πL)/π. `sum_sdiff_eq_neg` turns an excess into a complementary deficit.
+* With the non-negative weight 1 + cos(2π(t − t₀)) and Jensen (√(1−t) − (1 − t) is concave), some rotation is a
+  paid slab whenever κ sin(πL)/π ≥ g(L − W cos Δ · sin(πL)/π), where g(t) = √(1−t) − (1−t) and Δ is the phase gap
+  between ν̂(γ) and μ̂(γ).
+* The best case is L → 1, which is trimming. It gives the criterion 2κ + W cos Δ ≥ 1. Even with cos Δ = 1 this holds on
+  only 15 of 1080 set frequencies, yet q_0.2 ≤ 0.45 occurs on 216. Averaging loses: the optimal rotation is much
+  better than the average, so a proof must use the actual shape of the frame's phase law.
+* `exists_pos_le_of_kernel`: a kernel average below q forces a bin below q. A Fejér kernel of order n reaches depth
+  Σ_{0<|k|<n}(1 − |k|/n)|p̂(k)| only when the phases are coherent.
+
+**(9) c(σH): fit and N-dependence.** Here c = ½ − min_γ q_0.2 for a set.
+
+| family | c at N = 10⁵ | 3·10⁵ | 10⁶ | control at 10⁶ | best paid margin (bits) at 10⁶ | H_int at 10⁶ |
+| --- | --- | --- | --- | --- | --- | --- |
+| an05 | +0.11 ± 0.23 | −0.02 ± 0.27 | +0.09 ± 0.18 | −0.30 ± 0.09 | +0.040 ± 0.060 | 0.148 |
+| an10 | +0.06 ± 0.12 | +0.07 ± 0.25 | −0.01 ± 0.28 | −0.39 ± 0.08 | +0.014 ± 0.109 | 0.143 |
+| an20 | +0.26 ± 0.23 | +0.08 ± 0.23 | −0.14 ± 0.18 | −0.46 ± 0.01 | −0.036 ± 0.061 | 0.169 |
+| sh05 | −0.02 ± 0.26 | +0.10 ± 0.22 | −0.02 ± 0.32 | −0.45 ± 0.03 | +0.002 ± 0.108 | 0.078 |
+| sh10 | +0.04 ± 0.11 | +0.073 ± 0.002 | +0.075 ± 0.003 | −0.48 ± 0.00 | +0.034 ± 0.001 | 0.062 |
+
+* c is not a function of H_int: corr(H_int, c) = 0.11. The fit c = 0.69 + 0.019 log H − 0.047 log N has a negligible
+  H-slope. Against the control, c − c_ctrl has corr 0.00 with H and 0.62 with log S, so the excess over the control
+  is a frame-size effect.
+* c is N-uniform on shells α = 0.1: +0.073 and +0.075, with paid margins 0.033–0.034 bits and 2m ≈ 0.07 bits of
+  slack. The deepest frequency there is almost a pure first harmonic (h1 = 0.97, κ ≈ 0.19).
+* On annealed α = 0.2, c declines with N (+0.26 → +0.08 → −0.14). Every other family has intervals containing 0.
+* At small N (≤ 3·10⁵) the matched controls reach comparable depletion, for example an05 at 10⁵ (control +0.14 vs
+  set +0.11), so those figures are within noise.
+
+**(10) Hybrid budget wired into the main bound (Lean).**
+* `KmStepSupplyHybrid Φ R …` is a paid step that may lose an extra θ^e in the radius when it raises a ℕ-valued
+  potential Φ (Φ ≤ R, Φ = 0 at the start) by e.
+* `km_group_bound_of_hybrid_supply` runs the KM iteration with λ^K θ^R in place of λ^K.
+* `km_card_lt_exp_of_hybrid_supply`: if exp(−κ)^K ≤ θ^R, then |G| < exp(10⁶⁰(a+1)(1 + log(1/λ₀) + κ + C₀)u^{a+2}). It
+  reuses `km_card_lt_exp_of_group_bound`.
+* `km_card_lt_exp_of_hybrid_budget`: with θ = e^{−B} and R·B ≤ κK, a constant κ gives no log log. With
+  B = c·log(1 + log u), this allows R = O(u / log log u) costly steps.
+* `kmStepSupplyHybrid_of_paid`: a paid supply is the case Φ = 0, R = 0. The theorem is conditional: no such supply is
+  proved.
+
+**(11) Smoothed-box Fourier analysis (scope).**
+* A soft box W(x) = Π_i w_i(γ_i x), with w_i an arc convolved with a triangle of half-width κ, has Fourier support on
+  {Σk_iγ_i} with coefficients Π ŵ_i(k_i).
+* The single-arc Wiener norm Σ_k|ŵ(k)| is 1.94–2.41 at κ = 1/64, 1.44–1.86 at κ = 1/16 and 0.86–1.25 at κ = 1/4 (arc
+  lengths 0.3–0.95). For a sharp arc the partial sums grow like log K: 3.10 at 10³ modes and 5.30 at 10⁶.
+* `wiener_prod`: the Wiener norm of the product is the product, at most 2.41^d. `exists_large_of_wiener`: a
+  correlation ε of 1_A − α with W·χ_ξ gives |1̂_A(ξ − Σk_iγ_i)| ≥ ε/2.41^d for some k (the balanced-function version
+  is the same up to the term at ξ).
+* So the next step's Fourier analysis relative to a soft box reduces to ordinary Fourier analysis on the lattice
+  generated by Γ ∪ {γ_i}, at a constant loss for d = O(1). The additive structure holds as well: arcs add,
+  ‖·‖ on ℝ/ℤ is subadditive, and the regular-radius pigeonhole works per direction.
+* *Missing.* The new frame is a Bohr system with per-direction radii (radius ρ on Γ, arc half-lengths L_i/2 on the
+  γ_i). The Lean KM step (`KmStepSupplyPaid`, `IsRegularRadius`) uses one radius ρ for every frequency. Shrinking
+  every direction to the smallest radius costs a constant factor in every direction per step. That is affordable
+  only when the step's gain is constant, which a depleted slab (gain 1 + O(ct)) does not provide. The formal step
+  must therefore be restated for radius vectors. This is a statement change, not a new analytic idea.
+
+**Precise remaining gap.** On all but R = O(K / log log u) steps, a non-degenerate frame with band deficit ≥ σH must
+yield a band frequency γ and an arc H with μ(H) ≥ η₀ and F(H) ≤ (½ − c)μ(H), with c bounded below independently of N.
+* By (5), this cannot come from κ_γ, TV or the moments of one phase law. It must use the shape of the frame's phase
+  law at γ (W_γ, the alignment Δ, the concentration) together with 3AP-freeness.
+* Numerically it holds N-uniformly on shells α = 0.1 (c ≈ 0.074) and fails at N = 10⁶ on annealed α = 0.2.
+* The KM iteration must also be restated for Bohr systems with radius vectors, so that soft boxes can serve as the
+  next frame.
+
+No improvement is claimed.

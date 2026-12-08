@@ -1044,6 +1044,15 @@ their gains. The observed strips are worth 0.07–0.13 bits each, which is enoug
 out to be empty one direction at a time, rather than through points piling up where strips cross (X36). What is
 still missing is a proof that such strips exist at almost every step, at every size. No improvement is claimed.
 
+*Round 55 (BJ §115).* The puzzle from the last two rounds has an explanation. The test that sees no deficit in a
+single direction only notices certain pairs of wave patterns, while the emptier strips come from the simplest wave
+pattern, which that test is blind to. The bookkeeping from round 54 is now connected, in Lean, to the main bound: if
+the expensive steps are few enough, the bound has no log log. Two limits were also proved. Information about one
+direction alone can never force a strip that is less than half full, because a set can be evenly thinned out
+everywhere. And averaging over rotations loses too much. The numbers show half-empty strips at every size for one
+family (shells) but not for another (annealed sets). The missing piece is a lemma that uses the precise shape of the
+frame together with the set's lack of 3-term progressions. No improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1084,6 +1093,7 @@ still missing is a proof that such strips exist at almost every step, at every s
 | X34 | BJ §110 (round 50), PATHS_FORWARD 4az, LOGLOG round-50 note | Round 50 stated the remaining gap as one inequality, (Cell-share), relating the intermediate deficit to the A-share of one phase arc, and proposed dense 3AP-poor sets as the test. On such sets (round 51) the selected phase laws carry no 3AP deficit (Def_γ ≤ +0.02), and all paid arcs are trimming arcs (μ ≥ 0.62). So on these examples a phase-law divergence argument cannot yield the single-line form (a numerical and model-based obstruction, not a theorem), and positive arc margins on dense sets are not evidence for the intermediate mechanism. The gap is restated in joint (multi-frequency) form. | BJ §111 |
 | X35 | BJ §112 (round 52), PATHS_FORWARD 4bb, LOGLOG round-52 note | Round 52 reported that annealed box margins change sign with N and that box margins depend on the bin count (+0.09 with 6 bins against −0.04 with 4). With optimised arcs the bin dependence is ≤ 0.03, and with 6 seeds the sign changes are instance and frame-scale variance (selected frame sizes S = 134–87 005 at fixed N), not an N trend. The corrected picture is not better for the target: means at t ≥ 0.5 are negative on every family, and the α = 0.2 annealed family declines significantly in N. | BJ §113 |
 | X36 | BJ §113 (round 53), PATHS_FORWARD 4bc, LOGLOG round-53 note | Round 53 put the emphasis of the remaining gap on pairwise clustering of points in slab intersections (`union_balanced`), and said large-radius boxes lack the regularity needed for the next step. On every tested set the slabs are individually depleted and intersections are not enriched, so clustering is not the mechanism. The regular-radius pigeonhole and arc addition hold for large-radius boxes, and smoothing costs ≤ 0.03 bits at κ = 1/64. What remains open is the next step's Fourier analysis relative to a smoothed-box frame. | BJ §114 |
+| X37 | BJ §114 (round 54), PATHS_FORWARD 4bd, LOGLOG round-54 note | The figure "single slabs hold 0.16–0.49 of their share" refers to the slabs of round 54's optimised boxes, whose slab masses the optimiser chose. If each single band frequency is required to give a slab of mass ≥ 0.2, the best ratio has family means 0.24–0.64: below ½ for some families and sizes only, uniformly in N only on shells α = 0.1. At N ≤ 3·10⁵ the matched controls often reach similar depletion. The one-dimensional mechanism (X36) stands. | BJ §115 |
 
 ---
 

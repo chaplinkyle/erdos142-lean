@@ -1284,6 +1284,23 @@ families where c·t → 0 with N, which would refute the uniform gap.
 O(K / log log u) steps; wire `hybrid_total` into the KM step-supply theorem; and do the next step's Fourier analysis
 relative to a smoothed-box frame.
 
+### 4be. Deficit to slab: the tension resolved, phase-law limits, and the budget in the main bound (round 55, BJ §115)
+
+*Status.*
+* *Lean.* `HybridKM.lean` (4 theorems: the hybrid step supply, the iteration, and `km_card_lt_exp_of_hybrid_supply`
+  and `_budget`, with no log log when R·B ≤ κK). `LowerTail.lean` (14 theorems: deficits, tails, dilution, rotation
+  averaging, kernel pigeonhole, Wiener transfer).
+* *Tension.* The single-phase cubic deficit Σp̂(k)²p̂(−2k) sees only (k, 2k) pairs, while depletion follows the first
+  band coefficient: corr(κ, 1 − q) = 0.91. The exact example 1 + cos θ has D3 = 0 and empty arcs.
+* *Limits.* A diluted law has κ up to 2δ and no slab below 1 − δ (`dilution_no_tail`), so phase-law moments cannot
+  force a paid slab. Fejér averaging forces one only if 2κ + W cos Δ ≥ 1 (15 of 1080 frequencies).
+* *Numerics.* c is not a function of H_int (corr 0.11). It is N-uniform on shells α = 0.1 (+0.073, +0.075; margin
+  0.034 bits) but declines on annealed α = 0.2 (+0.26 → −0.14).
+* *Soft boxes.* Wiener norm ≤ 2.41 per arc at κ = 1/64, so the Fourier analysis transfers at a constant loss.
+
+*Next.* Prove an alignment lemma that uses the frame's phase-law shape and 3AP-freeness, not moments. Restate the KM
+step for Bohr systems with radius vectors.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
