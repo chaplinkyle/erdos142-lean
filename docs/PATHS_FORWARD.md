@@ -1301,6 +1301,25 @@ relative to a smoothed-box frame.
 *Next.* Prove an alignment lemma that uses the frame's phase-law shape and 3AP-freeness, not moments. Restate the KM
 step for Bohr systems with radius vectors.
 
+### 4bf. Centred slabs, the C₀ threshold, and why shells deplete (round 56, BJ §116)
+
+*Status.*
+* *Lean.* `AlignTail.lean` (10 theorems): slab payment at general C₀ (`slab_paid_pow`, `slab_gain`), deficit regions
+  from a coefficient (`deficit_region_of_coeff`), cap concentration, `centred_box_eq` (a centred slab leaves a
+  width-vector Bohr set with the old widths), and the constant-rank bound `km_card_lt_exp_sq_of_const_rank`.
+* *Radii.* The width-vector KM step already exists (`WidthStepAt`, `WidthLedger`; erratum X38). Centred slabs need no
+  shrink of the old radii; off-centre slabs do (rounds 3, 16).
+* *Threshold.* Depth ½ is the C₀ = 2 convention; at fixed C₀ the threshold is q < q*(t, C₀) → 1 − 1/C₀ (0.69 at
+  C₀ = 3, t = 0.2). C₀ = 3, η = 0.2 separates sets from controls on round 55's data.
+* *Mechanism.* On shells the deepest frequency is a generator, aligned, with a single deficit arc centred at the
+  antipode: a fixed-dimension sphere-marginal effect. On Behrend spheres the single-direction depth is ≈ 0.75/k and a
+  paid box needs rank increment ≍ k/C₀ (model computation).
+* *Annealed decline.* Largely a fixed annealing budget artefact (X39): with the budget scaled with N the depth is
+  0.88–0.91, but the arcs are off-centre.
+
+*Next.* Prove a centred-arc lemma with a higher-harmonic hypothesis (h1 ≥ h₀) on all but R steps; compute the joint
+(γx, γd) law; run the alternating KM-proxy/slab simulation and the matched-S, N = 3·10⁶ checks.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

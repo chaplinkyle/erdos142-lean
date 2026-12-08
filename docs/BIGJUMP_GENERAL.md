@@ -14097,3 +14097,140 @@ yield a band frequency γ and an arc H with μ(H) ≥ η₀ and F(H) ≤ (½ −
   next frame.
 
 No improvement is claimed.
+
+## §116. Round 56: centred slabs need no radius shrink (Lean); the depth target relaxes from ½ to 1 − 1/C₀; the shell mechanism is a fixed-dimension marginal effect, and on Behrend spheres it fades like 1/k; the annealed decline is largely an annealing-budget artefact
+
+*Lean.* Floor 1509 → 1519. New file `KelleyMeka/AlignTail.lean` (10 theorems): `slab_gain`, `slab_paid_pow`,
+`deficit_eq_sum_filter`, `deficit_region_depleted`, `deficit_region_of_coeff`, `excess_le_cap`,
+`cap_concentrates_deficit`, `exists_dense_piece`, `centred_box_eq`, `km_card_lt_exp_sq_of_const_rank`. Commit 604108f.
+
+Numerics (uncommitted, `scratch/r56/`): `lib7.py` (rearrangement, first-harmonic model, alignment cosD, Riesz–Sobolev
+ratios), `n1.py` (shells k = 2, 3, 4, 6, 8, 12; annealed α = 0.1, 0.2 at a fixed budget; annealed α = 0.2 with the
+budget scaled with N, "an20x"), `n2.py` (deficit region D = {f < m}: d, m(D), runs, cap Λ = max f/m), `n3.py` (offset
+of the deepest arc from the antipode of the frame's phase centre), `n4.py`, `n5.py` (Behrend-sphere marginals),
+`summ55.py` (round 55's data re-read at C₀ = 2, 3, 4). Three seeds per cell unless stated; N ∈ {10⁵, 3·10⁵, 10⁶}.
+
+**(1) Depth threshold re-derived (steer b; Lean).** A slab of frame mass t holding q of its share is paid at exponent
+C₀ (λ₀ = 1) iff g^{C₀}(1 − t) ≥ 1 with g = (1 − qt)/(1 − t), i.e. (1 − t)^{C₀−1} ≤ (1 − qt)^{C₀}
+(`slab_paid_pow`; `slab_gain` gives g ≥ 1 + (1 − q)t). The threshold q*(t, C₀) = (1 − (1 − t)^{(C₀−1)/C₀})/t is
+
+| C₀ | t = 0.1 | t = 0.2 | t = 0.3 |
+|---|---|---|---|
+| 2 | 0.513 | 0.528 | 0.544 |
+| 3 | 0.678 | 0.691 | 0.705 |
+| 4 | 0.760 | 0.771 | 0.782 |
+| 6 | 0.841 | 0.848 | 0.857 |
+| 10 | 0.905 | 0.910 | 0.915 |
+
+So q ≤ ½ is only the C₀ = 2 convention; as t → 0 the threshold is 1 − 1/C₀, which is round 51's
+`lower_of_unpaid_compl` read the other way (erratum X40). Round 55's data re-read at η = 0.2, N = 10⁶ (pass
+fractions over 6 seeds, set [matched control]): an05 0.83/1.00/1.00 [0/0/0.50], an10 0.50/0.83/1.00 [0/0/0],
+an20 0.17/0.50/0.83 [0/0/0], sh05 0.67/0.67/0.67 [0], sh10 1/1/1 [0] at C₀ = 2/3/4. C₀ = 3 at η = 0.2 separates
+sets from controls cleanly; at C₀ = 4 the an05 control already passes half the time (noise floor).
+
+**(2) η₀ sensitivity (steer e).** Best depth 1 − q at N = 10⁶, set [control], η = 0.1 / 0.2 / 0.3:
+an05 0.85 [0.28] / 0.59 [0.20] / 0.43 [0.16]; an10 0.71 [0.17] / 0.49 [0.11] / 0.38 [0.08]; an20 0.62 [0.06] /
+0.36 [0.04] / 0.30 [0.02]; sh05 0.70 [0.08] / 0.48 [0.05] / 0.33 [0.04]; sh10 0.90 [0.03] / 0.57 [0.02] / 0.39 [0.02].
+At η = 0.1 controls reach 0.28 (an05) and pass at C₀ = 3/4 a third/two thirds of the time, so η₀ = 0.1 is inside the
+noise at this N. The product (1 − q)η, which is what the ledger pays, rises with η on every family.
+
+**(3) Per-direction radii (target 2, steer a; Lean).** Round 55's statement that the Lean KM step uses one radius is
+wrong (erratum X38): `Bohr/Weighted.lean` (`bohrW`), `Bohr/WidthVector.lean` (`card_bohrW_inter_ge`,
+`card_bohrW_two_mul_le`, `exists_regular_scaleW`) and `KelleyMeka/WidthLedger.lean` (`WidthStepAt`,
+`card_lt_of_widthStepAt`, `WidthKMStep`, `rothNumberNat_le_of_widthKMStep`, `ledger_rate_iteration`) already state the
+step for width vectors. What is new:
+* `centred_box_eq`: cutting the frame y + B_Γ(ρ) to the arc ‖γ(x − y) − 1‖ ≤ ργ gives exactly y + B_{Γ∪{γ}}(ρ). A slab
+  whose *deficit* arc is centred at the antipode of the frame's phase centre keeps an arc centred at the phase centre, so
+  the new box is a width-vector Bohr set with the old widths unchanged. **No κ/d shrink of the old radii is needed.**
+* The next KM step still needs a regular scale; `exists_regular_scaleW` provides one at a constant factor (λ₀ = ½).
+* An *off-centre* kept arc is a translate y′ + B in direction γ only, and the frame's translate in the other
+  directions is then not the same set; rebuilding a centred box needs translate averaging, which reintroduces the
+  κ/d-type shrink of rounds 3 and 16. So the gap must be stated for centred slabs.
+* The width constraint δ ≤ 1 restricts each new condition to arcs of length ≤ 1/3.
+
+**(4) The shell mechanism, reverse-engineered (target 1).** On shells k = 4 (N = 3·10⁵, 10⁶; depth 0.573, 0.574
+[controls 0.036, 0.022]; pass at C₀ = 2 and 3 on every seed):
+* The deepest band frequency is a shell generator in 100% of sets; it is aligned (cosD = +1.00), with W ≈ 0.29,
+  κ ≈ 0.19, first-harmonic share h1 ≈ 0.97.
+* The deficit region D = {f < m} is a single arc (runs = 1), d ≈ 0.118, m(D) ≈ 0.205, d/m(D) ≈ 0.575, cap Λ ≈ 1.2,
+  centred at the antipode (offset ≤ 0.022 of a turn).
+* *Explanation.* The phase of a generator is a coordinate. The frame's law in that coordinate is its own symmetric
+  decreasing marginal (rsM = 1, see (10)); the shell's law is the coordinate marginal of a sphere in fixed dimension k,
+  which is more depleted at the ends of the range. The ends are the antipode of the phase centre. This is a shape effect of fixed dimension k, so it is
+  N-independent; it is not a consequence of 3AP-freeness as such.
+* *Behrend-sphere check (`n4.py`, M = 12).* For the sphere of the modal radius in {0..M−1}^k, the best depth at
+  η = 0.2 is 0.235 (k = 4), 0.131 (6), 0.079 (12), 0.047 (16), 0.029 (24), 0.023 (32), 0.015 (48), 0.011 (64), about
+  0.75/k. At Behrend's optimal k ≍ √log N the single-direction depth tends to 0.
+* *Boxes (`n5.py`).* Restricting d coordinates to half their range, a paid step needs C₀ ≥ C₀*(d) with C₀* ≈ 71, 20,
+  7.7, 2.9 (k = 16; d = 1, 2, 4, 8), ≈ 7.2, 2.6 (k = 32; d = 8, 16) and ≈ 6.9, 2.4 (k = 64; d = 16, 32): about
+  1.8k/d. So at fixed C₀, a paid box on a Behrend sphere needs rank increment ≍ k/C₀. This is the concrete form of the
+  Behrend no-go (5) and is a model computation (cube frame, digit phases), not a theorem.
+
+**(5) Behrend no-go, stated precisely.** If every step were a constant-depletion slab at fixed C₀ and constant rank,
+`km_card_lt_exp_sq_of_const_rank` would give |G| < exp(C(1 + log(1/λ₀) + C₀)u²) and the pure-slab volume ledger
+(`ledger_rate_iteration` with T ≤ e^{4u}) would give log N ≲ u, i.e. r₃(N) ≤ N^{1−c}, contradicting Behrend. This is
+conditional on the ledger theorem as stated and on Behrend's construction; it refutes only the every-step version.
+The hybrid version (slabs on all but R = O(K / log log u) steps) is not refuted. (4) shows the mechanism by which the
+every-step version fails: single-direction marginals become near-uniform as the dimension grows.
+
+**(6) Candidate alignment lemma and tests.** *CAL:* if the frame law m at γ is unimodal with centre θ₀ and W_γ ≥ W₀,
+and the set's first coefficient κ_γ ≥ κ₀ with alignment cos Δ > 0 (Δ = arg F̂ − arg μ̂), then the arc of m-mass η₀
+centred at θ₀ + ½ holds at most q(κ₀, W₀, η₀) < 1 − 1/C₀ of its share.
+* Every depleted frequency (q₀.₂ ≤ 0.45) has cosD > 0, on all families.
+* The first-harmonic model q_mod (m perturbed by its κ-harmonic at phase Δ) has corr 0.95 with the observed q (mean
+  |error| 0.043 on h1 ≥ 0.8, n = 157) and is biased high, i.e. conservative, by +0.03 to +0.2 on the deepest
+  frequency.
+* Centring fails on annealed sets: their deepest arcs are off-centre by 0.01–0.38 of a turn (`n3.py`), so by (3) they
+  would need the shrink.
+* *Proof status.* κ alone cannot give CAL with κ₀ < 2/C₀: dilution (`dilution_no_tail`, round 55) has κ up to 2δ and
+  depth at most δ. A hypothesis on the higher harmonics is needed. With h1 ≥ h₀ it reduces to an explicit inequality for
+  a two-harmonic law, which is calculus; the hard part is proving h1 ≥ h₀ and κ ≥ κ₀ with κ₀ constant, which is the
+  original gap.
+
+**(7) Deficit region from a coefficient (Lean).** `deficit_region_of_coeff`: any coefficient κ of f − m against a
+unimodular z gives D = {f < m} with m(D) ≥ κ/2 and F(D) ≤ m(D) − κ/2; `deficit_region_depleted` turns
+(½ + c)m(D) ≤ d into F(D) ≤ (½ − c)m(D). D is paid at C₀ = O(1/κ). Two obstructions: D need not be an arc (it is one on
+shells), and generically κ ≍ α (Roth-type increments), so C₀ is not constant.
+
+**(8) Cap concentration (Lean).** `excess_le_cap` and `cap_concentrates_deficit`: if f ≤ Λm, the excess region has
+mass ≥ d/(Λ − 1), so (Λ − 1)m(D) + d ≤ (Λ − 1)Σm. With Λ ≈ 1.2 (observed) and d ≈ 0.12 this forces
+m(D) ≤ 1 − 0.6 = 0.4: the deficit is concentrated, but a cap gives no lower bound on the depth.
+
+**(9) Relative trilinear form (steer c).** `trilinear_ge` (round 51): cμ ≤ F pointwise gives c³Λ(μ) ≤ Λ(F), so a
+cyclic phase deficit 1 − Λ(F)/Λ(μ) > 1 − (1 − 1/C₀)³ forces a paid *cell*. The threshold is 7/8 at C₀ = 2, 0.70 at 3,
+0.58 at 4. Observed |D3| ≤ 0.16, so this route is empty, as in round 51. It also produces cells, not arcs of mass η₀.
+
+**(10) Riesz–Sobolev (steer c).** On A it is the upper-bound rearrangement of §28 angles 7–8 (wrong direction) and was
+not retried. On the frame law: rsM = Λ(m)/Λ(m*) = 1.0000 on every tested frequency, so the frame law is already
+RS-extremal (symmetric decreasing up to rotation), and rsF = 0.96–1.05 for the set's law. Christ–Iliopoulou
+(arXiv:1808.08368, Amer. J. Math. 2022) give RS with stability on compact connected abelian groups: near-extremisers
+are close to rank-one Bohr sets. Use: it makes the phase centre θ₀ and the antipodal arc canonical for a near-extremal
+frame law. It gives no lower tail for the set's law.
+
+**(11) Phase-fibre 3AP-freeness and arc + 2·arc (scope).** A single phase law of A carries 3AP information only
+through Λ_circ, i.e. D3 (round 55). 3AP-freeness constrains the joint law of (γx, γd) over pairs (x, x + d, x + 2d) ⊂ A,
+a two-dimensional law; the sumset statement "A's phases avoid D, so 2·(phases) − (phases) avoid ..." needs this joint
+form. Not computed this round.
+
+**(12) Entropy.** Round 51's `kl_le_entropy` (no paid cell ⇒ KL(F‖μ) ≤ H(F)/(C₀ − 1)) is the entropy form; nothing new.
+
+**(13) The annealed decline (steer d).** Not a counterexample as measured:
+* Λ/α³ does not worsen with N (an20: 0.499, 0.490, 0.500; an10: 0.346, 0.331, 0.351). H_int declines mildly
+  (an20: 0.219, 0.196, 0.169).
+* n_half (how many of the top-12 κ² frequencies carry half of Σκ²) is stable at 4.3–5.3.
+* With the annealing budget scaled with N (an20x), the best depth at η = 0.2 is 0.878 at 3·10⁵ (3 seeds) and 0.910
+  at 10⁶ (1 seed so far), against 0.606 and 0.392 at the fixed budget. So round 55's decline is at least largely a
+  fixed-budget artefact (erratum X39). The an20x sets' deepest arcs are off-centre, so they still fail the centred
+  form (3).
+* *Not done:* matched-S comparison across N, N = 3·10⁶ with ≥ 20 seeds, and the alternating KM-proxy/slab run
+  measuring the fraction of steps with no slab.
+
+**Precise remaining gap.** On all but R = O(K / log log u) steps of the KM iteration, a frame with band deficit must
+yield a band frequency γ and an arc *centred at the antipode of the frame's phase centre* with frame mass t ≥ η₀ and
+q < q*(t, C₀) at some fixed C₀ (C₀ = 3, i.e. q ≤ 0.69 at t = 0.2, suffices for every observed depleted frequency),
+equivalently constant depletion (1 − q)t ≥ c₀(C₀). By (3) the new frame is then a width-vector Bohr set with the old
+widths, and by (1) and round 55's `km_card_lt_exp_of_hybrid_budget` the bound has no log log. It cannot hold at every
+step (5), and on Behrend spheres a single direction gives depth ≈ 0.75/k (4), so the R exceptional steps must absorb
+high-dimensional frames. Off-centre slabs reintroduce the shrink.
+
+No improvement is claimed.

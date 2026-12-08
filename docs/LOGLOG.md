@@ -1053,6 +1053,16 @@ everywhere. And averaging over rotations loses too much. The numbers show half-e
 family (shells) but not for another (annealed sets). The missing piece is a lemma that uses the precise shape of the
 frame together with the set's lack of 3-term progressions. No improvement is claimed.
 
+*Round 56 (BJ §116).* Three corrections and one explanation. The strips need not be half empty: a strip that is about
+a third empty already pays for itself if each step may cost a little more, and at that level the real sets separate
+cleanly from random ones. The Lean machinery for boxes with a different width in each direction already existed;
+this round proved that a strip cut symmetrically about the frame's centre leaves such a box with the old widths
+untouched, so it needs no extra shrinking. On shells the emptiest strip comes from the shape of a sphere in a fixed
+small dimension, whose edges are thin; on Behrend's spheres this effect fades like one over the dimension, which is
+why it cannot work at every step. The decline seen last round on annealed sets was mostly because the search budget
+did not grow with N. The missing piece is still a proof that such symmetric strips exist on almost every step. No
+improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1094,6 +1104,9 @@ frame together with the set's lack of 3-term progressions. No improvement is cla
 | X35 | BJ §112 (round 52), PATHS_FORWARD 4bb, LOGLOG round-52 note | Round 52 reported that annealed box margins change sign with N and that box margins depend on the bin count (+0.09 with 6 bins against −0.04 with 4). With optimised arcs the bin dependence is ≤ 0.03, and with 6 seeds the sign changes are instance and frame-scale variance (selected frame sizes S = 134–87 005 at fixed N), not an N trend. The corrected picture is not better for the target: means at t ≥ 0.5 are negative on every family, and the α = 0.2 annealed family declines significantly in N. | BJ §113 |
 | X36 | BJ §113 (round 53), PATHS_FORWARD 4bc, LOGLOG round-53 note | Round 53 put the emphasis of the remaining gap on pairwise clustering of points in slab intersections (`union_balanced`), and said large-radius boxes lack the regularity needed for the next step. On every tested set the slabs are individually depleted and intersections are not enriched, so clustering is not the mechanism. The regular-radius pigeonhole and arc addition hold for large-radius boxes, and smoothing costs ≤ 0.03 bits at κ = 1/64. What remains open is the next step's Fourier analysis relative to a smoothed-box frame. | BJ §114 |
 | X37 | BJ §114 (round 54), PATHS_FORWARD 4bd, LOGLOG round-54 note | The figure "single slabs hold 0.16–0.49 of their share" refers to the slabs of round 54's optimised boxes, whose slab masses the optimiser chose. If each single band frequency is required to give a slab of mass ≥ 0.2, the best ratio has family means 0.24–0.64: below ½ for some families and sizes only, uniformly in N only on shells α = 0.1. At N ≤ 3·10⁵ the matched controls often reach similar depletion. The one-dimensional mechanism (X36) stands. | BJ §115 |
+| X38 | BJ §115 (11) (round 55), PATHS_FORWARD 4be | Round 55 said the Lean KM step uses one radius for every frequency and must be restated for radius vectors. The width-vector step already exists (`Bohr/WidthVector.lean`, `KelleyMeka/WidthLedger.lean`: `WidthStepAt`, `card_lt_of_widthStepAt`, `WidthKMStep`, `ledger_rate_iteration`). The restatement needed only `centred_box_eq`; off-centre slabs still need the shrink. | BJ §116 (3) |
+| X39 | BJ §115 (9) and gap (round 55), PATHS_FORWARD 4be | "c declines on annealed α = 0.2 (+0.26 → −0.14)" was measured with a fixed annealing budget. With the budget scaled with N the best depth at η = 0.2 is 0.878 at 3·10⁵ (3 seeds) and 0.910 at 10⁶ (1 seed), against 0.606 and 0.392. Λ/α³ and n_half are stable in N. The decline is largely an artefact, not evidence of a counterexample; N-trend claims on annealed sets are withdrawn. | BJ §116 (13) |
+| X40 | BJ §112–§115 (rounds 52–55), PATHS_FORWARD 4bb–4be | The target "F(H) ≤ (½ − c)μ(H)" is the C₀ = 2, λ₀ = 1 convention. At any fixed C₀ a slab of mass t is paid iff q ≤ q*(t, C₀) = (1 − (1 − t)^{(C₀−1)/C₀})/t (0.69 at C₀ = 3, 0.77 at C₀ = 4, t = 0.2), as round 51's `lower_of_unpaid_compl` already implied. | BJ §116 (1) |
 
 ---
 
