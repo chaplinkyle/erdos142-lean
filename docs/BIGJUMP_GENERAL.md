@@ -14824,3 +14824,143 @@ Bourgain; Sanders; Bloom). Ledger bookkeeping is elementary. No new result is cl
 bookkeeping; wiring `floor_supply` into the Bohr-normalised `slab_keep_gain` is a separate, routine-looking item.
 
 No improvement is claimed.
+
+
+## §122. Round 62: floor wired to the paid slab; τ_K is exactly the parity-class sum (intrinsic 2^{−d}); the class floor; dry frames are sparse; constant-ratio and patchwork tests
+
+**(1) Wiring (Lean, `FloorSlab`; target (a)).** `exists_slab_of_coeff`: if p, q are probability weights on the frame
+(set and frame, supp p ⊆ supp q) and the relative coefficient satisfies ‖Σ(p − q)e‖ ≥ κ > 0 for a unimodular
+character e, then some sublevel region D = {Re(ζe) ≤ Re(ζe(v))}, an arc of the phase of e (a slab in the new
+direction), has p(D) ≤ q(D) − κ/2 and q(D) < 1. The proof is a discrete layer cake (`level_sum_ge`: if every
+superlevel set of 0 ≤ w ≤ m carries Σf ≥ y ≤ 0 then Σfw ≥ my). `slab_gain_of_coeff` feeds this to
+`Amortise.slab_keep_gain`: the keep slab has relative density ≥ 1 + κ/2. `floor_slab_gain` chains
+`FloorSupply.floor_supply` in front: a positive cubic gap beating κ₀·(3/2)(Σ‖p̂‖² + Σ‖q̂‖²) gives a slab of gain
+≥ 1 + κ₀/2, the input of `slab_count_le_of_kappa`. This is the frame-normalised wiring R61 left open. It holds for
+any frame weight q (uniform on a Bohr set or not).
+
+**(2) τ_K is intrinsic (Lean, `MidParity`; batch item 1).** `mid_arc_iff`: for N odd, 4R < N and centred
+representatives |a|, |b| ≤ R, a lift c of 2⁻¹(a + b) with |c| ≤ R exists iff a ≡ b (mod 2). So for K = B_Γ(ρ),
+ρ < 1/4, the midpoint 2⁻¹(x + z) lies in K iff x and z share the midpoint-parity class ε = (a_γ(x) mod 2)_γ in every
+direction. `card_same_class` then gives **τ_K = Σ_ε (|K_ε|/|K|)² exactly**. `two_class_sq`: one direction gives
+τ = 1/2 + (k₀ − k₁)²/(2n²), so it halves up to the boundary term. `sum_sq_ge_of_classes` gives τ_K ≥ 2^{−d}.
+The partner's claim is verified, in Lean and numerically: τ_K equals the prediction to 4 digits in every toy row,
+including non-uniform classes (r = 4, ρ = 0.1: 0.0919 vs 2^{−4} = 0.0625). This is the classical doubling of
+Bohr sets; no novelty.
+
+**(3) τ is a loss of the method, not of the sets.** Regressing log κ_top on slab steps along the R61 chains gives
+these slopes:
+
+| Chain | Slope of log κ_top per slab step |
+|---|---|
+| ss | 0.00, −0.06 |
+| ssthin | −0.03 to −0.08 |
+| beh | −0.074 (the partner's ≈ −0.08 is confirmed) |
+| anfree | +0.01, −0.02 |
+| shfree | −0.05, −0.01 |
+| an (control) | +0.04, +0.06 |
+
+The floor's slope is −log 2 = −0.69 per step. Actual coefficients stay 10–7676× above the floor (§121(2)). The goal
+is therefore a better floor, not a τ potential.
+
+**(4) Class floor (batch 2(a); Lean `exists_class_coeff_ge`; toy `toy.py`).** Put the ends in K_ε and the middle in
+K. Then τ_class = 1 exactly, both measured and from (2). With a, b the set's and the class frame's coefficients and
+c, d those on K, a cubic gap D forces max(‖a − b‖, ‖c∘σ − d∘σ‖) ≥ D/S. The toys are rank-r Bohr frames in ℤ_N
+(N = 300 007, ρ = 0.2) with greedy-3AP-free A, p = 0.3. The columns are the floor divided by α.
+
+| r | standard floor / α | class floor / α | ratio | Δ | Δ_ε |
+|---|---|---|---|---|---|
+| 1 | 0.60 | 0.82 | 1.4 | 0.91 | 0.91 |
+| 2 | 0.29 | 0.53 | 1.9 | 0.88 | 0.88 |
+| 3 | 0.13 | 0.32 | 2.4 | 0.84 | 0.86 |
+| 4 | 0.053 | 0.15 | 2.9 | 0.77 | 0.79 |
+| 5 | 0.018 | 0.067 | 3.7 | 0.60 | 0.67 |
+
+The class floor gains ≈ 2^{0.4r}. The residual decay of the class floor is ≈ 2^{−0.6r}, between the partner's
+Parseval estimate 2^{−r/2} and 2^{−r}. The extra comes from the Σ|q̂_ε|² = N/|K_ε| term, which is ∝ α2^r relative
+to N/|A|. So the class floor does **not** stay ≳ α without a 2^{−cr}.
+
+On Δ_ε against Δ: Δ_ε ≥ Δ in every 3AP-free row. At ρ = 0.1, r = 4 it rescues the deficit (Δ = 0.05, Δ_ε = 0.47).
+In the smallest frames (|A| ≲ 70) both are negative, which is the finite-size, trivial-AP regime, so the late-step
+Δ < 0 is cured only partly.
+
+Removing the last 2^{−r/2} would need frame-normalised Fourier analysis using the concentration of q̂_K(−2ξ)
+(partner). That is not done. The sifted L^p floor (2(b), Wildcard) was not built or tested this round. In
+principle §72 sifting is d-free, but its output is a sifted set, not a slab, so it would need its own wiring
+(round 63).
+
+**(5) Dry frames are sparse: the sparring lemma at slope 1 (Lean, `dry_density_lt`, `log_dry_density`; target
+(c)).** Read backwards, the floor says: if every relative coefficient is < κ and Δτ > 0, then
+log(1/α_F) > log(1/κ) + log(Δτ_K) − log 3. This **proves** the partner's density-cost statement with slope c = 1,
+better than ≈ ½, but in located form: at a dry step (κ = u⁻⁴), α_F < 3u⁻⁴/(Δτ_K). It also carries the loss
+log(1/τ_K) ≤ d log 2, and it is **not** a cost per dry spell. Because τ_K ≈ 2^{−d}, the located form says nothing
+once d ≳ 4 log₂ u. Whether each spell *costs* ≥ 2 log u of log-density is untested (the hard phase is out of
+numerical reach, §121(4)) and unproved. The sphere slope ≈ 0.47 is consistent with the d log 2 loss growing with d.
+Under the ℤ_L^d box embedding spheres have κ ≈ 0.97 (the parity-twisted character) and Δ < 0 (finite size), so that
+embedding does not measure the slope. More values of u are backlog.
+
+**(6) τ_K as a potential (target (b)).** It does not pay. Halving τ_K makes the floor weaker. A floor-driven chain
+has α′ ≥ α(1 + τα/3) and τ′ ≈ τ/2, so τα decreases geometrically: the floor alone supplies only the first
+O(log u) slab directions. The single-frame and two-scale counts trade the same cost:
+
+| Method | Cost per direction |
+|---|---|
+| single frame | log 2 of τ |
+| class frame | θ = ½ in old widths, paid at λ₀ ≤ ½, but Parseval 2^{−1/2} |
+| constant ratio | (1 − c²/4) multiplicative (§120(5)) |
+| regular two-scale | log(9D/κ) of width (§120) |
+
+**(7) Constant-ratio restatement and kill test (batch 3).** At λ₀ = ½ the ledger already pays a constant old-width
+ratio, so the gap can be restated: *slab, or increment localisable at ρ/C with C constant (b_j = O(1)), or big
+gain.* Kill test on the toy frames: keep slab from the top coefficient (gain G₀), translates x + B_old(cρ) ∩ slab,
+c ∈ {1, ½, ¼, ⅛}, with a random same-density null. In 3AP-free sets the median translate keeps or exceeds G₀ at
+constant c while supports are large:
+
+| Case | G₀ | Median gain (c = ½, ¼, ⅛) | Null G₀ | Null median |
+|---|---|---|---|---|
+| r = 1 | 1.72 | 1.68, 1.96, 1.61 | 1.13 | 1.12–1.13 |
+| r = 2 | 1.57 | 1.35, 1.73, 1.48 | — | — |
+| r = 3 | 1.31 | 1.14, 1.22, 0.97 (\|B\| = 35) | — | — |
+| r ≥ 4 | — | finite size (\|B\| ≤ 31) | — | — |
+
+The max over translates is ≥ G₀ at every c in every row, but the null also passes, so the max statistic is
+noise-inflated and the median is the meaningful test. Verdict: **not killed** at constant c for r ≤ 2–3.
+
+Caveats:
+* These are slab increments on toy frames. The §119(5) held-out KM-localised increments on beh/shfree chains were
+  not re-run (the chain code does not expose them), so this is weaker than the requested test.
+* A failure at constant c would have meant R16/R86 again; none was seen.
+
+**(8) Sharper patchwork adversary (`patch2.py`; target (d)).** 3AP-free **by construction**, verified exactly:
+* piece indices C are base-3 {0,1}-digit numbers (3AP-free);
+* piece c occupies [cW, cW + W/4), and the gaps kill every cross-piece AP;
+* inside each piece is a carry-free digit set (base 7 {0,1,3}, {0,2,3}; base 9 {0,1,4}, {0,3,4}; base 11 {0,1,5};
+  base 5 {0,1}), possibly reflected;
+* modes: same, affine (by c mod 6), indep (random).
+
+With the frame K equal to the union of the pieces, global κ_top is:
+
+| m | same | affine | indep | random null | α/1.5 |
+|---|---|---|---|---|---|
+| 4 | 1.04 | 0.88 | 0.61 | 0.18–0.20 | 0.009–0.011 |
+| 16 | 1.12 | 0.89 | 0.74 | 0.16 | 0.018–0.019 |
+| 64 | 0.63 | 0.73 | 0.66 | 0.08–0.11 | 0.035–0.055 |
+
+Independent pieces dilute by at most 1.7×. The top coefficient sits at ξW/N = 3 or ≈ W, a piece-scale, digit-slab
+frequency. The adversary does not approach the floor. The conjecture of §121(5) is unrefuted and the affine guess
+is untested by this construction (affine lies between same and indep). Patchwork ⇒ product reduction is backlog.
+
+**(9) FullStep7 with LocalChangSplitAt (target (e)).** Not attempted.
+
+**(10) Prior art.** Bohr-set doubling 2^{d} and the parity-class description of midpoints (Bourgain 1999; Tao–Vu,
+ch. 4), Roth's Fourier counting, and the layer-cake slab extraction are standard. No new result is claimed.
+
+**Precise remaining gap.** In the hard phase (α_F τ_K Δ < 3u⁻⁴, which by (2) includes every frame of rank
+d ≳ 4 log₂ u), show that on all but O(K/log u) steps one of three holds:
+1. a new-direction slab with κ_rel ≳ u⁻⁴ exists;
+2. the increment survives on x + B_old(ρ/C) ∩ slab with C = O(1), so b_j = O(1) via λ₀ = ½;
+3. the step is a big gain.
+
+That count is R in `card_lt_of_mixed`. The floor route needs a floor with no 2^{−cd} loss, and the class floor
+achieves c ≈ 0.6.
+
+No improvement is claimed.

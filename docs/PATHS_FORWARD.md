@@ -1417,6 +1417,24 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   only if good translates are sparse. Round-62: sharper patchwork (3AP-free by construction per piece), the c ≈ ½
   log-density conjecture, wiring `floor_supply` into Bohr-normalised `slab_keep_gain`.
 
+### 4bl. Floor → paid slab wired; τ_K = Σ_ε(|K_ε|/|K|)² exactly; class floor; dry frames sparse (round 62, BJ §122)
+
+*Status.*
+* *Lean (11e1a1e, floor 1585).*
+  * `FloorSlab`: discrete layer cake, a relative coefficient gives a paid keep slab of gain 1 + κ/2,
+    `floor_slab_gain`, and `dry_density_lt` / `log_dry_density`.
+  * `MidParity`: `mid_arc_iff`, `card_same_class` (τ_K is exactly the parity-class sum), `two_class_sq`,
+    τ_K ≥ 2^{−d}, and the class floor `exists_class_coeff_ge`.
+* *Numerics.*
+  * log κ_top slopes per slab step lie in [−0.08, +0.06], against −0.69 for the floor: τ is a loss of the method.
+  * Class floor: τ = 1, about 2^{0.4r} better than the standard floor, residual ≈ 2^{−0.6r}.
+  * Constant-ratio localisation is not killed for r ≤ 3 (toy slabs only).
+  * Sharper patchwork, 3AP-free by construction: κ_top 0.6–1.1, dilution ≤ 1.7×.
+* *Open.*
+  * Hard-phase count: slab, or localisable at ρ/C, or big gain.
+  * A floor without 2^{−cd} loss: frame-normalised, using μ̂_K(−2ξ) concentration, or the sifted L^p floor.
+  * KM-localised increments on chain data; FullStep7.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

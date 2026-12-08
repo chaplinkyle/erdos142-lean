@@ -1106,6 +1106,14 @@ built the bookkeeping that charges cheap steps by their real cost and counts exp
 turned out not to be progression-free (erratum X47). The missing piece is unchanged in kind: showing expensive steps
 are rare once the density is tiny. No improvement is claimed.
 
+*Round 62 (BJ §122).* We connected last round's "some frequency must be large" result to the step that actually
+raises the density: a large frequency now provably gives a strip of the frame where the set is denser. We also
+pinned down exactly why that result weakens as the frame gains dimensions: its own count of evenly spaced triples
+halves with each direction. This is a classical fact, now proved in Lean. Real test sets do not weaken that way, so
+the loss belongs to the method, not to the sets. A refined count recovers about half of the lost factor. The
+missing piece is unchanged in kind: show that expensive steps are rare once the frame has many directions. No
+improvement is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
@@ -1158,6 +1166,8 @@ are rare once the density is tiny. No improvement is claimed.
 | X46 | Round-60 reviewer brief ("log(1/λ) ≈ 44 log u", "about 40 without r") | 44 and 40 are the exponents of the absorbed forms (16384u)⁻⁴⁴ and (16384u)⁻⁴⁰. The true u-exponents are 38 and 34: log(1/λ) = 38 log u + 422. | BJ §120 (1), (2) |
 | X47 | R59–R60 numerics on an10 and sh shells ("3AP-free families") | an10 has ≈10% of random's 3AP count and sh ≈62%: both are 3AP-poor, not 3AP-free. Exactly 3AP-free families: ss, beh (w=1), anfree/shfree (greedy-deleted, verified). | BJ §121 (3) |
 | X48 | Round-61 reviewer floor "κ_rel ≳ δ·α_F, supply wherever α_F ≫ u⁻⁴" | The exact Fourier floor is κ_top ≥ (2/3)Δτ_Kα_F/(1+α_F): the frame's 3AP density τ_K (halving per slab) is missing, and Δ > 0 needs α_F²|K|τ_K ≳ 1. | BJ §121 (1), `FloorSupply` |
+| X49 | R61 "τ_K halves per narrow slab direction" (numerical) | Exact statement: τ_K = Σ_ε(\|K_ε\|/\|K\|)² over midpoint-parity classes (N odd, ρ < 1/4); one direction gives 1/2 + boundary term, not exactly 1/2 (e.g. 0.0919 at r = 4 vs 2⁻⁴). | BJ §122 (2), `MidParity` |
+| X50 | Round-62 partner estimate "class floor loses 2^{−d/2}" | Measured residual ≈ 2^{−0.6r} on rank 1–5 toys; the extra comes from the Σ\|q̂_ε\|² term (∝ α2^r). The 2^{−r/2} is the Parseval part only. | BJ §122 (4) |
 
 ---
 
