@@ -15619,3 +15619,135 @@ term, with its (c/2d)² paid in L4.8's Case (2) rounds; and the radius ledger in
 Bloom–Sisask 2309.02353; and a re-run of the partner's Salem–Spencer data.
 
 No improvement or novelty is claimed.
+
+## §128. Round 68: Sanders' Cotlar sum S(L) decays on our frames (L* = 1 generic, O(log |Λ|) product-box); Case (2) L^p smoothing killed; Lemma 4.8 Case (2) is 100% on accessible sizes; SiftCase in Lean
+
+Every arXiv ID cited below was verified this round (`math/0605520`, `1011.0107`, `1405.5800`, `1110.2986`). All
+kill criteria were stated in advance.
+
+**(1) Gap (iii): where |Λ| enters Sanders `arXiv:math/0605520` Lemma 4.12.**
+The `|Λ|` in the auxiliary Bohr radius `δ′ = κδ/(2|Λ|)` (`κ ≍ 1/d`) is **not** a union bound over `Λ` and not a
+regularity step alone. In Lemma 4.12 Claim 1, Cotlar's almost-orthogonality lemma bounds `‖(g dβ̃) ∗ q‖₂²` by
+`‖g‖²_{L²(β̃)} · S(L)`, where `q(x) = ∏_{λ∈Λ} (1 + Re λ(x))` is the Riesz product and
+`S(L) = ∑_{m ∈ {−1,0,1}^Λ} 2^{−|m|} |β̂′_L(m·Λ)|^L`, with `β′_L` uniform on `Bohr(Γ, κδ/L)`.
+Because `Λ` is `{|β̂′_L| ≥ 1/3}`-dissociated, at most one term (`m = 0`) has `|β̂′_L| ≥ 1/3`. Sanders bounds every
+other term by `|β̂′_L| ≤ 1/3` and counts `|⟨Λ⟩| ≤ 3^{|Λ|}`, forcing `3^{|Λ|} · 3^{−L} ≤ 1`, i.e. `L = 2|Λ|`.
+Sanders `arXiv:1011.0107` ("On the Bogolyubov–Ruzsa lemma", Lemma 6.3) has the same shape:
+`L = ⌈log₂(3^k · 2(k+1)η⁻¹)⌉ ≍ k + log(1/η)`, giving `ρ = Ω(η / ((1 + h(B))(k + log(2/η))))`.
+
+**(2) Decisive numeric test for S(L) (`scratch/r68/test1.out`, `test1_adv.out`).**
+*Pre-stated kill criterion for `H68c` ("`L* = O(log |Λ|)` on our frames"):* fit `L*` (smallest `L` with `S(L) ≤ 2`)
+against `|Λ|` over `|Λ| = 4..11`; KILL if `L*(11) ≥ 2 L*(4) + 2` (linear growth); PASS if `L*(11) ≤ L*(4) + 2`.
+
+- **Generic greedy Chang `Λ` (`gen`, `N = 20 000 003`, `d ∈ {2, 3}`, 2 seeds each, `|B| ≈ 2·10⁶`, `κ = 1/d`):**
+  `Λ` built greedily from `Spec_{1/2}(μ_X)` (`X = B ∩ Bohr(Θ, 1/4)`).
+  - `d = 2`, seed 0: `L*(4) = 1`, `L*(11) = 1`, `S(1) = 1.000..1.064` (Sanders `2|Λ| = 8..22`) → **PASS**.
+  - `d = 2`, seed 1: `L*(4) = 1`, `L*(11) = 1`, `S(1) = 1.000..1.073` → **PASS**.
+  - `d = 3`, seed 0: `L*(4) = 1`, `L*(10) = 1`, `S(1) = 1.003..1.327` → **PASS**.
+  - `d = 3`, seed 1: `L*(4) = 1`, `L*(10) = 1`, `S(1) = 1.003..1.336` → **PASS**.
+- **Adversarial `{|β̂′_L| ≥ 1/3}`-dissociated shell at each `L` (`test1_adv.out`, `N = 4 000 037`, `d ∈ {2, 3}`):**
+  (An earlier `shell` branch in `test1.py` fixed `Λ` on the `L = 1` shell and then varied `L`, violating
+  `{|β̂′_L| ≥ 1/3}`-dissociativity for `L ≥ 2` and producing invalid `S ≈ 2^{|Λ|}`; replaced by `test1_adv.py`.)
+  Picking `Λ_L` greedily from `{0.20 ≤ |β̂′_L| < 1/3}` while enforcing `{|β̂′_L| ≥ 1/3}`-dissociativity at each `L`:
+  you cannot even pack 10 dissociated frequencies into that shell at `d = 2, 3` (`max |Λ| ≤ 4` at `d = 2`, `≤ 5` at
+  `d = 3`, because `Spec_{0.20}(β̂′_L)` has additive dimension `O(d)`). Where `Λ_L` exists: `d = 2`, `L*(4) = 5`
+  (`S = 1.013`); `d = 3`, `L*(4) = 2` (`S = 1.546`), `L*(5) = 2` (`S = 1.644`).
+- **Exact product-box worst case (`d ≥ |Λ|`):** putting one `1/3`-shell frequency in each of `k = |Λ|` independent
+  coordinates of `Γ` gives `|β̂′_L(m·Λ)| = (1/3)^{|m|}`, hence
+  `S(L) = ∑_{m ∈ {−1,0,1}^k} 2^{−|m|} 3^{−L|m|} = (1 + 3^{−L})^k ≤ 2 ⟺ L ≥ ⌈log₃(k / log 2)⌉ = O(log |Λ|)`.
+  Exact values: `L* = 2, 2, 3, 3, 3, 4, 5, 5` for `k = 4, 6, 8, 10, 12, 32, 64, 100` (vs Sanders `2k = 8..200`).
+- **Caveat:** Even if `L = O(log |Λ|)` were proved for *arbitrary* `{|β̂′_L| ≥ 1/3}`-dissociated `Λ` (still open
+  beyond product boxes), the old-frequency radius becomes `δ/(d² log |Λ|)` — removing most of `ℒ` but leaving
+  `log log ℒ` from `log |Λ|` plus the intrinsic `1/d` regularity slacks.
+
+**(3) Literature replacements for Gap (iii) (≥ 5 candidates, verified arXiv IDs).**
+1. Sanders `arXiv:1011.0107` (Lemma 6.3): `L ≍ k + log(1/η)`, linear in `|Λ|`. **Killed.**
+2. Bloom `arXiv:1405.5800` ("A quantitative improvement for Roth's theorem on arithmetic progressions"), `Γ`-dissociativity
+   (Def. pp. 4–5, Lemma 3.3, Lemma 5.2, Lemma 5.3, Theorem 5.1): `∆` is `d`-covered by `Γ = ∆_ε(B′)`, `B″` needs
+   `(4d)⁻¹`-control on `Λ` (still linear in `|Λ|`) AND old-frequency slack `|(B″ + B′) \ B′| ≤ 2⁻⁴ε|B′|` with
+   `ε = exp(−24 L(να)L(τ))` (strictly worse than Sanders' `1/(d²|Λ|)` in the `ℒ`-regime; Bloom's win is `η⁻¹` vs `η⁻²`
+   when `η = να` is tiny, whereas here `η = 1/2` is fixed). **Killed.**
+3. Schoen–Shkredov `arXiv:1110.2986` ("Higher moments of convolutions"): `L^p` moments of convolutions, not a Bohr Rudin
+   inequality. **Not applicable.**
+4. `ℓ²` / CLT Khintchine on Bohr (`R15`): radius `≈ κδ/√(L log d)` saves only a factor of 2 in `log ℒ`. **Dead end (R15).**
+5. Offset-frame / slab machinery: replaces F1's `L^∞` increment, does not replace local Chang on Croot–Sisask sets
+   `X ⊆ B⁷`. **Partial (F1 only).**
+6. Decay-aware Cotlar (`SiftCase.cotlar_split` + `S(L)` test): **survives numerically** (`L* = 1` generic, `O(log |Λ|)`
+   product-box); worst-case proof for arbitrary `{|β̂′_L| ≥ 1/3}`-dissociated `Λ` is open.
+
+**(4) Case (2) `L^p`-ratio smoothing kill test (`scratch/r68/smooth_v2.out`).**
+*Pre-stated kill criterion ("constant-ratio `c = 1/2` smoothing is affordable in `L^p` without exponential-in-`r` loss"):*
+for `N = 4 000 037`, `ρ = 0.225` (so `2ρ = 0.45 < 0.5`, no torus wraparound, `|B_c| = [202495, 45547, 10217, 2309, 541,
+121, 25]` across `r = 2..8`), measure `ratio_p(r) = ‖f‖_{p(μ_B ∗ μ_{B_c} ∗ μ_{B_c})} / ‖f‖_{p(μ_B)}`. KILL if the fitted
+slope of `−p log(ratio_p)` against `r` over `r = 2..8` is `≥ 0.15` for all `p ∈ {2, 4, 8}`.
+- `f = 1_B` (exact for all `p = 2, 4, 8`): `−p log(ratio) = [0.365, 0.547, 0.728, 0.913, 1.102, 1.266, 1.351]`,
+  slope **`0.1703`** (exact 1D torus value `log(6/5) = 0.1823`, i.e. `ratio_p = (5/6)^{r/p}`) → **KILL**.
+- `f = ((1 + cos(2πθx/N))/2) · 1_B`:
+  - `p = 2`: `[0.365, 0.547, 0.728, 0.913, 1.101, 1.262, 1.350]`, slope **`0.1700`** → **KILL**.
+  - `p = 4`: `[0.365, 0.547, 0.728, 0.913, 1.101, 1.261, 1.351]`, slope **`0.1700`** → **KILL**.
+  - `p = 8`: `[0.365, 0.547, 0.728, 0.914, 1.101, 1.259, 1.353]`, slope **`0.1701`** → **KILL**.
+- `|B_{1.5ρ}| / |B_ρ|`: `log = [0.811, 1.216, 1.622, 2.027, 2.426, 2.839, 3.235]`, slope **`0.4043`** (exact
+  `log(1.5) = 0.4055`).
+(An earlier run `smooth.out` let `|B_c|` collapse to ~5 points at `r = 7, 8`, producing a finite-size artifact slope of
+`0.10`; fixing `ρ = 0.225` removed the collapse and recovered the exact `(5/6)^{r/p}` law.)
+So A.7-style smoothing at constant ratio `c = 1/2` loses `exp(Θ(r/p))` in `L^p`: **KILLED** across all `p ∈ {2, 4, 8}`.
+
+**(5) Frequency of Lemma 4.8 Case (2) (`scratch/r68/case2.out`).**
+*Pre-stated kill criterion for `H68b` ("Case (2) is rare"):* KILL if Case (2) holds in `≥ 50%` of applicable trials
+(`σ μ(B₁) ≥ 1`). Tested at `N = 16 000 057`, `α ≈ 0.001`, `d ∈ {2, 3}`, 2 seeds, 4 families (`newf`, `oldf`, `mix`,
+`rand`), `C ∈ {A, A ∩ (A+s)}`, `p = 12..13`.
+- **Result: KILLED (100% Case (2)).** Every applicable trial across all 4 families hit Case (2) with
+  `maxloc_p / (8σ) ∈ [20.2, 59.1]`. Even with the diagonal `f(0)` removed (`nodiag`, large-`N` proxy), 100% of applicable
+  structured trials (`newf`, `oldf`, `mix`) still hit Case (2) (`maxloc_p / (8σ) ∈ [13.9, 30.4]`).
+- **Why (Lean):** `SiftCase.local_lp_ge_peak` proves `f(x₀) |W|^{−1/p} ≤ ‖f‖_{p(μ_W)}`, so since `sup f ≥ 2⁷σ`, Case (2)
+  (`≥ 8σ`) is automatically forced whenever `|B₂| ≤ 16^p` (here `16^{12} ≈ 2.8·10¹⁴ ≫ |B₂|`). Even asymptotically,
+  `SiftCase.exists_local_lp_ge` proves Case (2) is forced whenever `⟨f ∗ μ_{B₂}, μ_C ∘ μ_C⟩ ≥ ⟨f, μ_C ∘ μ_C⟩ / 16`.
+
+**(6) Lean (`Erdos142Lean/KelleyMeka/SiftCase.lean`, floor 1609 → 1614).**
+Five clean theorems (no `sorry`, `axiom`, or `native_decide`; `lake build --wfail` and `check_axioms.py` clean):
+- `exists_local_lp_ge`: weighted pigeonhole + Jensen (`Real.rpow_arith_mean_le_arith_mean_rpow`), forcing a local `L^p`
+  norm `≥ M` from the `B²`-smoothed average.
+- `local_lp_ge_peak`: `f(x₀) |W|^{−1/p} ≤ ‖f‖_{p(μ_W)}` (explains why Case (2) is forced for `|B₂| ≤ 16^p`).
+- `box_sumset_card`: `(2m − 1)^d ≤ |[0, m)^d + [0, m)^d|` for `m ≥ 1`.
+- `box_doubling`: `3^d |[0, m)^d| ≤ 2^d |[0, m)^d + [0, m)^d|` for `m ≥ 2` (window = frame forces doubling `≥ (3/2)^d`,
+  approaching `2^d`, so `log K ≥ d log(3/2)`).
+- `cotlar_split`: decay-aware Claim 1 split for Sanders' Lemma 4.12 (`∑ w_m b_m^L ≤ w(m₀) + 3^{−L} w(mid) + θ^L ∑ w`).
+
+**(7) Gap classification (new vs restatement) and strategic step back.**
+- **(i) F3 / Lemma 4.8 Case (2) smoothing at constant ratio:** **RESTATEMENT** of §127(8)(i), now **killed** for direct
+  A.7 smoothing at `c = 1/2` (`(5/6)^{r/p}` decay) and shown 100% Case (2) at accessible sizes.
+- **(ii) Per-call regularity `1/d` slacks (F1/F2/F4):** **RESTATEMENT** of §120 / §127(8)(ii); now backed in Lean by
+  `box_doubling` (`K ≥ (3/2)^d` at window = frame).
+- **(iii) Old-frequency `|Λ|` in local Chang (F5):** **RESTATEMENT** of §127(8)(iii), refined by a **NEW** positive
+  finding: `S(L)` decays fast on generic and product-box frames (`L* = 1` generic, `O(log |Λ|)` product-box), captured
+  by `cotlar_split`, though worst-case proof for arbitrary `{|β̂′_L| ≥ 1/3}`-dissociated `Λ` remains open and would
+  still leave `log log ℒ` plus the intrinsic `1/d` slacks.
+
+**Strategic step back (≥ 10 concrete angles beyond local refinement of Raghavan Prop. 4.2):**
+Because both the `1/d` regularity slacks (`box_doubling`, `smooth_v2`) and the `L^p` smoothing loss are intrinsic to
+regular-Bohr-set iteration with small-gain calls, further local tweaking of Raghavan's constants will not remove the
+`log log`. Concrete angles to pursue next:
+1. **Few-small-gain-calls / moment ladder (Path 5, §120(3)):** force `#small-gain calls = O(ℒ / log ℒ)` via a higher-moment
+   or energy-increment dichotomy (analogous to Bourgain → Heath-Brown/Szemerédi).
+2. **Decay-aware local Chang (`cotlar_split` worst case):** prove `w(mid)` decay for arbitrary `{|β̂′_L| ≥ 1/3}`-dissociated
+   `Λ` on Bohr sets (or on Gaussian-smoothed Bohr measures `β̃`), reducing `|Λ|` to `O(log |Λ|)`.
+3. **Gaussian / heat-kernel Bohr measures instead of sharp cutoffs:** replace `1_B` by a product of Fejér/Gaussian bumps
+   so `μ_B ∗ μ_{B′}` has `O(c²)` rather than `O(c)` boundary error per coordinate (still `O(dc²)` → `c ≍ d^{−1/2}`,
+   halving `log d` rather than removing it, unless paired with dimension-free smoothing).
+4. **Anisotropic / single-direction narrowing:** narrow only the active `O(1)` directions of `Γ` per step instead of all
+   `d` directions (`card_lt_of_box_slab` + `LevelLedger` batch concentration / saturation).
+5. **Bypassing Case (2) of L4.8 via direct `L^p`-to-slab extraction:** when `‖μ_A ∘ μ_A‖_{p(μ_{B²+t})} ≥ 8σ`, extract a
+   constant-ratio slab or sub-box increment directly instead of restarting sifting with A.7 smoothing.
+6. **Non-Bohr approximate subgroups (Freiman / generalized arithmetic progressions of bounded rank):** carry a proper GAP
+   directly and track rank vs side-length growth without Bohr regularity loss.
+7. **Polynomial-method / slice-rank transfer or structured-plus-pseudorandom decomposition** on `ℤ/Nℤ` that avoids
+   iterating `O(ℒ)` Bohr narrowings.
+8. **Global (single-shot) almost-periodicity without iterating `O(ℒ)` density increments:** obtain a single large Bohr
+   set of density `exp(−O(ℒ⁶))` in `O(1)` macro-steps (giant-step density increment `σ ≥ d^c`).
+9. **Entropy-decrement / Marton-style PFR transfer on `ℤ/Nℤ`:** check whether the integer PFR / Marton conjecture
+   machinery gives an approximate subgroup with `O(1)` doubling and no `1/d` regularity factor.
+10. **Exact-density / Behrend-barrier structural test on dry frames:** determine whether dry 3AP-free frames with
+    `α²|K| ≫ 1` and rank `≥ 4 log₂ u` exist at all, or whether 3AP-freeness forces a paid slab (`κ_rel ≥ u⁻⁴`) on every
+    non-trivial Bohr frame (which would bypass KM steps entirely via `card_lt_of_box_slab`).
+
+No improvement or novelty is claimed.

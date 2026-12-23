@@ -1518,6 +1518,19 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
 - No mechanism forces σ′ ≥ d^c: small-gain calls are the §120(3) / Path 5 count (restatement).
 - Next: L4.8 Case (2) as a constant-ratio increment (F3), and the frequency of Case (2) on our families.
 
+### 4br. Sanders' Cotlar sum S(L) decays on our frames; Case (2) L^p smoothing killed; SiftCase in Lean (round 68, BJ §128)
+
+- Lean: `SiftCase` (`exists_local_lp_ge`, `local_lp_ge_peak`, `box_sumset_card`, `box_doubling`, `cotlar_split`; floor
+  1609 → 1614).
+- Gap (iii) / Sanders `math/0605520` L4.12: `|Λ|` comes from Claim 1's Cotlar sum `S(L)`. Generic greedy Chang `Λ` gives
+  `L* = 1` for `|Λ| = 4..11` (PASS); exact product-box worst case gives `L* = ⌈log₃(|Λ|/log 2)⌉ = O(log |Λ|)`; `cotlar_split`
+  captures the decay-aware bound in Lean. Bloom `1405.5800` (`Γ`-dissociativity) and Sanders `1011.0107` L6.3 are killed
+  (linear in `|Λ|`, and Bloom has `exp(−O(L²))` old-frequency slack).
+- Case (2) `L^p` smoothing at `c = 1/2` (`smooth_v2.out`): KILLED for `p = 2, 4, 8` (slope `0.170` vs exact `log(6/5) = 0.1823`,
+  i.e. `(5/6)^{r/p}`). Lemma 4.8 Case (2) frequency (`case2.out`): KILLED (100% Case (2), forced whenever `|B₂| ≤ 16^p`).
+- Window = frame doubling proved in Lean (`box_doubling`: `K ≥ (3/2)^d`, approaching `2^d`).
+- Strategic step back (§128(7)): 10 concrete angles listed beyond local refinement of Raghavan Prop. 4.2.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

@@ -1164,6 +1164,15 @@ No improvement is claimed.
 - In Lean, `radius_budget` states the exact condition: O(1) log-radius per unit log-gain, plus per-call costs paid by
   the minimum gain, gives O(ℒ) with no log log.
 
+*Round 68 (BJ §128).*
+- Sanders' `|Λ|` comes from Claim 1's Cotlar sum `S(L)`. On generic greedy Chang `Λ` (`|Λ| = 4..11`), `L* = 1` (PASS),
+  and the product-box worst case gives `L* = O(log |Λ|)`; formalised via `SiftCase.cotlar_split`. Bloom `1405.5800`
+  and Sanders `1011.0107` L6.3 do not remove the linear `|Λ|`.
+- Constant-ratio `c = 1/2` `L^p` smoothing is killed across `p = 2, 4, 8` (`(5/6)^{r/p}` decay), and Lemma 4.8 Case (2)
+  occurs 100% of the time at accessible sizes (`local_lp_ge_peak` explains why: `|B₂| ≤ 16^p`).
+- Window = frame box doubling `≥ (3/2)^d` is proved in Lean (`box_doubling`). Both `1/d` regularity and `L^p` smoothing
+  are intrinsic to local refinements of Prop. 4.2; §128(7) lists 10 strategic angles.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
