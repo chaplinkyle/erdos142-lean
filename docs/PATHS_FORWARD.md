@@ -1545,6 +1545,20 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
 - Angle 2 parked: `decay.out` kills geometric Hamming-weight decay on finite Bohr sets (noise floor `|B'|^{-1/2}`), captured
   by `cotlar_floor_le`.
 
+### 4bt. Coupled giant-step ledger, rotated-shell rank-0 survival, and `gw_d7` `(BH)` lab (round 70, BJ §130)
+
+- Lean: `GiantLedger` (`coupled_giant_log_volume_le`, `card_lt_of_coupled_giant`, `giant_step_count_le`,
+  `rank0_slab_pricing`, `wing_slab_gain`, `l2_increment_le_of_bounded_height`; floor 1621 → 1627). Couples
+  `D = D_cheap + costly.card · M` into `card_lt_of_box_slab` so `g_big ≍ log ℒ` cancels F3's `a ≍ log ℒ` directly.
+- Rank-0 old-span slabs (`rot_shell.out`, `wing_scale.out`): **PASS** even on randomly rotated anisotropic shells
+  (`d = 5..8`, `N = 2·10⁶`): `d · κ_old = 0.692 → 0.793` (`w = 0.25`, 4–8× above noise) and `0.292 → 0.742` (`w = 0.25/d`).
+  By `rank0_slab_pricing`, `κ_old ≥ c/d` achieves `O(d)` log-volume per unit log-gain with zero new frequencies.
+- Verified kills: Bloom–Sisask `2007.03528` §11 (`O(1)` increment, sealed by `l2_increment_le_of_bounded_height`) and
+  Schoen `2005.01145` Thm 15 (`rk ≪ δ^{-1+c}`) **KILLED** for `poly(ℒ)`-rank `(BH)` dust.
+- `gw_d7` `(BH)` lab: linear all-`d` shrink `c = 0.50` reaches `σ = 2.405` at `log_vol = 6.26` (`|S| = 30`), while a
+  **degree-2 quadratic shell carrier** reaches `σ = 3.868` at `log_vol = 1.35` (`|S| = 4,041`), pointing to quadratic
+  Bohr / nilmanifold carriers for Round 71.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

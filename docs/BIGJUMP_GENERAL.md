@@ -15838,3 +15838,72 @@ Seven clean theorems (`two_tier_radius_budget`, `giant_step_radius_budget`, `few
      accepts two-tier giant-step schedules.
 
 No improvement or novelty is claimed.
+
+
+---
+
+## §130. Coupled Giant-Step Ledger, Rank-0 Old-Span Slab Survival Under Rotation, and Bounded-Height `(BH)` Lab (Round 70)
+
+### 130.1 Coupled `D`-to-`costly.card` Ledger & Lean Theorems (`GiantLedger.lean`, floor 1621 → 1627)
+
+In Round 69 (§129.2), `giant_step_radius_budget` and `few_costly_radius_budget` bounded `∑ c_j` alone, leaving the
+fixed-per-log-gain term `a · U` uncancelled against `D` in `RadiusLedger.log_volume_le` (`a ≍ log d ≍ log ℒ` in
+Raghavan `2603.27045` Prop. 4.2 F3). Round 70 couples `D = D_cheap + costly.card · M` directly into `RadiusLedger`
+and `MixedLedger.card_lt_of_box_slab` (`Erdos142Lean/KelleyMeka/GiantLedger.lean`, 6 new theorems, floor **1627**):
+
+1. `coupled_giant_log_volume_le`: when `costly.card ≤ U / g_big` and `∑ c_j ≤ (a + b / g_big) · U`,
+   `(D_cheap + costly.card · M) · ∑ c_j ≤ (D_cheap + (U / g_big) · M) · ((a + b / g_big) · U)`.
+   At `g_big ≍ log ℒ`, `D_costly = (U / g_big) · M = O(ℒ⁵ / log ℒ)` cancels F3's `a ≍ log ℒ` without modifying F3
+   (provided `D_cheap ≤ O(ℒ⁵ / log ℒ)` as well).
+2. `card_lt_of_coupled_giant`: wires the coupled bound directly into `MixedLedger.card_lt_of_box_slab` /
+   `card_lt_of_unit_cost`, giving `|A| < |G|` whenever `D_cheap + R · M` satisfies the coupled volume inequality.
+3. `giant_step_count_le`: `α · exp(g_big · n) ≤ dens ≤ 1 ⇒ n ≤ log(1/α) / g_big`.
+4. `rank0_slab_pricing`: a rank-0 single-coordinate halving (`log C` volume, not `d · log C`) with harmonic bias
+   `κ ≥ c / d` satisfies `2 log C / κ ≤ (2 log C / c) · d` — `O(d)` log-volume per unit log-gain, fixing R64's
+   new-direction `u⁻⁴` pricing.
+5. `wing_slab_gain`: any middle-band deficit `δ` (`|A ∩ M| / |M| ≤ (1 − δ) α`) forces outer-wing density gain
+   `≥ 1 + δ |M| / |W|` with zero new frequencies.
+6. `l2_increment_le_of_bounded_height`: under `(BH)` (`f y ≤ H` for `y ≠ y₀`), any probability window `w` satisfies
+   `∑ w y · f y ≤ H + w y₀ · f y₀`, sealing the `L²` increment route under `(BH)` (`μ(B) ⟨μ_A ∘ μ_A, μ_{B'} ∘ μ_{B'}⟩ ≤ H + 1/(α|B'|)`).
+
+### 130.2 Rank-0 Old-Span Slabs & Rotated-Shell Kill Test (PASS)
+
+- **Axis-aligned shells (`N = 2,000,003`, `old_harm.out`):** single-direction outer-wing sub-boxes (`[0, 1/8)` or
+  `[3/8, 1/2)`, volume loss 4, rank 0) pass 6/6 (`H70a`: kill if `< 1.15`): `gw_d5` (`wing = 1.179`, `H_max = 1.26`),
+  `gw_d6` (`1.159`, `1.03`), `gw_d7` (`1.166`, `0.86`), `free_d4` (`1.471`, `2.68`), `free_d5` (`1.470`, `1.64`),
+  `free_d6` (`1.335`, `1.16`). Continuum Monte Carlo (`wing_scale.out`, `d = 5..20`, `w = 0.25`, `M = 400,000`):
+  `wing_gain = 1.1228 → 1.1024`, `d · excess = 0.614 → 2.048` (grows linearly with `d`; PASS).
+- **Randomly rotated anisotropic ellipsoidal shell (`rot_shell.out`, `N = 2,000,003`, `Σ λ_i (U(v − 1/4))_i² ∈ [R², R²(1+w))`, random `U ∈ O(d)`, `d = 5..8`):**
+  Pre-stated kill: KILL if `d · κ_old < 0.25` at `d = 8`.
+  - Standard width `w = 0.25` (`|A| = 1753..3509`, noise floor `|A|^{-1/2} = 0.017..0.024`): `d · κ_old = [0.692, 0.711, 0.760, 0.793]` for `d = 5..8` (`κ_old = 0.138, 0.119, 0.109, 0.099`, 4–8× above noise) → **PASS**.
+  - Thin shell `w = 0.25/d`: `d · κ_old = [0.292, 0.264, 0.573, 0.742]` → **PASS** (caveat: at `d = 7, 8`, `|A| = 559, 247` gives noise floor `0.042, 0.064`, contributing part of `κ_old` on the thin shell).
+  - By `rank0_slab_pricing`, `κ_old = Ω(1/d)` gives `O(d)` log-volume per unit log-gain with zero new frequencies,
+    so rank-0 second-harmonic old-span slabs survive random `O(d)` rotations.
+
+### 130.3 Verified Literature Kills & `gw_d7` Finite-`N` `(BH)` Lab
+
+- **Verified kills (dropped as `(BH)` tools):**
+  - **Bloom–Sisask `arXiv:2007.03528` §11** (Lemmas 11.1 & 11.3): Lemma 11.3 turns `⟨|μ_A ∘ μ_A − 1|, |1̂_H|²⟩ ≥ δ|H|`
+    (`δ ∈ (0, 1)`) into `‖1_A ∗ μ_W‖_∞ ≥ 1 + 2^{-6}δ` (an `O(1)` increment, not a giant step; under `(BH)`,
+    `max(μ_A ∘ μ_A − 1, 0) ≤ H − 1` caps `δ ≤ 2(H − 1) = O(1)`). Combined with `l2_increment_le_of_bounded_height`,
+    **KILLED** for `(BH)`.
+  - **Schoen `arXiv:2005.01145` Theorem 15:** achieves `σ ≫ log(1/δ) / log log^5(1/δ)` only at polynomial rank
+    `rk(B) ≪ δ^{-1+c}` and radius `Ω(δ^4)` — non-transferable to `poly(ℒ)`-rank `(BH)` dust. **KILLED.**
+- **`gw_d7` finite-`N` `(BH)` lab (`rot_shell.out`; `|K| = 15,630`, `|A| = 3,249`, `α = 0.2079`, `2d = 14`):**
+  - Linear corner shrinking `m = 1, 2, 3` coords by `1/4`: `σ = 1.056, 1.156, 0.985` (`log_vol = 1.38, 2.77, 4.14`).
+  - Linear all-`d` shrink `c = 0.50` (best of 200 translates `x ∈ A`): `|S| = 30`, `log_vol = 6.26 ≤ 2d`, `σ = 2.405`
+    (**PASS** linear test, though small `|S| = 30`; `c = 0.33, 0.25` empty with `|S| < 10`).
+  - **Degree-2 (quadratic) shell carrier** (`|v − 1/4|² ∈ [R², 1.25 R²)`): `|S| = 4,041`, `log_vol = 1.35`, **`σ = 3.868`** —
+    `4.6×` less log-volume and `1.6×` higher gain (`~17×` better log-gain per unit log-volume) than the best linear sub-box.
+
+### 130.4 Gap Classification & Concrete Round 71 Targets
+
+- **Gap classification:**
+  - **Rank-0 old-span `(BH)` survival (`d · κ_old = Ω(1)` on rotated shells):** **NEW** constructive observation (backed by `rank0_slab_pricing`, `wing_slab_gain`, `rot_shell.out`). Does *not* yet close `(BH)` for arbitrary bounded-height sets where all `1`- and `2`-harmonics of `Γ` vanish (`κ_old = o(1/d)`).
+  - **Quadratic / degree-2 Bohr carrier gap:** **NEW** concrete candidate to break `(BH)` when linear harmonics vanish (`σ = 3.868` at `log_vol = 1.35` on `gw_d7`). Needs a 3AP-compatible quadratic Bohr / nilmanifold increment with `O(ℒ⁵)` total log-volume.
+  - **Core `(BH)` giant-step obstruction:** **RESTATEMENT** of §55 / §129, now sharpened by `coupled_giant_log_volume_le` and `l2_increment_le_of_bounded_height`.
+- **Concrete Round 71 targets:**
+  1. Test whether **rank-0 second-harmonic slabs** can be iterated on `gw_d7` / `rot_w25` to drive `α` up to `≥ 0.5` at `O(d · log(1/α))` total log-volume (or whether `κ_old` collapses after 1–2 halvings).
+  2. Test whether **degree-2 / quadratic Bohr carriers** (sum-of-squares shells `∑ c_i θ_i(x)² ∈ I`) preserve 3APs cleanly enough (via parallelogram law `‖x‖² + ‖z‖² = 2‖y‖² + 2‖(x−z)/2‖²`) to yield a valid 3AP-preserving density increment on `gw_d7` and rotated shells.
+
+No improvement or novelty is claimed.

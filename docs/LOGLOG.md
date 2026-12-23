@@ -1181,6 +1181,15 @@ No improvement is claimed.
   `H = O(1)` caps `σ' ≤ H` before local Chang (pinning the gap on `(BH)`).
 - Audits of Lewko `2605.19310`, FHHK `2311.12248`, and GGMT PFR `2311.05762`/`2404.02244` kill them as Bohr-free routes.
 
+*Round 70 (BJ §130).*
+- Lean (`GiantLedger.lean`, floor 1627): `coupled_giant_log_volume_le` and `card_lt_of_coupled_giant` couple
+  `D = D_cheap + costly.card · M` into `card_lt_of_box_slab` so `g_big ≍ log ℒ` cancels F3's `a ≍ log ℒ`;
+  `rank0_slab_pricing` prices rank-0 halvings at `O(d)` for `κ ≥ c/d`; `l2_increment_le_of_bounded_height` seals `L²` under `(BH)`.
+- Rotated-shell kill test (`rot_shell.out`, `d = 5..8`, `N = 2·10⁶`): rank-0 second-harmonic slabs **PASS** (`d · κ_old = 0.692..0.793`
+  for `w = 0.25`, `0.292..0.742` for `w = 0.25/d`).
+- Bloom–Sisask `2007.03528` §11 and Schoen `2005.01145` Thm 15 **KILLED** for `(BH)`; on `gw_d7`, a degree-2 quadratic shell
+  carrier gets `σ = 3.868` at `log_vol = 1.35` vs `σ = 2.405` at `log_vol = 6.26` for the best linear sub-box.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
