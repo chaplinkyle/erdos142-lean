@@ -1855,3 +1855,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.RadiusLedger.radius_budget
 #print axioms Erdos142Lean.KelleyMeka.RadiusLedger.log_volume_le
 #print axioms Erdos142Lean.KelleyMeka.RadiusLedger.card_lt_of_unit_cost
+#print axioms Erdos142Lean.KelleyMeka.SiftCase.exists_local_lp_ge
+#print axioms Erdos142Lean.KelleyMeka.SiftCase.box_sumset_card
+#print axioms Erdos142Lean.KelleyMeka.SiftCase.box_doubling
+#print axioms Erdos142Lean.KelleyMeka.SiftCase.local_lp_ge_peak
+#print axioms Erdos142Lean.KelleyMeka.SiftCase.cotlar_split
