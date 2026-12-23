@@ -1880,3 +1880,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.QuadTilt.soft_tilt_3ap_ratio
 #print axioms Erdos142Lean.KelleyMeka.QuadTilt.soft_tilt_3ap_distortion_ge
 #print axioms Erdos142Lean.KelleyMeka.QuadTilt.iter_rank0_volume_le
+
+#print axioms Erdos142Lean.KelleyMeka.CombinedLedger.rank1_slab_count_le
+#print axioms Erdos142Lean.KelleyMeka.CombinedLedger.combined_rank_le
+#print axioms Erdos142Lean.KelleyMeka.CombinedLedger.combined_log_volume_le
+#print axioms Erdos142Lean.KelleyMeka.CombinedLedger.card_lt_of_combined_ledger
+#print axioms Erdos142Lean.KelleyMeka.CombinedLedger.combined_sixth_exponent_budget
+#print axioms Erdos142Lean.KelleyMeka.CombinedLedger.exists_u2_coeff_ge_of_trilinear
