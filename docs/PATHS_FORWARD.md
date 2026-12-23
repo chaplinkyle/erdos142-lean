@@ -1559,6 +1559,20 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   **degree-2 quadratic shell carrier** reaches `σ = 3.868` at `log_vol = 1.35` (`|S| = 4,041`), pointing to quadratic
   Bohr / nilmanifold carriers for Round 71.
 
+### 4bu. Parallelogram-law quadratic-tilt kill, `U³` zero-diagonal kill of universal rank-0 slabs, and global hypercontractivity audit (round 71, BJ §131)
+
+- Lean: `QuadTilt` (`parallelogram_sq_sum`, `hard_shell_step_le`, `hard_shell_no_3ap_of_step_gt`,
+  `soft_tilt_3ap_ratio`, `soft_tilt_3ap_distortion_ge`, `iter_rank0_volume_le`; floor 1627 → 1633).
+- Hard quadratic shells & soft quadratic tilts `w_t(v) = exp(−½ t ‖u‖²)` **KILLED**: `P₃/p_S³` collapses
+  `0.227 → 0.0006` (`d = 5..20`), and soft tilts need `|t| ≫ 1/d` (`t = −30`) for `σ ≈ 1.5..1.9`, distorting
+  3APs by `exp(Θ(d))` (`7.24 → 2799`, `50.1 → 1.16×10⁷` at `t = −50`; R14 wall).
+- Iterated rank-0 single-interval Bohr trims reach `α ≥ 0.50` at `logV/(d·logG) = 0.55..1.34` on `gw` and `rot_w25`
+  (`d = 5..15`), and survive `typ_shell` (`d·κ = 0.286..0.400`), but are **KILLED as a universal `(BH)` route**
+  by true `U³` mod-1 zero-diagonal quadratics (`arXiv:math/0503014`, `β = 50, 200`: `d·κ = 0.027..0.103 < 0.25`, pure noise).
+- Global hypercontractivity (`arXiv:2307.01356v2` Thms 1.3–1.4 & `arXiv:2103.04604v1` Thm 1.2) **KILLED** for
+  `1/log ℒ` Chang-rank compression: requires `L^∞` restriction control on all `k`-slices AND Thm 1.4 is tight
+  with the exact same `log(1/α)` factor as classical Chang.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

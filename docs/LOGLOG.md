@@ -1190,6 +1190,15 @@ No improvement is claimed.
 - Bloom–Sisask `2007.03528` §11 and Schoen `2005.01145` Thm 15 **KILLED** for `(BH)`; on `gw_d7`, a degree-2 quadratic shell
   carrier gets `σ = 3.868` at `log_vol = 1.35` vs `σ = 2.405` at `log_vol = 6.26` for the best linear sub-box.
 
+*Round 71 (BJ §131).*
+- Lean (`QuadTilt.lean`, floor 1633): `hard_shell_step_le` / `hard_shell_no_3ap_of_step_gt` formalize the parallelogram-law
+  3AP obstruction on hard quadratic shells; `soft_tilt_3ap_ratio` / `soft_tilt_3ap_distortion_ge` formalize the `exp(Θ(d))`
+  3AP distortion of outward soft quadratic tilts; `iter_rank0_volume_le` bounds iterated rank-0 slab log-volume by `O(d log G)`.
+- Soft quadratic tilts `w_t` **KILLED** (`σ ≥ 2` needs `|t| ≫ 1/d`, distorting 3APs by `7.24 → 2799` for `d = 5..20` at `t = −30`).
+- Iterated single-interval rank-0 trims reach `α ≥ 0.50` on `gw`/`rot_w25` (`d = 5..15`), but true `U³` mod-1 zero-diagonal
+  quadratics (`math/0503014`) give `d·κ = 0.027..0.103 < 0.25` (**KILL** as universal `(BH)` route).
+- Global hypercontractivity (`2307.01356v2`, `2103.04604v1`) **KILLED** for `1/log ℒ` Chang-rank compression.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |

@@ -15907,3 +15907,64 @@ and `MixedLedger.card_lt_of_box_slab` (`Erdos142Lean/KelleyMeka/GiantLedger.lean
   2. Test whether **degree-2 / quadratic Bohr carriers** (sum-of-squares shells `∑ c_i θ_i(x)² ∈ I`) preserve 3APs cleanly enough (via parallelogram law `‖x‖² + ‖z‖² = 2‖y‖² + 2‖(x−z)/2‖²`) to yield a valid 3AP-preserving density increment on `gw_d7` and rotated shells.
 
 No improvement or novelty is claimed.
+
+
+---
+
+## §131. Parallelogram-Law Quadratic-Shell & Soft-Tilt Obstruction, `U³` Symmetry-Breaking Kill of Universal Rank-0 Slabs, and Global Hypercontractivity Audit (Round 71)
+
+### 131.1 Lean Formalization (`QuadTilt.lean`, 6 new theorems, floor 1627 → 1633)
+
+`Erdos142Lean/KelleyMeka/QuadTilt.lean` formalizes the exact parallelogram-law obstructions and iterated rank-0 ledger:
+1. `parallelogram_sq_sum`: `∑ u_i² + ∑ w_i² = 2 ∑ ((u_i + w_i)/2)² + 2 ∑ ((u_i − w_i)/2)²`.
+2. `hard_shell_step_le` & `hard_shell_no_3ap_of_step_gt`: any 3AP `(u, (u+w)/2, w)` inside a hard quadratic shell
+   `[R², R² + Δ]` obeys `∑ (u_i − w_i)² ≤ 4 Δ`, proving why thin hard shells destroy large-step 3APs (Behrend's obstruction).
+3. `soft_tilt_3ap_ratio`: for the soft quadratic tilt `w_t(v) = exp(−(t/2) ‖v‖₂²)`, every 3AP obeys
+   `w_t(u) w_t(w) = w_t((u+w)/2)² · exp(−(t/4) ‖u − w‖₂²)`.
+4. `soft_tilt_3ap_distortion_ge`: for outward tilts `t ≤ 0` and `D ≤ ‖u − w‖₂²`,
+   `exp((−t)/4 · D) ≤ w_t(u) w_t(w) / w_t((u+w)/2)²`, pinning the `exp(Θ(d))` 3AP distortion wall when `|t| ≫ 1/d`.
+5. `iter_rank0_volume_le`: `m` sequential rank-0 steps with gain `g_j ≥ 1 + κ` (`0 < κ ≤ 1`, `c/d ≤ κ`) and volume loss
+   `≤ C` pay total log-volume `m log C ≤ (2 log C / c) · d · log(∏ g_j)`.
+
+### 131.2 Quadratic Shells & Soft Quadratic Tilts — **KILLED** (`quad_3ap.out`, `quad_reg_mc.out`, `partner_tests.out`)
+
+- **Hard quadratic shells `S` and mod-1 quadratic Bohr sets `Q` (`quad_reg_mc.out`, `d = 5..20`, `M = 300,000`):**
+  - 3AP density relative to random `p³` collapses exponentially in `d`: for `S`, `P₃/p_S³ = 0.2266 → 0.0796 → 0.0180 → 0.0020 → 0.0006` (`d = 5, 7, 10, 15, 20`); for `Q` (`ρ = 0.125`), `P₃/p_Q³ = 0.9732 → 0.5092 → 0.2274 → 0.0710 → 0.0265`.
+  - Translation regularity `|Q ∩ (Q − t)| / |Q|` on `gw_d7` (`quad_3ap.out`): `0.0732` at `c = 0.50` (3× *below* random baseline `0.2098`).
+- **Soft quadratic tilts `w_t(v) = exp(−½ t ‖v − 1/4‖²)` (`partner_tests.out`, `d = 5, 7, 10, 15, 20`; pre-stated kill: `σ ≥ 2` requires `|t| ≫ 1/d` and distorts 3APs by `exp(Θ(d))`):**
+  - At `|t| = 1/d`: `σ = 1.0023..1.0038`, `E[3AP_dist] = 1.01`. At `|t| = 1/√d`: `σ = 1.0085..1.0102`. At `|t| = 1`: `σ = 1.019..1.046`.
+  - Even `σ ≈ 1.45..1.93` (still `< 2`) requires `t = −30` (`|t| ≫ 1/d`), where `E_{3AP}[exp(−¼ t ‖x − z‖²)]` explodes as `exp(Θ(d))`:
+    `7.24 (d=5) → 15.92 (d=7) → 51.85 (d=10) → 371.9 (d=15) → 2799 (d=20)` (and `50.1 → 1.16 × 10⁷`, `log = 0.81 d`, at `t = −50`).
+  - **KILLED** (reproduces R14's `exp(Θ(d))` wall, formalized by `soft_tilt_3ap_distortion_ge`).
+
+### 131.3 Iterated Rank-0 Slabs vs Symmetry-Breaking `U³` Controls — **KILLED AS UNIVERSAL `(BH)` ROUTE**
+
+- **Iterated single-interval Bohr sub-boxes on shells (`iter_rank0_box.out`, `M = 600,000`, `d = 5, 7, 10, 15`):**
+  - On `gw_d5..d15` and `rot_w25_d5..d15`, honest single-interval rank-0 trims reach `α ≥ 0.47..0.54` in `6–7` steps with `logV / (d · logG) = 0.55..1.34` (well below `4.0`; `iter_rank0.out` on finite `N = 2·10⁶` also reaches `α ≥ 0.50` in `6–9` steps).
+- **Symmetry-breaking controls (`partner_tests.out`, `u3_phase_check.out`, `M = 400,000`, `d = 5..12`; pre-stated kill: `d · κ_old < 0.25`):**
+  - Control (i) **Typical-radius shell** (`R² = d/48`, `w = 0.1/√d`): `d · κ_old = 0.286..0.400` (survives via 4th-moment `k = 2` kurtosis bias).
+  - Control (ii) **Zero-diagonal quadratic band** (`|∑_{i<j} c_{ij} u_i u_j| ≤ ε`): `d · κ_old = 1.09..0.84` (survives because `|Q| ≤ ε` concentrates `|u_i|` near `0`).
+  - Control (ii′) **True `U³` mod-1 zero-diagonal quadratic** (`frac(β ∑_{i<j} c_{ij} u_i u_j) ∈ [0, 0.20)`, `arXiv:math/0503014`, `β = 50, 200`):
+    `d · κ_old = 0.027..0.103` across `d = 5..12` (pure finite-sample noise `d · |A|^{-1/2} = 0.018..0.042`, all `≪ 0.25`) → **KILLED**!
+  - Conclusion: rank-0 single-coordinate `k θ_i` slabs work on positive-diagonal / `|u_i|`-concentrated shells, but are **not universal** for `(BH)` dust.
+
+### 131.4 Global Hypercontractivity Audit (`arXiv:2307.01356v2`, `arXiv:2103.04604v1`) — **KILLED**
+
+Audited directly from arXiv HTML (both IDs verified):
+- **Keller–Lifshitz–Marcus `arXiv:2307.01356v2` (Theorems 1.3 & 1.4):**
+  1. Globalness requires `L^∞` restriction control across **all** `k`-coordinate slices (`E[f_{S → x}] ≤ r^{|S|} E[f]` for all `|S| ≤ d` and all `x ∈ Ω^S`), which fails for `1_A` at density `α = e^{-ℒ}` as soon as a single `k`-slice is dense.
+  2. Even when globalness holds, Theorem 1.4 gives `‖f^{=d}‖_2² ≤ E[f]² (C r² log(1/E[f]) / d)^d` (proved tight by lifted `AND_t`), which has the **exact same `log(1/α)` factor** as classical Chang — zero `1 / log ℒ` Chang-rank compression! Theorem 1.3's noise rate `ρ ≤ (log q) / (32 r q)` is Poisson (`q / log q`), weaker than Gaussian `1/√q` on bounded characters.
+- **Keevash–Lifshitz–Long–Minzer `arXiv:2103.04604v1` (Theorem 1.2):** weaker still (`ρ < (2q)^{-1.5}`, losing `log³(1/E[f])` in level-`d`). **KILLED** for `1 / log ℒ` Chang-rank compression.
+
+### 131.5 Gap Classification & Concrete Round 72 Targets
+
+- **Gap classification:**
+  - **Parallelogram-law hard-shell & soft-tilt obstruction:** **RESTATEMENT** of Behrend / R14 (`KL = π d x²`), now formalized cleanly in Lean (`QuadTilt.lean`).
+  - **Non-universality of rank-0 `k θ_i` slabs on `U³` mod-1 zero-diagonal quadratics:** **NEW** verified kill (`d · κ_old = 0.027..0.103`).
+  - **Global hypercontractivity (`2307.01356` / `2103.04604`) for Chang-rank compression:** **NEW** verified literature kill.
+  - **Core remaining gap — `(BH)` dust (`U³`-structured or high-degree bounded-height 3AP-free residuals):** **RESTATEMENT** of §55 / §130.
+- **Concrete Round 72 targets:**
+  1. Test whether `U³` mod-1 zero-diagonal quadratic sets `frac(β ∑_{i<j} c_{ij} u_i u_j) ∈ [0, 0.20)` can actually be **3AP-poor** (`Δ > 0`) inside `B_Γ(1/4)` (by the parallelogram law, `Q(x) + Q(z) − 2 Q(y) = 2 Q((x−z)/2)` holds for *any* quadratic form `Q`, even zero-diagonal — so check whether a zero-diagonal `Q` can be 3AP-free, and if so, whether its **bilinearity / Weyl differencing `Q(x+h) − Q(x)`** produces linear `1`-harmonics in `A ∩ (A − h)` at zero `d`-shrink!).
+  2. Test whether `A ∩ (A − h)` (a single shift / sifting step) exposes rank-0 old-span or low-rank linear harmonics on `U³` zero-diagonal quadratics at `O(1)` rank, and formalize the bilinear Weyl-differencing identity `Q(x + h) − Q(x) − Q(h) = B(x, h)` in Lean if it survives.
+
+No improvement or novelty is claimed.
