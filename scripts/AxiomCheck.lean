@@ -1873,3 +1873,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.GiantLedger.rank0_slab_pricing
 #print axioms Erdos142Lean.KelleyMeka.GiantLedger.wing_slab_gain
 #print axioms Erdos142Lean.KelleyMeka.GiantLedger.l2_increment_le_of_bounded_height
+
+#print axioms Erdos142Lean.KelleyMeka.QuadTilt.parallelogram_sq_sum
+#print axioms Erdos142Lean.KelleyMeka.QuadTilt.hard_shell_step_le
+#print axioms Erdos142Lean.KelleyMeka.QuadTilt.hard_shell_no_3ap_of_step_gt
+#print axioms Erdos142Lean.KelleyMeka.QuadTilt.soft_tilt_3ap_ratio
+#print axioms Erdos142Lean.KelleyMeka.QuadTilt.soft_tilt_3ap_distortion_ge
+#print axioms Erdos142Lean.KelleyMeka.QuadTilt.iter_rank0_volume_le
