@@ -1209,6 +1209,17 @@ No improvement is claimed.
   `diag_ss_free` and `greedy_u3_free` sets: **8/8 SURVIVES** (`max_κ / u⁻⁴ = 1.34..66.98×`, `d · κ_old = 0.41..1.11`;
   caveat: modest `u = 1.88..3.31`, stress-test at `u ≥ 5` in Round 73).
 
+*Round 73 (BJ §133).*
+- Lean (`FlatSpectrum.lean`, floor 1645): `flat_spectrum_l2_l3_l4_witness` & `flat_spectrum_matches_u2_floor`
+  seal the sharp `(L², L³, L⁴)` flat-spectrum boundary at `κ = Δ α`, `H₂ = 1 + Δ² α`;
+  `parseval_weighted_rms_le_of_bh` & `l2_mass_above_threshold_le_of_bh` bound the Parseval-weighted RMS
+  (`≤ √(H α)`) and tail `L²` mass (`≤ H α / η²`); `l2_sum_le_of_pointwise_bh` separates `GiantCotlar`'s
+  pointwise `L^∞` `(BH)` from `L⁴` Fourier energy.
+- Large-`u` (`N = 10,000,019`, `u ∈ [4.65, 6.04]`) joint `(rank-1 ∨ rank-0)` dichotomy **SURVIVES** (0 kills;
+  `cantor_torus_m4_new` caught by rank-1 at `312× u⁻⁴ log u`; `greedy_u3_10M` caught by both).
+- Strictly convex positive-definite shells (`d = 8 → 64`): rank-0 **SURVIVES** (`d · κ_old = Ω(1)` on
+  Behrend `0.29`, `A₂` hex `0.33`, stretched `A₂` `0.55`, and dense random `Q = Oᵀ Λ O` `0.10` at `8–20σ`).
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |

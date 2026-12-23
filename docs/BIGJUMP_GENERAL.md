@@ -16036,3 +16036,63 @@ Because Item 2 survived (8/8), the gate opened for `Erdos142Lean/KelleyMeka/Comb
   2. **Analytic check on the rank-1 threshold `κ₁ ≳ L / u⁴` vs `U²` Parseval:** `exists_u2_coeff_ge_of_trilinear` only yields `|f̂(ξ)| / |A| ≥ Δ α` (exponentially small in `u`). Determine whether the *bounded-height* `(BH)` condition (`‖1_A * 1_A‖_∞ ≤ C α² |K|`) combined with `L^p` / Kelley–Meka sifting can boost the `L^∞` Fourier bias to `u⁻⁴ L`, or whether high-rank Behrend-in-Bohr dust forces a polynomial-in-`α` max Fourier coefficient and thus **kills** pure rank-1 slabs.
 
 No improvement or novelty is claimed.
+
+
+---
+
+## 133. Round 73: Large-`u` / High-`d` Joint `(rank-1 ∨ rank-0)` Stress Test, Positive-Definite `A₂`/Dense-`Q` Shell Survival, and Sharp `(L², L³, L⁴)` Flat-Spectrum Obstruction
+
+*Round 73 incorporates the steering redirect: (1) abort trying to lift `max_{ξ ≠ 0} κ(ξ)` from `Δ α` to `u⁻⁴ log u` via `(BH)` + `L^p` sifting alone (blocked by the flat-spectrum `(L², L³, L⁴)` witness); (2) stress-test BOTH `max_κ / (u⁻⁴ log u)` AND `d · κ_old` across large `u ∈ [4.5, 6.0]` (`N = 10,000,019`, exact FFT) and high `d ∈ {8, 16, 32, 64}` (exact DP) including punctured Cantor tori on `b_j ∉ Γ` (inspired by Xuancheng Shao, `arXiv:2611.29676`, *"Gowers-uniform sets with few arithmetic progressions"*); (3) test strictly convex off-diagonal positive-definite shells (`A₂` hexagonal, stretched `A₂`, and dense random `Q = Oᵀ Λ O`) on `[−¼, ¼]^d` for `d = 8 → 64`; and (4) formalize the sharp `(L², L³, L⁴)` flat-spectrum boundary in `FlatSpectrum.lean` (floor 1639 → 1645).*
+
+### 133.1 Large-`u` Finite-`N` (`N = 10,000,019`) Joint `(rank-1 ∨ rank-0)` Stress Test
+
+- **Pre-stated kill criterion:** **KILL** the `CombinedLedger.lean` `(rank-1 ∨ rank-0)` dichotomy if any 3AP-free (or `Δ ≥ 0.5`) set in `K = B_Γ(1/4)` at `u ∈ [4.5, 7.0]` with `|A| ≥ 10⁴` simultaneously has `max_κ < u⁻⁴` AND `d · κ_old < 0.05`.
+- **Sign-fixed exact FFT results (`scratch/r73/large_u_test.out`, `steering_part2.out`, `fix_phase_and_denseQ.out`):**
+
+| Construction | `d` | `|K|` | `|A|` | `u` | `Δ` | `u⁻⁴ log u` | `max_κ` | `max_κ / (u⁻⁴ log u)` | `max |f̂|/|A|` | `d · κ_old` | `H_max` | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `cantor_torus_m4_new` (`b_j ∉ Γ`) | `2` | `2,500,007` | `19,251` | `4.87` | `0.877` | `0.00282` | `0.8814` | `312.4×` | `0.4685` | `0.0154` | `90.85` | **SURV (R1)** |
+| `cantor_torus_m4_new` (`b_j ∉ Γ`) | `3` | `1,250,007` | `9,566` | `4.87` | `0.848` | `0.00284` | `0.8850` | `315.0×` | `0.4676` | `0.0590` | `58.32` | **SURV (R1)** |
+| `greedy_u3_10M` (`Δ = 1`) | `4` | `625,455` | `6,000` | `4.65` | `1.000` | `0.00329` | `0.1202` | `36.5×` | `0.1007` | `0.7537` | `6.05` | **SURV (BOTH)** |
+| `greedy_u3_10M_12k` (`Δ = 1`) | `2` | `2,500,007` | `5,935` | `6.04` | `1.000` | `0.00135` | `0.2814` | `208.6×` | `0.2217` | `0.4049` | `7.81` | **SURV (BOTH)** |
+
+- **Verdict: SURVIVES (0 kills).** Note that `cantor_torus_m4_new` drives `d · κ_old = 0.0154 < 0.05` (rank-0 completely blind because `b_j ∉ Γ`), yet rank-1 catches it at `312.4× u⁻⁴ log u`; conversely, `greedy_u3_10M` (`u = 4.65..6.04`, `H_max = 6.05..7.81`, `H₂ = 0.03`) is caught by BOTH arms.
+- **Note on `arXiv:2611.29676` (verified):** Xuancheng Shao (*"Gowers-uniform sets with few arithmetic progressions"*, Nov 2026) constructs sparse `A ⊂ ℤ/N` with `‖ν_A − 1‖_{U^s} = o(1)` and `T₃(A) = o(|A|³ / N)`. Its density is sub-polynomial (`α = o(1)` at `N → ∞`), and a direct finite-`N` embedding of Shao's `U^s`-uniform sparse set with `|A| ≥ 10⁴` and `H_max = O(1)` remains a priority adversary for Round 74.
+
+### 133.2 High-`d` Exact DP & Strictly Convex Off-Diagonal Positive-Definite Shells (`d = 8 → 64`)
+
+- **Pre-stated kill criterion (Item 2):** **KILL** single-coordinate rank-0 halvings if a strictly convex positive-definite shell `vᵀ Q v = R` on `[−¼, ¼]^d` achieves `Δ ≥ 1/2`, `max_κ = O(1/d)`, AND `d · κ_old = o(1)` as `d → ∞`.
+- **Exact DP on centered `{−4..4}^d` (`M = 9`, `scratch/r73/steering_tests.out`) + 10M-sample MC on dense random `Q = Oᵀ Λ O` (`λ_i ∈ [0.5, 2.0]`, median 4% shell, `scratch/r73/fix_phase_and_denseQ.out`):**
+
+| Shell on `[−¼, ¼]^d` | `d = 8` (`d · κ_old`) | `d = 16` (`d · κ_old`) | `d = 32` (`d · κ_old`) | `d = 64` (`d · κ_old`) | Scaling |
+|---|---|---|---|---|---|
+| Behrend `∑ x_i² = R_opt` (exact DP) | `0.7458` | `0.1756` | `0.2720` | `0.2903` | **`Ω(1) ≈ 0.29`** |
+| Behrend `R_mean ± 1.5 sd √d` (exact DP) | `4.96` | `7.30` | `10.23` | `14.46` | **`Θ(√d)`** |
+| `A₂` hex `∑ (x² + y² + xy) = R_opt` (exact DP) | `0.9112` | `0.3991` | `0.2977` | `0.3295` | **`Ω(1) ≈ 0.33`** |
+| Stretched `A₂` `∑ (2x² + 2y² + 3xy) = R_opt` | `0.9219` | `0.4766` | `0.5608` | `0.5508` | **`Ω(1) ≈ 0.55`** |
+| Dense `Q = Oᵀ Λ O` (median 4%, `d · |mean_k|`) | `0.0904 (20.2σ)` | `0.1193 (18.8σ)` | `0.1052 (11.8σ)` | `0.1002 (8.0σ)` | **`Ω(1) ≈ 0.10`** |
+
+- **Verdict: Single-coordinate rank-0 halvings SURVIVE Item 2 decisively.** Even at the exact mode/median `R ≈ E[vᵀ Q v]` (zero first-order tilt), the 2nd-order Edgeworth kurtosis term in `P(vᵀ Q v ≈ R | v_i)` is `Θ(Q_{ii}² / (d · Var(vᵀ Q v))) = Θ(1/d)` for every positive-definite `Q` (since `Q_{ii} ≥ λ_min > 0`), keeping `d · κ_old = Ω(1)` across all `d = 8 → 64`.
+
+### 133.3 Lean Formalization (`FlatSpectrum.lean`, Floor 1639 → 1645)
+
+`Erdos142Lean/KelleyMeka/FlatSpectrum.lean` (6 theorems, zero `sorry`/`axiom`/`native_decide`, `lake build --wfail` green, `check_axioms.py` 1645/1645) seals the sharp `(L², L³, L⁴)` moment boundary:
+1. `flat_spectrum_moments`: exact `L²`, `L³`, `L⁴` sums (`M c²`, `M c³`, `M c⁴`) for a flat spectrum on `s`.
+2. `flat_spectrum_l2_l3_l4_witness`: `M = N / (Δ² α³ K)` frequencies at height `c = Δ α² K` (`c / (α K) = Δ α`) simultaneously satisfy `L²` Parseval (`M c² = α K N`), `L³` trilinear deficit (`M c³ = Δ α³ K² N`), and `(BH)` `L⁴` energy (`α⁴ K³ N + M c⁴ = (1 + Δ² α) · α⁴ K³ N`).
+3. `flat_spectrum_matches_u2_floor`: `c = (Δ α³ K² N) / (α K N)`, proving `CombinedLedger.exists_u2_coeff_ge_of_trilinear` cannot be improved using `(L², L³, L⁴)` moments alone.
+4. `parseval_weighted_rms_le_of_bh`: under `(BH)` `L⁴` energy `∑ (f ξ)⁴ ≤ H α A² S₂`, the Parseval-weighted mean square satisfies `(∑ (f ξ)⁴) / S₂ ≤ H α A²` (`RMS / A ≤ √(H α) = √H e⁻ᵘ/²`).
+5. `l2_mass_above_threshold_le_of_bh`: Markov bound on the Parseval measure — the `L²` mass on `{|f ξ| ≥ η A}` is at most `(H α / η²) · S₂`.
+6. `l2_sum_le_of_pointwise_bh`: proves that `GiantCotlar.sigma_le_of_bounded_height`'s pointwise `L^∞` `(BH)` hypothesis (`∀ x ∈ s, 0 ≤ g x ∧ g x ≤ H`) implies `∑ (g x)² ≤ H · ∑ g x`, recording that pointwise `L^∞` `(BH)` is **strictly stronger** than the `L⁴` Fourier bound saturated by the flat-spectrum witness (breaking the witness requires phase/pointwise `L^∞` control, `{0, 1}`-valuedness, and Bohr geometry on `Γ`).
+
+### 133.4 Gap Classification & Concrete Round 74 Targets
+
+- **Gap classification:**
+  - **Sharp `(L², L³, L⁴)` flat-spectrum obstruction (`FlatSpectrum.lean`):** **NEW** Lean theorem — seals `L²/L³/L⁴` moment-only lifts of `Δ α` to `u⁻⁴ log u`, and separates `GiantCotlar`'s pointwise `L^∞` `(BH)` from `L⁴` Fourier energy.
+  - **Edgeworth `Ω(1)` survival of single-coordinate rank-0 halvings on `A₂` and dense positive-definite `vᵀ Q v = R` shells (`d = 8 → 64`):** **NEW** verified survival (`d · κ_old = 0.29..0.55` exact DP, `d · |mean_k| = 0.09..0.12` at `8–20σ` on dense `Q`).
+  - **Finite-`N` (`N = 10⁷`, `u ∈ [4.65, 6.04]`) survival of the joint `(rank-1 ∨ rank-0)` dichotomy:** **NEW** verified survival (0 kills).
+  - **Core remaining mathematical gap — proving `(rank-1 ∨ rank-0 ∨ giant-KM)` using `{0, 1}`-valuedness + pointwise `L^∞` `(BH)` + Bohr geometry on `Γ`:** **RESTATEMENT** of §55 / §132 (now sharpened by `FlatSpectrum.lean`: any proof MUST use `{0, 1}`-valuedness or pointwise `L^∞` `(BH)`, not `L²/L³/L⁴` Fourier moments alone).
+- **Concrete Round 74 targets:**
+  1. **Shao `arXiv:2611.29676` finite-`N` adversary check:** read Shao's exact construction in `2611.29676` and test whether a sparse `U²`-uniform 3AP-poor set (`‖ν_A − 1‖_{U²} = o(1)`, `Δ → 1`) embedded in `K = B_Γ(1/4)` satisfies `(BH)` (`H_max = O(1)`) or blows up `H_max` (triggering giant KM steps instead of `(BH)` dust!).
+  2. **Analytic Edgeworth theorem for rank-0 on positive-definite shells + `{0, 1}`-valuedness:** formalize the exact 2nd-order kurtosis / variance lower bound for rank-0 single-coordinate halvings on positive-definite quadratic shells, and test whether Kelley–Meka's `{0, 1}`-valued sifting (`L^p` moments of `1_A * 1_{-A}` for `p ≍ u`) separates `FlatSpectrum`'s real-valued witness from genuine `{0, 1}`-valued subsets of `B_Γ(1/4)`.
+
+No improvement or novelty is claimed.

@@ -1589,6 +1589,24 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
 - `combined_sixth_exponent_budget` proves that coupling rank-1 slabs (`κ₁ ≳ L / u⁴`), rank-0 halvings
   (`κ₀ ≳ 1 / D`), and giant KM steps (`g_big ≳ L`) cancels every `L = log u` factor into an `L`-free `O(u⁶)` bound.
 
+### 4bw. Large-`u` / high-`d` dichotomy survival, `A₂`/dense-`Q` positive-definite shell survival, and sharp `(L², L³, L⁴)` flat-spectrum obstruction (round 73, BJ §133)
+
+- Lean: `FlatSpectrum` (`flat_spectrum_moments`, `flat_spectrum_l2_l3_l4_witness`,
+  `flat_spectrum_matches_u2_floor`, `parseval_weighted_rms_le_of_bh`,
+  `l2_mass_above_threshold_le_of_bh`, `l2_sum_le_of_pointwise_bh`; floor 1639 → 1645).
+- Sharp `(L², L³, L⁴)` flat-spectrum boundary sealed: `M = N / (Δ² α³ K)` frequencies at height
+  `c = Δ α² K` (`κ = Δ α`) simultaneously satisfy `L²` Parseval, `L³` deficit `Δ`, and `(BH)` `L⁴`
+  energy (`H₂ = 1 + Δ² α`), proving `L²/L³/L⁴` moments alone cannot beat `exists_u2_coeff_ge_of_trilinear`.
+  `l2_sum_le_of_pointwise_bh` records that `GiantCotlar.sigma_le_of_bounded_height`'s pointwise `L^∞`
+  `(BH)` is strictly stronger than `L⁴` Fourier energy.
+- Finite-`N` (`N = 10,000,019`, `u ∈ [4.65, 6.04]`, exact FFT) joint `(rank-1 ∨ rank-0)` dichotomy
+  **SURVIVES (0 kills)**: `cantor_torus_m4_new` (`b_j ∉ Γ`, `Δ = 0.877`, `|A| = 19,251`, `u = 4.87`)
+  evades rank-0 (`d · κ_old = 0.0154`) but is caught by rank-1 at `312.4× u⁻⁴ log u`; `greedy_u3_10M`
+  (`u = 4.65..6.04`, `Δ = 1`) is caught by both (`36.5..208.6× u⁻⁴ log u`, `d · κ_old = 0.40..0.75`).
+- Strictly convex positive-definite shells on `[−¼, ¼]^d` (`d = 8 → 64`): single-coordinate rank-0
+  halvings **SURVIVE** (`d · κ_old = Ω(1)`, NOT `o(1)`): Behrend `0.29`, `A₂` hex `0.33`, stretched
+  `A₂` `0.55` (exact DP), and dense random `Q = Oᵀ Λ O` `d · |mean_k| = 0.09..0.12` (`8–20σ`, 10M MC).
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
