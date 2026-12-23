@@ -1867,3 +1867,9 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.GiantCotlar.cotlar_geom_le_two
 #print axioms Erdos142Lean.KelleyMeka.GiantCotlar.cotlar_floor_le
 #print axioms Erdos142Lean.KelleyMeka.GiantCotlar.sigma_le_of_bounded_height
+#print axioms Erdos142Lean.KelleyMeka.GiantLedger.coupled_giant_log_volume_le
+#print axioms Erdos142Lean.KelleyMeka.GiantLedger.card_lt_of_coupled_giant
+#print axioms Erdos142Lean.KelleyMeka.GiantLedger.giant_step_count_le
+#print axioms Erdos142Lean.KelleyMeka.GiantLedger.rank0_slab_pricing
+#print axioms Erdos142Lean.KelleyMeka.GiantLedger.wing_slab_gain
+#print axioms Erdos142Lean.KelleyMeka.GiantLedger.l2_increment_le_of_bounded_height
