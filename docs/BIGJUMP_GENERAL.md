@@ -15968,3 +15968,71 @@ Audited directly from arXiv HTML (both IDs verified):
   2. Test whether `A ∩ (A − h)` (a single shift / sifting step) exposes rank-0 old-span or low-rank linear harmonics on `U³` zero-diagonal quadratics at `O(1)` rank, and formalize the bilinear Weyl-differencing identity `Q(x + h) − Q(x) − Q(h) = B(x, h)` in Lean if it survives.
 
 No improvement or novelty is claimed.
+
+
+---
+
+## 132. Round 72: `U²` vs `U³` Decoy Kill, Finite-`N` Joint `(rank-1 ∨ rank-0)` Dichotomy Test, and Closing Combined Ledger
+
+*Round 72 incorporates three steering directives: (1) confirm whether Round 71's `U³` mod-1 zero-diagonal quadratic kill was a 3AP-rich decoy (`Gowers–Wolf`, `arXiv:0711.0185`, `arXiv:1002.2210`, true complexity 1 = `U²`-controlled) and abort Weyl-differencing on `U³` quadratics if so; (2) test the joint `(rank-1 slab on ANY ξ ∈ ℤ_N \ {0} with κ(ξ) ≥ u⁻⁴) ∨ (rank-0 single-coordinate k θ_i slab with d · κ_old ≥ 0.25)` dichotomy on genuinely 3AP-free (`Δ = 1`) finite-`N` sets in `B_Γ(1/4)` (`N = 2,000,003`, `d = 5..8`, exact FFT over all `ξ ≠ 0`); and (3) gate the closing 3-tier Lean ledger (`CombinedLedger.lean`) strictly on Item 2 surviving.*
+
+### 132.1 `U³` Mod-1 Zero-Diagonal Quadratics Confirmed as a 3AP-Rich Decoy (72(b) Aborted)
+
+- **Literature check (verified arXiv IDs):** Gowers–Wolf (`arXiv:0711.0185`, *"The true complexity of a system of linear equations"*, and `arXiv:1002.2210`, *"Linear forms and quadratic uniformity for functions on `ℤ_N`"*) prove that 3-term arithmetic progressions have true complexity 1 (`U²`-controlled, not `U³`).
+- **Numeric test (`scratch/r72/item12_test.out`, `d = 7`, `M = 400,000`, `β ∈ {4, 20, 50, 200}`):**
+
+| `β` | `α` | `Δ = 1 − T₃(A) / (α³ T₃(K))` | `d · κ_old` | Verdict |
+|---|---|---|---|---|
+| `4` | `0.1997` | `−1.1377` (3AP surplus) | `0.5826` | 3AP-rich + visible |
+| `20` | `0.1998` | `−0.0670` | `0.0317` | 3AP-pseudorandom decoy (`Δ < 0.1`) |
+| `50` | `0.1998` | `−0.0265` | `0.0352` | 3AP-pseudorandom decoy (`Δ < 0.1`) |
+| `200` | `0.2007` | `+0.0171` | `0.0387` | 3AP-pseudorandom decoy (`Δ < 0.1`) |
+
+- Confirmed also across `d ∈ {5, 7, 8, 10, 12}` (`scratch/r72/u3_3ap_and_adversary.out`): `|Δ| ≤ 0.033 < 0.05` at `β = 50, 200`. Every `β` with `d · κ_old < 0.25` has `Δ < 0.1` — it is a 3AP-pseudorandom decoy, **not** a 3AP-poor adversary.
+- **Action taken:** Round 72(b) Weyl-differencing on `U³` quadratics was **ABORTED** (no Lean lines wasted on a 3AP-rich decoy).
+
+### 132.2 Finite-`N` Joint `(rank-1 ∨ rank-0)` Dichotomy Test on Strictly 3AP-Free Sets (`N = 2,000,003`)
+
+- **Pre-stated kill criterion:** **KILL** the joint `(rank-1 slab on ANY ξ ∈ ℤ_N \ {0} with κ(ξ) ≥ u⁻⁴) ∨ (rank-0 single-coordinate k θ_i slab with d · κ_old ≥ 0.25)` dichotomy if either construction achieves `Δ ≥ 0.5`, `α² |K| ≥ 20`, `max_{ξ ≠ 0} κ(ξ) < u⁻⁴`, AND `d · κ_old < 0.25`.
+- **Test setup (`scratch/r72/item12_test.out`):** Prime `N = 2,000,003`, Bohr box `K = B_Γ(1/4)` of rank `d ∈ {5, 6, 7, 8}` with random primitive frequencies `θ_i`, exact FFT over **all** `ξ ∈ ℤ/N \ {0}` to compute `max_{ξ ≠ 0} κ(ξ)` (best 1D half-period slab gain on `ξ`) alongside exact `d · κ_old` (best single-coordinate `k θ_i` slab gain) and exact `H_max = max_x (1_A * 1_A)(x) / (α² |K|)`:
+  1. `diag_ss_free`: diagonal Salem–Spencer (`∑ u_i` restricted to a base-3 3AP-free set), strictly 3AP-free (`Δ = 1.000`).
+  2. `greedy_u3_free`: greedy 3AP-free deletion inside the `U³` mod-1 quadratic `{frac(50 ∑_{i<j} c_{ij} u_i u_j) ∈ [0, 0.20)}`, strictly 3AP-free (`Δ = 1.000`, bounded height `H_max = 0.44..0.85`).
+
+| Construction | `d` | `|K|` | `|A|` | `α` | `u = log(1/α)` | `u⁻⁴` | `max_{ξ≠0} κ(ξ)` | `max_κ / u⁻⁴` | `d · κ_old` | `H_max` | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `diag_ss_free` | `5` | `62506` | `2286` | `0.0366` | `3.31` | `0.0083` | `0.5591` | `66.98×` | `0.8190` | `4.62` | **SURVIVES** |
+| `diag_ss_free` | `6` | `31255` | `1781` | `0.0570` | `2.87` | `0.0148` | `0.4864` | `32.77×` | `0.9399` | `3.56` | **SURVIVES** |
+| `diag_ss_free` | `7` | `15771` | `1540` | `0.0976` | `2.33` | `0.0341` | `0.4932` | `14.45×` | `0.9828` | `1.73` | **SURVIVES** |
+| `diag_ss_free` | `8` | `7779` | `1018` | `0.1309` | `2.03` | `0.0585` | `0.5111` | `8.74×` | `1.1110` | `1.88` | **SURVIVES** |
+| `greedy_u3_free` | `5` | `62506` | `2681` | `0.0429` | `3.15` | `0.0102` | `0.1059` | `10.41×` | `0.5293` | `0.85` | **SURVIVES** |
+| `greedy_u3_free` | `6` | `31255` | `2201` | `0.0704` | `2.65` | `0.0202` | `0.0797` | `3.95×` | `0.4090` | `0.70` | **SURVIVES** |
+| `greedy_u3_free` | `7` | `15771` | `1742` | `0.1105` | `2.20` | `0.0424` | `0.0848` | `2.00×` | `0.4778` | `0.56` | **SURVIVES** |
+| `greedy_u3_free` | `8` | `7779` | `1186` | `0.1525` | `1.88` | `0.0799` | `0.1068` | `1.34×` | `0.5067` | `0.44` | **SURVIVES** |
+
+- **Verdict: 8/8 SURVIVES.** Two complementary findings:
+  - Continuum control (`scratch/r72/true_3ap_poor_ctrl.out`, 6-level base-3 Cantor sets along `4(u_0 + u_1)` and `4 ∑ u_i` at `d = 5, 7, 10`): `Δ = +0.325..+0.562` with `d · κ_old = 0.041..0.109 < 0.25` (invisible to rank-0!), yet the rank-1 diagonal character captures `κ_lin = 0.850..0.854` — proving the **rank-1 arm is genuinely needed** alongside rank-0.
+  - Greedy 3AP-free deletion inside the `U³` quadratic *creates* `d · κ_old = 0.409..0.529` (outer-wing bias, `2.2×` above the `0.232` noise floor at `d = 8`) AND preserves `max_{ξ ≠ 0} κ(ξ) ≥ 1.34..10.41 · u⁻⁴`.
+  - **Honest caveat:** At `N = 2,000,003` and `d = 5..8`, `u = log(1/α) ∈ [1.88, 3.31]` is modest, and `max_κ / u⁻⁴` drops from `10.41×` (`d = 5`) to `1.34×` (`d = 8`) on `greedy_u3_free` as `α` rises toward `0.15`. Testing larger `u` (`α ≤ 10⁻²`, `u ≥ 5`, e.g. `d = 3, 4` at `N = 10⁷` or product-Behrend in `[−¼, ¼]^d` with `r = 2..3` coordinates) is needed before extrapolating `max_κ ≥ u⁻⁴ log u`.
+
+### 132.3 Lean Formalization (`CombinedLedger.lean`, Floor 1633 → 1639)
+
+Because Item 2 survived (8/8), the gate opened for `Erdos142Lean/KelleyMeka/CombinedLedger.lean` (6 theorems, zero `sorry`/`axiom`/`native_decide`, `lake build --wfail` green, `check_axioms.py` 1639/1639):
+1. `rank1_slab_count_le`: `n₁` rank-1 slabs with gain `≥ 1 + κ₁` (`0 < κ₁ ≤ 1`) satisfy `n₁ ≤ 2 U / κ₁`.
+2. `combined_rank_le`: `D₀ + n₁ + R · M ≤ D₀ + 2 U₁ / κ₁ + (U_km / g_big) · M`.
+3. `combined_log_volume_le`: couples rank-1 slabs (`n₁ log C₁`), iterated rank-0 single-coordinate halvings (`QuadTilt.iter_rank0_volume_le`, `(2 log C₀ / c₀) · D · U₀`), and giant KM steps (`D · ((a + b / g_big) · U_km)`).
+4. `card_lt_of_combined_ledger`: wraps the combined budget into `G < T · exp(V)`.
+5. `combined_sixth_exponent_budget`: for `1 ≤ u` and `1 ≤ L` (`L ≍ log u`), when `κ₁ ≥ c₁ L / u⁴`, `g_big ≥ c₂ L`, `M ≤ A₂ u⁴`, `D₀ ≤ A₀ u⁵ / L`, `a ≤ A₃ L`, `b ≤ A₄ L²`, **every `L` cancels**, yielding an `L`-free `O(u⁶)` bound (`((2/c₁) log C₁ + (A₀ + 2/c₁ + A₂/c₂)(2 log C₀ / c₀ + A₃ + A₄/c₂)) · u⁶`, no `log log`).
+6. `exists_u2_coeff_ge_of_trilinear`: `U²` Fourier control of trilinear 3AP sums — `D ≤ |∑ f(ξ)² g(ξ)|` and `∑ f(ξ)² ≤ E` force `∃ ξ ∈ s, D / E ≤ |g(ξ)|`.
+
+### 132.4 Gap Classification & Concrete Round 73 Targets
+
+- **Gap classification:**
+  - **`U³` mod-1 zero-diagonal quadratic as a 3AP-rich decoy (`Gowers–Wolf` `0711.0185`, `1002.2210`):** **NEW** verified kill (`|Δ| ≤ 0.067` for all `β` with `d · κ_old < 0.25`); supersedes Round 71's premature `U³` kill.
+  - **Finite-`N` survival of the joint `(rank-1 ∨ rank-0)` dichotomy (`N = 2·10⁶`, `d = 5..8`):** **NEW** empirical survival (8/8), with explicit small-`u` caveat (`u = 1.88..3.31`).
+  - **Closing 3-tier combined ledger (`CombinedLedger.lean`):** **NEW** Lean formalization showing that *if* every `(BH)` 3AP-free state triggers either a rank-1 slab (`κ₁ ≳ L / u⁴`), a rank-0 halving (`κ₀ ≳ 1 / D`), or a giant KM step (`g_big ≳ L`), then all `L = log u` factors cancel into `O(u⁶)` (no `log log`).
+  - **Core remaining mathematical gap — proving the `(rank-1 ∨ rank-0 ∨ giant-KM)` dichotomy at large `u` on `(BH)` dust:** **RESTATEMENT** of §55 / §130 / §131 (now sharpened: we need `κ₁ ≳ L / u⁴` *or* `κ₀ ≳ 1 / D` *or* `g_big ≳ L` on high-`u` bounded-height 3AP-free sets, where standard Roth/Parseval only gives `max_{ξ ≠ 0} |f̂(ξ)| / |A| ≥ Δ α`, i.e., `κ₁ ~ α = e⁻ᵘ` instead of `u⁻⁴ L`).
+- **Concrete Round 73 targets:**
+  1. **Large-`u` stress test (`u ∈ [4.5, 7.0]`):** test the joint `(rank-1 ∨ rank-0)` dichotomy against genuine large-`u` 3AP-free sets in `B_Γ(1/4)` (e.g., high-dimensional Behrend spheres in `ℝ^r` projected into `B_Γ(1/4)` and random-shifted Behrend-in-a-Bohr-set at `N = 10⁷`, `α ≈ 10⁻³..10⁻²`) — specifically checking whether `max_{ξ ≠ 0} κ(ξ)` stays `≥ u⁻⁴ log u` or decays as `poly(α) = e^{-Θ(u)}` (which would **KILL** the rank-1 arm at large `u`!).
+  2. **Analytic check on the rank-1 threshold `κ₁ ≳ L / u⁴` vs `U²` Parseval:** `exists_u2_coeff_ge_of_trilinear` only yields `|f̂(ξ)| / |A| ≥ Δ α` (exponentially small in `u`). Determine whether the *bounded-height* `(BH)` condition (`‖1_A * 1_A‖_∞ ≤ C α² |K|`) combined with `L^p` / Kelley–Meka sifting can boost the `L^∞` Fourier bias to `u⁻⁴ L`, or whether high-rank Behrend-in-Bohr dust forces a polynomial-in-`α` max Fourier coefficient and thus **kills** pure rank-1 slabs.
+
+No improvement or novelty is claimed.

@@ -1199,6 +1199,16 @@ No improvement is claimed.
   quadratics (`math/0503014`) give `d·κ = 0.027..0.103 < 0.25` (**KILL** as universal `(BH)` route).
 - Global hypercontractivity (`2307.01356v2`, `2103.04604v1`) **KILLED** for `1/log ℒ` Chang-rank compression.
 
+*Round 72 (BJ §132).*
+- Lean (`CombinedLedger.lean`, floor 1639): `rank1_slab_count_le`, `combined_rank_le`, `combined_log_volume_le`,
+  `card_lt_of_combined_ledger`, `combined_sixth_exponent_budget` (proves full `L = log u` cancellation into `O(u⁶)`),
+  and `exists_u2_coeff_ge_of_trilinear` (`U²` Fourier control of trilinear 3AP sums).
+- `U³` mod-1 zero-diagonal quadratics confirmed as a **3AP-rich decoy** (`Gowers–Wolf` `0711.0185`, `1002.2210`):
+  `Δ ∈ [−0.067, +0.017] < 0.1` for `β ∈ {20, 50, 200}`; 72(b) Weyl-differencing **ABORTED**.
+- Finite-`N` (`N = 2,000,003`, `d = 5..8`, exact FFT) joint `(rank-1 ∨ rank-0)` dichotomy test on strictly 3AP-free
+  `diag_ss_free` and `greedy_u3_free` sets: **8/8 SURVIVES** (`max_κ / u⁻⁴ = 1.34..66.98×`, `d · κ_old = 0.41..1.11`;
+  caveat: modest `u = 1.88..3.31`, stress-test at `u ≥ 5` in Round 73).
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |

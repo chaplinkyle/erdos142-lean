@@ -1573,6 +1573,22 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   `1/log ℒ` Chang-rank compression: requires `L^∞` restriction control on all `k`-slices AND Thm 1.4 is tight
   with the exact same `log(1/α)` factor as classical Chang.
 
+### 4bv. `U²` vs `U³` decoy kill, finite-`N` joint `(rank-1 ∨ rank-0)` dichotomy survival, and closing combined ledger (round 72, BJ §132)
+
+- Lean: `CombinedLedger` (`rank1_slab_count_le`, `combined_rank_le`, `combined_log_volume_le`,
+  `card_lt_of_combined_ledger`, `combined_sixth_exponent_budget`, `exists_u2_coeff_ge_of_trilinear`; floor 1633 → 1639).
+- Round 71's `U³` mod-1 zero-diagonal quadratic kill confirmed as a **3AP-rich decoy** (`Gowers–Wolf`
+  `arXiv:0711.0185`, `arXiv:1002.2210`, true complexity 1 = `U²`-controlled): at `d = 7`, `β ∈ {20, 50, 200}`
+  all have `Δ ∈ [−0.067, +0.017] < 0.1` (`d · κ_old = 0.032..0.039`). Round 72(b) Weyl-differencing **ABORTED**.
+- Finite-`N` (`N = 2,000,003`, `d = 5..8`, exact FFT over all `ξ ≠ 0`) test of the joint
+  `(rank-1 slab on ANY ξ ≠ 0 with κ(ξ) ≥ u⁻⁴) ∨ (rank-0 single-coord k θ_i slab with d · κ_old ≥ 0.25)`
+  dichotomy on strictly 3AP-free (`Δ = 1`) sets: **8/8 SURVIVES** (`diag_ss_free`: `max_κ / u⁻⁴ = 8.74..66.98×`,
+  `d · κ_old = 0.82..1.11`; `greedy_u3_free`: `max_κ / u⁻⁴ = 1.34..10.41×`, `d · κ_old = 0.41..0.53`,
+  `H_max = 0.44..0.85`). Continuum wrapped-Cantor controls (`d · κ_old = 0.04..0.11`, `κ_lin = 0.85`) confirm
+  the rank-1 arm is genuinely needed. Caveat: `u = 1.88..3.31` is modest; Round 73 must stress-test `u ≥ 5`.
+- `combined_sixth_exponent_budget` proves that coupling rank-1 slabs (`κ₁ ≳ L / u⁴`), rank-0 halvings
+  (`κ₀ ≳ 1 / D`), and giant KM steps (`g_big ≳ L`) cancels every `L = log u` factor into an `L`-free `O(u⁶)` bound.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
