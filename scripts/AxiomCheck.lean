@@ -1887,3 +1887,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.CombinedLedger.card_lt_of_combined_ledger
 #print axioms Erdos142Lean.KelleyMeka.CombinedLedger.combined_sixth_exponent_budget
 #print axioms Erdos142Lean.KelleyMeka.CombinedLedger.exists_u2_coeff_ge_of_trilinear
+
+#print axioms Erdos142Lean.KelleyMeka.FlatSpectrum.flat_spectrum_moments
+#print axioms Erdos142Lean.KelleyMeka.FlatSpectrum.flat_spectrum_l2_l3_l4_witness
+#print axioms Erdos142Lean.KelleyMeka.FlatSpectrum.flat_spectrum_matches_u2_floor
+#print axioms Erdos142Lean.KelleyMeka.FlatSpectrum.parseval_weighted_rms_le_of_bh
+#print axioms Erdos142Lean.KelleyMeka.FlatSpectrum.l2_mass_above_threshold_le_of_bh
+#print axioms Erdos142Lean.KelleyMeka.FlatSpectrum.l2_sum_le_of_pointwise_bh
