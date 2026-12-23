@@ -1860,3 +1860,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.SiftCase.box_doubling
 #print axioms Erdos142Lean.KelleyMeka.SiftCase.local_lp_ge_peak
 #print axioms Erdos142Lean.KelleyMeka.SiftCase.cotlar_split
+#print axioms Erdos142Lean.KelleyMeka.GiantCotlar.two_tier_radius_budget
+#print axioms Erdos142Lean.KelleyMeka.GiantCotlar.giant_step_radius_budget
+#print axioms Erdos142Lean.KelleyMeka.GiantCotlar.few_costly_radius_budget
+#print axioms Erdos142Lean.KelleyMeka.GiantCotlar.cotlar_geom_le
+#print axioms Erdos142Lean.KelleyMeka.GiantCotlar.cotlar_geom_le_two
+#print axioms Erdos142Lean.KelleyMeka.GiantCotlar.cotlar_floor_le
+#print axioms Erdos142Lean.KelleyMeka.GiantCotlar.sigma_le_of_bounded_height
