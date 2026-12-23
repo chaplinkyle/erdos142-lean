@@ -15751,3 +15751,90 @@ regular-Bohr-set iteration with small-gain calls, further local tweaking of Ragh
     non-trivial Bohr frame (which would bypass KM steps entirely via `card_lt_of_box_slab`).
 
 No improvement or novelty is claimed.
+
+## §129. Round 69: Green–Wolf inside its own Γ-box kills new-direction-only slabs; bounded-height cap & giant-step budgets in Lean; Bohr-free counting audits killed; Cotlar noise floor
+
+Every arXiv ID cited below was verified this round (`0810.0732`, `2007.03528`, `2005.01145`, `2311.12248`, `2605.19310`,
+`2311.05762`, `2404.02244`). All kill criteria were stated in advance.
+
+**(1) Partner Item 1 (Angle 10): Green–Wolf sphere inside its own defining `Γ`-box (`scratch/r69/gw_box_2m.out`, `gw_box.out`).**
+Source verified: B. Green and J. Wolf, `arXiv:0810.0732`, *"A note on Elkin's improvement of Behrend's construction"*.
+We build the 3AP-free spherical shell `A` directly inside its own defining Bohr box `K = B_Γ(1/4)` (`v_i = frac(θ_i x/N + a_i) ∈ [0, 1/2)`, `Γ = {θ₁,…,θ_d}` random, `d ∈ {5, 6, 7}`), so the `θ_i` are *old* directions rather than new ones.
+*Pre-stated kill criterion for Angle 10 ("3AP-freeness forces a paid new-direction slab on every non-trivial Bohr frame"):*
+KILL if for some `d ∈ {5, 6, 7}`, `α²|K| ≥ 10`, `Δ > 0.5`, and `κ_new = max_{ξ ∉ span₂(Γ)} |f̂(ξ)|/|A| ≤ 6|A|^{−1/2} < u^{−4}`
+(where `f = 1_A − α 1_K`, `u = max(1, log(1/α))`).
+
+| `d`, `N` | `|K|` | `|A|` | `α` | `α²|K|` | `Δ` | `u⁻⁴` | `κ_new` (`κ_new √|A|`) | `κ_old1` / `κ_old2` / `κ_span` | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 5, `10⁷` | 312 522 | 10 849 | 0.0347 | 376.6 | 0.9150 | 0.0078 | 0.0941 (9.80) | 0.080 / 0.171 / 0.176 | PASS |
+| 5, `2·10⁶` | 62 438 | 4 024 | 0.0644 | 259.3 | 0.8766 | 0.0177 | 0.0779 (4.94) | 0.066 / 0.139 / 0.144 | PASS |
+| 6, `2·10⁶` | 31 407 | 3 873 | 0.1233 | 477.6 | 0.8661 | 0.0521 | 0.0672 (4.18) | 0.063 / 0.122 / 0.127 | PASS |
+| **7, `2·10⁶`** | **15 630** | **3 249** | **0.2079** | **675.4** | **0.8108** | **0.1642** | **0.0780 (4.45)** | **0.056 / 0.120 / 0.129** | **KILL** |
+
+- **Result: Angle 10 KILLED on `d = 7`.** Inside its own `Γ`-box, the Green–Wolf shell has `α²|K| = 675.4 ≫ 1`, `Δ = 0.8108`,
+  and `κ_new = 0.0780 = 4.45 |A|^{-1/2} < u^{-4} = 0.1642`. All remaining Fourier structure lives in the **old span** (second
+  harmonics `2 θ_i`, `κ_old2 = 0.120–0.171`, `κ_span = 0.127–0.176`), confirming R13.
+- Companion check (`scratch/r69/giant.out`, `N = 2·10⁶`): on `gw_d6` (`α²|K| = 591.9`), the off-zero sifting peak is
+  `σ_max = max_{x ≠ 0} (μ_A ∘ μ_A)(x) μ(K) = 0.84 < d` and single-coordinate half-slab gain is `1.115 < 1.15` (**KILL** for
+  the pre-stated `H69a` dichotomy `σ_max ≥ d` or `slab_gain ≥ 1.15`), showing that a spherical shell in `[0, 1/2)^d` does not
+  automatically supply a giant-step sifting level `σ ≥ d`.
+
+**(2) Partner Item 2 (Angles 1 & 8): Giant-step increments `σ ≥ ℒ^{c'}` and the bounded-height cap.**
+Sources verified: Bloom–Sisask `arXiv:2007.03528` (*"Breaking the logarithmic barrier in Roth's theorem on arithmetic
+progressions"*, §11 spectral boosting) and Schoen `arXiv:2005.01145` (*"Improved bound in Roth's theorem on arithmetic
+progressions"*).
+- **Lean (`GiantCotlar.lean`, floor 1614 → 1621):**
+  - `two_tier_radius_budget` and `giant_step_radius_budget`: if calls split into cheap steps (`c_j ≤ a·g_j`) and costly steps
+    (`c_j ≤ a·g_j + b`, `g_j ≥ g_big`), then `∑ c_j ≤ (a + b/g_big)·U`; whenever `b ≤ g_big` (e.g. `σ_j ≥ (d ℒ)^C` on costly
+    steps), `∑ c_j ≤ (a + 1)·U`, eliminating the fixed `b ≍ log(d ℒ)` factor completely.
+  - `few_costly_radius_budget` (Path 5): if `#costly · b ≤ C · U` (i.e. `#costly = O(ℒ / log ℒ)`), then `∑ c_j ≤ (a + C)·U`.
+  - `sigma_le_of_bounded_height`: if `f ≤ H` pointwise on `s` and `ν` is a probability distribution on `s`, then `∑ ν f ≤ H`.
+    Applied to `f = μ(B) · (μ_A ∘ μ_A)` and `ν = μ_{A₁} ∘ μ_{A₂}` in Raghavan's Lemma 4.5, bounded height
+    `‖μ_A ∘ μ_A‖_∞ ≤ H μ(B)⁻¹` (`H = O(1)`) **strictly caps `σ' ≤ H = O(1)`** before local Chang, regardless of how many
+    times L4.5–4.6 is iterated. This confirms §55 and pins the giant-step obstruction squarely on the **bounded-height dust
+    case `(BH)`**.
+
+**(3) Partner Item 3 (Angle 7): Audit of Bohr-free counting primitives (verified arXiv IDs).**
+*Pre-stated kill criterion:* KILL if both still require `O(ℒ)` nested regular Bohr sets or yield only `polylog` / `(log log N)^{-c}`
+bounds with no path to `exp(−(log N)^{1/6})`.
+1. **Mark Lewko, `arXiv:2605.19310`** (*"A Fourier-Free Density-Increment Proof of Roth's Theorem"*, May 2026): Corollary 10
+   gives `r₃(N) ≲ N / (log log N)^{1/11}`, and Lewko explicitly notes the argument in its current form cannot even recover
+   Roth's `c = 1`. **KILLED.**
+2. **Filmus–Hatami–Hosseini–Kelman, `arXiv:2311.12248`** (*"Sparse graph counting and Kelley-Meka bounds for binary systems"*,
+   v5): Theorem 3.7 is Dependent Random Choice (sifting on arbitrary sets `X₁, X₂, Y`), which is then fed into the exact same
+   nested regular-Bohr-set density increment (`|κ| ≤ 1/(100d)`, `O(log(2/α))` iterations, §3 Defs. 5–7 & Lemmas 3.1–3.4).
+   **KILLED** as a Bohr-free route.
+3. **Integer PFR / Marton check (Angle 9, verified):** Gowers–Green–Manners–Tao `arXiv:2311.05762` (*Ann. of Math.* 2025,
+   `𝔽₂ⁿ` + weak PFR over `ℤ`) and `arXiv:2404.02244` (bounded torsion `m`, bound `(2K)^{O(m³)}`, exponential in torsion so not
+   applicable to `ℤ/Nℤ`). **KILLED** for `ℤ/Nℤ` Roth bounds.
+
+**(4) Angle 2 follow-up (now parked per partner steering): Cotlar noise-floor test (`scratch/r69/decay.out`) and Lean.**
+*Pre-stated kill criterion for `H69b` ("level-`j` Cotlar weight obeys `T_j(L) ≤ C(k,j)(1/2)^{jL}` for all `j ≥ 1`"):*
+KILL if `max_{j ≥ 1} ρ_j(L) > 0.50` on any tested frame (`N = 4 000 037`, `d ∈ {2, 3, 4}`, `L ∈ {1, 2}`).
+- **Result: KILLED** (`max_rho = 0.520–0.567` at `L = 2` and at `d = 4, L = 1`), because at high Hamming weight `j`, the
+  finite-size noise floor `|B'|^{-1/2}` is flat in `j` rather than decaying as `r^j`, even though `S(2) ≤ 1.78` on every run.
+- **Lean (`GiantCotlar.lean`):** `cotlar_geom_le`, `cotlar_geom_le_two` (proving `S(L) ≤ (1 + r^L)^k ≤ 2` once `k r^L ≤ log 2`,
+  i.e. `L = O(log k)` in the continuous product-box model), and `cotlar_floor_le` (`∑ w b^L ≤ w(m₀) + ε^L ∑_{m≠m₀} w`, capturing
+  the `|B'|^{-1/2}` noise floor). Angle 2 is now **parked** as even a worst-case `O(log |Λ|)` proof leaves `log log ℒ` plus `1/d`.
+
+**(5) Lean summary (`Erdos142Lean/KelleyMeka/GiantCotlar.lean`, floor 1614 → 1621).**
+Seven clean theorems (`two_tier_radius_budget`, `giant_step_radius_budget`, `few_costly_radius_budget`, `cotlar_geom_le`,
+`cotlar_geom_le_two`, `cotlar_floor_le`, `sigma_le_of_bounded_height`); `lake build --wfail` and `check_axioms.py` clean
+(1621 theorems, no disallowed axioms, 0 errors).
+
+**(6) Gap classification (new vs restatement) and Round 70 targets.**
+- **Angle 10 (new-direction slabs):** **KILLED** on Green–Wolf inside its own `Γ`-box (`d = 7`); all structure is old-span
+  (restatement of R13, now numerically killed).
+- **Angle 7 (Lewko `2605.19310` & FHHK `2311.12248`) and Angle 9 (PFR):** **KILLED** (new literature audits).
+- **Core remaining gap — Bounded-Height Dust `(BH)`:** **RESTATEMENT** of §55 / Path 5, now sharpened by `giant_step_radius_budget`
+  and `sigma_le_of_bounded_height`: any 3AP-free set with `‖μ_A ∘ μ_A‖_∞ ≤ H μ(B)⁻¹` (`H = O(1)`) caps Raghavan's sifting gain at
+  `σ' ≤ H = O(1)`, preventing giant steps before local Chang.
+- **Concrete Round 70 targets:**
+  1. Attack `(BH)` directly: either find a **second-harmonic / old-span slab** mechanism that extracts a paid constant-ratio
+     increment on old-span spherical shells like `gw_d7` (`κ_old2 = 0.120`), OR test whether spectral boosting (`arXiv:2007.03528`
+     §11 / `arXiv:2005.01145` Thm 15) can boost a bounded-height 3AP-free residual to `σ ≥ ℒ^{c'}` *after* combining multiple
+     `O(1)`-height spectra.
+  2. Wire `giant_step_radius_budget` / `few_costly_radius_budget` into `card_lt_of_box_slab` so the full mixed ledger explicitly
+     accepts two-tier giant-step schedules.
+
+No improvement or novelty is claimed.

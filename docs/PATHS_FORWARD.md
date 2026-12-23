@@ -1531,6 +1531,20 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
 - Window = frame doubling proved in Lean (`box_doubling`: `K ≥ (3/2)^d`, approaching `2^d`).
 - Strategic step back (§128(7)): 10 concrete angles listed beyond local refinement of Raghavan Prop. 4.2.
 
+### 4bs. Green–Wolf in its own Γ-box kills new-direction slabs; giant-step budgets & bounded-height cap in Lean; Lewko/FHHK/PFR audited (round 69, BJ §129)
+
+- Lean: `GiantCotlar` (`two_tier_radius_budget`, `giant_step_radius_budget`, `few_costly_radius_budget`, `cotlar_geom_le`,
+  `cotlar_geom_le_two`, `cotlar_floor_le`, `sigma_le_of_bounded_height`; floor 1614 → 1621).
+- Partner Item 1 (Angle 10): Green–Wolf (`0810.0732`) inside its own `Γ`-box at `d = 7` (`N = 2·10⁶`) has `α²|K| = 675.4`,
+  `Δ = 0.8108`, and `κ_new = 0.0780 = 4.45|A|^{-1/2} < u^{-4} = 0.1642`: **KILLED** (structure is old-span `2θ_i`, R13).
+- Partner Item 2 (Angles 1 & 8): `giant_step_radius_budget` shows `g_big ≥ b` eliminates the `log log` factor, while
+  `sigma_le_of_bounded_height` shows bounded height `‖μ_A ∘ μ_A‖_∞ ≤ H μ(B)⁻¹` caps `σ' ≤ H = O(1)` before local Chang,
+  pinning the obstruction on bounded-height dust `(BH)` (§55).
+- Partner Item 3 (Angle 7 & Angle 9): Lewko `2605.19310` (`(log log N)^{-1/11}`), FHHK `2311.12248` (nested regular Bohr sets),
+  and GGMT PFR `2311.05762`/`2404.02244` (bounded torsion) all **KILLED** as Bohr-free routes to `exp(−(log N)^{1/6})`.
+- Angle 2 parked: `decay.out` kills geometric Hamming-weight decay on finite Bohr sets (noise floor `|B'|^{-1/2}`), captured
+  by `cotlar_floor_le`.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

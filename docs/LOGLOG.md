@@ -1173,6 +1173,14 @@ No improvement is claimed.
 - Window = frame box doubling `≥ (3/2)^d` is proved in Lean (`box_doubling`). Both `1/d` regularity and `L^p` smoothing
   are intrinsic to local refinements of Prop. 4.2; §128(7) lists 10 strategic angles.
 
+*Round 69 (BJ §129).*
+- Green–Wolf (`0810.0732`) inside its own `Γ`-box (`d = 7`) kills Angle 10: `κ_new = 4.45|A|^{-1/2} < u^{-4}` with
+  `α²|K| = 675.4` and `Δ = 0.811`; all structure is old-span (`2θ_i`).
+- Lean (`GiantCotlar.lean`, floor 1621): `giant_step_radius_budget` / `few_costly_radius_budget` prove giant steps
+  (`g_big ≥ b`) or `O(ℒ/log ℒ)` costly steps remove `log log`, while `sigma_le_of_bounded_height` shows bounded height
+  `H = O(1)` caps `σ' ≤ H` before local Chang (pinning the gap on `(BH)`).
+- Audits of Lewko `2605.19310`, FHHK `2311.12248`, and GGMT PFR `2311.05762`/`2404.02244` kill them as Bohr-free routes.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
