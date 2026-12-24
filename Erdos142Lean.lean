@@ -145,6 +145,7 @@ import Erdos142Lean.KelleyMeka.GiantLedger
 import Erdos142Lean.KelleyMeka.QuadTilt
 import Erdos142Lean.KelleyMeka.CombinedLedger
 import Erdos142Lean.KelleyMeka.FlatSpectrum
+import Erdos142Lean.KelleyMeka.BHConcentration
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep

@@ -1894,3 +1894,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.FlatSpectrum.parseval_weighted_rms_le_of_bh
 #print axioms Erdos142Lean.KelleyMeka.FlatSpectrum.l2_mass_above_threshold_le_of_bh
 #print axioms Erdos142Lean.KelleyMeka.FlatSpectrum.l2_sum_le_of_pointwise_bh
+
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.bh_card_sq_le
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.bh_forbids_small_difference_concentration
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.bh_carrier_density_ge
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.bh_height_ge_of_small_diff
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.shao_1d_3ap_ratio_le
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.lp_sum_le_of_pointwise_bh
