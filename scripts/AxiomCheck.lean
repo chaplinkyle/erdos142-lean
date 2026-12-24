@@ -1901,3 +1901,10 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.BHConcentration.bh_height_ge_of_small_diff
 #print axioms Erdos142Lean.KelleyMeka.BHConcentration.shao_1d_3ap_ratio_le
 #print axioms Erdos142Lean.KelleyMeka.BHConcentration.lp_sum_le_of_pointwise_bh
+
+#print axioms Erdos142Lean.KelleyMeka.SumsetComplement.threeAPFree_double_disjoint_offDiag_sum
+#print axioms Erdos142Lean.KelleyMeka.SumsetComplement.card_double_inter_le_sdiff
+#print axioms Erdos142Lean.KelleyMeka.SumsetComplement.density_le_one_sub_coverage
+#print axioms Erdos142Lean.KelleyMeka.SumsetComplement.density_increment_of_sumset_avoiding_in_twoK
+#print axioms Erdos142Lean.KelleyMeka.SumsetComplement.bh_sumset_coverage_ge
+#print axioms Erdos142Lean.KelleyMeka.SumsetComplement.twoK_slice_dilution_increment
