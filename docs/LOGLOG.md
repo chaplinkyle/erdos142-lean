@@ -1220,6 +1220,16 @@ No improvement is claimed.
 - Strictly convex positive-definite shells (`d = 8 → 64`): rank-0 **SURVIVES** (`d · κ_old = Ω(1)` on
   Behrend `0.29`, `A₂` hex `0.33`, stretched `A₂` `0.55`, and dense random `Q = Oᵀ Λ O` `0.10` at `8–20σ`).
 
+*Round 74 (BJ §134).*
+- Lean (`BHConcentration.lean`, floor 1651): `bh_forbids_small_difference_concentration` proves
+  `|D| / |K| ≥ (c² − c / |A|) / H`, ruling out Shao `2611.29676` (`H_max = e^u`), asymptotic smooth Behrend
+  shells (`H_diff = 30.1 → 84.6` as `N = 1M → 10M`), and sparse thinned sets `S ∩ R_p` (`H_diff ≈ 1 / α_0`);
+  `lp_sum_le_of_pointwise_bh` proves pointwise `(BH)` caps every `L^p` sifting moment by `H`.
+- Genuine `(BH)` (`H_diff ≤ 20`) adversaries: 0 kills (`thin_a0=0.09` caught by rank-1 at `304.4× u⁻⁴ log u`;
+  `greedy_u3_10M_d4` caught by both, with `d · κ_old = 0.745` diagnosed as a `+10%` Bohr-box boundary effect).
+- Direct KM `L^p` sifting (`p ≍ u`) rank compression under pointwise `(BH)` alone is **KILLED**
+  (`‖g‖_{2..8} = 0.37..0.51 ≤ H_diff = 2.12`, `L²` 50%-energy rank `930,429`).
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |

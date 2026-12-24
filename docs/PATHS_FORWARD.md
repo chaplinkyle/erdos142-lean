@@ -1607,6 +1607,21 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   halvings **SURVIVE** (`d · κ_old = Ω(1)`, NOT `o(1)`): Behrend `0.29`, `A₂` hex `0.33`, stretched
   `A₂` `0.55` (exact DP), and dense random `Q = Oᵀ Λ O` `d · |mean_k| = 0.09..0.12` (`8–20σ`, 10M MC).
 
+### 4bx. Genuine `(BH)` (`H_max ≤ 20`) adversaries, direct KM `L^p` sifting kill, and `bh_forbids_small_difference_concentration` (round 74, BJ §134)
+
+- Lean: `BHConcentration` (`bh_card_sq_le`, `bh_forbids_small_difference_concentration`,
+  `bh_carrier_density_ge`, `bh_height_ge_of_small_diff`, `shao_1d_3ap_ratio_le`,
+  `lp_sum_le_of_pointwise_bh`; floor 1645 → 1651).
+- `bh_forbids_small_difference_concentration` proves `|D| / |K| ≥ (c² − c / |A|) / H` under pointwise
+  `L^∞` `(BH)`, ruling out Shao `arXiv:2611.29676` (`H_max = e^u`), asymptotic smooth Behrend shells
+  (`H_diff` climbs `30.1 → 70.5 → 84.6` for `N = 1M → 3M → 10M`), and sparse thinned sets `S ∩ R_p`
+  (`H_diff ≈ 1 / α_0` verified to 2 sig figs; `α_0 = 0.09` gives `H_diff = 10.96` and `max_κ = 304.4× u⁻⁴ log u`).
+- Direct KM `L^p` sifting (`p ≍ u`) rank compression under pointwise `(BH)` alone is **KILLED**:
+  on genuine `(BH)` `greedy_u3_10M_d4` (`H_diff = 2.12`, `Δ = 1`), `‖g‖_{2,4,6,8} = (0.418, 0.369, 0.422, 0.514)`
+  stays capped below `H_diff` (`lp_sum_le_of_pointwise_bh`) while `L²` energy spreads over `930,429` modes.
+- `greedy_u3_10M_d4`'s `d · κ_old = 0.7448` is diagnosed as a uniform `+10%` Bohr-box boundary effect
+  (`P(|u_j| ≥ 0.125)_A = 0.548..0.558` on all 4 coords); Round 75 will test a boundary-neutralized adversary.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

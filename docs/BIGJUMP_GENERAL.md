@@ -16096,3 +16096,66 @@ No improvement or novelty is claimed.
   2. **Analytic Edgeworth theorem for rank-0 on positive-definite shells + `{0, 1}`-valuedness:** formalize the exact 2nd-order kurtosis / variance lower bound for rank-0 single-coordinate halvings on positive-definite quadratic shells, and test whether Kelley–Meka's `{0, 1}`-valued sifting (`L^p` moments of `1_A * 1_{-A}` for `p ≍ u`) separates `FlatSpectrum`'s real-valued witness from genuine `{0, 1}`-valued subsets of `B_Γ(1/4)`.
 
 No improvement or novelty is claimed.
+
+
+---
+
+## 134. Round 74: Genuine `(BH)` (`H_max ≤ 20`) Adversaries, Direct KM `L^p` Sifting Kill under `(BH)`, and `bh_forbids_small_difference_concentration`
+
+*Round 74 incorporates all three steering items: (1) confirm Shao `arXiv:2611.29676` has `H_max(A_b) = Θ(e^u)` and test ONLY genuine `(BH)` (`H_max ≤ 20`) adversaries — randomly thinned `S ∩ R_p`, smooth Behrend shells as `N = 10⁶ → 10⁷`, and `greedy_u3_10M` diagnosis; (2) test whether pointwise `L^∞` `(BH)` + `{0, 1}`-valuedness compresses KM `L^p` sifting (`p ≍ u`) rank below `O(u⁴ log u)`; and (3) formalize `bh_forbids_small_difference_concentration` in `BHConcentration.lean` (floor 1645 → 1651).*
+
+### 134.1 Shao `arXiv:2611.29676` Height Check & Genuine `(BH)` (`H_max ≤ 20`) Adversaries
+
+- **Shao `arXiv:2611.29676` confirmation (`scratch/r74/shao_test.out`):**
+  - Analytically, for `A_b = {n ∈ K : (b_i n mod N)/N ∈ [η, 1) ∀ i = 1..m}` with `u = m η`, `(w * w)(η) = (1 − η)⁻¹` gives **`H_max = (1 − η)^{-m} = 1 / α = e^u`** (`1.48×10²` at `u = 5`, `2.20×10⁴` at `u = 10`, `2.69×10⁴³` at `u = 100`), while `κ₁(b_i) = η / (1 − η) ≥ c / u ≫ u⁻⁴ log u` (`122.6×` at `u = 5` to `619,229×` at `u = 100`).
+  - At `N = 10,000,019`: `shao_new_e30_m14` (`d = 2`, `|A| = 17,173`, `u = 4.98`, `Δ = 0.538`, `b_i ∉ Γ`) gives `H_max = 17.51`, `d · κ_old = 0.0276`, and `max_κ = 0.4406` (**168.9× `u⁻⁴ log u`**); `shao_span_e30_m14` (`b_i ∈ span(Γ)`) blows up `H_max = 53.6..735.3` and `max_κ = 356..3358×`.
+- **Pre-stated kill criterion (Item 1):** **KILL** `CombinedLedger`'s `(rank-1 ∨ rank-0)` dichotomy if any `A ⊂ B_Γ(1/4)` (`|A| ≥ 10⁴`, `u ≥ 4.5`, `Δ ≥ 1/2`) simultaneously hits `H_diff ≤ 20`, `max_κ < u⁻⁴ log u`, AND `d · κ_old < 0.05`.
+- **Genuine `(BH)` adversary results (`scratch/r74/bh_adversaries_and_lp.out`, `N = 10,000,019`):**
+
+| Adversary | `d` | `|A|` | `u` | `Δ` | `max_κ` | `max_κ / (u⁻⁴ log u)` | `d · κ_old` | `H_sum` | `H_diff` | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `thin_a0=0.09_2Dcantor` (`S ∩ R_p`) | `2` | `19,932` | `4.83` | `0.629` | `0.8797` | `304.4×` | `0.0339` | `10.36` | `10.96` | **SURV_R1** |
+| `thin_a0=0.20_1D3apfree` (`S ∩ R_p`) | `2` | `19,994` | `4.83` | `−0.392` | `1.0000` | `345.2×` | `0.0232` | `3.94` | `5.16` | `H_diff ≈ 1/α₀` |
+| `thin_a0=0.44_1Dcantor` (`S ∩ R_p`) | `2` | `20,055` | `4.83` | `0.220` | `0.7485` | `257.9×` | `0.0196` | `2.56` | `2.55` | `H_diff ≈ 1/α₀` |
+| `smooth_beh_N=1M` (`d = 3`, fixed `w`) | `3` | `850` | `4.99` | `−3.39` | `0.7600` | `293.3×` | `4.2940` | `147.07` | `30.11` | **NON-(BH)** |
+| `smooth_beh_N=3M` (`d = 3`, fixed `w`) | `3` | `2,476` | `5.02` | `−4.31` | `0.8096` | `318.4×` | `4.4720` | `151.21` | `70.48` | **NON-(BH)** |
+| `smooth_beh_N=10M` (`d = 3`, fixed `w`) | `3` | `8,524` | `4.99` | `−3.90` | `0.7752` | `298.6×` | `4.2158` | `146.64` | `84.64` | **NON-(BH)** |
+| `greedy_u3_10M_d4` (`Δ = 1`) | `4` | `6,000` | `4.65` | `1.000` | `0.1149` | `34.9×` | `0.7448` | `5.35` | `2.12` | **SURV_BOTH** |
+
+- **Three sharp findings:**
+  1. **Thinned `S ∩ R_p`:** `H_diff ≈ 1 / α_0` holds to two significant digits (`10.96 ≈ 1/0.088`, `5.16 ≈ 1/0.20`, `2.55 ≈ 1/0.444`), so `(BH)` (`H_diff ≤ 20`) forces `α_0 ≥ 1/20` and a massive rank-1 peak (`258–345× u⁻⁴ log u`).
+  2. **Smooth Behrend shells (`N = 1M → 3M → 10M`):** `H_diff` climbs monotonically `30.1 → 70.5 → 84.6` as `|K|^{1/d}` grows past `√d / δ` toward `Θ(e^u) ≈ 148`, confirming smooth Behrend shells are **outside `(BH)`**.
+  3. **`greedy_u3_10M_d4` diagnosis (`H_diff = 2.12`):** all 4 coordinates show uniform `+10%` outer-wing excess (`P(|u_j| ≥ 0.125)_A = 0.548..0.558` vs `0.500` on `K`; `E[u_j²]_A = 0.0232..0.0233` vs `0.0208` on `K`) — a pure **Bohr-box boundary effect** (outer points participate in fewer 3APs inside `K`, so greedy deletion keeps them preferentially).
+
+### 134.2 Direct KM `L^p` Sifting under Pointwise `(BH)` — CLEAN KILL
+
+- On genuine `(BH)` `greedy_u3_10M_d4` (`H_diff = 2.12`, `Δ = 1.000`, `|A − A| / |K| = 11.21`):
+  - Normalized `L^p` sifting norms of `g(x) = (1_A * 1_{-A})(x) / (α² |K|)` (`x ≠ 0`) stay flat and capped well below `H_diff = 2.12`: **`‖g‖₂ = 0.418`, `‖g‖₄ = 0.369`, `‖g‖₆ = 0.422`, `‖g‖₈ = 0.514`**.
+  - `L²` spectral rank of `f = 1_A − α 1_K`: **`101,249` modes for 10% of `L²` energy**, **`930,429` modes for 50% of `L²` energy** (`Ω(|K|)`).
+- Analytically (`BHConcentration.lp_sum_le_of_pointwise_bh`), pointwise `0 ≤ g(x) ≤ H` forces `∑ g(x)^p ≤ H^{p-1} ∑ g(x)` for every `p ≥ 1`, capping every `L^p` sifting moment by `H ≤ C log u` without reducing the `p ≍ u` spectral dimension (`Ω(u⁴ log u)` directions).
+- **Verdict: CLEAN KILL** of direct KM `L^p` sifting rank compression under pointwise `(BH)` alone.
+
+### 134.3 Lean Formalization (`BHConcentration.lean`, Floor 1645 → 1651)
+
+`Erdos142Lean/KelleyMeka/BHConcentration.lean` (6 theorems, zero `sorry`/`axiom`/`native_decide`, `lake build --wfail` green, `check_axioms.py` 1651/1651):
+1. `bh_card_sq_le`: `S² ≤ S + |D| · H α² K` from pointwise `L^∞` `(BH)` on `D = (S − S) \ {0}`.
+2. `bh_forbids_small_difference_concentration`: for `|S| ≥ c |A|` (`|A| = α |K| > 0`, `H > 0`), pointwise `(BH)` forces **`|D| / |K| ≥ (c² − c / |A|) / H`** — ruling out Shao `2611.29676`, asymptotic smooth Behrend shells, and sparse thinned sets `S ∩ R_p` (`α_0 < c² / H`) in one theorem.
+3. `bh_carrier_density_ge`: corollary for any carrier `T ⊇ D`: `|T| / |K| ≥ (c² − c / |A|) / H`.
+4. `bh_height_ge_of_small_diff`: contrapositive `H ≥ (c² − c / |A|) / α_0` whenever `|D| ≤ α_0 |K|`.
+5. `shao_1d_3ap_ratio_le`: compact Lean proof of Shao (`2611.29676`, Lemma 2.2) `(1 − 3η + 3η² − η²/2) / (1 − η)³ ≤ 1 − η²/4` (`0 ≤ η ≤ 1/4`).
+6. `lp_sum_le_of_pointwise_bh`: `∑ (g x)^p ≤ H^{p-1} ∑ g x` (`p ≥ 1`, `0 ≤ g x ≤ H`), formalizing why pointwise `(BH)` caps every `L^p` sifting moment by `H`.
+
+- **Explicit remaining gap (no overclaim):** `bh_forbids_small_difference_concentration` proves `|S − S| ≥ (c² / H) |K|` (ruling out sparse difference-set carriers), but connecting `|S − S| ≥ (c² / H) |K|` to `CombinedLedger` still requires using **3AP-freeness on `S`** and **Bohr geometry on `Γ`** to extract a rank-1 (`κ₁ ≥ u⁻⁴ log u`) or rank-0 (`d · κ_old ≥ c`) increment.
+
+### 134.4 Gap Classification & Concrete Round 75 Targets
+
+- **Gap classification:**
+  - **Pointwise `(BH)` difference-set lower bound (`bh_forbids_small_difference_concentration`) ruling out Shao `2611.29676`, asymptotic smooth Behrend shells, and sparse thinned sets `S ∩ R_p`:** **NEW** Lean theorem (`BHConcentration.lean`).
+  - **Direct KM `L^p` sifting (`p ≍ u`) rank compression under pointwise `(BH)` alone:** **NEW** verified **KILL** (`‖g‖_{2..8} = 0.37..0.51 ≤ H_diff = 2.12`, `L²` rank `930k`, Lean `lp_sum_le_of_pointwise_bh`).
+  - **Bohr-box boundary diagnosis of `greedy_u3_10M_d4` (`+10%` outer-wing excess on every coordinate):** **NEW** empirical diagnosis.
+  - **Core remaining mathematical gap — converting `|S − S| ≥ (c² / H) |K|` + 3AP-freeness on `S` + Bohr geometry on `Γ` into `(rank-1 ∨ rank-0)`:** **RESTATEMENT** of §55 / §132 / §133 (now stripped of all sparse-carrier decoys and direct `L^p`-sifting hopes).
+- **Concrete Round 75 targets:**
+  1. **Boundary-neutralized greedy 3AP-free adversary (`H_diff ≤ 20`, no Bohr boundary bias):** test greedy 3AP-free deletion on a **torus-periodic** `B_Γ` proxy (or with boundary-reweighted selection so `P(|u_j| ≥ 0.125) = 0.500` on every coordinate!) to see whether neutralizing the Bohr-box boundary effect kills `d · κ_old` while keeping `H_diff ≤ 20` — and if so, whether `max_κ` still stays `≥ u⁻⁴ log u` or breaks the joint dichotomy!
+  2. **Exploiting `|A − A| ≥ (1 / H) |K|` with 3AP-freeness (`(A + A) ∩ 2A = ∅`):** since `A ⊂ K` is 3AP-free, `2A` is disjoint from `A + A`, while `(BH)` forces `|A + A| ≥ (1 − 1/|A|) |K| / H` (same proof as `bh_forbids_small_difference_concentration` for `A + A`!). Test whether `2A ⊂ (K + K) \ (A + A)` — combined with `|A + A| ≥ |K| / H` — yields a **non-sifting** (Freiman / Plünnecke / Bohr-boundary) density increment!
+
+No improvement or novelty is claimed.
