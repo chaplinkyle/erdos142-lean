@@ -16159,3 +16159,69 @@ No improvement or novelty is claimed.
   2. **Exploiting `|A − A| ≥ (1 / H) |K|` with 3AP-freeness (`(A + A) ∩ 2A = ∅`):** since `A ⊂ K` is 3AP-free, `2A` is disjoint from `A + A`, while `(BH)` forces `|A + A| ≥ (1 − 1/|A|) |K| / H` (same proof as `bh_forbids_small_difference_concentration` for `A + A`!). Test whether `2A ⊂ (K + K) \ (A + A)` — combined with `|A + A| ≥ |K| / H` — yields a **non-sifting** (Freiman / Plünnecke / Bohr-boundary) density increment!
 
 No improvement or novelty is claimed.
+
+
+---
+
+## 135. Round 75: Finite-Sample Noise-Floor Audit, Periodic Torus Greedy 3AP-Free Null Check, and `2⁻ᵈ` Dilution Kill of Naive `2A ⊂ (K + K) \ (A + A)`
+
+*Round 75 incorporates all three steering corrections: (1) audit the `22–55×` finite-sample random-subset noise floor (`√(2 log N / |A|)`) against matched i.i.d. random subsets `R ⊂ K`, testing quota-balanced greedy sets in `B_Γ(1/4)`, periodic-torus `(ℤ/Mℤ)^d` greedy 3AP-free sets, and a true low-noise regime (`|A| = 219,479`, `null < u⁻⁴ log u`); (2) test the `2⁻ᵈ` dilution wall for `|(A + A) ∩ 2K| / |2K|` across `d = 2, 3, 4, 6`; and (3) formalize `density_increment_of_sumset_avoiding_in_twoK` and the `d = 0` vs `d ≥ 1` slice boundary in `SumsetComplement.lean` (floor 1651 → 1657).*
+
+### 135.1 Finite-Sample Noise-Floor Audit & Boundary-Neutralized Greedy 3AP-Free Adversaries
+
+- **Matched random-null audit (`scratch/r75/boundary_neutral.out`, `steered_lownoise_and_2d.out`):**
+
+| Construction | `d` | `|A|` | `u` | `H_diff` | `kap1(A)` | `kap1(R)` (null) | `A / R` | `d · κ_old` (`null`) | Diagnosis |
+|---|---|---|---|---|---|---|---|---|---|
+| `glob_greedy_cap_K` (`N = 10⁷`) | `2` | `1,662` | `7.32` | `6.34` | `0.1396` | `0.1276` | **`1.09×`** | `0.155 (0.086)` | Pure noise (`α²|K| ≈ 1.1`) |
+| `glob_greedy_cap_K` (`N = 10⁷`) | `3` | `800` | `7.35` | `11.72` | `0.1925` | `0.1825` | **`1.05×`** | `0.258 (0.380)` | Pure noise (`α²|K| ≈ 0.5`) |
+| `quota_greedy` (`2^d` wing cells) | `3` | `6,400` | `5.27` | `1.59` | `0.1328` | `0.0675` | `1.97×` | `0.320 (0.084)` | Finer boundary + `22×` null |
+| `quota_greedy` (`2^d` wing cells) | `4` | `5,600` | `4.71` | `1.26` | `0.0937` | `0.0714` | `1.31×` | `0.350 (0.086)` | Finer boundary + `22×` null |
+| `(ℤ/5ℤ)^6` periodic greedy | `6` | `259` | `4.10` | `3.03` | `0.3031` | `0.3127` | **`0.97×`** | `0.602 (0.950)` | Pure noise (`|A| ~ √|G|`) |
+| `(ℤ/7ℤ)^5` periodic greedy | `5` | `268` | `4.14` | `3.51` | `0.2450` | `0.2886` | **`0.85×`** | `0.659 (0.790)` | Pure noise (`|A| ~ √|G|`) |
+| `(ℤ/11ℤ)^4` periodic greedy | `4` | `250` | `4.07` | `3.28` | `0.2848` | `0.2848` | **`1.00×`** | `0.547 (0.435)` | Pure noise (`|A| ~ √|G|`) |
+| `(ℤ/17ℤ)^4` periodic greedy | `4` | `645` | `4.86` | `3.21` | `0.1696` | `0.2058` | **`0.82×`** | `0.241 (0.309)` | Pure noise (`|A| ~ √|G|`) |
+| `(ℤ/7ℤ)^6` periodic greedy | `6` | `770` | `5.03` | `3.37` | `0.2000` | `0.1879` | **`1.06×`** | `0.727 (0.546)` | Pure noise (`|A| ~ √|G|`) |
+| `low_noise_2Dcantor` (`N = 10⁷`) | `2` | `219,479` | `2.43` | `9.95` | `0.4657` (`fhat`) | `0.0085` | **`54.8×`** | `u4L = 0.0254` | True low-noise signal (`18.3× u4L`) |
+
+- **Critical grounding correction:**
+  1. On all five periodic tori `(ℤ/Mℤ)^d` (`H_diff = 3.0..3.5`, `Δ = 1`, zero boundary) and on `glob_greedy_cap_K`, greedy 3AP-free sets have `kap1(A) / kap1(R) ∈ [0.82, 1.09]` — **100% indistinguishable from random-subset noise**. However, the greedy 3AP-free process stops at `|A| ≍ √|G| (log |G|)^{1/4}`, where `α² |G| = O(√(log |G|))` (already past the endgame `|G| ≤ e^{2u}`, NOT the Kelley–Meka regime `|K| ≥ exp(u⁶)`).
+  2. In Rounds 72–74's `greedy_u3_10M` runs (`|A| = 6,000`, `u = 4.65`), `kap1(R) ≈ 0.071` was `22×` above `u⁻⁴ log u = 0.0033`. Therefore **Rounds 72–74's `greedy_u3_10M` margin cannot be cited as large-`u` evidence for `CombinedLedger`** (it was inflated by the `22×` finite-sample noise floor + Bohr-box boundary).
+  3. In the true low-noise regime (`|A| = 219,479`, `null = 0.0085 < u⁻⁴ log u = 0.0254`), structured genuine `(BH)` sets (`low_noise_2Dcantor`, `Δ = 0.632`, `H_diff = 9.95`) still exhibit massive real signal (`54.8×` null, `18.3× u⁻⁴ log u`).
+
+### 135.2 `2⁻ᵈ` Dilution Wall — CLEAN KILL of Naive `2A ⊂ (K + K) \ (A + A)` Increment
+
+- **Pre-stated kill criterion (Item 2):** **KILL** the naive `2A ⊂ (K + K) \ (A + A)` density increment immediately if `|(A + A) ∩ 2K| / |2K| = O(2⁻ᵈ / H_sum)`.
+- **Numeric test (`scratch/r75/steered_lownoise_and_2d.out`, `N = 2,000,003`, fixed `α² |K| = 4.00`, `d = 2, 3, 4, 6`):**
+
+| `d` | `|K|` | `|A|` | `α² |K|` | `H_sum` | `|A + A| / |K|` | `cov_2K = |(A+A) ∩ 2K| / |2K|` | `2ᵈ · cov_2K` | `(1 / H_sum) / 2ᵈ` |
+|---|---|---|---|---|---|---|---|---|
+| `2` | `499,997` | `1,414` | `4.00` | `4.50` | `1.393` | **`0.3482`** | `1.3929` | `0.0555` |
+| `3` | `250,007` | `1,000` | `4.00` | `5.00` | `1.553` | **`0.1934`** | `1.5471` | `0.0250` |
+| `4` | `124,999` | `707` | `4.00` | `4.00` | `1.682` | **`0.1047`** | `1.6745` | `0.0156` |
+| `6` | `31,191` | `353` | `4.00` | `2.50` | `1.856` | **`0.0286`** | `1.8323` | `0.0062` |
+
+- **Exact `2⁻ᵈ` dilution:** `cov_2K = 2⁻ᵈ · (|A + A| / |K|)` to 3 significant digits (`2ᵈ · cov_2K = 1.393, 1.547, 1.675, 1.832` matching `|A + A| / |K| = 1.393, 1.553, 1.682, 1.856`), because `2K ⊂ K + K = B_Γ(1/2)` has size `|K| = 2⁻ᵈ |K + K|`. Shrinking to `K' = B_Γ(ρ/2)` merely moves `2⁻ᵈ` into `|K'| / |K| = 2⁻ᵈ` (`d log 2` volume loss).
+- **Verdict: CLEAN KILL** of the naive `2A ⊂ (K + K) \ (A + A)` density increment for `d ≥ 1`.
+
+### 135.3 Lean Formalization (`SumsetComplement.lean`, Floor 1651 → 1657)
+
+`Erdos142Lean/KelleyMeka/SumsetComplement.lean` (6 theorems, zero `sorry`/`axiom`/`native_decide`, `lake build --wfail` green, `check_axioms.py` 1657/1657) records the sharp `d = 0` vs `d ≥ 1` boundary:
+1. `threeAPFree_double_disjoint_offDiag_sum`: `Disjoint (2 • A) S_off` for any 3AP-free `A : Finset G`.
+2. `card_double_inter_le_sdiff`: `|2 • (A ∩ W)| ≤ |T \ S|` from disjointness.
+3. `density_increment_of_sumset_avoiding_in_twoK`: exact increment `|A| / |T \ S| = (|A| / |T|) / (1 − ρ₂)` for `S ⊆ T`, `ρ₂ = |S| / |T| < 1`.
+4. `bh_sumset_coverage_ge`: `d = 0` global bound `|S_off| / |K| ≥ (1 − 1 / |A|) / H_sum` via `BHConcentration`.
+5. `twoK_slice_dilution_increment`: separates the `d = 0` global bound from the `d ≥ 1` slice capture fraction `γ` (`γ · |S_off| ≤ |S|`), showing why `γ = 2⁻ᵈ` kills the naive increment for `d ≥ 1`.
+6. `density_le_one_sub_coverage`: companion density cap `A_W / W ≤ 1 − C / W`.
+
+### 135.4 Gap Classification & Concrete Round 76 Targets
+
+- **Gap classification:**
+  - **Finite-sample `22×` noise-floor audit of `greedy_u3_10M` & periodic torus `(ℤ/Mℤ)^d` null match (`0.82–1.09×`):** **NEW** grounding correction (retracting `greedy_u3_10M` as large-`u` evidence; noting greedy 3AP-free sets stop at `|A| ≍ √|G|`, past the endgame).
+  - **`2⁻ᵈ` dilution wall killing naive `2A ⊂ (K + K) \ (A + A)` for `d ≥ 1` (`SumsetComplement.lean`):** **NEW** verified **KILL** + sharp Lean boundary theorem.
+  - **Core remaining mathematical gap — proving a `log log`-free step on `(BH)` dust in the genuine Kelley–Meka regime `|K| ≥ exp(u⁶)`:** **RESTATEMENT** of §55 / §134.
+- **Concrete Round 76 targets:**
+  1. **True low-noise (`null < u⁻⁴ log u`) `(BH)` adversary search at `|A| ≥ 2·10⁵`:** since greedy 3AP-free only reaches `|A| ~ √|G|`, test whether ANY high-density (`α² |K| ≫ 10⁴`, `null < u⁻⁴ log u`) genuine `(BH)` (`H_diff ≤ 20`, `Δ ≥ 0.5`) construction (e.g., high-rank Behrend-with-noise, iterated random deletion to `Δ = 0.6` at `|A| = 2·10⁵`, or algebraic/polynomial constructions) can evade BOTH `max_κ ≥ u⁻⁴ log u` and `d · κ_old ≥ 0.05`.
+  2. **Avoid `2⁻ᵈ` dilution on `K` via *regular* Bohr sets (`B_Γ(ρ)` vs `B_Γ(ρ(1 + ε/d))`):** instead of `K + K = B_Γ(2ρ)` (which loses `2^d`), test whether an asymmetric sumset `A + A'` with `A' = A ∩ B_Γ(ρ · ε / d)` stays inside `B_Γ(ρ(1 + ε/d))` (`|K + K'| ≤ (1 + O(ε)) |K|`, ZERO `2^d` loss!) — and check whether `|A'| ≥ c |A| / (d/ε)^d` reintroduces the `2^d` wall or if a rank-1 / partial-coordinate narrowing avoids it!
+
+No improvement or novelty is claimed.

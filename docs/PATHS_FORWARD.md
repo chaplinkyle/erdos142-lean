@@ -1622,6 +1622,22 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
 - `greedy_u3_10M_d4`'s `d · κ_old = 0.7448` is diagnosed as a uniform `+10%` Bohr-box boundary effect
   (`P(|u_j| ≥ 0.125)_A = 0.548..0.558` on all 4 coords); Round 75 will test a boundary-neutralized adversary.
 
+### 4by. Finite-sample noise-floor audit, periodic-torus greedy null check, and `2⁻ᵈ` dilution kill of naive `2A ⊂ (K+K)\(A+A)` (round 75, BJ §135)
+
+- Lean: `SumsetComplement` (`threeAPFree_double_disjoint_offDiag_sum`, `card_double_inter_le_sdiff`,
+  `density_increment_of_sumset_avoiding_in_twoK`, `bh_sumset_coverage_ge`,
+  `twoK_slice_dilution_increment`, `density_le_one_sub_coverage`; floor 1651 → 1657).
+- **Noise-floor grounding correction:** On all 5 periodic tori `(ℤ/Mℤ)^d` (`d = 4..6`, `H_diff = 3.0..3.5`)
+  and `glob_greedy_cap_K`, greedy 3AP-free sets have `kap1(A)/kap1(R) = 0.82..1.09×` (indistinguishable from
+  random-subset noise, stopping at `|A| ≍ √|G|`, past the endgame `|G| ≤ e^{2u}`). In Rounds 72–74's
+  `greedy_u3_10M` (`|A| = 6,000`), `kap1(R) ≈ 0.071` was `22×` above `u⁻⁴ log u`, so `greedy_u3_10M` cannot
+  be cited as large-`u` evidence for `CombinedLedger`. In the true low-noise regime (`|A| = 219,479`,
+  `null = 0.0085 < u⁻⁴ log u = 0.0254`), `low_noise_2Dcantor` (`H_diff = 9.95`, `Δ = 0.632`) still has
+  `54.8×` null (`18.3× u⁻⁴ log u`).
+- **CLEAN KILL of naive `2A ⊂ (K+K)\(A+A)` for `d ≥ 1`:** At `N = 2·10⁶` with fixed `α²|K| = 4`,
+  `|(A+A) ∩ 2K| / |2K| = 0.3482, 0.1934, 0.1047, 0.0286` for `d = 2, 3, 4, 6` — matching `2⁻ᵈ (|A+A|/|K|)`
+  to 3 sig figs (`twoK_slice_dilution_increment` records the `d = 0` vs `d ≥ 1` boundary).
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

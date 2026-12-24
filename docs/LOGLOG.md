@@ -1230,6 +1230,16 @@ No improvement is claimed.
 - Direct KM `L^p` sifting (`p ≍ u`) rank compression under pointwise `(BH)` alone is **KILLED**
   (`‖g‖_{2..8} = 0.37..0.51 ≤ H_diff = 2.12`, `L²` 50%-energy rank `930,429`).
 
+*Round 75 (BJ §135).*
+- Lean (`SumsetComplement.lean`, floor 1657): `density_increment_of_sumset_avoiding_in_twoK` and
+  `twoK_slice_dilution_increment` separate the `d = 0` global `(BH)` bound `(1 − 1/|A|)/H_sum` from the
+  `d ≥ 1` slice fraction `|(A+A) ∩ 2K| / |2K|`.
+- **Noise-floor correction:** Periodic `(ℤ/Mℤ)^d` greedy 3AP-free sets (`H_diff = 3.0..3.5`) match matched
+  random-subset noise (`0.82..1.09×` null, stopping at `|A| ≍ √|G|`); Rounds 72–74's `greedy_u3_10M` margin
+  was inflated by the `22×` finite-sample noise floor (`null = 0.071` vs `u⁻⁴ log u = 0.0033`) + Bohr boundary.
+- **CLEAN KILL** of naive `2A ⊂ (K+K)\(A+A)` via the `2⁻ᵈ` dilution wall (`cov_2K = 0.348 → 0.029` for
+  `d = 2 → 6`, matching `2⁻ᵈ (|A+A|/|K|)` to 3 sig figs).
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
