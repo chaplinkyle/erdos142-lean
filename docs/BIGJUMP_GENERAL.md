@@ -16225,3 +16225,82 @@ No improvement or novelty is claimed.
   2. **Avoid `2⁻ᵈ` dilution on `K` via *regular* Bohr sets (`B_Γ(ρ)` vs `B_Γ(ρ(1 + ε/d))`):** instead of `K + K = B_Γ(2ρ)` (which loses `2^d`), test whether an asymmetric sumset `A + A'` with `A' = A ∩ B_Γ(ρ · ε / d)` stays inside `B_Γ(ρ(1 + ε/d))` (`|K + K'| ≤ (1 + O(ε)) |K|`, ZERO `2^d` loss!) — and check whether `|A'| ≥ c |A| / (d/ε)^d` reintroduces the `2^d` wall or if a rank-1 / partial-coordinate narrowing avoids it!
 
 No improvement or novelty is claimed.
+
+---
+
+## §136. Round 76 — Low-Noise FFT-Gradient 3AP-Deficiency Optimizer, 4-Paper Minimal-Energy Meta-Audit, and Lean Seal of Asymmetric Bohr Sumset Dilution (`SumsetComplement.lean`, Floor 1661)
+
+Round 76 executed the three steered items: (a) an ultimate low-noise (`null < u⁻⁴ log u`) FFT-gradient 3AP-deficiency optimizer on periodic `ℤ/Nℤ` (`|A| = 50k–200k`, zero Bohr boundary), (b) a 4-paper meta-audit of whether minimal additive energy `E(A) ≤ H α⁴ |K|³` (`H ≤ C log u`) improves any intermediate post-KM step, and (c) Lean formalization sealing the entire `A + A'` asymmetric Bohr sumset-complement family (`SumsetComplement.lean`, floor `1657 → 1661`, commit `ce26f70`).
+
+### 136.1 Low-Noise FFT-Gradient 3AP-Deficiency Optimizer on Periodic `ℤ/Nℤ` (`|A| = 50k–200k`, Zero Boundary)
+
+- **Literature check:** Bennett–Bohman (`arXiv:1308.3732`, *"A note on the random greedy independent set algorithm"*) confirms why Round 75's random greedy 3AP-free sets stopped at `|A| ≍ √|G| (log |G|)^{1/4}`, where `null ≫ u⁻⁴ log u`. To test `(BH)` in the genuine low-noise regime `null < u⁻⁴ log u` with zero boundary, we start from a uniform random `A ⊂ ℤ/Nℤ` and run batch element-swap optimization minimizing `T_3(A)` via the exact 2-FFT gradient `∂T_3/∂1_A(x) = (1_A * 1_A)(2x) + 2 ∑_y 1_A(y) 1_A(2y − x)`, both unconstrained and with `(BH)` + flat-spectrum penalties (`scratch/r76/fft_3ap_optimizer.py`, `pareto_sweep.py`, `pareto_transition.py`).
+- **Pre-stated kill criterion:** **KILL** `CombinedLedger`'s `(rank-1 ∨ rank-0 ∨ giant-KM)` dichotomy if the optimizer finds ANY periodic `A ⊂ ℤ/Nℤ` with `|A| ≥ 50,000`, `Δ ≥ 0.5`, `H_diff ≤ 15`, AND `max_κ(A) < u⁻⁴ log u` (`max_κ(A) / max_κ(R) ≤ 1.5`).
+
+**Table 1 — Unconstrained vs `(BH)` + flat-spectrum penalized runs (`u = 2.30`, `u⁻⁴ log u = 0.02967`):**
+
+| Group & size | Matched null `kap1(R)` | Config `(λ_bh, μ_flat)` | `Δ` | `H_sum` | `H_diff` | `kap1` | `kap1 / R` | `kap1 / u4L` | Top-3 `|f̂|/|A|` | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `ℤ/500,009ℤ`, `|A| = 50,000` | `0.02064` | `unconstrained (0, 0)` | **`0.7149`** | `9.75` | `9.94` | **`0.9911`** | **`48.01×`** | **`33.41×`** | `0.4976, 0.4835, 0.4712` | Spontaneous symmetry breaking |
+| `ℤ/500,009ℤ`, `|A| = 50,000` | `0.02064` | `BH+flat (2, 10)` | `0.0146` | `1.08` | `1.06` | `0.0176` | `0.85×` | `0.59×` | `0.0128, 0.0126, 0.0125` | `Δ` collapses (`49×`) |
+| `ℤ/500,009ℤ`, `|A| = 50,000` | `0.02064` | `BH+flat (2, 40)` | `0.0016` | `1.09` | `1.06` | `0.0164` | `0.79×` | `0.55×` | `0.0124, 0.0124, 0.0123` | `Δ` collapses |
+| `ℤ/500,009ℤ`, `|A| = 50,000` | `0.02064` | `BH+flat (5, 120)` | `0.0015` | `1.09` | `1.06` | `0.0190` | `0.92×` | `0.64×` | `0.0144, 0.0142, 0.0135` | `Δ` collapses |
+| `ℤ/500,009ℤ`, `|A| = 50,000` | `0.02064` | `BH+flat (10, 800)` | `0.0004` | `1.08` | `1.07` | `0.0190` | `0.92×` | `0.64×` | `0.0165, 0.0148, 0.0145` | `Δ` collapses |
+| `ℤ/2,000,003ℤ`, `|A| = 200,000` | `0.01177` | `unconstrained (0, 0)` | **`0.6540`** | `6.22` | `9.68` | **`0.9310`** | **`79.09×`** | **`31.38×`** | `0.4963, 0.4775, 0.4699` | Spontaneous symmetry breaking |
+| `ℤ/2,000,003ℤ`, `|A| = 200,000` | `0.01177` | `BH+flat (2, 10)` | `0.0125` | `1.05` | `1.05` | `0.0170` | `1.44×` | `0.57×` | `0.0128, 0.0126, 0.0124` | `Δ` collapses (`52×`) |
+| `ℤ/2,000,003ℤ`, `|A| = 200,000` | `0.01177` | `BH+flat (2, 40)` | `0.0089` | `1.09` | `1.36` | `0.0182` | `1.55×` | `0.61×` | `0.0140, 0.0134, 0.0131` | `Δ` collapses (`73×`) |
+
+**Table 2 — Fine Pareto frontier & sharp first-order phase transition on `ℤ/500,009ℤ` (`|A| = 50,000`, `null_kap = 0.02328 < u4L = 0.02967`):**
+
+| `μ_flat` | `Δ` | `H_sum` | `H_diff` | `kap1` | `kap1 / R` | `kap1 / u4L` | Top-3 `|f̂|/|A|` | Phase / spectrum diagnosis |
+|---|---|---|---|---|---|---|---|---|
+| `0.000` | **`0.6210`** | `9.34` | `9.91` | **`0.9494`** | `40.78×` | `32.00×` | `0.5045, 0.4854, 0.4694` | Exact 3-adic Cantor tower `{ξ₀, ξ₀/3, ξ₀/9}` (`166670 ≡ 3⁻¹`, `−111113 ≡ 9⁻¹ mod N`) |
+| `0.002` | `0.5750` | `7.90` | `8.18` | `0.9169` | `39.39×` | `30.90×` | `0.4957, 0.4707, 0.4669` | Base-3 Cantor condensed (`H_diff < 10`) |
+| `0.005` | `0.5622` | `8.27` | `8.24` | `0.9139` | `39.26×` | `30.80×` | `0.4970, 0.4703, 0.4569` | Base-3 Cantor condensed |
+| `0.010` | `0.5878` | `4.34` | `7.69` | `0.8622` | `37.03×` | `29.06×` | `0.4885, 0.4719, 0.4676` | Base-3 Cantor condensed |
+| `0.020` | `0.5308` | `6.28` | `6.90` | `0.9268` | `39.81×` | `31.24×` | `0.4912, 0.4844, 0.4663` | Base-3 Cantor condensed |
+| **`0.050`** | `0.3891` | `3.50` | `5.34` | **`0.5840`** | `25.08×` | `19.68×` | `0.3671, 0.3467, 0.3388` | Still strongly condensed (`25×` null) even at `Δ < 0.40` |
+| **`0.100`** | **`0.0426`** | `1.11` | `1.10` | **`0.0252`** | `1.08×` | `0.85×` | `0.0173, 0.0173, 0.0172` | **CLIFF COLLAPSE**: flat spectrum kills `Δ` (`9×` drop from `0.05`) |
+| `0.500` | `0.0374` | `1.10` | `1.09` | `0.0206` | `0.88×` | `0.69×` | `0.0137, 0.0136, 0.0136` | Flat-spectrum noise floor |
+| `1.000` | `0.0367` | `1.10` | `1.09` | `0.0200` | `0.86×` | `0.68×` | `0.0134, 0.0133, 0.0132` | Flat-spectrum noise floor |
+| `4.000` | `0.0318` | `1.09` | `1.08` | `0.0187` | `0.80×` | `0.63×` | `0.0131, 0.0130, 0.0129` | Flat-spectrum noise floor |
+| `8.000` | `0.0095` | `1.09` | `1.06` | `0.0190` | `0.81×` | `0.64×` | `0.0126, 0.0125, 0.0125` | Flat-spectrum noise floor |
+
+- **Spectrum diagnosis & why `{0, 1}`-valuedness forces condensation:**
+  1. Starting from pure white noise, unconstrained 3AP minimization spontaneously condenses into an **exact 3-adic Cantor harmonic tower** `{ξ_base, 3 ξ_base, 9 ξ_base}` (`ξ₁/ξ₀ ≡ 3⁻¹ mod N`, `ξ₂/ξ₀ ≡ 9⁻¹ mod N`) with `|f̂(ξ_k)|/|A| ≈ 0.50` (the exact Fourier coefficient `|(1 + e^{2πi/3})/2| = 1/2` of avoiding one residue class mod `3` per digit) and `H_diff ≈ 7–10` (well inside `(BH)`!).
+  2. Unlike the signed continuous witness in `FlatSpectrum.lean` (R73) — which spreads `−Δ α³` across `M ≈ 1/α` flat modes of size `Δ α` — a `{0, 1}` indicator `1_A` cannot sustain phase-coherent negative `f̂(ξ)² f̂(−2ξ)` triples across many weak modes without violating `1_A ∈ {0, 1}` (nonnegativity / Bochner packing). Suppressing single-mode condensation below `u⁻⁴ log u` triggers a sharp first-order cliff between `μ_flat = 0.05` (`Δ = 0.389`, `kap1 = 0.584`) and `μ_flat = 0.10` (`Δ = 0.043`, `kap1 = 0.025`).
+  3. **Kill criterion verdict: SURVIVES.** Zero periodic `A` met `(Δ ≥ 0.5, H_diff ≤ 15, kap1 < u⁻⁴ log u)`.
+
+### 136.2 Concrete 1-Page Meta-Audit: Does Minimal Energy `E(A) ≤ H α⁴ |K|³` (`H ≤ C log u`) Help ANY Post-KM Step?
+
+With `L²/L³/L⁴` Fourier lifts (`FlatSpectrum.lean`, R73), direct `L^p` sifting (`BHConcentration.lean`, R74), and sumset-complement increments (`SumsetComplement.lean`, R75–R76) all killed under `(BH)`, we audit the four canonical post-KM / higher-energy papers on whether `E(A) ≤ H α⁴ |K|³` (`H ≤ C log u`) improves *any* intermediate step:
+
+| Paper | Intermediate steps audited | Effect of minimal energy `E(A) ≤ H α⁴ |K|³` (`H ≤ C log u`) | Verdict |
+|---|---|---|---|
+| **Kelley–Meka** (`arXiv:2302.05537`) | (a) `L^p` unbalancing (`p ≍ u`), (b) dependent random choice / sifting on `1_A * 1_{−A}`, (c) Sanders–Croot–Sisask almost-periodicity | (a) `E(A)` minimal is the *worst* case for `L^p` positivity (`lp_sum_le_of_pointwise_bh` caps `‖r_{A−A}‖_p^p ≤ H^{p−1} α^{2p} |K|^{p+1}`); (b) `bh_forbids_small_difference_concentration` blocks heavy-difference sifting; (c) almost-periodicity rank `O(u³ log u)` does not drop when `E(A)` is small. | **Strictly worst-case pseudorandom** (0 steps improved) |
+| **Bloom–Sisask** (`arXiv:2309.02353`) | (a) Bohr-set `L^p` unbalancing, (b) spectral entropy / large-spectrum structure (Chang / Bourgain), (c) Bohr regularity | (a) Same `L^p` cap; (b) minimal `E(A) = ∑ |f̂|⁴` *maximizes* spectral entropy and spreads Fourier mass across `M ≈ 1/α` modes (`FlatSpectrum.lean`), defeating large-spectrum clustering; (c) Bohr regularity is a purely geometric property of `B_Γ(ρ)`, independent of `E(A)`. | **Strictly worst-case pseudorandom** (0 steps improved) |
+| **Raghavan** (`arXiv:2603.27045`) | (a) Sharpened `L^p` sifting-to-almost-periodicity exponent (`1/9 → 1/6`), (b) Bohr-set iteration rank/radius budget (`(log log N)^{−1/6}` residual) | (a) Pointwise `(BH)` caps every `E_p(A)` by `H^{p−1}`, giving zero shortcut to large `p`-th moment; (b) does not shrink the per-step rank `O(u³ log u)` unless a separate `{0,1}` mechanism forces a rank-1 (`≥ u⁻⁴ log u`) or rank-0 (`≥ c/d`) increment (`CombinedLedger.lean`). | **Strictly worst-case pseudorandom** (0 steps improved) |
+| **Shkredov** (`arXiv:1212.6414`) | Higher energies `T_k(A) = ∑ r_{A−A}^k`, `E_3(A)`, convolution-operator eigenvalues, energy-to-sumset expansion | Shkredov's `E_3`/`T_k` machinery gives structural increments when `T_k` is *large*; when `E(A)` is *small*, it yields only **sumset expansion** `|A + A| ≥ |K|/H` — which on Bohr sets (`d ≥ 1`) is completely neutralized by the `2⁻ᵈ` / `2^{−(d−k)}(ε/d)^k` dilution wall (`SumsetComplement.lean`). | **Expansion only, killed by `2⁻ᵈ` dilution** (0 steps improved) |
+
+- **Meta-Boundary Verdict:** Minimal additive energy `E(A) ≤ H α⁴ |K|³` (`H ≤ C log u`) improves **ZERO** intermediate steps across **KM `2302.05537`**, **BS `2309.02353`**, **Raghavan `2603.27045`**, and **Shkredov `1212.6414`**. It is strictly the worst-case pseudorandom regime for all energy-, `L^p`-, and sumset-complement methods. Any `log log`-free step under `(BH)` must therefore use a **non-energy, `{0,1}`-valuedness / nonnegativity** property (matching the sharp phase transition in §136.1).
+
+### 136.3 Lean Formalization Sealing Asymmetric Bohr Sumset Dilution (`SumsetComplement.lean`, Floor 1657 → 1661)
+
+In `Erdos142Lean/KelleyMeka/SumsetComplement.lean` (commit `ce26f70`, `lake build --wfail` green, `check_axioms.py` 1661/1661, CI `51477964624` green), we sealed the entire `A + A'` asymmetric Bohr sumset-complement family with 4 theorems:
+1. `asymmetric_sumset_card_ge_of_bh`: for `A' ⊆ A` with `|A'| ≥ δ_narrow · |A|` (`0 < δ_narrow ≤ 1`) and pointwise `(BH)` `r_{A+A}(s) ≤ H_sum α² |K|`, `|A + A'| / |K| ≥ δ_narrow / H_sum` (exact bound `|A + A'| · (H_sum α² |K|) ≥ |A| · |A'|`).
+2. `partial_narrowing_le_two_pow_neg_d`: for `0 ≤ k ≤ d` and `0 ≤ q ≤ 1/2` (`q = ε/d`), `2^{-(d-k)} q^k ≤ 2^{-d}`.
+3. `partial_narrowing_lt_two_pow_neg_d`: strict inequality `2^{-(d-k)} q^k < 2^{-d}` whenever `1 ≤ k ≤ d` and `0 ≤ q < 1/2`.
+4. `asymmetric_bohr_sumset_dilution`: combines the above to show that partial `k`-coordinate narrowing of `A' = A ∩ (x₀ + B_Γ(ρ · ε/d))` with `(d − k)` doubling coordinates pays `2^{-(d-k)} (ε/d)^k / H_sum ≤ 2^{-d} / H_sum` — strictly worse than (or at best equal to) R75's already-killed naive `2⁻ᵈ` dilution wall.
+
+### 136.4 Gap Classification & Concrete Round 77 Targets
+
+- **Gap classification:**
+  - **Low-noise FFT-gradient 3AP optimizer (`|A| = 50k–200k`, `null < u⁻⁴ log u`) showing sharp first-order base-3 Cantor condensation cliff (`Δ: 0.389 → 0.043` when `kap1` forced `< u⁻⁴ log u`):** **NEW** empirical evidence that `{0,1}`-valuedness obstructs flat-spectrum 3AP deficiency under `(BH)`.
+  - **4-paper meta-audit (KM / BS / Raghavan / Shkredov) establishing minimal energy `E(A) ≤ H α⁴ |K|³` as strictly worst-case pseudorandom across all post-KM steps:** **NEW** meta-boundary verdict.
+  - **Asymmetric Bohr sumset dilution kill (`asymmetric_bohr_sumset_dilution` in `SumsetComplement.lean`, floor 1661):** **NEW** verified Lean **KILL** sealing the entire `A + A` / `A + A'` sumset-complement family.
+  - **Core remaining mathematical gap — proving a `{0,1}`-valuedness / nonnegativity obstruction showing `(BH) ∧ (Δ ≥ 1/2) ⇒ max_κ ≥ u⁻⁴ log u` (or another non-energy `log log`-free step):** **RESTATEMENT** of §55 / §135, now sharpened by the exact `{0,1}` vs signed `FlatSpectrum` separation.
+- **Concrete Round 77 targets:**
+  1. **Test the `{0,1}`-valuedness obstruction at larger `u` (`u = 2.7–3.0`, `|A| = 100k–200k`, `null < u⁻⁴ log u`):** check whether the phase-transition threshold `μ_flat` and the emerging spectrum (3-adic Cantor vs multi-mode / Behrend-like condensation) persist when `u` increases, and measure the **minimum `L^∞` Fourier norm `max_{ξ ≠ 0} |f̂(ξ)| / |A|`** achievable at `Δ ≥ 0.5, H_diff ≤ 15` as a function of `α = e^{-u}` (testing whether `max |f̂|/|A|` scales as `Ω(1)`, `Ω(u^{-c})`, or `Ω(α)`).
+  2. **Analytic / Lean attack on `{0,1}`-valuedness vs `FlatSpectrum`:** identify the exact algebraic inequality separating `1_A ∈ {0, 1}` from the signed `FlatSpectrum` witness (`f ∈ [−1, 1]`, `‖f‖₂² ≤ α`, `max |f̂| = Δ α`) — specifically, whether `1_A ≥ 0` + `∑_{ξ ≠ 0} f̂(ξ)² f̂(−2ξ) ≤ −Δ α³ N²` + `E(A) ≤ H α⁴ N³` forces a large `L^∞` Fourier mode via **real-part / Bochner positivity** or **triple-correlation (`T_3`) vs `1_A = 1_A²` idempotence** (or whether a `u`-dependent Behrend-on-torus / Salem–Spencer construction can push `max |f̂|/|A|` down to `exp(−c √u)` while staying `(BH)`!).
+
+No improvement or novelty is claimed.

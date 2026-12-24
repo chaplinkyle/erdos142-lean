@@ -1240,6 +1240,18 @@ No improvement is claimed.
 - **CLEAN KILL** of naive `2A ⊂ (K+K)\(A+A)` via the `2⁻ᵈ` dilution wall (`cov_2K = 0.348 → 0.029` for
   `d = 2 → 6`, matching `2⁻ᵈ (|A+A|/|K|)` to 3 sig figs).
 
+*Round 76 (BJ §136).*
+- Lean (`SumsetComplement.lean`, floor 1661, `ce26f70`): `asymmetric_sumset_card_ge_of_bh`,
+  `partial_narrowing_le_two_pow_neg_d`, `partial_narrowing_lt_two_pow_neg_d`, and
+  `asymmetric_bohr_sumset_dilution` seal the entire `A + A` / `A + A'` Bohr sumset-complement family.
+- **Low-noise FFT-gradient 3AP optimizer (`ℤ/500,009ℤ`, `ℤ/2,000,003ℤ`, `|A| = 50k–200k`, `null < u⁻⁴ log u`):**
+  unconstrained `min T_3(A)` spontaneously condenses into an exact 3-adic Cantor tower `{ξ₀, ξ₀/3, ξ₀/9}`
+  (`Δ = 0.62–0.71`, `H_diff ≤ 10`, `kap1 = 41–79×` null); forcing `kap1 < u⁻⁴ log u` triggers a sharp cliff
+  collapse (`Δ: 0.389 → 0.043` between `μ_flat = 0.05` and `0.10`). Kill criterion **SURVIVES**.
+- **4-paper meta-audit (KM `2302.05537`, BS `2309.02353`, Raghavan `2603.27045`, Shkredov `1212.6414`):**
+  minimal energy `E(A) ≤ H α⁴ |K|³` (`H ≤ C log u`) improves **0** post-KM steps; strictly worst-case
+  pseudorandom. Remaining route under `(BH)` is `{0,1}`-valuedness / nonnegativity.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |

@@ -1638,6 +1638,24 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   `|(A+A) ∩ 2K| / |2K| = 0.3482, 0.1934, 0.1047, 0.0286` for `d = 2, 3, 4, 6` — matching `2⁻ᵈ (|A+A|/|K|)`
   to 3 sig figs (`twoK_slice_dilution_increment` records the `d = 0` vs `d ≥ 1` boundary).
 
+### 4bz. Low-noise FFT-gradient 3AP optimizer, 4-paper minimal-energy meta-audit, and Lean seal of asymmetric Bohr sumset dilution (round 76, BJ §136)
+
+- Lean: `SumsetComplement` (`asymmetric_sumset_card_ge_of_bh`, `partial_narrowing_le_two_pow_neg_d`,
+  `partial_narrowing_lt_two_pow_neg_d`, `asymmetric_bohr_sumset_dilution`; floor 1657 → 1661, commit
+  `ce26f70`), sealing both naive `A + A` and asymmetric/partially-narrowed `A + A'` sumset-complement
+  increments via `2^{-(d-k)} (ε/d)^k ≤ 2^{-d}`.
+- **Low-noise FFT-gradient 3AP-deficiency optimizer (`|A| = 50k–200k`, `u = 2.30`, `null < u⁻⁴ log u`, zero boundary):**
+  Unconstrained `min T_3(A)` on `ℤ/500,009ℤ` (`|A| = 50k`) and `ℤ/2,000,003ℤ` (`|A| = 200k`) spontaneously
+  condenses into an exact 3-adic Cantor harmonic tower `{ξ₀, ξ₀/3, ξ₀/9}` (`Δ = 0.62–0.71`, `H_diff = 9.7–9.9`,
+  `kap1 = 0.93–0.99` = `41–79×` null, `31–33× u⁻⁴ log u`, top-3 `|f̂|/|A| ≈ 0.50`). Along the fine Pareto
+  frontier (`μ_flat = 0..8`), forcing `kap1 < u⁻⁴ log u` triggers a sharp first-order cliff between `μ_flat = 0.05`
+  (`Δ = 0.389`, `kap1 = 0.584`) and `μ_flat = 0.10` (`Δ = 0.043`, `kap1 = 0.025`). Kill criterion **SURVIVES**.
+- **4-paper minimal-energy meta-audit (KM `2302.05537`, BS `2309.02353`, Raghavan `2603.27045`, Shkredov `1212.6414`):**
+  Minimal additive energy `E(A) ≤ H α⁴ |K|³` (`H ≤ C log u`) improves **zero** intermediate post-KM steps
+  (unbalancing, DRC/sifting, spectral entropy, Bohr regularity, higher energies `T_k`, or sumset expansion
+  under `2⁻ᵈ` dilution); it is strictly the worst-case pseudorandom regime. Any `log log`-free step under `(BH)`
+  must therefore exploit `{0,1}`-valuedness / nonnegativity rather than energy.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
