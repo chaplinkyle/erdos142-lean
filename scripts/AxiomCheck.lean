@@ -1908,3 +1908,8 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.SumsetComplement.density_increment_of_sumset_avoiding_in_twoK
 #print axioms Erdos142Lean.KelleyMeka.SumsetComplement.bh_sumset_coverage_ge
 #print axioms Erdos142Lean.KelleyMeka.SumsetComplement.twoK_slice_dilution_increment
+
+#print axioms Erdos142Lean.KelleyMeka.SumsetComplement.asymmetric_sumset_card_ge_of_bh
+#print axioms Erdos142Lean.KelleyMeka.SumsetComplement.partial_narrowing_le_two_pow_neg_d
+#print axioms Erdos142Lean.KelleyMeka.SumsetComplement.partial_narrowing_lt_two_pow_neg_d
+#print axioms Erdos142Lean.KelleyMeka.SumsetComplement.asymmetric_bohr_sumset_dilution

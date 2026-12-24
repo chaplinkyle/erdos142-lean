@@ -134,4 +134,69 @@ theorem density_le_one_sub_coverage {A_W W C : ℝ}
   have : (1 - C / W) * W = W - C := by field_simp [ne_of_gt hW]
   linarith
 
+/-- **Asymmetric `(BH)` sumset lower bound.**
+    If `A' ⊆ A` has `|A'| = δ_narrow * |A|` (`|A| = α * K > 0`, `H_sum > 0`) and
+    `S_asym = A + A'` satisfies `∑ s ∈ S_asym, r s = |A| * |A'|` with pointwise `(BH)`
+    `∀ s ∈ S_asym, r s ≤ H_sum * α² * K`, then `δ_narrow / H_sum ≤ |S_asym| / K`. -/
+theorem asymmetric_sumset_card_ge_of_bh {ι : Type*} (S_asym : Finset ι) (r : ι → ℝ)
+    {A A' K α H_sum δ_narrow : ℝ}
+    (hA : 0 < A) (hK : 0 < K) (hH : 0 < H_sum)
+    (hα : A = α * K) (hA' : A' = δ_narrow * A)
+    (hsum : ∑ s ∈ S_asym, r s = A * A')
+    (hbh : ∀ s ∈ S_asym, r s ≤ H_sum * α ^ 2 * K) :
+    δ_narrow / H_sum ≤ (S_asym.card : ℝ) / K := by
+  have hle : A * A' ≤ (S_asym.card : ℝ) * (H_sum * α ^ 2 * K) := by
+    rw [← hsum]
+    calc ∑ s ∈ S_asym, r s
+        ≤ ∑ _s ∈ S_asym, (H_sum * α ^ 2 * K) := sum_le_sum fun s hs => hbh s hs
+      _ = (S_asym.card : ℝ) * (H_sum * α ^ 2 * K) := by simp
+  have hA2 : H_sum * α ^ 2 * K = H_sum * (A ^ 2 / K) := by
+    rw [hα]
+    field_simp [ne_of_gt hK]
+  rw [hA2, hA'] at hle
+  have hA2_pos : 0 < A ^ 2 := sq_pos_of_pos hA
+  have hHA2 : 0 < H_sum * A ^ 2 := mul_pos hH hA2_pos
+  have hdiv : (A * (δ_narrow * A)) / (H_sum * A ^ 2) ≤ (S_asym.card : ℝ) / K := by
+    rw [div_le_div_iff₀ hHA2 hK]
+    have hmul : (S_asym.card : ℝ) * (H_sum * (A ^ 2 / K)) * K =
+        (S_asym.card : ℝ) * (H_sum * A ^ 2) := by
+      field_simp [ne_of_gt hK]
+    have h1 := mul_le_mul_of_nonneg_right hle (le_of_lt hK)
+    linarith
+  have hlhs : (A * (δ_narrow * A)) / (H_sum * A ^ 2) = δ_narrow / H_sum := by
+    field_simp [ne_of_gt hA, ne_of_gt hH]
+  rwa [hlhs] at hdiv
+
+/-- **Partial `k`-coordinate narrowing cannot beat `2⁻ᵈ`.**
+    If `k ≤ d` and `0 ≤ r ≤ 1/2` (`r = ε / d`), then `(1/2)^(d - k) * r^k ≤ (1/2)^d`. -/
+theorem partial_narrowing_le_two_pow_neg_d {d k : ℕ} {r : ℝ}
+    (hk : k ≤ d) (hr0 : 0 ≤ r) (hr : r ≤ 1 / 2) :
+    (1 / 2 : ℝ) ^ (d - k) * r ^ k ≤ (1 / 2 : ℝ) ^ d := by
+  calc (1 / 2 : ℝ) ^ (d - k) * r ^ k
+      ≤ (1 / 2 : ℝ) ^ (d - k) * (1 / 2 : ℝ) ^ k :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr0 hr k) (by positivity)
+    _ = (1 / 2 : ℝ) ^ (d - k + k) := (pow_add (1 / 2 : ℝ) (d - k) k).symm
+    _ = (1 / 2 : ℝ) ^ d := by rw [Nat.sub_add_cancel hk]
+
+/-- **Strict partial `k`-coordinate narrowing loss.**
+    If `1 ≤ k ≤ d` and `0 ≤ r < 1/2`, then `(1/2)^(d - k) * r^k < (1/2)^d`. -/
+theorem partial_narrowing_lt_two_pow_neg_d {d k : ℕ} {r : ℝ}
+    (hk1 : 1 ≤ k) (hk : k ≤ d) (hr0 : 0 ≤ r) (hr : r < 1 / 2) :
+    (1 / 2 : ℝ) ^ (d - k) * r ^ k < (1 / 2 : ℝ) ^ d := by
+  have hpow : r ^ k < (1 / 2 : ℝ) ^ k := pow_lt_pow_left₀ hr hr0 (Nat.one_le_iff_ne_zero.mp hk1)
+  calc (1 / 2 : ℝ) ^ (d - k) * r ^ k
+      < (1 / 2 : ℝ) ^ (d - k) * (1 / 2 : ℝ) ^ k :=
+        mul_lt_mul_of_pos_left hpow (by positivity)
+    _ = (1 / 2 : ℝ) ^ (d - k + k) := (pow_add (1 / 2 : ℝ) (d - k) k).symm
+    _ = (1 / 2 : ℝ) ^ d := by rw [Nat.sub_add_cancel hk]
+
+/-- **Asymmetric Bohr sumset dilution seal.**
+    For any `k`-coordinate narrowing (`k ≤ d`, `0 ≤ ε / d ≤ 1/2`) with `H_sum > 0`,
+    the combined partial-narrowing density factor `(1/2)^(d - k) * (ε / d)^k / H_sum`
+    is at most `(1/2)^d / H_sum` (strictly worse than `2⁻ᵈ / H_sum` when `k ≥ 1`, `ε / d < 1/2`). -/
+theorem asymmetric_bohr_sumset_dilution {d k : ℕ} {ε H_sum : ℝ}
+    (hk : k ≤ d) (hH : 0 < H_sum) (hr0 : 0 ≤ ε / (d : ℝ)) (hr : ε / (d : ℝ) ≤ 1 / 2) :
+    ((1 / 2 : ℝ) ^ (d - k) * (ε / (d : ℝ)) ^ k) / H_sum ≤ (1 / 2 : ℝ) ^ d / H_sum :=
+  div_le_div_of_nonneg_right (partial_narrowing_le_two_pow_neg_d hk hr0 hr) (le_of_lt hH)
+
 end Erdos142Lean.KelleyMeka.SumsetComplement
