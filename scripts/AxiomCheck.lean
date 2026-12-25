@@ -1919,3 +1919,31 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.SumsetComplement.partial_narrowing_le_two_pow_neg_d
 #print axioms Erdos142Lean.KelleyMeka.SumsetComplement.partial_narrowing_lt_two_pow_neg_d
 #print axioms Erdos142Lean.KelleyMeka.SumsetComplement.asymmetric_bohr_sumset_dilution
+
+-- Erdos142Lean.KelleyMeka.HKLBarrier
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.signedSum_eq_card_sub_two_mul_hammingWeight
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.card_halfCube
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.sum_halfCube_signBit_add_eq_zero
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.sum_halfCube_signBit_eq_choose
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.avg_halfCube_signBit_eq_coordBias
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.choose_two_mul_succ
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.coordBias_succ
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.one_le_mul_coordBias_sq
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.coordBias_sq_ge
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.mul_coordBias_sq_le_one
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.coordBias_sq_le
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.sum_blockSet_prod
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.card_blockSet
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.blockSet_density
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.avg_blockSet_signBit
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.avg_blockSet_signBit_add_same_block
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.avg_blockSet_signBit_add_diff_block
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.avg_blockSet_signBit_add_bounds
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.conv2Avg_signedSum
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.conv2Avg_signedSum_var_le
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.conv2Avg_hklTest_ge
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.avg_submodule_signBit_add
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.card_pair_mem_dualAnnihilator_le
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.conv2AffineAvg_signedSum_sq_le
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.conv2AffineAvg_hklTest_le
+#print axioms Erdos142Lean.KelleyMeka.HKLBarrier.hkl_twofold_ap_codim_barrier
