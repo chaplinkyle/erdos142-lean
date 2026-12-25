@@ -16384,3 +16384,31 @@ Round 80 formalized the generalized Stanley-cube barrier in `CantorBarrier.lean`
 - **`O(1)`-round global extraction:** in the sifting + HKL pipeline every `J`-round schedule (`1 ≤ J ≤ u`) gives `d_J log(1/ρ_J) = (6 − log J / log u) u^6 log u`, so `J = 1` gives `6 u^6 log u` against `5 u^6 log u` at `J = u`. Counting-robust `O(1)`-round extractions are blocked by `{0,1}^{u/g(u)} × B_rand` (`Λ₃ → 0`).
 
 No improvement or novelty is claimed.
+
+
+## §141. Round 81 — Lean Seal of the Characteristic-0 Slice-Rank Barrier for the Cyclic 3AP Tensor (`SliceRankBarrier.lean`, Floor 1739 → 1751)
+
+Round 81 added `Erdos142Lean/KelleyMeka/SliceRankBarrier.lean` and formalized exact slice-rank lower bounds for the diagonal unit tensor, the simplex tensor, and the cyclic 3AP tensor (floor `1739 → 1751`, +12 audited theorems, commit `8dccdc9`, CI `51783032342` green).
+
+### 141.1 Lean: `cyclic3APTensor_slice_rank_ge` and companions
+
+- `diagTensor_slice_rank_ge` (line 397): over any field `𝔽`, every `(a, b, c)`-slice decomposition of the diagonal unit tensor `⟨N⟩` satisfies `N ≤ a + b + c`.
+- `simplexTensor_slice_rank_ge` (line 523): over any field `𝔽`, every `(a, b, c)`-slice decomposition of the simplex tensor `M_N(i, j, l) = 1_{i + j + l = N − 1}` satisfies `N ≤ a + b + c`.
+- `diagTensor_eq_dft_pullback_cyclic3APTensor` (line 760): for odd `N ≥ 1`, a primitive `N`-th root of unity `ω`, and `(N : 𝔽) ≠ 0`, `diagTensor N` is an exact linear pullback of `cyclic3APTensor N` via the discrete Fourier transform.
+- `cyclic3APTensor_slice_rank_ge` (line 833): for odd `N ≥ 1`, any field `𝔽` with a primitive `N`-th root `ω` and `(N : 𝔽) ≠ 0`, every `(a, b, c)`-slice decomposition of `cyclic3APTensor N` (`T_N(x, y, z) = 1_{x + z = 2y}` on `(ZMod N)^3`) satisfies `N ≤ a + b + c`.
+- `cyclic3APTensor_complex_slice_rank_ge` (line 847): the specialization to `ℂ`, for odd `N ≥ 1`.
+- **Consequence recorded:** the exact lower bound `N ≤ a + b + c` rules out characteristic-0 slice-rank / CLP / Strassen–Zuiddam asymptotic-spectrum attacks on `cyclic3APTensor N`. The hypothesis `(N : 𝔽) ≠ 0` excludes fields whose characteristic divides `N`, which is why Round 82 treats characteristic `p` separately.
+
+## §142. Round 82 — Lean Seal of the Characteristic-`p` Slice-Rank Barrier for the Cyclic 3AP Tensor (`SliceRankBarrier.lean`, Floor 1751 → 1754)
+
+Round 82 extended `SliceRankBarrier.lean` with the positive-characteristic case (floor `1751 → 1754`, +3 audited theorems, commit `ac01fd9`, CI `51785217474` green). Round 82 only appended lines to the file (+208, −0), and all 12 theorems audited in Round 81 are still present.
+
+### 142.1 Lean: `cyclic3APTensor_charP_slice_rank_ge`
+
+- `charPShift` (line 923): the nilpotent shift `u = single 1 1 − single 0 1` (`X − 1`) in `AddMonoidAlgebra 𝔽 (ZMod N)`; in characteristic `p` with `N = p ^ k`, `u ^ (p ^ k) = 0` (`charPShift_pow_eq_zero`).
+- `simplexTensor_eq_char_p_pullback_cyclic3APTensor` (line 1002): for an odd prime `p`, any field `𝔽` with `CharP 𝔽 p`, and `N = p ^ k`, `simplexTensor (p ^ k)` is an exact linear pullback of `cyclic3APTensor (p ^ k)`, with coefficients of powers of `charPShift` as the pullback maps and the bijection `y ↦ −2 * y − 1` on the middle coordinate.
+- `cyclic3APTensor_charP_slice_rank_ge` (line 1037): for any odd prime `p`, any field `𝔽` with `CharP 𝔽 p`, and any `k : ℕ`, every `(a, b, c)`-slice decomposition of `cyclic3APTensor (p ^ k)` satisfies `p ^ k ≤ a + b + c`.
+- `cyclic3APTensor_char_p_slice_rank_ge` (line 1055): the specialization to `𝔽 = ZMod p`.
+- **Consequence recorded:** together with Round 81, the exact slice-rank lower bound for the cyclic 3AP tensor is sealed in characteristic 0 (odd `N`, with a primitive `N`-th root and `(N : 𝔽) ≠ 0`) and in characteristic `p` (odd prime `p`, `N = p ^ k`).
+
+No improvement or novelty is claimed.

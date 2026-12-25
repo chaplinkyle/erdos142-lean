@@ -1694,6 +1694,26 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
 - Kill tests (RES-106): no strictly 3AP-free counterexample with `‖f_A‖_{u/√(log u)} → 1` found; in the sifting +
   HKL pipeline, `d_J log(1/ρ_J) = (6 − log J / log u) u^6 log u` for every `J ∈ [1, u]`.
 
+### 4ce. Lean seal of the characteristic-0 slice-rank barrier for the cyclic 3AP tensor (round 81, BJ §141)
+
+- Lean: `SliceRankBarrier` (`diagTensor_slice_rank_ge`, `simplexTensor_slice_rank_ge`,
+  `cyclic3APTensor_slice_rank_ge`, `cyclic3APTensor_complex_slice_rank_ge`; floor 1739 → 1751, +12,
+  commit `8dccdc9`, CI `51783032342` green).
+- For odd `N ≥ 1`, any field `𝔽` with a primitive `N`-th root `ω` and `(N : 𝔽) ≠ 0` (in particular `ℂ`),
+  every `(a, b, c)`-slice decomposition of `cyclic3APTensor N` satisfies `N ≤ a + b + c`. This rules out
+  characteristic-0 slice-rank / CLP / Strassen–Zuiddam asymptotic-spectrum attacks on `cyclic3APTensor N`.
+
+### 4cf. Lean seal of the characteristic-`p` slice-rank barrier for the cyclic 3AP tensor (round 82, BJ §142)
+
+- Lean: `SliceRankBarrier` (`simplexTensor_eq_char_p_pullback_cyclic3APTensor` at line 1002, using
+  `charPShift` at line 923; `cyclic3APTensor_charP_slice_rank_ge` at line 1037;
+  `cyclic3APTensor_char_p_slice_rank_ge` at line 1055; floor 1751 → 1754, +3, commit `ac01fd9`,
+  CI `51785217474` green). All 12 Round 81 theorems are kept.
+- For any odd prime `p`, any field `𝔽` with `CharP 𝔽 p` (and over `ZMod p`), and any `k : ℕ`, every
+  `(a, b, c)`-slice decomposition of `cyclic3APTensor (p ^ k)` satisfies `p ^ k ≤ a + b + c`, via the
+  nilpotent shift `u = single 1 1 − single 0 1` in `AddMonoidAlgebra 𝔽 (ZMod (p ^ k))` (`u ^ (p ^ k) = 0`)
+  and the bijection `y ↦ −2 * y − 1`.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

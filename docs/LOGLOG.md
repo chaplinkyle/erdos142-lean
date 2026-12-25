@@ -1279,6 +1279,19 @@ No improvement is claimed.
 - Kill tests (RES-106): no strictly 3AP-free counterexample to the Shao barrier found; exact `J`-round invariance
   `d_J log(1/ρ_J) = (6 − log J / log u) u^6 log u` in the sifting + HKL pipeline.
 
+*Rounds 81–82 (BJ §141–§142).*
+- Lean (`SliceRankBarrier.lean`, floor 1739 → 1751, `8dccdc9`, CI `51783032342` green): Round 81 —
+  `diagTensor_slice_rank_ge`, `simplexTensor_slice_rank_ge`, `cyclic3APTensor_slice_rank_ge` (odd `N`, any
+  field `𝔽` with a primitive `N`-th root `ω` and `(N : 𝔽) ≠ 0`), and `cyclic3APTensor_complex_slice_rank_ge`
+  (`ℂ`): every `(a, b, c)`-slice decomposition satisfies `N ≤ a + b + c`, which rules out characteristic-0
+  slice-rank / CLP / Strassen–Zuiddam asymptotic-spectrum attacks on `cyclic3APTensor N`.
+- Lean (`SliceRankBarrier.lean`, floor 1751 → 1754, `ac01fd9`, CI `51785217474` green): Round 82 —
+  `simplexTensor_eq_char_p_pullback_cyclic3APTensor`, `cyclic3APTensor_charP_slice_rank_ge`, and
+  `cyclic3APTensor_char_p_slice_rank_ge`: for odd prime `p`, `CharP 𝔽 p` (and `ZMod p`), every
+  `(a, b, c)`-slice decomposition of `cyclic3APTensor (p ^ k)` satisfies `p ^ k ≤ a + b + c`.
+- Status: 1,754 axiom-audited theorems; the characteristic-0 and characteristic-`p` slice-rank barriers
+  for the cyclic 3AP tensor are sealed. No improvement or novelty is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |
