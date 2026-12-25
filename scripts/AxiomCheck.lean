@@ -1995,3 +1995,15 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.CantorBarrier.stanleyDim_lambda3_tendsto_zero
 #print axioms Erdos142Lean.KelleyMeka.CantorBarrier.stanleyDim_normConv_bound_lt_rpow
 #print axioms Erdos142Lean.KelleyMeka.CantorBarrier.generalized_cantor_super_increment_barrier
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.trilinEval_eq_zero_of_sliceDecomp
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.sliceDecomp_of_linear_pullback
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.mem_orthKernel_iff
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.finrank_orthKernel_ge
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.mem_maxPivotSet_iff
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.finrank_le_card_maxPivotSet
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.exists_mem_ne_zero_on_maxPivotSet
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.diagTensor_slice_rank_ge
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.simplexTensor_slice_rank_ge
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.diagTensor_eq_dft_pullback_cyclic3APTensor
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.cyclic3APTensor_slice_rank_ge
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.cyclic3APTensor_complex_slice_rank_ge

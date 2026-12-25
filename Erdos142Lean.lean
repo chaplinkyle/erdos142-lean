@@ -149,6 +149,7 @@ import Erdos142Lean.KelleyMeka.BHConcentration
 import Erdos142Lean.KelleyMeka.SumsetComplement
 import Erdos142Lean.KelleyMeka.HKLBarrier
 import Erdos142Lean.KelleyMeka.CantorBarrier
+import Erdos142Lean.KelleyMeka.SliceRankBarrier
 import Erdos142Lean.KelleyMeka.Recenter
 import Erdos142Lean.KelleyMeka.Params
 import Erdos142Lean.KelleyMeka.FullStep
