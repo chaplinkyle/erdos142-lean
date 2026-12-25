@@ -9,6 +9,9 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.Algebra.MonoidAlgebra.Basic
+import Mathlib.Algebra.CharP.Lemmas
+import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
@@ -848,5 +851,210 @@ theorem cyclic3APTensor_complex_slice_rank_ge {N a b c : ℕ} [NeZero N] (hOdd :
     (Complex.isPrimitiveRoot_exp N (NeZero.ne N))
     (Nat.cast_ne_zero.mpr (NeZero.ne N))
     h
+
+/-! ### 6. Positive-characteristic cyclic 3AP tensor barrier (`char 𝔽 = p`, `N = p ^ k`) -/
+
+private lemma addMonoidAlgebra_natCast_eq_single {𝔽 : Type*} [Field 𝔽] {G : Type*}
+    [AddCommMonoid G] (n : ℕ) :
+    (n : AddMonoidAlgebra 𝔽 G) = AddMonoidAlgebra.single 0 (n : 𝔽) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.cast_succ, ih, Nat.cast_succ, AddMonoidAlgebra.one_def,
+        AddMonoidAlgebra.single_add]
+
+private lemma charP_addMonoidAlgebra {𝔽 : Type*} [Field 𝔽] {G : Type*} [AddCommMonoid G]
+    {p : ℕ} [CharP 𝔽 p] : CharP (AddMonoidAlgebra 𝔽 G) p := by
+  refine ⟨fun n => ?_⟩
+  rw [addMonoidAlgebra_natCast_eq_single]
+  constructor
+  · intro h
+    have h0 := congrArg (fun f : AddMonoidAlgebra 𝔽 G => f.coeff 0) h
+    simp only [AddMonoidAlgebra.coeff_single, AddMonoidAlgebra.coeff_zero,
+      Finsupp.single_eq_same, Finsupp.coe_zero, Pi.zero_apply] at h0
+    exact (CharP.cast_eq_zero_iff 𝔽 p n).mp h0
+  · intro h
+    rw [(CharP.cast_eq_zero_iff 𝔽 p n).mpr h, AddMonoidAlgebra.single_zero]
+
+private lemma addMonoidAlgebra_coeff_mul_univ {𝔽 : Type*} [Field 𝔽] {G : Type*}
+    [AddCommGroup G] [Fintype G] [DecidableEq G]
+    (f g : AddMonoidAlgebra 𝔽 G) (w : G) :
+    (f * g).coeff w = ∑ x : G, ∑ y : G, if x + y = w then f.coeff x * g.coeff y else 0 := by
+  rw [AddMonoidAlgebra.coeff_mul]
+  rw [Finsupp.sum_fintype _ _ (fun _ => by simp)]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [Finsupp.sum_fintype _ _ (fun _ => by simp)]
+
+private lemma addMonoidAlgebra_coeff_mul₃_univ {𝔽 : Type*} [Field 𝔽] {G : Type*}
+    [AddCommGroup G] [Fintype G] [DecidableEq G]
+    (f g h : AddMonoidAlgebra 𝔽 G) (w : G) :
+    (f * g * h).coeff w =
+      ∑ x : G, ∑ y : G, ∑ z : G,
+        if x + y + z = w then f.coeff x * g.coeff y * h.coeff z else 0 := by
+  rw [addMonoidAlgebra_coeff_mul_univ]
+  trans ∑ z : G, (f * g).coeff (w - z) * h.coeff z
+  · rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun z _ => ?_
+    rw [Finset.sum_eq_single (w - z)]
+    · simp
+    · intro s _ hs
+      have hne : s + z ≠ w := fun h => hs (eq_sub_of_add_eq h)
+      simp [hne]
+    · intro hmem; exact absurd (Finset.mem_univ _) hmem
+  · simp_rw [addMonoidAlgebra_coeff_mul_univ, Finset.sum_mul, ite_mul, zero_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun z _ => ?_
+    have hiff : (x + y = w - z) ↔ (x + y + z = w) := eq_sub_iff_add_eq
+    simp [hiff]
+
+private lemma coeff_finset_sum {𝔽 : Type*} [Field 𝔽] {G : Type*} {ι : Type*}
+    (s : Finset ι) (f : ι → AddMonoidAlgebra 𝔽 G) (w : G) :
+    (∑ i ∈ s, f i).coeff w = ∑ i ∈ s, (f i).coeff w := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, AddMonoidAlgebra.coeff_add,
+        Finsupp.coe_add, Pi.add_apply, ih]
+
+/-- The nilpotent shift element `u = X - 1` in the group algebra `𝔽[ZMod N]`. -/
+def charPShift {𝔽 : Type*} [Field 𝔽] (N : ℕ) : AddMonoidAlgebra 𝔽 (ZMod N) :=
+  AddMonoidAlgebra.single (1 : ZMod N) (1 : 𝔽) - AddMonoidAlgebra.single (0 : ZMod N) (1 : 𝔽)
+
+private lemma charPShift_pow_eq_zero {𝔽 : Type*} [Field 𝔽] {p : ℕ} [Fact p.Prime] [CharP 𝔽 p]
+    (k : ℕ) :
+    (charPShift (𝔽 := 𝔽) (p ^ k)) ^ (p ^ k) = 0 := by
+  have : CharP (AddMonoidAlgebra 𝔽 (ZMod (p ^ k))) p := charP_addMonoidAlgebra
+  unfold charPShift
+  rw [sub_pow_char_pow]
+  rw [AddMonoidAlgebra.single_pow, AddMonoidAlgebra.single_pow]
+  simp only [nsmul_eq_mul, mul_one, mul_zero, one_pow, ZMod.natCast_self, sub_self]
+
+private lemma charPShift_pow_coeff_neg_one {𝔽 : Type*} [Field 𝔽] {p : ℕ} [Fact p.Prime]
+    [CharP 𝔽 p] (k m : ℕ) :
+    ((charPShift (𝔽 := 𝔽) (p ^ k)) ^ m).coeff (-1 : ZMod (p ^ k)) =
+      if m = p ^ k - 1 then 1 else 0 := by
+  set N := p ^ k
+  have hNpos : 0 < N := pow_pos (Fact.out : p.Prime).pos k
+  have : NeZero N := ⟨Nat.ne_of_gt hNpos⟩
+  by_cases hm : N ≤ m
+  · have hne : m ≠ N - 1 := by omega
+    rw [if_neg hne]
+    have hpow : (charPShift (𝔽 := 𝔽) N) ^ m = 0 := by
+      have hdecomp : m = N + (m - N) := by omega
+      rw [hdecomp, pow_add, charPShift_pow_eq_zero, zero_mul]
+    rw [hpow, AddMonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
+  · have hmlt : m < N := Nat.lt_of_not_ge hm
+    have hshift : charPShift (𝔽 := 𝔽) N = AddMonoidAlgebra.single (1 : ZMod N) (1 : 𝔽) - 1 := rfl
+    rw [hshift, sub_pow, coeff_finset_sum]
+    have hneg1_eq : (-1 : ZMod N) = ((N - 1 : ℕ) : ZMod N) := by
+      have h1 : ((N - 1 : ℕ) : ZMod N) + ((1 : ℕ) : ZMod N) = 0 := by
+        rw [← Nat.cast_add, Nat.sub_add_cancel hNpos, ZMod.natCast_self]
+      simp only [Nat.cast_one] at h1
+      linear_combination -h1
+    have hterm : ∀ r ∈ Finset.range (m + 1),
+        ((-1 : AddMonoidAlgebra 𝔽 (ZMod N)) ^ (r + m) *
+          AddMonoidAlgebra.single (1 : ZMod N) (1 : 𝔽) ^ r *
+          (1 : AddMonoidAlgebra 𝔽 (ZMod N)) ^ (m - r) *
+          (m.choose r : AddMonoidAlgebra 𝔽 (ZMod N))).coeff (-1 : ZMod N) =
+        if r = N - 1 then (-1 : 𝔽) ^ (r + m) * (m.choose r : 𝔽) else 0 := by
+      intro r hr
+      have hrlt : r < N := by
+        rw [Finset.mem_range] at hr
+        omega
+      have hneg1 : (-1 : AddMonoidAlgebra 𝔽 (ZMod N)) =
+          AddMonoidAlgebra.single (0 : ZMod N) (-1 : 𝔽) := by
+        rw [AddMonoidAlgebra.one_def, AddMonoidAlgebra.single_neg]
+      rw [one_pow, mul_one, hneg1, AddMonoidAlgebra.single_pow, AddMonoidAlgebra.single_pow,
+          addMonoidAlgebra_natCast_eq_single,
+          AddMonoidAlgebra.single_mul_single, AddMonoidAlgebra.single_mul_single]
+      simp only [nsmul_eq_mul, mul_one, mul_zero, one_pow, zero_add, add_zero, mul_one,
+        AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+      have hiff : ((r : ZMod N) = (-1 : ZMod N)) ↔ r = N - 1 := by
+        rw [hneg1_eq]
+        constructor
+        · intro heq
+          have hval := congrArg ZMod.val heq
+          rw [ZMod.val_natCast_of_lt hrlt, ZMod.val_natCast_of_lt (by omega : N - 1 < N)] at hval
+          exact hval
+        · intro heq; subst heq; rfl
+      simp [hiff]
+    rw [Finset.sum_congr rfl hterm]
+    by_cases hmeq : m = N - 1
+    · subst hmeq
+      rw [if_pos rfl]
+      rw [Finset.sum_eq_single (N - 1)]
+      · have heven : Even ((N - 1) + (N - 1)) := ⟨N - 1, rfl⟩
+        simp [heven.neg_one_pow, Nat.choose_self]
+      · intro r _ hrne; simp [hrne]
+      · intro hmem; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self _)) hmem
+    · rw [if_neg hmeq]
+      refine Finset.sum_eq_zero fun r hr => ?_
+      rw [Finset.mem_range] at hr
+      have hrne : r ≠ N - 1 := by omega
+      simp [hrne]
+
+/-- Exact positive-characteristic algebraic pullback: for an odd prime `p`, any field `𝔽`
+of characteristic `p`, and `N = p ^ k`, `simplexTensor (p ^ k)` is an exact linear
+pullback of `cyclic3APTensor (p ^ k)` via the nilpotent shift `u = X - 1` in `𝔽[ZMod (p ^ k)]`. -/
+theorem simplexTensor_eq_char_p_pullback_cyclic3APTensor {𝔽 : Type*} [Field 𝔽] {p : ℕ}
+    [Fact p.Prime] [CharP 𝔽 p] (hp2 : p ≠ 2) (k : ℕ) (i j l : Fin (p ^ k)) :
+    simplexTensor (𝔽 := 𝔽) (p ^ k) i j l =
+      ∑ x : ZMod (p ^ k), ∑ y : ZMod (p ^ k), ∑ z : ZMod (p ^ k),
+        ((charPShift (𝔽 := 𝔽) (p ^ k) ^ i.1).coeff x) *
+        ((charPShift (𝔽 := 𝔽) (p ^ k) ^ j.1).coeff (-2 * y - 1)) *
+        ((charPShift (𝔽 := 𝔽) (p ^ k) ^ l.1).coeff z) *
+        cyclic3APTensor (𝔽 := 𝔽) (p ^ k) x y z := by
+  have hp : p.Prime := Fact.out
+  have hNpos : 0 < p ^ k := pow_pos hp.pos k
+  have : NeZero (p ^ k) := ⟨Nat.ne_of_gt hNpos⟩
+  have hOdd : Odd (p ^ k) := (hp.odd_of_ne_two hp2).pow
+  have hstep1 :
+      simplexTensor (𝔽 := 𝔽) (p ^ k) i j l =
+        (charPShift (𝔽 := 𝔽) (p ^ k) ^ i.1 * charPShift (𝔽 := 𝔽) (p ^ k) ^ j.1 *
+          charPShift (𝔽 := 𝔽) (p ^ k) ^ l.1).coeff (-1 : ZMod (p ^ k)) := by
+    rw [← pow_add, ← pow_add, charPShift_pow_coeff_neg_one]
+    rfl
+  rw [hstep1, addMonoidAlgebra_coeff_mul₃_univ]
+  let e : ZMod (p ^ k) ≃ ZMod (p ^ k) :=
+    Equiv.ofBijective (fun y : ZMod (p ^ k) => -2 * y - 1)
+      (Finite.injective_iff_bijective.mp fun y₁ y₂ h => by
+        have hsub : 2 * (y₂ - y₁) = 0 := by linear_combination h
+        have h0 : y₂ - y₁ = 0 := (zmod_two_mul_eq_zero_iff hOdd (y₂ - y₁)).mp hsub
+        exact (sub_eq_zero.mp h0).symm)
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [← Equiv.sum_comp e]
+  refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun z _ => ?_
+  have hcond : (x + (-2 * y - 1) + z = -1) ↔ (x + z = 2 * y) := by
+    constructor <;> intro h <;> linear_combination h
+  have he : e y = -2 * y - 1 := rfl
+  simp only [he, cyclic3APTensor, hcond, mul_ite, mul_one, mul_zero]
+
+/-- Exact slice-rank lower bound for `cyclic3APTensor (p ^ k)` over any field `𝔽` of
+characteristic `p` (for odd prime `p` and every `k : ℕ`). -/
+theorem cyclic3APTensor_charP_slice_rank_ge {𝔽 : Type*} [Field 𝔽] {p k a b c : ℕ}
+    [Fact p.Prime] [CharP 𝔽 p] (hp2 : p ≠ 2)
+    (h : SliceDecomp (cyclic3APTensor (𝔽 := 𝔽) (p ^ k)) a b c) :
+    p ^ k ≤ a + b + c := by
+  have hp : p.Prime := Fact.out
+  have : NeZero (p ^ k) := ⟨pow_ne_zero k hp.ne_zero⟩
+  have hsimp : SliceDecomp (simplexTensor (𝔽 := 𝔽) (p ^ k)) a b c :=
+    sliceDecomp_of_linear_pullback
+      (fun i x => (charPShift (𝔽 := 𝔽) (p ^ k) ^ i.1).coeff x)
+      (fun j y => (charPShift (𝔽 := 𝔽) (p ^ k) ^ j.1).coeff (-2 * y - 1))
+      (fun l z => (charPShift (𝔽 := 𝔽) (p ^ k) ^ l.1).coeff z)
+      (simplexTensor_eq_char_p_pullback_cyclic3APTensor hp2 k)
+      h
+  exact simplexTensor_slice_rank_ge hsimp
+
+/-- Exact positive-characteristic slice-rank barrier for the cyclic 3AP tensor
+`cyclic3APTensor (p ^ k)` over `ZMod p` (for every odd prime `p` and every `k : ℕ`):
+every `(a, b, c)`-slice decomposition satisfies `p ^ k ≤ a + b + c`. -/
+theorem cyclic3APTensor_char_p_slice_rank_ge {p k a b c : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
+    (h : SliceDecomp (cyclic3APTensor (𝔽 := ZMod p) (p ^ k)) a b c) :
+    p ^ k ≤ a + b + c :=
+  cyclic3APTensor_charP_slice_rank_ge hp2 h
 
 end Erdos142Lean.KelleyMeka.SliceRankBarrier

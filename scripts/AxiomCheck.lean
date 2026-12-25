@@ -2007,3 +2007,6 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.diagTensor_eq_dft_pullback_cyclic3APTensor
 #print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.cyclic3APTensor_slice_rank_ge
 #print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.cyclic3APTensor_complex_slice_rank_ge
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.simplexTensor_eq_char_p_pullback_cyclic3APTensor
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.cyclic3APTensor_charP_slice_rank_ge
+#print axioms Erdos142Lean.KelleyMeka.SliceRankBarrier.cyclic3APTensor_char_p_slice_rank_ge
