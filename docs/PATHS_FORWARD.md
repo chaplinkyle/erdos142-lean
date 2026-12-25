@@ -1714,6 +1714,46 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   nilpotent shift `u = single 1 1 − single 0 1` in `AddMonoidAlgebra 𝔽 (ZMod (p ^ k))` (`u ^ (p ^ k) = 0`)
   and the bijection `y ↦ −2 * y − 1`.
 
+### 4cg. Lean seal of the Salem–Spencer sumset-coverage, circulant reflection, and level-2 Lasserre barriers (round 83, BJ §143)
+
+- Lean: `SalemSpencerBarriers` (`salemSpencer_full_sumset_and_offdiag_barrier` at line 255,
+  `salemSpencer_circulant_reflection_full_fourier_support` at line 383,
+  `lasserre_level2_3ap_sdp_barrier` at line 498; floor 1754 → 1778, +24, commit `1c2b00c`,
+  CI `51788125068` green).
+- Barrier 6: for every `k`, the Salem–Spencer set `S_k ⊆ ZMod (3 ^ k)` has cardinality `2 ^ k`, is strictly
+  3AP-free, and satisfies `S_k + S_k = ZMod (3 ^ k)`; its off-diagonal sumset is disjoint from `2 • S_k` and has
+  cardinality `3 ^ k − 2 ^ k`. Barrier 7: every complex separator `f` with `f|_{S_k} = 1` and
+  `f|_{R(S_k)} = 0` has full Fourier support `3 ^ k`. Barrier 8: for every `N ≥ 1`, `lasserreMatrix N` is
+  symmetric, positive semidefinite, satisfies every distinct 3AP moment inequality, and attains value `N / √3`.
+
+### 4ch. Lean seal of the multi-scale shrinkage and product-lift barriers (round 84, BJ §144)
+
+- Lean: `ShrinkageAndLiftBarriers` (`multiscale_bohr_jensen_shrinkage_barrier` at line 61,
+  `brunn_minkowski_convex_shrinkage_barrier` at line 92, `epi_gaussian_shrinkage_barrier` at line 124,
+  `j_step_shrinkage_accumulation_barrier` at line 165,
+  `productLift_lp_invariance_and_reflection_flip_barrier` at line 377,
+  `salemSpencer_productLift_lp_invariance_and_reflection_flip_barrier` at line 405; floor 1778 → 1798, +20,
+  commit `7a8288d`, CI `51790418297` green).
+- Barrier 9: weighted Jensen (`∑ w i * δ i ≤ ε` gives `D * log (D / ε) ≤ ∑ w i * log (1 / δ i)`),
+  Brunn–Minkowski (`(1 + δ) ^ d ≤ 1 + ε` gives `δ ≤ ε / d`), and EPI / Gaussian
+  (`(d / 2) * log (1 + δ ^ 2) ≤ C` gives `δ ^ 2 ≤ 4 * C / d`) shrinkage bounds, with per-step losses
+  accumulating to at least `(J * (J + 1) / 2) * Δd * log (Δd / ε)` over `J` steps. Barrier 10: the lift
+  `H × ℤ/Mℤ` keeps the density and all `L^p` moments of the sum convolution (and, for odd `M`, of the
+  reflection convolution) of `H`, yet lies inside its own reflection set; for `S_k` this contrasts with
+  `S_k ∩ R(S_k) = ∅`.
+
+### 4ci. Lean seal of the all-field non-circulant Haemers minrank barrier (round 85, BJ §145)
+
+- Lean: `SalemSpencerBarriers` (`matrix_rank_ge_of_diag_submatrix` at line 518,
+  `salemSpencer_noncirculant_haemers_minrank_ge` at line 652,
+  `independent_zero_pattern_contains_offdiag` at line 706,
+  `independent_zero_pattern_rank_eq_card` at line 718; floor 1798 → 1809, +11, commit `6424d19`,
+  CI `51792400404` green). All 24 Round 83 theorems are kept.
+- For every field `𝔽`, every `k ≥ 1`, and every matrix `B` on `ZMod (3 ^ k)` (circulant or not) with nonzero
+  diagonal and `B x y = 0` whenever `x ≠ y` and `2 * x − y ∈ R(S_k)`, `3 ^ (k − 1) ≤ B.rank`, via the
+  residue class `V₂ = {x ≡ 2 (mod 3)}` of size `3 ^ (k − 1)`. For odd `N ≥ 1`, a matrix with nonzero diagonal
+  and zero off-diagonal entries has `B.rank = N`.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any

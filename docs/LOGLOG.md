@@ -1292,6 +1292,26 @@ No improvement is claimed.
 - Status: 1,754 axiom-audited theorems; the characteristic-0 and characteristic-`p` slice-rank barriers
   for the cyclic 3AP tensor are sealed. No improvement or novelty is claimed.
 
+*Rounds 83–85 (BJ §143–§145).*
+- Lean (`SalemSpencerBarriers.lean`, floor 1754 → 1778, `1c2b00c`, CI `51788125068` green): Round 83 —
+  `salemSpencer_full_sumset_and_offdiag_barrier` (Barrier 6: strictly 3AP-free `S_k` with
+  `S_k + S_k = ZMod (3 ^ k)`), `salemSpencer_circulant_reflection_full_fourier_support` (Barrier 7: full
+  Fourier support `3 ^ k` for circulant reflection separators), and `lasserre_level2_3ap_sdp_barrier`
+  (Barrier 8: level-2 Lasserre relaxation value `N / √3`).
+- Lean (`ShrinkageAndLiftBarriers.lean`, floor 1778 → 1798, `7a8288d`, CI `51790418297` green): Round 84 —
+  `multiscale_bohr_jensen_shrinkage_barrier`, `brunn_minkowski_convex_shrinkage_barrier`,
+  `epi_gaussian_shrinkage_barrier`, `j_step_shrinkage_accumulation_barrier` (Barrier 9), and
+  `productLift_lp_invariance_and_reflection_flip_barrier`,
+  `salemSpencer_productLift_lp_invariance_and_reflection_flip_barrier` (Barrier 10: product lift keeps
+  density and `L^p` moments but lies inside its own reflection set).
+- Lean (`SalemSpencerBarriers.lean`, floor 1798 → 1809, `6424d19`, CI `51792400404` green): Round 85 —
+  `matrix_rank_ge_of_diag_submatrix`, `salemSpencer_noncirculant_haemers_minrank_ge` (Barrier 11:
+  `3 ^ (k − 1) ≤ B.rank` over every field `𝔽`, circulant or not), and
+  `independent_zero_pattern_rank_eq_card` (`B.rank = N`).
+- Status: 1,809 axiom-audited theorems; Barriers 6–11 are sealed. Active frontier: cumulative Bohr rank
+  across `J = u` steps and the `L^u`-AP dichotomy (`Δd_j = O(u^3)` under Branch 1; Branch 2 under test).
+  No improvement or novelty is claimed.
+
 ### 0.5 Errata and corrections so far
 
 | # | where | what was wrong | status |

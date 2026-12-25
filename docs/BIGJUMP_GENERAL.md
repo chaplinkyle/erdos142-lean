@@ -16412,3 +16412,49 @@ Round 82 extended `SliceRankBarrier.lean` with the positive-characteristic case 
 - **Consequence recorded:** together with Round 81, the exact slice-rank lower bound for the cyclic 3AP tensor is sealed in characteristic 0 (odd `N`, with a primitive `N`-th root and `(N : 𝔽) ≠ 0`) and in characteristic `p` (odd prime `p`, `N = p ^ k`).
 
 No improvement or novelty is claimed.
+
+
+## §143. Round 83 — Lean Seal of the Salem–Spencer Sumset-Coverage, Circulant Reflection, and Level-2 Lasserre Barriers (`SalemSpencerBarriers.lean`, Floor 1754 → 1778)
+
+Round 83 added `Erdos142Lean/KelleyMeka/SalemSpencerBarriers.lean` and formalized Barriers 6–8: one-shot `A + A` sumset coverage on the Salem–Spencer set, circulant reflection minrank with full Fourier support, and the level-2 Lasserre SDP relaxation (floor `1754 → 1778`, +24 audited theorems, commit `1c2b00c`, CI `51788125068` green).
+
+### 143.1 Lean: `salemSpencer_full_sumset_and_offdiag_barrier`, `salemSpencer_circulant_reflection_full_fourier_support`, `lasserre_level2_3ap_sdp_barrier`
+
+- `salemSpencer` (line 154): the Salem–Spencer set `S_k ⊆ ZMod (3 ^ k)` of elements whose base-3 digits lie in `{0, 1}`; `reflectionSet` (line 272): `R(A) = {2a − b : a, b ∈ A, a ≠ b}`.
+- `salemSpencer_full_sumset_and_offdiag_barrier` (line 255, Barrier 6): for every `k : ℕ`, `S_k` has cardinality `2 ^ k`, is strictly 3AP-free, satisfies `S_k + S_k = ZMod (3 ^ k)` (full sumset coverage at Bohr rank `d = 0`, `ρ = 1`), has off-diagonal sumset disjoint from `2 • S_k`, and that off-diagonal sumset has exact cardinality `3 ^ k − 2 ^ k`.
+- `salemSpencer_circulant_reflection_full_fourier_support` (line 383, Barrier 7): for any `k : ℕ`, any primitive `3 ^ k`-th root of unity `ω : ℂ`, and any separator `f : ZMod (3 ^ k) → ℂ` with `f|_{S_k} = 1` and `f|_{R(S_k)} = 0`, the Fourier support `{γ : dft ω f γ ≠ 0}` has full cardinality `3 ^ k`. This uses `salemSpencer_union_reflectionSet_eq_univ` (line 286: `S_k` and `R(S_k)` partition `ZMod (3 ^ k)`) and `salemSpencer_dft_indicator_ne_zero` (line 365).
+- `lasserre_level2_3ap_sdp_barrier` (line 498, Barrier 8): for every `N ≥ 1`, the symmetric `(N + 1) × (N + 1)` matrix `lasserreMatrix N` (`M_{∅,∅} = 1`, `M_{∅,a} = M_{a,∅} = M_{a,a} = 1 / √3`, `M_{a,b} = 1 / 3` for `a ≠ b`) is positive semidefinite, satisfies every distinct 3AP moment inequality `M_{∅,a} + M_{∅,b} + M_{∅,c} − M_{a,b} − M_{b,c} − M_{a,c} ≤ 1`, and attains linear objective value `∑ a, M_{∅,a} = N / √3`.
+- **Consequence recorded:** the Salem–Spencer set is strictly 3AP-free yet covers the whole group by its sumset, so one-shot sumset coverage does not separate 3AP-free sets from sets with 3APs; every circulant reflection separator of `S_k` from `R(S_k)` has full Fourier support `3 ^ k`; and the level-2 Lasserre relaxation admits a feasible point of value `N / √3`.
+
+## §144. Round 84 — Lean Seal of the Multi-Scale Shrinkage and Product-Lift Barriers (`ShrinkageAndLiftBarriers.lean`, Floor 1778 → 1798)
+
+Round 84 added `Erdos142Lean/KelleyMeka/ShrinkageAndLiftBarriers.lean` and formalized Barriers 9–10: weighted Jensen, Brunn–Minkowski, and EPI / Gaussian shrinkage bounds with their `J`-step accumulation, and the product-lift invariance of density and `L^p` moments together with the reflection flip (floor `1778 → 1798`, +20 audited theorems, commit `7a8288d`, CI `51790418297` green).
+
+### 144.1 Lean: Barrier 9 (shrinkage)
+
+- `multiscale_bohr_jensen_shrinkage_barrier` (line 61, Barrier 9a): if positive weights `w i` with total `D = ∑ w i` and positive shrink factors `δ i` satisfy `∑ w i * δ i ≤ ε`, then `D * log (D / ε) ≤ ∑ w i * log (1 / δ i)`.
+- `brunn_minkowski_convex_shrinkage_barrier` (line 92, Barrier 9b): if `(1 + δ) ^ d ≤ 1 + ε` with `d ≥ 1`, `δ > 0`, `ε > 0`, then `δ ≤ ε / d` and `d * log (d / ε) ≤ d * log (1 / δ)`.
+- `epi_gaussian_shrinkage_barrier` (line 124, Barrier 9c): if `(d / 2) * log (1 + δ ^ 2) ≤ C` with `d ≥ 1`, `0 < δ`, `0 < C`, and `2 * C ≤ d`, then `δ ^ 2 ≤ 4 * C / d` and `(d / 2) * log (d / (4 * C)) ≤ d * log (1 / δ)`.
+- `j_step_shrinkage_accumulation_barrier` (line 165, Barrier 9d): if the loss at step `j` (`0 ≤ j < J`) is at least `k * Δd * log (k * Δd / ε)` with `k = j + 1`, and `0 < ε ≤ Δd`, then the total loss is at least `(J * (J + 1) / 2) * Δd * log (Δd / ε)`.
+
+### 144.2 Lean: Barrier 10 (product lift)
+
+- `productLift` (line 210): the lift `H × ℤ/Mℤ ⊆ G × ℤ/Mℤ`; `normConv` (line 217): the normalized bilinear convolution, which is the normalized sum convolution for `c₁ = c₂ = 1` and the normalized reflection convolution for `c₁ = 1`, `c₂ = −2`.
+- `productLift_lp_invariance_and_reflection_flip_barrier` (line 377): for every finite abelian group `G`, every `H ⊆ G`, and every `M ≥ 2`, the lift has the same density as `H`; its normalized sum convolution agrees pointwise with that of `H` on every fibre, and so do all of its `L^p` moments; when `M` is odd the same holds for the normalized reflection convolution; yet the lift is contained in its own reflection set.
+- `salemSpencer_productLift_lp_invariance_and_reflection_flip_barrier` (line 405): for `S_k = salemSpencer k`, which is disjoint from its reflection set, and every odd `M ≥ 3`, the lift `S_k × ℤ/Mℤ` has the same density and the same `L^p` moments (sum and reflection convolutions, all `p`) as `S_k`, but is contained in its own reflection set.
+- **Consequence recorded:** density and all `L^p` moments of the sum and reflection convolutions are unchanged by the product lift, while membership in the reflection set changes (`S_k ∩ R(S_k) = ∅`, but the lift lies inside its own reflection set), so these counting-robust quantities do not detect the reflection separation.
+
+## §145. Round 85 — Lean Seal of the All-Field Non-Circulant Haemers Minrank Barrier (`SalemSpencerBarriers.lean`, Floor 1798 → 1809)
+
+Round 85 extended `SalemSpencerBarriers.lean` with Barrier 11, the non-circulant Haemers minrank bound over every field (floor `1798 → 1809`, +11 audited theorems, commit `6424d19`, CI `51792400404` green). Round 85 appended lines to the file (+219, −0), and all 24 theorems audited in Round 83 are still present.
+
+### 145.1 Lean: `salemSpencer_noncirculant_haemers_minrank_ge` and companions
+
+- `matrix_rank_ge_of_diag_submatrix` (line 518): over any field `𝔽`, if the principal submatrix of `B` indexed by `V` is diagonal with nonzero diagonal entries, then `V.card ≤ B.rank`.
+- `V₂` (line 546): the residue class `{x : x ≡ 2 (mod 3)}` in `ZMod (3 ^ k)`, with `|V₂ k| = 3 ^ (k − 1)` for `k ≥ 1` (`V₂_card`, line 553). For `x, y ∈ V₂ k`, `2 * x − y ∈ R(salemSpencer k)` (`two_mul_sub_mem_reflectionSet_of_mem_V₂`, line 633).
+- `salemSpencer_noncirculant_haemers_minrank_ge` (line 652): for every field `𝔽`, every `k ≥ 1`, and every matrix `B` on `ZMod (3 ^ k)` (circulant or not) with nonzero diagonal and `B x y = 0` whenever `x ≠ y` and `2 * x − y ∈ R(salemSpencer k)`, `3 ^ (k − 1) ≤ B.rank`, i.e. `N / 3 ≤ rank_𝔽(B)`.
+- `independent_zero_pattern_contains_offdiag` (line 706): for odd `N`, any zero pattern `Z` that contains `(x, y)` whenever `x ≠ y` and the pair `{x, y}` is 3AP-free contains every off-diagonal pair.
+- `independent_zero_pattern_rank_eq_card` (line 718): for odd `N ≥ 1`, any field `𝔽`, and any matrix `B` with nonzero diagonal and zero off-diagonal entries, `B.rank = N`.
+- **Consequence recorded:** together with Barrier 7 (circulant case), the reflection-minrank lower bound now also covers non-circulant matrices over every field, with `rank_𝔽(B) ≥ N / 3` on the Salem–Spencer set; a zero pattern imposed independently of `A` forces full rank `N`.
+
+No improvement or novelty is claimed.
