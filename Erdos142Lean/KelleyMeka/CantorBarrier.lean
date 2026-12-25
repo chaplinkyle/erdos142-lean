@@ -5,6 +5,7 @@ Authors: Kyle Chaplin
 -/
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Finset.Card
+import Mathlib.Data.Fintype.Pi
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -335,5 +336,371 @@ theorem cantor_density_increment_barrier (M : ℕ) [NeZero M] :
     cantorProd_normConv_le M,
     cantorProd_normConv_lt_four M,
     fun _ hp => ⟨cantorProd_normConv_lpNorm_le M hp, cantorProd_normConv_lpNorm_lt_four M hp⟩⟩
+
+
+/-! ### 5. Generalized `k`-dimensional Stanley cube in `Fin k → ZMod 3` -/
+
+/-- The `k`-dimensional Stanley cube `{0, 1}^k ⊆ (Fin k → ZMod 3)`. -/
+def stanleyCube (k : ℕ) : Finset (Fin k → ZMod 3) :=
+  Fintype.piFinset fun _ : Fin k => ({0, 1} : Finset (ZMod 3))
+
+theorem stanleyCube_card (k : ℕ) : (stanleyCube k).card = 2 ^ k := by
+  unfold stanleyCube
+  rw [Fintype.card_piFinset]
+  have h01 : ({0, 1} : Finset (ZMod 3)).card = 2 := by decide
+  simp [h01]
+
+theorem stanleyCube_density (k : ℕ) : density (stanleyCube k) = (2 / 3 : ℝ) ^ k := by
+  unfold density
+  rw [stanleyCube_card, Fintype.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+      ZMod.card]
+  push_cast
+  rw [div_pow]
+
+/-- In `ZMod 3`, every 3-term arithmetic progression in `{0, 1}` is trivial. -/
+theorem zmod3_bit_3ap {a b c : ZMod 3}
+    (ha : a = 0 ∨ a = 1) (hb : b = 0 ∨ b = 1) (hc : c = 0 ∨ c = 1)
+    (h : a + c = 2 * b) : a = b ∧ b = c := by
+  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;>
+    revert h <;> decide
+
+/-- Every 3AP `(a, b, c)` in `stanleyCube k` is trivial (`a = b = c`). -/
+theorem stanleyCube_only_trivial_3ap (k : ℕ)
+    (a : Fin k → ZMod 3) (ha : a ∈ stanleyCube k)
+    (b : Fin k → ZMod 3) (hb : b ∈ stanleyCube k)
+    (c : Fin k → ZMod 3) (hc : c ∈ stanleyCube k)
+    (h : a + c = 2 * b) : a = b ∧ b = c := by
+  simp only [stanleyCube, Fintype.mem_piFinset, mem_insert, mem_singleton] at ha hb hc
+  constructor <;> funext i
+  · have hi : a i + c i = 2 * b i := by
+      have := congrFun h i
+      simpa [Pi.add_apply, Pi.mul_apply] using this
+    exact (zmod3_bit_3ap (ha i) (hb i) (hc i) hi).1
+  · have hi : a i + c i = 2 * b i := by
+      have := congrFun h i
+      simpa [Pi.add_apply, Pi.mul_apply] using this
+    exact (zmod3_bit_3ap (ha i) (hb i) (hc i) hi).2
+
+/-- Exact 3AP count in `stanleyCube k` is `2^k` (only trivial progressions `(a, a, a)`). -/
+theorem stanleyCube_threeAP_count (k : ℕ) : threeAPCount (stanleyCube k) = 2 ^ k := by
+  unfold threeAPCount threeAPTriples
+  have hbij :
+      ((stanleyCube k ×ˢ stanleyCube k ×ˢ stanleyCube k).filter fun t =>
+          t.1 + t.2.2 = 2 • t.2.1).card = (stanleyCube k).card := by
+    symm
+    refine Finset.card_bij (fun a _ => (a, a, a)) ?_ ?_ ?_
+    · intro a ha
+      simp only [mem_filter, mem_product]
+      exact ⟨⟨ha, ha, ha⟩, by simp [two_mul]⟩
+    · intro a₁ _ a₂ _ h
+      exact congrArg Prod.fst h
+    · intro t ht
+      simp only [mem_filter, mem_product] at ht
+      rcases t with ⟨a, b, c⟩
+      rcases ht with ⟨⟨ha, hb, hc⟩, heq⟩
+      have heq' : a + c = 2 * b := by simpa [two_nsmul, two_mul] using heq
+      have htriv := stanleyCube_only_trivial_3ap k a ha b hb c hc heq'
+      refine ⟨a, ha, ?_⟩
+      exact Prod.ext rfl (Prod.ext htriv.1 (htriv.1.trans htriv.2))
+  rw [hbij, stanleyCube_card]
+
+/-- Normalized 3AP ratio of `stanleyCube k` is `(3 / 4)^k`. -/
+theorem stanleyCube_lambda3_eq (k : ℕ) : lambda3 (stanleyCube k) = (3 / 4 : ℝ) ^ k := by
+  unfold lambda3
+  rw [stanleyCube_threeAP_count, stanleyCube_density, Fintype.card_pi, Finset.prod_const,
+      Finset.card_univ, Fintype.card_fin, ZMod.card]
+  push_cast
+  have h3 : (3 : ℝ) ^ k ≠ 0 := by positivity
+  have h2 : (2 : ℝ) ^ k ≠ 0 := by positivity
+  have h4 : (4 : ℝ) ^ k = ((2 : ℝ) ^ k) ^ 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, ← pow_mul, mul_comm, pow_mul]
+  rw [div_pow, div_pow, div_pow, h4]
+  field_simp
+
+/-- Pointwise self-convolution count in `stanleyCube k` is at most `2^k`. -/
+theorem stanleyCube_convCount_le (k : ℕ) (x : Fin k → ZMod 3) :
+    convCount (stanleyCube k) x ≤ 2 ^ k := by
+  unfold convCount
+  calc
+    ((stanleyCube k).filter fun a => a + x ∈ stanleyCube k).card
+      ≤ (stanleyCube k).card := card_filter_le _ _
+    _ = 2 ^ k := stanleyCube_card k
+
+/-- Normalized self-convolution of `stanleyCube k` is at most `(3 / 2)^k` everywhere. -/
+theorem stanleyCube_normConv_le (k : ℕ) (x : Fin k → ZMod 3) :
+    normConv (stanleyCube k) x ≤ (3 / 2 : ℝ) ^ k := by
+  unfold normConv
+  rw [stanleyCube_card, Fintype.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+      ZMod.card]
+  have hle : (convCount (stanleyCube k) x : ℝ) ≤ (2 : ℝ) ^ k := by
+    exact_mod_cast stanleyCube_convCount_le k x
+  have h3 : (0 : ℝ) ≤ (3 : ℝ) ^ k := by positivity
+  have h2sq : (0 : ℝ) < ((2 : ℝ) ^ k) ^ 2 := by positivity
+  push_cast
+  rw [div_pow]
+  calc
+    (3 : ℝ) ^ k * (convCount (stanleyCube k) x : ℝ) / ((2 : ℝ) ^ k) ^ 2
+      ≤ (3 : ℝ) ^ k * (2 : ℝ) ^ k / ((2 : ℝ) ^ k) ^ 2 := by
+        gcongr
+    _ = (3 : ℝ) ^ k / (2 : ℝ) ^ k := by
+        have h2 : (2 : ℝ) ^ k ≠ 0 := by positivity
+        field_simp
+
+/-! ### 6. Product lift `stanleyProd k M = stanleyCube k ×ˢ univ ⊆ (Fin k → ZMod 3) × ZMod M` -/
+
+/-- Product lift `S_{k, M} = stanleyCube k ×ˢ ZMod M ⊆ (Fin k → ZMod 3) × ZMod M`. -/
+def stanleyProd (k M : ℕ) [NeZero M] : Finset ((Fin k → ZMod 3) × ZMod M) :=
+  stanleyCube k ×ˢ (Finset.univ : Finset (ZMod M))
+
+theorem stanleyProd_card (k M : ℕ) [NeZero M] : (stanleyProd k M).card = 2 ^ k * M := by
+  unfold stanleyProd
+  rw [card_product, stanleyCube_card, card_univ, ZMod.card]
+
+theorem stanleyProd_density (k M : ℕ) [NeZero M] :
+    density (stanleyProd k M) = (2 / 3 : ℝ) ^ k := by
+  unfold density
+  rw [stanleyProd_card, Fintype.card_prod, Fintype.card_pi, Finset.prod_const, Finset.card_univ,
+      Fintype.card_fin, ZMod.card, ZMod.card]
+  have hM : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne M)
+  have h3 : (3 : ℝ) ^ k ≠ 0 := by positivity
+  push_cast
+  rw [div_pow]
+  field_simp
+
+/-- Exact 3AP count in `S_{k, M}` is `2^k * M²` for every `k : ℕ` and `M ≥ 1`. -/
+theorem stanleyProd_threeAP_count (k M : ℕ) [NeZero M] :
+    threeAPCount (stanleyProd k M) = 2 ^ k * M ^ 2 := by
+  unfold threeAPCount threeAPTriples
+  let dom : Finset ((Fin k → ZMod 3) × ZMod M × ZMod M) :=
+    stanleyCube k ×ˢ (Finset.univ : Finset (ZMod M)) ×ˢ (Finset.univ : Finset (ZMod M))
+  have hbij :
+      ((stanleyProd k M ×ˢ stanleyProd k M ×ˢ stanleyProd k M).filter fun t =>
+          t.1 + t.2.2 = 2 • t.2.1).card = dom.card := by
+    symm
+    refine Finset.card_bij
+      (fun u _ => ((u.1, u.2.1), (u.1, u.2.2), (u.1, 2 * u.2.2 - u.2.1))) ?_ ?_ ?_
+    · intro u hu
+      simp only [dom, mem_product, mem_univ, and_true] at hu
+      simp only [stanleyProd, mem_filter, mem_product, mem_univ, and_true]
+      refine ⟨⟨hu, hu, hu⟩, ?_⟩
+      refine Prod.ext ?_ ?_
+      · change u.1 + u.1 = (2 • (u.1, u.2.2)).1
+        simp [two_mul]
+      · change u.2.1 + (2 * u.2.2 - u.2.1) = (2 • (u.1, u.2.2)).2
+        simp [two_mul, add_sub_cancel]
+    · intro u₁ _ u₂ _ h
+      have h1 : u₁.1 = u₂.1 := congrArg (fun t => t.1.1) h
+      have h2 : u₁.2.1 = u₂.2.1 := congrArg (fun t => t.1.2) h
+      have h3 : u₁.2.2 = u₂.2.2 := congrArg (fun t => t.2.1.2) h
+      exact Prod.ext h1 (Prod.ext h2 h3)
+    · intro t ht
+      simp only [stanleyProd, mem_filter, mem_product, mem_univ, and_true] at ht
+      rcases t with ⟨⟨a₁, a₂⟩, ⟨b₁, b₂⟩, ⟨c₁, c₂⟩⟩
+      rcases ht with ⟨⟨ha₁, hb₁, hc₁⟩, heq⟩
+      have heq1 : a₁ + c₁ = 2 * b₁ := by
+        have := congrArg Prod.fst heq
+        simpa [two_nsmul, two_mul] using this
+      have heq2 : a₂ + c₂ = 2 * b₂ := by
+        have := congrArg Prod.snd heq
+        simpa [two_nsmul, two_mul] using this
+      have htriv := stanleyCube_only_trivial_3ap k a₁ ha₁ b₁ hb₁ c₁ hc₁ heq1
+      have hc2 : c₂ = 2 * b₂ - a₂ := eq_sub_of_add_eq' heq2
+      refine ⟨(a₁, a₂, b₂), ?_, ?_⟩
+      · simp only [dom, mem_product, mem_univ, and_true]
+        exact ha₁
+      · refine Prod.ext rfl (Prod.ext ?_ ?_)
+        · exact Prod.ext htriv.1 rfl
+        · exact Prod.ext (htriv.1.trans htriv.2) hc2.symm
+  rw [hbij]
+  simp only [dom, card_product, stanleyCube_card, card_univ, ZMod.card]
+  ring
+
+/-- Normalized 3AP ratio of `S_{k, M}` is `(3 / 4)^k` for every `k : ℕ` and `M ≥ 1`. -/
+theorem stanleyProd_lambda3_eq (k M : ℕ) [NeZero M] :
+    lambda3 (stanleyProd k M) = (3 / 4 : ℝ) ^ k := by
+  unfold lambda3
+  rw [stanleyProd_threeAP_count, stanleyProd_density, Fintype.card_prod, Fintype.card_pi,
+      Finset.prod_const, Finset.card_univ, Fintype.card_fin, ZMod.card, ZMod.card]
+  have hM : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne M)
+  have h3 : (3 : ℝ) ^ k ≠ 0 := by positivity
+  have h2 : (2 : ℝ) ^ k ≠ 0 := by positivity
+  have h4 : (4 : ℝ) ^ k = ((2 : ℝ) ^ k) ^ 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, ← pow_mul, mul_comm, pow_mul]
+  push_cast
+  rw [div_pow, div_pow, div_pow, h4]
+  field_simp
+
+/-- Self-convolution count in `S_{k, M}` factors as `convCount (stanleyCube k) x.1 * M`. -/
+theorem stanleyProd_convCount_eq (k M : ℕ) [NeZero M] (x : (Fin k → ZMod 3) × ZMod M) :
+    convCount (stanleyProd k M) x = convCount (stanleyCube k) x.1 * M := by
+  unfold convCount stanleyProd
+  have hset :
+      ((stanleyCube k ×ˢ (Finset.univ : Finset (ZMod M))).filter fun a =>
+          a + x ∈ stanleyCube k ×ˢ (Finset.univ : Finset (ZMod M))) =
+      ((stanleyCube k).filter fun a₁ => a₁ + x.1 ∈ stanleyCube k) ×ˢ
+        (Finset.univ : Finset (ZMod M)) := by
+    ext ⟨a₁, a₂⟩
+    simp [Prod.fst_add]
+  rw [hset, card_product, card_univ, ZMod.card]
+
+/-- Pointwise self-convolution count bound in `S_{k, M}`: at most `2^k * M`. -/
+theorem stanleyProd_convCount_le (k M : ℕ) [NeZero M] (x : (Fin k → ZMod 3) × ZMod M) :
+    convCount (stanleyProd k M) x ≤ 2 ^ k * M := by
+  rw [stanleyProd_convCount_eq]
+  exact Nat.mul_le_mul_right M (stanleyCube_convCount_le k x.1)
+
+/-- Normalized self-convolution of `S_{k, M}` equals that of `stanleyCube k` at `x.1`. -/
+theorem stanleyProd_normConv_eq (k M : ℕ) [NeZero M] (x : (Fin k → ZMod 3) × ZMod M) :
+    normConv (stanleyProd k M) x = normConv (stanleyCube k) x.1 := by
+  unfold normConv
+  rw [stanleyProd_convCount_eq, stanleyProd_card, stanleyCube_card, Fintype.card_prod, ZMod.card]
+  have hM : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne M)
+  have h2 : (2 : ℝ) ^ k ≠ 0 := by positivity
+  push_cast
+  field_simp
+
+/-- Normalized self-convolution of `S_{k, M}` is nonneg everywhere. -/
+theorem stanleyProd_normConv_nonneg (k M : ℕ) [NeZero M] (x : (Fin k → ZMod 3) × ZMod M) :
+    0 ≤ normConv (stanleyProd k M) x := by
+  unfold normConv
+  positivity
+
+/-- Normalized self-convolution of `S_{k, M}` is at most `(3 / 2)^k` everywhere. -/
+theorem stanleyProd_normConv_le (k M : ℕ) [NeZero M] (x : (Fin k → ZMod 3) × ZMod M) :
+    normConv (stanleyProd k M) x ≤ (3 / 2 : ℝ) ^ k := by
+  rw [stanleyProd_normConv_eq]
+  exact stanleyCube_normConv_le k x.1
+
+/-- `Lᵖ` norm of the normalized self-convolution of `S_{k, M}` is at most `(3 / 2)^k`
+    for every `p ≥ 1`. -/
+theorem stanleyProd_normConv_lpNorm_le (k M : ℕ) [NeZero M] {p : ℝ} (hp : 1 ≤ p) :
+    lpNorm (normConv (stanleyProd k M)) p ≤ (3 / 2 : ℝ) ^ k :=
+  lpNorm_le_of_bound hp (by positivity)
+    (stanleyProd_normConv_nonneg k M) (stanleyProd_normConv_le k M)
+
+/-! ### 7. Asymptotic packaging: `Λ₃ → 0` super-increment barrier -/
+
+/-- Explicit slow-growing dimension schedule `k(u) = ⌈√(log u)⌉`. -/
+def stanleyDim (u : ℝ) : ℕ :=
+  Nat.ceil (Real.sqrt (Real.log u))
+
+/-- Along `k(u) = ⌈√(log u)⌉`, the 3AP ratio `(3 / 4)^k(u)` drops below any `ε > 0`
+    for sufficiently large `u`. -/
+theorem stanleyDim_lambda3_lt {ε : ℝ} (hε : 0 < ε) :
+    ∃ u₀ : ℝ, 2 ≤ u₀ ∧ ∀ u : ℝ, u₀ ≤ u → (3 / 4 : ℝ) ^ stanleyDim u < ε := by
+  obtain ⟨K, hK⟩ := exists_pow_lt_of_lt_one hε (by norm_num : (3 / 4 : ℝ) < 1)
+  refine ⟨max 2 (Real.exp ((K : ℝ) ^ 2)), le_max_left _ _, fun u hu => ?_⟩
+  have hu_exp : Real.exp ((K : ℝ) ^ 2) ≤ u := le_trans (le_max_right _ _) hu
+  have hlog : (K : ℝ) ^ 2 ≤ Real.log u := by
+    rw [← Real.log_exp ((K : ℝ) ^ 2)]
+    exact Real.log_le_log (Real.exp_pos _) hu_exp
+  have hsqrt : (K : ℝ) ≤ Real.sqrt (Real.log u) := by
+    rw [← Real.sqrt_sq (Nat.cast_nonneg K)]
+    exact Real.sqrt_le_sqrt hlog
+  have hK_le : K ≤ stanleyDim u := by
+    exact_mod_cast le_trans hsqrt (Nat.le_ceil (Real.sqrt (Real.log u)))
+  calc
+    (3 / 4 : ℝ) ^ stanleyDim u ≤ (3 / 4 : ℝ) ^ K :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) hK_le
+    _ < ε := hK
+
+/-- Along `k(u) = ⌈√(log u)⌉`, `Λ₃(S_{k(u), M}) = (3 / 4)^k(u) → 0` as `u → ∞`. -/
+theorem stanleyDim_lambda3_tendsto_zero :
+    Filter.Tendsto (fun u : ℝ => (3 / 4 : ℝ) ^ stanleyDim u) Filter.atTop (nhds 0) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨u₀, _, hu₀⟩ := stanleyDim_lambda3_lt hε
+  refine ⟨u₀, fun u hu => ?_⟩
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)]
+  exact hu₀ u hu
+
+/-- Along `k(u) = ⌈√(log u)⌉`, the convolution upper bound `(3 / 2)^k(u)` is strictly less
+    than `u^δ` for every `δ > 0` and all sufficiently large `u`. -/
+theorem stanleyDim_normConv_bound_lt_rpow {δ : ℝ} (hδ : 0 < δ) :
+    ∃ u₀ : ℝ, 2 ≤ u₀ ∧ ∀ u : ℝ, u₀ ≤ u → (3 / 2 : ℝ) ^ stanleyDim u < u ^ δ := by
+  let u₀ : ℝ := max (max 2 (Real.exp 1)) (Real.exp ((1 / δ) ^ 2))
+  refine ⟨u₀, le_trans (le_max_left _ _) (le_max_left _ _), fun u hu => ?_⟩
+  have hu2 : (2 : ℝ) ≤ u := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hu
+  have hu_pos : (0 : ℝ) < u := by linarith
+  have hu_e1 : Real.exp 1 ≤ u := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hu
+  have hu_ed : Real.exp ((1 / δ) ^ 2) ≤ u := le_trans (le_max_right _ _) hu
+  have hlog1 : (1 : ℝ) ≤ Real.log u := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos _) hu_e1
+  have hlogd : (1 / δ) ^ 2 ≤ Real.log u := by
+    rw [← Real.log_exp ((1 / δ) ^ 2)]
+    exact Real.log_le_log (Real.exp_pos _) hu_ed
+  have hsqrt1 : (1 : ℝ) ≤ Real.sqrt (Real.log u) := by
+    rw [← Real.sqrt_one]
+    exact Real.sqrt_le_sqrt hlog1
+  have hsqrtd : 1 / δ ≤ Real.sqrt (Real.log u) := by
+    rw [← Real.sqrt_sq (by positivity : (0 : ℝ) ≤ 1 / δ)]
+    exact Real.sqrt_le_sqrt hlogd
+  have hceil_lt : (stanleyDim u : ℝ) < 2 * Real.sqrt (Real.log u) := by
+    have hlt := Nat.ceil_lt_add_one (Real.sqrt_nonneg (Real.log u))
+    dsimp [stanleyDim]
+    linarith
+  have hlog32_le : Real.log (3 / 2 : ℝ) ≤ 1 / 2 := by
+    have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 3 / 2)
+    linarith
+  have hlog32_pos : (0 : ℝ) < Real.log (3 / 2 : ℝ) := Real.log_pos (by norm_num)
+  have hsq : Real.sqrt (Real.log u) * Real.sqrt (Real.log u) = Real.log u :=
+    Real.mul_self_sqrt (by linarith)
+  have hsqrt_le : Real.sqrt (Real.log u) ≤ δ * Real.log u := by
+    have h1 : (1 : ℝ) ≤ δ * Real.sqrt (Real.log u) := by
+      have := mul_le_mul_of_nonneg_left hsqrtd (le_of_lt hδ)
+      rwa [mul_one_div_cancel (ne_of_gt hδ)] at this
+    have h2 := mul_le_mul_of_nonneg_right h1 (Real.sqrt_nonneg (Real.log u))
+    nlinarith [hsq]
+  have hmul_lt : (stanleyDim u : ℝ) * Real.log (3 / 2 : ℝ) < δ * Real.log u := by
+    have h1 : (stanleyDim u : ℝ) * Real.log (3 / 2 : ℝ) <
+        (2 * Real.sqrt (Real.log u)) * Real.log (3 / 2 : ℝ) :=
+      mul_lt_mul_of_pos_right hceil_lt hlog32_pos
+    have h2 : (2 * Real.sqrt (Real.log u)) * Real.log (3 / 2 : ℝ) ≤
+        (2 * Real.sqrt (Real.log u)) * (1 / 2) :=
+      mul_le_mul_of_nonneg_left hlog32_le (by positivity)
+    linarith
+  have h32_pos : (0 : ℝ) < 3 / 2 := by norm_num
+  rw [← Real.rpow_natCast, Real.rpow_def_of_pos h32_pos, Real.rpow_def_of_pos hu_pos]
+  apply Real.exp_lt_exp.mpr
+  linarith
+
+/-- **Generalized `k`-dimensional Stanley/Cantor `Λ₃ → 0` super-increment barrier.**
+    For every `δ > 0` and `ε > 0`, there exists `u₀ ≥ 2` such that for every `u ≥ u₀`,
+    setting `k = stanleyDim u = ⌈√(log u)⌉` gives, for EVERY `M ≥ 1` (`[NeZero M]`),
+    the product set `S_{k, M} ⊆ (Fin k → ZMod 3) × ZMod M` with:
+    1. `density S_{k, M} = (2 / 3)^k`,
+    2. `Λ₃(S_{k, M}) = (3 / 4)^k < ε` (with `(3 / 4)^k(u) → 0` as `u → ∞`),
+    3. pointwise normalized self-convolution `(μ ∘ μ)(x) ≤ (3 / 2)^k < u^δ` everywhere, and
+    4. `Lᵖ` norm `‖μ ∘ μ‖_p ≤ (3 / 2)^k < u^δ` for ALL `p ≥ 1`.
+
+    This permanently seals both super-increment (`M = u^δ`) and `O(1)`-round global
+    extraction for ALL counting-robust hypotheses (even `Λ₃ → 0`). -/
+theorem generalized_cantor_super_increment_barrier {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε) :
+    ∃ u₀ : ℝ, 2 ≤ u₀ ∧ ∀ u : ℝ, u₀ ≤ u →
+      ∀ (M : ℕ) [NeZero M],
+        density (stanleyProd (stanleyDim u) M) = (2 / 3 : ℝ) ^ stanleyDim u ∧
+        lambda3 (stanleyProd (stanleyDim u) M) = (3 / 4 : ℝ) ^ stanleyDim u ∧
+        lambda3 (stanleyProd (stanleyDim u) M) < ε ∧
+        (∀ x, normConv (stanleyProd (stanleyDim u) M) x ≤ (3 / 2 : ℝ) ^ stanleyDim u ∧
+              normConv (stanleyProd (stanleyDim u) M) x < u ^ δ) ∧
+        (∀ p : ℝ, 1 ≤ p →
+          lpNorm (normConv (stanleyProd (stanleyDim u) M)) p ≤ (3 / 2 : ℝ) ^ stanleyDim u ∧
+          lpNorm (normConv (stanleyProd (stanleyDim u) M)) p < u ^ δ) := by
+  obtain ⟨u₁, hu₁2, hu₁⟩ := stanleyDim_lambda3_lt hε
+  obtain ⟨u₂, _, hu₂⟩ := stanleyDim_normConv_bound_lt_rpow hδ
+  refine ⟨max u₁ u₂, le_trans hu₁2 (le_max_left _ _), fun u hu M _ => ?_⟩
+  have hlam : (3 / 4 : ℝ) ^ stanleyDim u < ε := hu₁ u (le_trans (le_max_left _ _) hu)
+  have hconv : (3 / 2 : ℝ) ^ stanleyDim u < u ^ δ := hu₂ u (le_trans (le_max_right _ _) hu)
+  refine ⟨stanleyProd_density (stanleyDim u) M,
+    stanleyProd_lambda3_eq (stanleyDim u) M, ?_, ?_, ?_⟩
+  · rw [stanleyProd_lambda3_eq]
+    exact hlam
+  · intro x
+    have hle := stanleyProd_normConv_le (stanleyDim u) M x
+    exact ⟨hle, lt_of_le_of_lt hle hconv⟩
+  · intro p hp
+    have hle := stanleyProd_normConv_lpNorm_le (stanleyDim u) M hp
+    exact ⟨hle, lt_of_le_of_lt hle hconv⟩
 
 end Erdos142Lean.KelleyMeka.CantorBarrier
