@@ -16304,3 +16304,83 @@ In `Erdos142Lean/KelleyMeka/SumsetComplement.lean` (commit `ce26f70`, `lake buil
   2. **Analytic / Lean attack on `{0,1}`-valuedness vs `FlatSpectrum`:** identify the exact algebraic inequality separating `1_A ∈ {0, 1}` from the signed `FlatSpectrum` witness (`f ∈ [−1, 1]`, `‖f‖₂² ≤ α`, `max |f̂| = Δ α`) — specifically, whether `1_A ≥ 0` + `∑_{ξ ≠ 0} f̂(ξ)² f̂(−2ξ) ≤ −Δ α³ N²` + `E(A) ≤ H α⁴ N³` forces a large `L^∞` Fourier mode via **real-part / Bochner positivity** or **triple-correlation (`T_3`) vs `1_A = 1_A²` idempotence** (or whether a `u`-dependent Behrend-on-torus / Salem–Spencer construction can push `max |f̂|/|A|` down to `exp(−c √u)` while staying `(BH)`!).
 
 No improvement or novelty is claimed.
+
+---
+
+## §137. Round 77 — Lean Seal of the Shao Sublinear-`p` `L^p` Barrier (`BHConcentration.lean`, Floor 1661 → 1667) and Post-Shao Audit
+
+Round 77 formalized the Shao punctured-torus product barrier at `p = u / √(log u)` in `BHConcentration.lean` (floor `1661 → 1667`, commit `e1b6527`, CI `51765662510` green), and ran a post-Shao audit with a late-2026 arXiv sweep (RES-99).
+
+### 137.1 Lean: `shao_lp_barrier_at_sublinear_p`
+
+- Building on `shao_1d_3ap_ratio_le`, the new declarations are `exp_le_one_add_add_two_sq`, `rpow_le_quadratic`, `rpow_avg_le_quadratic`, `shao_1d_lp_moment_le`, `shao_product_3ap_and_lp_bounds`, and `shao_lp_barrier_at_sublinear_p` (6 theorems; `scripts/axiom_floor.txt` = 1667).
+- **Statement:** for every `ε > 0` there is `u₀` such that for all `u ≥ u₀`, Shao's product `A = [η, 1)^m` with `c = (log u)^{1/8}`, `η = c / u`, `m = ⌊u / η⌋`, and `p = u / √(log u)` satisfies `0 < η ≤ 1/4`, `1 ≤ p`, `p η ≤ 1/2`, density `μ(A) = (1 − η)^m ∈ [exp(−2u), exp(−u + η)]`, 3AP ratio `Λ₃(A) ≤ ε`, and `‖f_A‖_p < 9/8` (`= 1.125`).
+- **Consequence recorded:** no counting-robust inequality (one that holds whenever `Λ₃(A) ≤ ε`) can prove `‖f_A‖_{u/√(log u)} ≥ 1.125`. Any surviving proof of that `L^p` statement at `p = o(u)` must use exact vanishing `Λ₃(A) = 0`.
+
+### 137.2 Post-Shao audit and late-2026 arXiv sweep (RES-99, non-Lean)
+
+- **Literature sweep (May–Dec 2026):** no paper found removes `(log log N)^{−1/6}` or improves the `1/6` exponent in `ℤ/Nℤ`. Papers touching almost-periodicity or Kelley–Meka norms: Fei `2611.38354v1`, Hosseini–Kelley–Lovett `2612.03344v1`, Leng–Milićević `2612.23392v1` / `2612.23514v1`, Shao `2611.29676v1`, Yao Zhi `2610.03750v1`.
+- **Raghavan anatomy:** the `O(u^4)` rank per step is `(p u)(p u)` from both sifted sets `A_1`, `A_2` each losing density `α^p = e^{−pu}` (`k = O(1)`); the `O(u log u)` radius loss has an outer-step source (once per outer step) and an inner-doubling source (`O(log σ_j)` shrinks of `(c/2d)^3` inside `iteratedsifting`).
+- **Exact-disjointness obstruction for Shao-style products:** if every factor `I_j` has `μ(I_j) > 1/2`, then `I_j + I_j = G_j` by pigeonhole, so no such product can avoid `C = −2A`. Changing one coordinate to an interval of length `≤ 1/2` forces `‖f‖_2 ≥ √(4/3) = 1.1547 > 1.125`.
+
+No improvement or novelty is claimed.
+
+---
+
+## §138. Round 78 — Lean Seal of the HKL Theorem 4 Two-Fold Almost-Periodicity Codimension Barrier (`HKLBarrier.lean`, Floor 1667 → 1693) and Literature Audits
+
+Round 78 formalized Hosseini–Kelley–Lovett `arXiv:2612.03344v1` Theorem 4 (`k = 2`) in the new file `HKLBarrier.lean` (floor `1667 → 1693`, +26, commit `bc32406`, CI `51772404974` green), alongside audits of Fei, HKL, Yao Zhi (RES-100) and Leng–Milićević (RES-101).
+
+### 138.1 Lean: `hkl_twofold_ap_codim_barrier`
+
+- For every `0 < ε < 1/2` and every `r : ℕ` (block length `m = 2r + 1`), with `t = ⌈8 / (ε m b(r)⁴)⌉` and `n = t m`, the product `A = B^t ⊆ 𝔽₂ⁿ` of Hamming half-cubes and the Boolean Hamming-ball test `f = hklTest t r` satisfy: `|A| / |𝔽₂ⁿ| = 2^{−t}` (`log₂(1/α) = t`); `⟨f, φ_A^{*2}⟩ ≥ 1 − ε/2`; for every affine subspace `a + V` of codimension `≤ ε n / 8`, `⟨f, φ_A^{*2} * φ_{a+V}⟩ ≤ ε`; and `(ε² / 264) t² ≤ ε n / 8`, i.e. the codimension threshold is `Ω_ε((log₂(1/α))²)`.
+- **Consequence recorded:** a black-box 2-fold almost-periodicity step on sifted sets of density `α_1 = e^{−Θ(u²)}` costs codimension `Ω(log₂²(1/α_1)) = Ω(u^4)`.
+
+### 138.2 Audits (RES-100, RES-101, non-Lean)
+
+- **Fei `2611.38354v1`:** unbiased martingale almost-periodicity improves the bootstrap sample count from `k²` to `k`, and gives `O(log³(2/α))` for Bogolyubov–Ruzsa. In Raghavan's full sifting `k = O(1)` already, so this does not beat the `O(u^4)` rank per step.
+- **HKL `2612.03344v1`:** total-variation almost-periodicity `O(ε^{−4} log³)` for `4A` and `O(ε^{−2} log²)` for `8A`; Theorem 4 gives the codimension lower bound `Ω(log^{k/(k−1)}(1/α))`.
+- **Yao Zhi `2610.03750v1`:** branch-sensitive weighted iteration budget; Raghavan already has `σ ≥ 1 + 2^{−10}` on every branch and a weighted `∑ log σ_j ≤ u` budget, so `log(1/ρ_J) = Θ(u log u)` remains.
+- **Leng–Milićević `2612.23392v1` / `2612.23514v1`:** the combinatorial `U^{2,r}` inverse as written has a very large codimension exponent; `2612.23514v1` uses Cohen–Zakharov PFR (`𝔽_pⁿ`), and its small-codimension alternative carries an `L²` concentration of `exp(−Θ(u / log log u))`. Neither beats `O(u^4)` as written.
+
+No improvement or novelty is claimed.
+
+---
+
+## §139. Round 79 — Lean Seal of the Cantor-Product Density-Increment Barrier (`CantorBarrier.lean`, Floor 1693 → 1717) and Sifted-HKL / Increment Audits
+
+Round 79 formalized the Cantor-product barrier in the new file `CantorBarrier.lean` (floor `1693 → 1717`, +24, commit `dd096f9`, CI `51775910876` and `51776158450` green), and audited sifted-set bypasses of HKL and super-constant increments (RES-103).
+
+### 139.1 Lean: `cantor_density_increment_barrier`
+
+- `H = {0, 1, 3, 4, 9, 10, 12, 13} ⊂ ZMod 27` (`|H| = 8`), lifted to the product `H × ZMod M` for every `M ≥ 1`.
+- **Statement:** for every `M ≥ 1` there is `H_M ⊆ ZMod 27 × ZMod M` of density `8/27` with `Λ₃(H_M) = 27/64 < 1/2`, normalized self-convolution `(μ ∘ μ)(x) ≤ 27/8 < 4` everywhere, and `‖μ ∘ μ‖_p ≤ 27/8 < 4` for all `p ≥ 1`.
+- **Consequence recorded:** no counting-robust density-increment statement (holding whenever `Λ₃ ≤ 1/2`) can guarantee an increment `M ≥ 4`, so such increments stay `O(1)`.
+
+### 139.2 Audits (RES-103, non-Lean)
+
+- **Sifted sets and sparse tests:** with a sparse test `f` of density about `e^{−u}`, the HKL codimension barrier grows from `Ω(u^4)` to `Ω(u^5 / (log u)³)`; the sifted structure `A_1 = ⋂_i (A − s_i)` with `f = 1_A` is realizable via an orthogonal `±1` shift design, and the `ℤ/Nℤ` Bohr analogue gives the same barrier on entropy `d log(4/ρ)`.
+- **Super-constant increment `M = u^δ`:** blocked for counting-robust steps by the Cantor product; raising `p` to `Θ(u log M)` to force it makes the total `d_J log(1/ρ_J) = Θ(u^6 (log u)(log M))`, worse by `log M`.
+- **Batched regularity / Gaussian-weighted Bohr sets:** the Stam / Cramér–Rao inequality (`J(w) ≥ d` after whitening) gives `δ = O(ε / √d)` at best for Gaussian weights versus `O(ε / d)` for the sharp cube, so the per-step radius loss stays `Θ(log u)` and the total stays `Ω(u^6 log u)`.
+
+No improvement or novelty is claimed.
+
+---
+
+## §140. Round 80 — Lean Seal of the Generalized `k`-Dimensional Stanley `Λ₃ → 0` Super-Increment Barrier (`CantorBarrier.lean`, Floor 1717 → 1739) and Strict-`Λ₃ = 0` / `O(1)`-Round Kill Tests
+
+Round 80 formalized the generalized Stanley-cube barrier in `CantorBarrier.lean` (floor `1717 → 1739`, +22, commit `7865cbf`), and ran kill tests on strict-`Λ₃ = 0` upgrades and `O(1)`-round global Bohr extraction (RES-106), after an exploration of strict-`Λ₃ = 0` levers.
+
+### 140.1 Lean: `generalized_cantor_super_increment_barrier`
+
+- `{0, 1}^k × ZMod M ⊆ (Fin k → ZMod 3) × ZMod M`, with `k(u) = stanleyDim u = ⌈√(log u)⌉`.
+- **Statement:** for every `δ > 0` and `ε > 0` there is `u₀ ≥ 2` such that for all `u ≥ u₀` and every `M ≥ 1`, the product `S_{k,M}` has density `(2/3)^k`, `Λ₃(S_{k,M}) = (3/4)^k < ε` (so `Λ₃ → 0`), pointwise `(μ ∘ μ)(x) ≤ (3/2)^k < u^δ`, and `‖μ ∘ μ‖_p ≤ (3/2)^k < u^δ` for all `p ≥ 1`.
+- **Consequence recorded:** no counting-robust statement (even one that holds whenever `Λ₃ → 0`) can guarantee a super-constant increment `M = u^δ`, or a constant-density capture by an `O(1)`-round global extraction.
+
+### 140.2 Kill tests (RES-106, non-Lean)
+
+- **Strict `Λ₃ = 0` upgrade of the Shao `p = o(u)` barrier:** no strictly 3AP-free counterexample with `‖f_A‖_{u/√(log u)} → 1` was found. Products of 3AP-free factors with `m ≥ C √(log u)` have `‖f_A‖_{u/√(log u)} ≥ 1.125`; Behrend spheres have `‖f_A‖_{u/√(log u)} → ∞`.
+- **Super-increment at `p = u √(log u)`:** the Prize A algebra checks (`Δd = O(u^4 log u)`, `J = u/(δ log u)`, `d_J = O(u^5)`, `log(1/ρ_J) = O(u)`, total `O(u^6)`). Shao's `[η, 1)^m` does not block `‖f_A‖_{u√(log u)} ≥ u^δ` (the small-`pη` expansion fails there), but the generalized Stanley product does for `Λ₃ → 0`. A strictly 3AP-free set in `ℤ/Nℤ` with `‖f_A‖_{u√(log u)} ≤ u^δ` would need `log N ≥ (1 − o(1)) u² √(log u)` from the diagonal term, which would beat Behrend (1946).
+- **`O(1)`-round global extraction:** in the sifting + HKL pipeline every `J`-round schedule (`1 ≤ J ≤ u`) gives `d_J log(1/ρ_J) = (6 − log J / log u) u^6 log u`, so `J = 1` gives `6 u^6 log u` against `5 u^6 log u` at `J = u`. Counting-robust `O(1)`-round extractions are blocked by `{0,1}^{u/g(u)} × B_rand` (`Λ₃ → 0`).
+
+No improvement or novelty is claimed.

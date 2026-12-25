@@ -1656,6 +1656,44 @@ FullStep7 restated with `LocalChangSplitAt` (saving 4 log u per step on old widt
   under `2⁻ᵈ` dilution); it is strictly the worst-case pseudorandom regime. Any `log log`-free step under `(BH)`
   must therefore exploit `{0,1}`-valuedness / nonnegativity rather than energy.
 
+### 4ca. Lean seal of the Shao sublinear-`p` `L^p` barrier, and post-Shao audit (round 77, BJ §137)
+
+- Lean: `BHConcentration` (`exp_le_one_add_add_two_sq`, `rpow_le_quadratic`, `rpow_avg_le_quadratic`,
+  `shao_1d_lp_moment_le`, `shao_product_3ap_and_lp_bounds`, `shao_lp_barrier_at_sublinear_p`; floor 1661 → 1667,
+  commit `e1b6527`, CI `51765662510` green). With `c = (log u)^{1/8}`, `η = c/u`, `m = ⌊u/η⌋`,
+  `p = u/√(log u)`, `A = [η, 1)^m` has `Λ₃(A) ≤ ε` and `‖f_A‖_p < 9/8`, so no counting-robust inequality proves
+  `‖f_A‖_{u/√(log u)} ≥ 1.125`.
+- Post-Shao audit (RES-99): `O(u^4)` per step comes from both sifted sets paying `α^p`; `O(u log u)` radius loss has
+  outer-step and inner-doubling sources; products with all factors of density `> 1/2` cannot avoid `−2A`.
+
+### 4cb. Lean seal of the HKL Theorem 4 two-fold AP codimension barrier, and literature audits (round 78, BJ §138)
+
+- Lean: `HKLBarrier` (`hkl_twofold_ap_codim_barrier` and 25 supporting theorems; floor 1667 → 1693, commit
+  `bc32406`, CI `51772404974` green), formalizing HKL `arXiv:2612.03344v1` Theorem 4 (`k = 2`): codimension
+  threshold `Ω_ε((log₂(1/α))²)`, i.e. `Δd = Ω(u^4)` on sifted sets of density `e^{−Θ(u²)}`.
+- Audits (RES-100, RES-101): Fei `2611.38354v1` (martingale AP, `k² → k`; `k = O(1)` already in Raghavan),
+  HKL `2612.03344v1`, Yao Zhi `2610.03750v1` (weighted branch budget; `log(1/ρ_J) = Θ(u log u)` remains), and
+  Leng–Milićević `2612.23392v1` / `2612.23514v1` do not beat `O(u^4)` as written.
+
+### 4cc. Lean seal of the Cantor-product density-increment barrier, and sifted-HKL / increment audits (round 79, BJ §139)
+
+- Lean: `CantorBarrier` (`cantor_density_increment_barrier` and supporting theorems; floor 1693 → 1717, commit
+  `dd096f9`, CI `51775910876` / `51776158450` green): `H = {0,1,3,4,9,10,12,13} ⊂ ZMod 27` lifted to
+  `H × ZMod M`, density `8/27`, `Λ₃ = 27/64 < 1/2`, `(μ ∘ μ)(x) ≤ 27/8 < 4`, `‖μ ∘ μ‖_p ≤ 27/8 < 4` for all
+  `p ≥ 1`; counting-robust density increments stay `O(1)`.
+- Audit (RES-103): sifted sets with sparse `f` raise the HKL barrier to `Ω(u^5 / (log u)³)`; forcing `M = u^δ`
+  by larger `p` costs an extra `log M`; Stam / Cramér–Rao keeps batched / Gaussian-weighted regularity at
+  `Ω(u^6 log u)`.
+
+### 4cd. Lean seal of the generalized Stanley `Λ₃ → 0` super-increment barrier, and strict-`Λ₃ = 0` / `O(1)`-round kill tests (round 80, BJ §140)
+
+- Lean: `CantorBarrier` (`generalized_cantor_super_increment_barrier` and supporting theorems; floor 1717 → 1739,
+  commit `7865cbf`): `{0,1}^k × ZMod M ⊆ (Fin k → ZMod 3) × ZMod M`, `k(u) = ⌈√(log u)⌉`, density `(2/3)^k`,
+  `Λ₃ = (3/4)^k → 0`, `(μ ∘ μ)(x) ≤ (3/2)^k < u^δ`, `‖μ ∘ μ‖_p ≤ (3/2)^k < u^δ` for all `p ≥ 1`; seals
+  `M = u^δ` at `Λ₃ → 0` and `O(1)`-round counting-robust global extraction.
+- Kill tests (RES-106): no strictly 3AP-free counterexample with `‖f_A‖_{u/√(log u)} → 1` found; in the sifting +
+  HKL pipeline, `d_J log(1/ρ_J) = (6 − log J / log u) u^6 log u` for every `J ∈ [1, u]`.
+
 ## 5. Seeds judged and set aside
 
 * **Seed 3 (a different potential).** The final contradiction is the volume bound, so any
