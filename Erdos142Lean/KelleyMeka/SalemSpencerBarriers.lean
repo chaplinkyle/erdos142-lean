@@ -6,6 +6,7 @@ Authors: Kyle Chaplin
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Matrix.Basic
+import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Tactic.Linarith
@@ -507,5 +508,223 @@ theorem lasserre_level2_3ap_sdp_barrier (N : ℕ) (_hN : 1 ≤ N) :
    lasserreMatrix_psd N,
    lasserreMatrix_threeAP_moment_le_one N,
    lasserreMatrix_obj_eq N⟩
+
+
+/-! ### 4. All-field non-circulant Haemers minrank barrier and A-independent zero patterns -/
+
+set_option linter.unusedDecidableInType false in
+/-- **Diagonal-submatrix rank lower bound (any field):** if the principal submatrix of
+`B` indexed by `V` is diagonal with nonzero diagonal entries, then `V.card ≤ B.rank`. -/
+theorem matrix_rank_ge_of_diag_submatrix {𝔽 : Type*} [Field 𝔽] {α : Type*} [Fintype α]
+    [DecidableEq α] (B : Matrix α α 𝔽) (V : Finset α)
+    (hdiag : ∀ x ∈ V, B x x ≠ 0)
+    (hoff : ∀ x ∈ V, ∀ y ∈ V, x ≠ y → B x y = 0) :
+    V.card ≤ B.rank := by
+  have hli : LinearIndependent 𝔽 (fun i : V => B.col i.1) := by
+    rw [Fintype.linearIndependent_iff]
+    intro c hc j
+    have hj := congrFun hc j.1
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, Matrix.col_apply] at hj
+    rw [Finset.sum_eq_single j] at hj
+    · exact (mul_eq_zero.mp hj).resolve_right (hdiag j.1 j.2)
+    · intro i _ hij
+      have hne : j.1 ≠ i.1 := fun h => hij (Subtype.ext h.symm)
+      rw [hoff j.1 j.2 i.1 i.2 hne, mul_zero]
+    · intro h; exact absurd (Finset.mem_univ j) h
+  have hspan : Submodule.span 𝔽 (Set.range fun i : V => B.col i.1) ≤
+      LinearMap.range B.mulVecLin := by
+    rw [Submodule.span_le]
+    rintro _ ⟨i, rfl⟩
+    exact ⟨Pi.single i.1 1, Matrix.mulVec_single_one B i.1⟩
+  calc V.card = Fintype.card V := (Fintype.card_coe V).symm
+    _ = Module.finrank 𝔽 (Submodule.span 𝔽 (Set.range fun i : V => B.col i.1)) :=
+        (finrank_span_eq_card hli).symm
+    _ ≤ Module.finrank 𝔽 (LinearMap.range B.mulVecLin) := Submodule.finrank_mono hspan
+    _ = B.rank := rfl
+
+/-- The residue class `V₂ = {x : x ≡ 2 (mod 3)}` in `ZMod (3 ^ k)`. -/
+def V₂ (k : ℕ) : Finset (ZMod (3 ^ k)) :=
+  Finset.univ.filter (fun x => x.val % 3 = 2)
+
+theorem mem_V₂ {k : ℕ} {x : ZMod (3 ^ k)} : x ∈ V₂ k ↔ x.val % 3 = 2 := by
+  simp [V₂]
+
+/-- **Exact cardinality of `V₂ k`:** `|V₂ k| = 3 ^ (k - 1)` for `k ≥ 1`. -/
+theorem V₂_card (k : ℕ) (hk : 1 ≤ k) : (V₂ k).card = 3 ^ (k - 1) := by
+  have : NeZero (3 ^ k) := ⟨by positivity⟩
+  have hpow : 3 ^ k = 3 * 3 ^ (k - 1) := by
+    conv_lhs => rw [show k = (k - 1) + 1 by omega]
+    rw [pow_succ]; ring
+  have hbij : V₂ k = Finset.univ.image
+      (fun m : Fin (3 ^ (k - 1)) => ((3 * m.1 + 2 : ℕ) : ZMod (3 ^ k))) := by
+    ext x
+    simp only [mem_V₂, Finset.mem_image, Finset.mem_univ, true_and]
+    constructor
+    · intro hx
+      have hlt : x.val < 3 ^ k := ZMod.val_lt x
+      refine ⟨⟨x.val / 3, by omega⟩, ?_⟩
+      have : 3 * (x.val / 3) + 2 = x.val := by omega
+      rw [this, ZMod.natCast_zmod_val]
+    · rintro ⟨m, rfl⟩
+      have hm : m.1 < 3 ^ (k - 1) := m.2
+      rw [ZMod.val_natCast_of_lt (by omega)]
+      omega
+  rw [hbij, Finset.card_image_of_injective, Finset.card_univ, Fintype.card_fin]
+  intro m m' h
+  have hm : m.1 < 3 ^ (k - 1) := m.2
+  have hm' : m'.1 < 3 ^ (k - 1) := m'.2
+  have h1 := congrArg ZMod.val h
+  rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_natCast_of_lt (by omega)] at h1
+  exact Fin.ext (by omega)
+
+/-- Every element of `salemSpencer k` is `≢ 2 (mod 3)` (its lowest base-3 digit is in
+`{0, 1}`). -/
+theorem salemSpencer_val_mod_three_ne_two (k : ℕ) :
+    ∀ x ∈ salemSpencer k, x.val % 3 ≠ 2 := by
+  intro x hx
+  rcases Finset.mem_image.mp hx with ⟨v, _, rfl⟩
+  have : NeZero (3 ^ k) := ⟨by positivity⟩
+  have hlt : base3Nat k (fun j => (v j : ℕ)) < 3 ^ k := base3Nat_lt k _ (fun j => by omega)
+  simp only [salemSpencerEmbed]
+  rw [ZMod.val_natCast_of_lt hlt]
+  cases k with
+  | zero => simp [base3Nat]
+  | succ k =>
+    unfold base3Nat
+    rw [Fin.sum_univ_succ]
+    simp only [Fin.val_zero, pow_zero, mul_one, Fin.val_succ, pow_succ]
+    have hsum : ∑ j : Fin k, (v j.succ : ℕ) * (3 ^ (j : ℕ) * 3) =
+        3 * ∑ j : Fin k, (v j.succ : ℕ) * 3 ^ (j : ℕ) := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun j _ => by ring
+    rw [hsum]
+    have hv0 : (v 0 : ℕ) < 2 := (v 0).isLt
+    omega
+
+/-- For `x, y ∈ V₂ k`, the reflection `2 * x - y` is `≡ 2 (mod 3)`. -/
+theorem two_mul_sub_val_mod_three_of_mem_V₂ (k : ℕ) (hk : 1 ≤ k) {x y : ZMod (3 ^ k)}
+    (hx : x ∈ V₂ k) (hy : y ∈ V₂ k) : (2 * x - y).val % 3 = 2 := by
+  have : NeZero (3 ^ k) := ⟨by positivity⟩
+  rw [mem_V₂] at hx hy
+  have hdvd : 3 ∣ 3 ^ k := dvd_pow_self 3 (by omega)
+  have h3 : 3 ^ k % 3 = 0 := Nat.mod_eq_zero_of_dvd hdvd
+  have h2x : (2 * x).val % 3 = 1 := by
+    have h2 : (2 : ZMod (3 ^ k)) = ((2 : ℕ) : ZMod (3 ^ k)) := rfl
+    rw [h2, ZMod.val_mul, ZMod.val_natCast]
+    have hlt3 : 2 < 3 ^ k := by
+      calc 2 < 3 := by norm_num
+        _ = 3 ^ 1 := by norm_num
+        _ ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) hk
+    rw [Nat.mod_eq_of_lt hlt3, Nat.mod_mod_of_dvd _ hdvd]
+    omega
+  have hxlt : (2 * x).val < 3 ^ k := ZMod.val_lt _
+  have hylt : y.val < 3 ^ k := ZMod.val_lt _
+  have hsub : (2 * x - y).val = ((2 * x).val + (3 ^ k - y.val)) % 3 ^ k := by
+    rw [sub_eq_add_neg, ZMod.val_add, ZMod.neg_val]
+    split_ifs with h
+    · subst h
+      simp [Nat.mod_eq_of_lt hxlt]
+    · rfl
+  rw [hsub, Nat.mod_mod_of_dvd _ hdvd]
+  have h3 : 3 ^ k % 3 = 0 := Nat.mod_eq_zero_of_dvd hdvd
+  omega
+
+/-- For `x, y ∈ V₂ k`, `2 * x - y` lies in the reflection set of `salemSpencer k`. -/
+theorem two_mul_sub_mem_reflectionSet_of_mem_V₂ (k : ℕ) (hk : 1 ≤ k) {x y : ZMod (3 ^ k)}
+    (hx : x ∈ V₂ k) (hy : y ∈ V₂ k) :
+    2 * x - y ∈ reflectionSet (salemSpencer k) := by
+  have hnot : 2 * x - y ∉ salemSpencer k := by
+    intro h
+    have := salemSpencer_val_mod_three_ne_two k _ h
+    rw [two_mul_sub_val_mod_three_of_mem_V₂ k hk hx hy] at this
+    exact this rfl
+  have hmem : 2 * x - y ∈ salemSpencer k ∪ reflectionSet (salemSpencer k) := by
+    rw [salemSpencer_union_reflectionSet_eq_univ]
+    exact Finset.mem_univ _
+  rcases Finset.mem_union.mp hmem with h | h
+  · exact absurd h hnot
+  · exact h
+
+/-- **All-field non-circulant Haemers minrank barrier:** for every field `𝔽`, every `k ≥ 1`,
+and every matrix `B` on `ZMod (3 ^ k)` (circulant or not) with nonzero diagonal and
+`B x y = 0` whenever `x ≠ y` and `2 * x - y ∈ R(salemSpencer k)`, we have
+`3 ^ (k - 1) ≤ B.rank` (i.e. `N / 3 ≤ rank_𝔽(B)`). -/
+theorem salemSpencer_noncirculant_haemers_minrank_ge {𝔽 : Type*} [Field 𝔽] (k : ℕ)
+    (hk : 1 ≤ k) (B : Matrix (ZMod (3 ^ k)) (ZMod (3 ^ k)) 𝔽)
+    (hdiag : ∀ x, B x x ≠ 0)
+    (hzero : ∀ x y, x ≠ y → 2 * x - y ∈ reflectionSet (salemSpencer k) → B x y = 0) :
+    3 ^ (k - 1) ≤ B.rank := by
+  have : NeZero (3 ^ k) := ⟨by positivity⟩
+  rw [← V₂_card k hk]
+  refine matrix_rank_ge_of_diag_submatrix B (V₂ k) (fun x _ => hdiag x) ?_
+  intro x hx y hy hxy
+  exact hzero x y hxy (two_mul_sub_mem_reflectionSet_of_mem_V₂ k hk hx hy)
+
+/-- **Every pair is 3AP-free in odd modulus:** if `N` is odd and `a, b, c ∈ {x, y}` satisfy
+`a + c = 2 * b`, then `a = b`. -/
+theorem pair_threeAP_free_of_odd {N : ℕ} (hN : Odd N) (x y a b c : ZMod N)
+    (ha : a = x ∨ a = y) (hb : b = x ∨ b = y) (hc : c = x ∨ c = y)
+    (h : a + c = 2 * b) : a = b := by
+  have : NeZero N := ⟨by rcases hN with ⟨m, rfl⟩; omega⟩
+  have h2 : IsUnit (2 : ZMod N) := by
+    have h2' : (2 : ZMod N) = ((2 : ℕ) : ZMod N) := rfl
+    rw [h2', ZMod.isUnit_iff_coprime]
+    exact (Nat.coprime_two_left).mpr hN
+  have key : ∀ u v : ZMod N, 2 * u = 2 * v → u = v := fun u v huv => h2.mul_left_cancel huv
+  have dbl : ∀ u v : ZMod N, u + u = v + v → u = v := by
+    intro u v huv
+    apply key
+    linear_combination huv
+  by_cases hax : a = x
+  · by_cases hbx : b = x
+    · rw [hax, hbx]
+    · have hby : b = y := hb.resolve_left hbx
+      by_cases hcx : c = x
+      · rw [hax, hcx, hby] at h
+        rw [hax, hby]
+        exact dbl x y (by linear_combination h)
+      · have hcy : c = y := hc.resolve_left hcx
+        rw [hax, hcy, hby] at h
+        rw [hax, hby]
+        linear_combination h
+  · have hay : a = y := ha.resolve_left hax
+    by_cases hbx : b = x
+    · by_cases hcx : c = x
+      · have hcy : c = x := hcx
+        rw [hay, hcy, hbx] at h
+        rw [hay, hbx]
+        linear_combination h
+      · have hcy : c = y := hc.resolve_left hcx
+        rw [hay, hcy, hbx] at h
+        rw [hay, hbx]
+        exact dbl y x (by linear_combination h)
+    · have hby : b = y := hb.resolve_left hbx
+      rw [hay, hby]
+
+/-- **A-independent zero-pattern barrier:** any zero pattern `Z` that contains `(x, y)`
+whenever `x ≠ y` and the pair `{x, y}` is 3AP-free contains every off-diagonal pair. -/
+theorem independent_zero_pattern_contains_offdiag {N : ℕ} (hN : Odd N)
+    (Z : Finset (ZMod N × ZMod N))
+    (hZ : ∀ x y : ZMod N, x ≠ y →
+      (∀ a b c : ZMod N, (a = x ∨ a = y) → (b = x ∨ b = y) → (c = x ∨ c = y) →
+        a + c = 2 * b → a = b) →
+      (x, y) ∈ Z) :
+    ∀ x y : ZMod N, x ≠ y → (x, y) ∈ Z :=
+  fun x y hxy => hZ x y hxy
+    (fun a b c ha hb hc h => pair_threeAP_free_of_odd hN x y a b c ha hb hc h)
+
+/-- **A-independent zero-pattern rank barrier:** for odd `N ≥ 1`, any field `𝔽`, and any
+matrix `B` with nonzero diagonal and zero off-diagonal entries, `B.rank = N`. -/
+theorem independent_zero_pattern_rank_eq_card {N : ℕ} [NeZero N] (_hN : Odd N) (_hN1 : 1 ≤ N)
+    {𝔽 : Type*} [Field 𝔽] (B : Matrix (ZMod N) (ZMod N) 𝔽)
+    (hdiag : ∀ x, B x x ≠ 0) (hoff : ∀ x y, x ≠ y → B x y = 0) :
+    B.rank = N := by
+  have hlow : (Finset.univ : Finset (ZMod N)).card ≤ B.rank :=
+    matrix_rank_ge_of_diag_submatrix B Finset.univ (fun x _ => hdiag x)
+      (fun x _ y _ hxy => hoff x y hxy)
+  have hhigh : B.rank ≤ Fintype.card (ZMod N) := Matrix.rank_le_card_width B
+  rw [Finset.card_univ, ZMod.card] at hlow
+  rw [ZMod.card] at hhigh
+  omega
 
 end Erdos142Lean.KelleyMeka.SalemSpencerBarriers
