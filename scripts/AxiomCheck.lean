@@ -1901,6 +1901,12 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.BHConcentration.bh_height_ge_of_small_diff
 #print axioms Erdos142Lean.KelleyMeka.BHConcentration.shao_1d_3ap_ratio_le
 #print axioms Erdos142Lean.KelleyMeka.BHConcentration.lp_sum_le_of_pointwise_bh
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.exp_le_one_add_add_two_sq
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.rpow_le_quadratic
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.rpow_avg_le_quadratic
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.shao_1d_lp_moment_le
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.shao_product_3ap_and_lp_bounds
+#print axioms Erdos142Lean.KelleyMeka.BHConcentration.shao_lp_barrier_at_sublinear_p
 
 #print axioms Erdos142Lean.KelleyMeka.SumsetComplement.threeAPFree_double_disjoint_offDiag_sum
 #print axioms Erdos142Lean.KelleyMeka.SumsetComplement.card_double_inter_le_sdiff
