@@ -1947,3 +1947,29 @@ run_cmd do
 #print axioms Erdos142Lean.KelleyMeka.HKLBarrier.conv2AffineAvg_signedSum_sq_le
 #print axioms Erdos142Lean.KelleyMeka.HKLBarrier.conv2AffineAvg_hklTest_le
 #print axioms Erdos142Lean.KelleyMeka.HKLBarrier.hkl_twofold_ap_codim_barrier
+
+-- Erdos142Lean.KelleyMeka.CantorBarrier
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.lpNorm_le_of_bound
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantor27_card
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantor27_density
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantor27_only_trivial_3ap
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantor27_threeAP_count
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantor27_lambda3_eq
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantor27_lambda3_lt_half
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantor27_convCount_le
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantor27_normConv_le
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantor27_normConv_lt_four
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_card
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_density
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_threeAP_count
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_lambda3_eq
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_lambda3_lt_half
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_convCount_eq
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_convCount_le
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_normConv_eq
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_normConv_nonneg
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_normConv_le
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_normConv_lt_four
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_normConv_lpNorm_le
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantorProd_normConv_lpNorm_lt_four
+#print axioms Erdos142Lean.KelleyMeka.CantorBarrier.cantor_density_increment_barrier
